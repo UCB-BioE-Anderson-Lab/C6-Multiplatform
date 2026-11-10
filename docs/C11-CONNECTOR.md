@@ -49,8 +49,8 @@ That is the intended way to disagree with something here.
 
 ## What you get
 
-**443 records in `sharables/`.** 27 are written by hand at the top level, 7 are skills in
-`sharables/skills/`, and 409 in `sharables/generated/` are generated from the JSDoc of the
+**459 records in `sharables/`.** 27 are written by hand at the top level, 7 are skills in
+`sharables/skills/`, and 425 in `sharables/generated/` are generated from the JSDoc of the
 library's exported functions by `bin/c6-sharables`, so the descriptions and the code cannot
 drift apart: `npm test` fails when they do. `test/docs-match-code.test.js` fails when these
 counts stop being true.

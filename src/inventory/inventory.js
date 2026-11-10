@@ -194,13 +194,6 @@ export function createInventory() {
 }
 
 /**
- * Add a box, returning a new inventory. An existing box of the same name is replaced.
- *
- * @param {Inventory} inv
- * @param {Box} box - name, rows and cols
- * @returns {Inventory} a new inventory containing the box
- */
-/**
  * The well name a box itself would use for a 0-based row and column.
  *
  * **WHICH AXIS SUPPLIES THE LETTER IS THE BOX'S BUSINESS, NOT THE CALLER'S.** The canonical
@@ -283,6 +276,13 @@ export function wellIndexIn(box, name) {
   return { row: letters.toUpperCase().charCodeAt(0) - 65, col: Number(digits) - 1 };
 }
 
+/**
+ * Add a box, returning a new inventory. An existing box of the same name is replaced.
+ *
+ * @param {Inventory} inv
+ * @param {Box} box - name, rows and cols
+ * @returns {Inventory} a new inventory containing the box
+ */
 export function addBox(inv, box) {
   const next = cloneInventory(inv);
   next.boxes[box.name] = { ...box };

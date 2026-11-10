@@ -56,6 +56,7 @@ the records it vouches for, and the rules that hold across it:
 - [`docs/LABSHEET-SPEC.md`](docs/LABSHEET-SPEC.md) — what a labsheet is; [`LABSHEET-TRANSLATION.md`](docs/LABSHEET-TRANSLATION.md) for reading legacy workbooks in
 - [`docs/CHARACTERIZATION.md`](docs/CHARACTERIZATION.md) — what happens to a plasmid after it is verified
 - [`docs/OPERATIONS.md`](docs/OPERATIONS.md) — the bench operations C6 knows; [`ONTOLOGY.md`](docs/ONTOLOGY.md) — the nouns and verbs records are indexed by
+- [`docs/RBS-LIBRARIES.md`](docs/RBS-LIBRARIES.md) — designing an expression-level library: the generic degenerate pattern, and RedLibs-derived reduction against predicted or measured values
 - [`docs/OLIGOPOOL-SPEC.md`](docs/OLIGOPOOL-SPEC.md) and [`docs/PACKAGING-SPEC.md`](docs/PACKAGING-SPEC.md) — file formats
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — what was settled and why; [`TOOLKIT-PLAN.md`](docs/TOOLKIT-PLAN.md) — what is still intended
 - [`docs/C11-CONNECTOR.md`](docs/C11-CONNECTOR.md) — for a C11 installation mounting this world; [`INSTALLATION.md`](docs/INSTALLATION.md) — installing C6 itself

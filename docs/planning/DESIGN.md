@@ -54,6 +54,7 @@ that it produces the file, read it and see C6 being called.
 | auditing the text | **exists** — `audit.auditscript`, hand-typed sequences and imports from outside C6 |
 | the runner | **exists** — `design.audit` (`bin/c6-design`) runs a script and collects both over the whole design |
 | the advisory LLM pass | **NOT built** |
+| expression-level libraries | **exists** — `oligo.rbslib` for the generic pattern, `redlibs.reducelibrary` to choose one against values; [RBS-LIBRARIES.md](../RBS-LIBRARIES.md) |
 
 So the gate *into* phase 3 is real — a construction file must pass `cf.check` and simulate
 against its recorded maps under `cf.sim --maps` — and `c6-design` exits 1 on a hard finding.

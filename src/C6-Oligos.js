@@ -1,4 +1,12 @@
 import { resolveToSeq, revcomp, gccontent, basebalance, maxrepeat } from './C6-Seq.js';
+import { memberCount } from './library/redlibs.js';
+
+/**
+ * The degenerate pattern `rbslib` grafts in when none is given: 4x3x2x1x1x2x3 = 144 members.
+ * Kept as the default so that every existing call keeps designing the library it designed before
+ * `src/library/redlibs.js` existed.
+ */
+const DEFAULT_RBS_PATTERN = 'NVWGGRD';
 /**
  * @file C6-Oligos.js
  * @author J. Christopher Anderson with ChatGPT
@@ -448,14 +456,34 @@ function genejoin(fivePrimeSeq, threePrimeSeq, ForR) {
 /**
  * Designs a ribosome binding site library of MoClo UC type
  *
+ * The library is a degenerate patch grafted into the native 5' UTR: three bases of the UTR at
+ * -17..-15, then the degenerate pattern, then the last seven bases of the UTR unchanged. Keeping
+ * the bases closest to the start codon constant is deliberate — the 5'-coding region is the
+ * largest source of context-dependence in effective RBS strength, so the part that varies is the
+ * Shine-Dalgarno and its spacer, not the junction with the ORF.
+ *
+ * **THE DEFAULT PATTERN IS `NVWGGRD`, 4x3x2x1x1x2x3 = 144 members.** That is this repository's
+ * own position-weighted choice and predates everything in `src/library/redlibs.js`. A pattern
+ * from `redlibs.reducelibrary` can be passed instead: it is chosen against predicted or measured
+ * translation initiation rates for THIS orf, so it is specific where the default is generic, and
+ * it is smaller — 24 members rather than 144, chosen to spread evenly across the accessible range
+ * instead of clustering wherever the generic pattern happens to land.
+ *
+ * **CHANGING THE PATTERN'S LENGTH IS A DESIGN CHANGE, NOT A SUBSTITUTION.** The pattern sits at a
+ * fixed distance from the start codon, so a pattern of a different length moves the spacing
+ * between the Shine-Dalgarno and the AUG — itself one of the strongest determinants of initiation
+ * rate, and one no library over the pattern's own bases can compensate for. A pattern of another
+ * length is accepted, because the caller may mean it, and this note is why they should mean it.
+ *
  * @param {string} orf - the open reading frame of the CDS being controlled
  * @param {string} utr - the native or other known and function 5' UTR for the orf
  * @param {string} frg - whether a forward (F) or reverse (R) oligo is returned,
  * or a sequence for gene synthesis (G)
+ * @param {string} [pattern] - the degenerate IUPAC pattern to graft in, default `NVWGGRD`
  *
  * @return {string} - the designed sequence
  */
-function rbslib(orf, utr, frg)   {
+function rbslib(orf, utr, frg, pattern = DEFAULT_RBS_PATTERN)   {
   orf = resolveToSeq(orf);
   utr = resolveToSeq(utr);
 
@@ -485,9 +513,13 @@ function rbslib(orf, utr, frg)   {
     return "catca" + "GGTCTCt" + "AAGC" + revcomp(findanneal(orf, false, true));
   }
   
-  // Figure out the PWM library
+  // Figure out the PWM library. `memberCount` is the validator as well as the count: it throws
+  // by name on anything that is not an IUPAC code, so a pattern with a typo'd letter is refused
+  // here rather than ordered as an oligo and discovered at the bench.
+  const pat = String(pattern).toUpperCase();
+  memberCount(pat);
   let rbs = utr.substring(utr.length - 7);
-  rbs = "NVWGGRD" + rbs;
+  rbs = pat + rbs;
   rbs = utr.substring(utr.length - 17, utr.length - 14) + rbs;
 
   if ( rORf === 'F') {
@@ -504,6 +536,7 @@ function rbslib(orf, utr, frg)   {
 }  
 
 export {
+  DEFAULT_RBS_PATTERN,
   scoreanneal,
   findanneal,
   pca,

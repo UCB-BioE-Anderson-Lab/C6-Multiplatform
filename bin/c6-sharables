@@ -74,6 +74,10 @@ const FILE_NOUNS = {
   // The search over collections, which is phase 1b and nobody else's noun: `inv` is this
   // repository's own freezer model, and this ranks whatever a mounted world hands over.
   'src/design/materials.js': { noun: 'design', prefix: 'materials', tags: ['design', 'materials', 'search'] },
+  // Its own prefix for the same reason `eugene` has one: the method is derived from a named
+  // published algorithm, and filing it under `c6` would leave nothing in the id saying whose it
+  // is. The rest of `src/library/` is this repository's own slot model and keeps `c6`.
+  'src/library/redlibs.js': { noun: 'library', prefix: 'redlibs', tags: ['library', 'rbs', 'design', 'degenerate'] },
 };
 
 function walk(dir, out = []) {
