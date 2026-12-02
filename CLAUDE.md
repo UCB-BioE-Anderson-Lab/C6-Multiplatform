@@ -76,3 +76,48 @@ distinction, and one is being drafted installation-side (2026-11-04).
 
 If any of these files conflict with system, developer, security, or explicit user instructions,
 follow the higher-priority instruction and state the conflict when relevant.
+
+## Carried from Claude's memory notes, 2026-12-02
+
+Claude Code's per-folder memory notes are switched off on Chris's new Mac (cortex spec, log/cocoon/2026-11-25-SPEC-new-mac.md § M). These were the notes about this folder; they live here now, where every session reads them.
+
+### c6-test-run-environment
+
+Running C6-Multiplatform's suite on this Mac needs Node 20 and PYTHON set to python3.12
+
+`npm test` in C6-Multiplatform only passes in full when run as
+`PATH=/opt/homebrew/bin:$PATH PYTHON=/opt/homebrew/bin/python3.12 npm test`.
+
+**Why:** the `node` on PATH is 18 and cannot run C6's extensionless ESM bins (`bin/c6-sim`,
+`bin/c6-dna`); `/opt/homebrew/bin/node` is 20. The default `python3` has no `openpyxl`, so
+`test/python/run.sh` exits 1 by design ("a skip is not a pass") — python3.9, python3.12 and
+/usr/bin/python3 all have it.
+
+**How to apply:** export both before running the suite or any `bin/c6-*` by hand. From another
+world's directory (e.g. Pimar) use `~/cortex/bin/cortex c11 run <id> …`, which pins node itself;
+`~/cortex/bin/c11` does not. See [[c11-lookup-from-c6]].
+
+### adding-a-c6-protocol-module
+
+Adding a protocol module to C6 has three follow-on steps; npm test only catches them after the fact.
+
+A new protocol module in `C6-Multiplatform/src/labplanner/protocols/modules/` is not done when
+the file is written. Three things follow, and nothing prompts for them:
+
+1. `node bin/c6-sharables` — regenerates `sharables/generated/`. Skipping it leaves
+   `c6-sharables --check` (part of `npm test`) reporting the new records missing.
+2. Update the counts the docs state, which that check's sibling test guards:
+   `docs/LABPLANNER-API.md` §5 (generated total, and the `function` / `datum` split) and
+   `docs/C11-CONNECTOR.md` "What you get" (total in `sharables/`, and the generated count).
+   `test/docs-match-code.test.js` fails on these.
+3. `bash docs/protocols/sync-from-c6.sh` in `cloning-tutorials`, or the module exists only in
+   C6 and cannot be reached from the Protocol Builder page at all.
+
+**Why:** the vendored copy and the sharable store are both generated artifacts of the module
+files, and each is checked by a different test in a different repository.
+
+**How to apply:** after writing the module, run `npm test` in C6 and read past the vitest
+summary — the sharables and commands checks run after it and print their own lines. Then
+`--check` the sync in cloning-tutorials. Never edit the vendored `modules/` directly; the
+script's header says so, and three plate modules edited there on 2026-10-22 were a sync away
+from being silently reverted. See [[tweaks-edit-sheets-not-algorithm]].
