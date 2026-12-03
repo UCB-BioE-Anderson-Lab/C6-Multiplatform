@@ -1,0 +1,474 @@
+# MANIFEST.tsv: the lab's plate photographs, found for testing the plate-image toolkit
+# Plan 20261203T074023-c5d8 step S2 (Chris Anderson msg 1a23c8ad47303639). Swept 2026-12-03 by Cortex on the Mac mini, unattended.
+#
+# WHAT WAS SWEPT, AND HOW COMPLETELY
+#  gdrive:  ~/Library/CloudStorage/GoogleDrive-<owner>, recursive find for .jpg/.jpeg/.png/.heic (+.dng/.heif kept where met).
+#           My Drive: 625 images found, 359 kept as plates (pP6 Results/Plates, pP6 Petri Dish Upload, BestP and TPjoin results forms, PetriDishes).
+#           Shared drives: the folder is EMPTY on this machine; none are mounted here, so none were swept. Drive shortcuts were not followed.
+#           NONE of the 359 Drive photos could be OPENED from this run: 351 fail with errno 11 (EDEADLK: online-only, the
+#           File Provider will not download them for a headless process) and 8 (TPjoin form) with errno 2 (a newline in the folder name).
+#           So the Drive rows are listed by path and filename only, and NO pP6 photo is in the test set. Lighting for them is unknown.
+#           Form answers (counts, notes) live in "... (Responses).gsheet" files, which are pointers and were not read.
+#  dropbox: ~/Dropbox recursive, same extensions: 23,897 images. Kept 39 from three folders that hold plate photos
+#           (MuLSEC growth plates, Biosensors csr day two, Graphics/plate images IMG_02xx). The rest are figures, icons,
+#           cytometry plots and manuscript art, judged by folder name; not opened.
+#  pimar:   ~/Documents/GitHub/Pimar/experiments/**/checkpoints: 64 images, all readable. Kept 41 plate photos
+#           (Tlib3 s3 transform and s4 pick/culture checkpoints). "recorded" is drawn from each checkpoint's submission.md and review.md.
+#  Excluded and counted: drive: Gels 202; pimar: s2 gel photos 21; drive: My Drive/BioE140L Course Accommodation Request Form (File responses) 21; drive: My Drive/B144 Management 3; drive: My Drive/BioE134 234 Course Accommodation Request Form (File responses) 3; pimar: analysis/ tool output (overlays) 2; drive: My Drive/iGEM Team Data 2; plus single stray images.
+#  Course-accommodation upload folders on Drive were excluded unopened: they are private documents, not plates.
+#
+# THIS REPOSITORY IS PUBLIC. Student names in paths are replaced by stable pseudonyms (s01, s02, ...), and "recorded" holds only
+# extracted counts, keywords and whether a PI review exists, never the verbatim messages (they carry names and student ID numbers).
+# The key to the pseudonyms and the verbatim notes is in the private cortex repository, tmp/plates-manifest-key.tsv.
+#
+# COLUMNS
+#  path        source:relative path (pimar: experiments/, gdrive: Drive root, dropbox: ~/Dropbox)
+#  experiment  checkpoint code and date, or the folder's purpose
+#  light       blue / white from the filename, or from looking at the photo (test-set rows only); otherwise unknown
+#  plate_type  Tlib3 transform / pP6 / other
+#  recorded    what a person wrote about it, as above
+#  test_set    the file under test/plates/set/ if chosen
+#
+# TEST SET (test/plates/set/, 17 photos): resized to 1600 px max side, EXIF orientation applied, metadata dropped, JPEG q90; nothing
+# else changed. Spans Tlib3 blue/white, crowded/sparse, satellites, mold, uneven spreading, multi-plate frames, a screenshot, and three
+# non-Tlib3 plates. Three more Tlib3 photos were left out because a student's name is written on the plate. pP6 is MISSING (see gdrive).
+path	experiment	light	plate_type	recorded	test_set
+dropbox:Manuscripts/Retired/MuLSEC/Tim's stuff/Growth Plates Time Point 1/0.JPG	MuLSEC growth plates (filename = condition)	other: dark-field imager	other	filename: 0	15_other-mulsec-growth-t1.jpg
+dropbox:Manuscripts/Retired/MuLSEC/Tim's stuff/Growth Plates Time Point 1/10.JPG	MuLSEC growth plates (filename = condition)	unknown	other	filename: 10	
+dropbox:Manuscripts/Retired/MuLSEC/Tim's stuff/Growth Plates Time Point 1/100.JPG	MuLSEC growth plates (filename = condition)	unknown	other	filename: 100	
+dropbox:Manuscripts/Retired/MuLSEC/Tim's stuff/Growth Plates Time Point 1/25.JPG	MuLSEC growth plates (filename = condition)	unknown	other	filename: 25	
+dropbox:Manuscripts/Retired/MuLSEC/Tim's stuff/Growth Plates Time Point 1/5.JPG	MuLSEC growth plates (filename = condition)	unknown	other	filename: 5	
+dropbox:Manuscripts/Retired/MuLSEC/Tim's stuff/Growth Plates Time Point 1/50.JPG	MuLSEC growth plates (filename = condition)	unknown	other	filename: 50	
+dropbox:Manuscripts/Retired/MuLSEC/Tim's stuff/Growth Plates Time Point 1/75.JPG	MuLSEC growth plates (filename = condition)	unknown	other	filename: 75	
+dropbox:Manuscripts/Retired/MuLSEC/Tim's stuff/Growth Plates Time Point 2/0.JPG	MuLSEC growth plates (filename = condition)	unknown	other	filename: 0	
+dropbox:Manuscripts/Retired/MuLSEC/Tim's stuff/Growth Plates Time Point 2/10.JPG	MuLSEC growth plates (filename = condition)	unknown	other	filename: 10	
+dropbox:Manuscripts/Retired/MuLSEC/Tim's stuff/Growth Plates Time Point 2/100.JPG	MuLSEC growth plates (filename = condition)	other: dark-field imager	other	filename: 100	17_other-mulsec-growth.jpg
+dropbox:Manuscripts/Retired/MuLSEC/Tim's stuff/Growth Plates Time Point 2/25.JPG	MuLSEC growth plates (filename = condition)	unknown	other	filename: 25	
+dropbox:Manuscripts/Retired/MuLSEC/Tim's stuff/Growth Plates Time Point 2/5.JPG	MuLSEC growth plates (filename = condition)	unknown	other	filename: 5	
+dropbox:Manuscripts/Retired/MuLSEC/Tim's stuff/Growth Plates Time Point 2/50.JPG	MuLSEC growth plates (filename = condition)	unknown	other	filename: 50	
+dropbox:Manuscripts/Retired/MuLSEC/Tim's stuff/Growth Plates Time Point 2/75.JPG	MuLSEC growth plates (filename = condition)	unknown	other	filename: 75	
+dropbox:Projects todl/complete/Biosensors Subgroup/library folder/taq biosensors folder/csr/day two/gfplvl2-1.jpg	Biosensors subgroup csr day two (gfp levels)	unknown	other	filename: gfplvl2-1	
+dropbox:Projects todl/complete/Biosensors Subgroup/library folder/taq biosensors folder/csr/day two/gfplvl2-2.jpg	Biosensors subgroup csr day two (gfp levels)	unknown	other	filename: gfplvl2-2	
+dropbox:Projects todl/complete/Biosensors Subgroup/library folder/taq biosensors folder/csr/day two/gfplvl2-3.jpg	Biosensors subgroup csr day two (gfp levels)	unknown	other	filename: gfplvl2-3	
+dropbox:Projects todl/complete/Biosensors Subgroup/library folder/taq biosensors folder/csr/day two/gfplvl4-1.jpg	Biosensors subgroup csr day two (gfp levels)	unknown (close-up, green cast)	other	filename: gfplvl4-1	16_other-biosensor-gfp.jpg
+dropbox:Projects todl/complete/Biosensors Subgroup/library folder/taq biosensors folder/csr/day two/gfplvl4-2.jpg	Biosensors subgroup csr day two (gfp levels)	unknown	other	filename: gfplvl4-2	
+dropbox:Projects todl/complete/Biosensors Subgroup/library folder/taq biosensors folder/csr/day two/ptaq1.jpg	Biosensors subgroup csr day two (gfp levels)	unknown	other	filename: ptaq1	
+dropbox:Projects todl/complete/Biosensors Subgroup/library folder/taq biosensors folder/csr/day two/ptaq2.jpg	Biosensors subgroup csr day two (gfp levels)	unknown	other	filename: ptaq2	
+dropbox:not sorted/Graphics/plate images/IMG_0210.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0210	
+dropbox:not sorted/Graphics/plate images/IMG_0211.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0211	
+dropbox:not sorted/Graphics/plate images/IMG_0212.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0212	
+dropbox:not sorted/Graphics/plate images/IMG_0213.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0213	
+dropbox:not sorted/Graphics/plate images/IMG_0214.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0214	
+dropbox:not sorted/Graphics/plate images/IMG_0215.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0215	
+dropbox:not sorted/Graphics/plate images/IMG_0216.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0216	
+dropbox:not sorted/Graphics/plate images/IMG_0217.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0217	
+dropbox:not sorted/Graphics/plate images/IMG_0218.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0218	
+dropbox:not sorted/Graphics/plate images/IMG_0219.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0219	
+dropbox:not sorted/Graphics/plate images/IMG_0220.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0220	
+dropbox:not sorted/Graphics/plate images/IMG_0221.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0221	
+dropbox:not sorted/Graphics/plate images/IMG_0222.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0222	
+dropbox:not sorted/Graphics/plate images/IMG_0223.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0223	
+dropbox:not sorted/Graphics/plate images/IMG_0224.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0224	
+dropbox:not sorted/Graphics/plate images/IMG_0225.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0225	
+dropbox:not sorted/Graphics/plate images/IMG_0226.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0226	
+dropbox:not sorted/Graphics/plate images/IMG_0227.JPG	Graphics/plate images (undated IMG series)	unknown	other	filename: IMG_0227	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/3327589809182182891 - s22.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/374C - s19.jpg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/378B, 374C, 374D - s19 (1).jpg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/378B, 374C, 374D - s19.jpg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/392A 2 - s19.jpg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/467A_Blue_Light - s18.HEIC	BestP results form	blue	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/467B_Blue_Light - s18.HEIC	BestP results form	blue	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/471-pP6471B - s27.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/471-pP6471D - s27.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/471-pP686B - s27.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/476A_Blue_Light - s18.HEIC	BestP results form	blue	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/5539149439320968609 - s22.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/6981499605739004545 - s22.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/906587523168946838 - s22.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/BestP-369A - s21.JPEG	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/BestP-369B - s21.JPEG	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/BestP-369D - s21.JPEG	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/BestP-372A - s21.JPEG	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/BestP_404_371_390 - s25.png	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_0975 - s23.HEIC	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_0975 - s26.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_1859 - s15.jpg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_1860 - s15.jpg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_1861 - s15.jpg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_1861 - s16.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_1862 - s15.jpg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_3284 - s32.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_3713 - s29.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_3714 - s29.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_3715 - s29.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_3716 - s29.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_5163 - s31.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_5580 - s17.HEIC	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_5582 - s17.HEIC	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_5585 - s17.HEIC	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_5586 - s17.HEIC	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_7858 - s24.HEIC	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_7A9FDF4E115F-1 - s24.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_BB53DF52B8A7-1 - s24.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/IMG_E8F27098FCDA-1 - s24.jpeg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/Screenshot 2025-11-12 145047 - s33.png	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/infoonly - s28.png	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/pP6-390B - s30.png	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/pP6-390D - s30.png	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/plate372a - s20.jpg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/plate372d - s20.jpg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/plate394a - s20.jpg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/BestP Results Submission Form (File responses)/Plate image (File responses)/plate402 - s20.jpg	BestP results form	unknown	pP6	form response sheet BestP Results Submission Form (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/PetriDishes/after.jpg	PetriDishes (before/after pairs)	unknown	other		
+gdrive:My Drive/PetriDishes/after2.jpg	PetriDishes (before/after pairs)	unknown	other		
+gdrive:My Drive/PetriDishes/after3.jpg	PetriDishes (before/after pairs)	unknown	other		
+gdrive:My Drive/PetriDishes/before.jpg	PetriDishes (before/after pairs)	unknown	other		
+gdrive:My Drive/PetriDishes/before2.jpg	PetriDishes (before/after pairs)	unknown	other		
+gdrive:My Drive/PetriDishes/before3.jpg	PetriDishes (before/after pairs)	unknown	other		
+gdrive:My Drive/TPjoin Results Submission Form (File responses)/plate_image	TPjoin results form	unknown	other: TPjoin	form response sheet exists as a .gsheet pointer only; not read	
+gdrive:My Drive/TPjoin Results Submission Form (File responses)/plate_image	TPjoin results form	unknown	other: TPjoin	form response sheet exists as a .gsheet pointer only; not read	
+gdrive:My Drive/TPjoin Results Submission Form (File responses)/plate_image	TPjoin results form	unknown	other: TPjoin	form response sheet exists as a .gsheet pointer only; not read	
+gdrive:My Drive/TPjoin Results Submission Form (File responses)/plate_image	TPjoin results form	unknown	other: TPjoin	form response sheet exists as a .gsheet pointer only; not read	
+gdrive:My Drive/TPjoin Results Submission Form (File responses)/plate_image	TPjoin results form	unknown	other: TPjoin	form response sheet exists as a .gsheet pointer only; not read	
+gdrive:My Drive/TPjoin Results Submission Form (File responses)/plate_image	TPjoin results form	unknown	other: TPjoin	form response sheet exists as a .gsheet pointer only; not read	
+gdrive:My Drive/TPjoin Results Submission Form (File responses)/plate_image	TPjoin results form	unknown	other: TPjoin	form response sheet exists as a .gsheet pointer only; not read	
+gdrive:My Drive/TPjoin Results Submission Form (File responses)/plate_image	TPjoin results form	unknown	other: TPjoin	form response sheet exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/Plates/ 220_pP6_p2.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename:  220_pP6_p2	
+gdrive:My Drive/pP6/pP6 Results/Plates/220_pP6_p1.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: 220_pP6_p1	
+gdrive:My Drive/pP6/pP6 Results/Plates/Best p -340/IMG_1309.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: IMG_1309	
+gdrive:My Drive/pP6/pP6 Results/Plates/Best p -340/IMG_1310.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: IMG_1310	
+gdrive:My Drive/pP6/pP6 Results/Plates/Best p -340/IMG_1311.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: IMG_1311	
+gdrive:My Drive/pP6/pP6 Results/Plates/Best p -340/IMG_1312.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: IMG_1312	
+gdrive:My Drive/pP6/pP6 Results/Plates/Best p -340/IMG_1313.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: IMG_1313	
+gdrive:My Drive/pP6/pP6 Results/Plates/Best p -340/IMG_1314.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: IMG_1314	
+gdrive:My Drive/pP6/pP6 Results/Plates/Best-P_310-316_7C, 319C, 86B.jpeg	pP6 Results/Plates (curated)	unknown	pP6	filename: Best-P_310-316_7C, 319C, 86B	
+gdrive:My Drive/pP6/pP6 Results/Plates/Best-P_310-316_pJ19-A, pJ01-C, 45C .jpeg	pP6 Results/Plates (curated)	unknown	pP6	filename: Best-P_310-316_pJ19-A, pJ01-C, 45C 	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP - s65.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-103.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-103	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-104-2A.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-104-2A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-104-45.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-104-45	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-104-63A.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-104-63A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-104-p101C.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-104-p101C	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-104-pJ19-A.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-104-pJ19-A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-112A.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-112A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-112B.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-112B	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-121C (FERB).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-121C (FERB)	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-124A (FERB).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-124A (FERB)	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-126A (FERB).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-126A (FERB)	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-131A (FERB).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-131A (FERB)	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-134A (FERB).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-134A (FERB)	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-136A (FERB).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-136A (FERB)	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-136B (FERB).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-136B (FERB)	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-155.PNG	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-155	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-195,207-01.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-195,207-01	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-195,207-02.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-195,207-02	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-201_50A.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-201_50A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-211.1.heic	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-211.1	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-211.2.heic	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-211.2	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-213 (1).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-213 (1)	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-213 (2).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-213 (2)	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-213 (3).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-213 (3)	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-213 (4).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-213 (4)	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-213 (5).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-213 (5)	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-213.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-213	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-214 217-1.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-214 217-1	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-214 217-2.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-214 217-2	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-305.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-305	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-309-p307B.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-309-p307B	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-309-p309A.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-309-p309A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-309-p323A.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-309-p323A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-309-p337A.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-309-p337A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-309-pJ01C.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-309-pJ01C	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-309-pJ19A.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-309-pJ19A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-320_pP6_157D.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-320_pP6_157D	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-320_pP6_309A.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-320_pP6_309A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-320_pP6_309D.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-320_pP6_309D	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-320_pP6_318A.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-320_pP6_318A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-329_302-pt2.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-329_302-pt2	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-329_302.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-329_302	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-339-45C.png	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-339-45C	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-339-50A.png	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-339-50A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-339-63A.png	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-339-63A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-339-74D.png	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-339-74D	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-339-PJ01C.png	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-339-PJ01C	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-339-pJ19A.png	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-339-pJ19A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP-98_90.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP-98_90	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP159_157A.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP159_157A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP341.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP341	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_151_p1.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_151_p1	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_151_p2.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_151_p2	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_151_p3.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_151_p3	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_151_p4.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_151_p4	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_153.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_153	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_159_157B.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_159_157B	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_159_157C.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_159_157C	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_159_7C.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_159_7C	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_159_pJ01_C.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_159_pJ01_C	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_159_pJ19_A.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_159_pJ19_A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_225,228.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_225,228	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_225,228_2nd.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_225,228_2nd	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_225,228_3rd.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_225,228_3rd	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_319,327,321.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_319,327,321	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_372a_372d_402a_394a.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_372a_372d_402a_394a	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_404_371_390.png	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_404_371_390	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_83_89.png	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_83_89	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_85_37A.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_85_37A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_85_85B.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_85_85B	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_85_8A.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_85_8A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_85_94B.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_85_94B	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_Plate103_2.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_Plate103_2	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_id82_109A.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_id82_109A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_id82_150A.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_id82_150A	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_id82_99B.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_id82_99B	
+gdrive:My Drive/pP6/pP6 Results/Plates/BestP_pJ12_pJ01_pJ19.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: BestP_pJ12_pJ01_pJ19	
+gdrive:My Drive/pP6/pP6 Results/Plates/IMG_4408.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: IMG_4408	
+gdrive:My Drive/pP6/pP6 Results/Plates/IMG_5416.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: IMG_5416	
+gdrive:My Drive/pP6/pP6 Results/Plates/IMG_6043.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: IMG_6043	
+gdrive:My Drive/pP6/pP6 Results/Plates/IMG_7153.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: IMG_7153	
+gdrive:My Drive/pP6/pP6 Results/Plates/IMG_9599.jpeg	pP6 Results/Plates (curated)	unknown	pP6	filename: IMG_9599	
+gdrive:My Drive/pP6/pP6 Results/Plates/PP6-108.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: PP6-108	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate103_pT6C6P157A.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate103_pT6C6P157A	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate112_pT6B3P157B.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate112_pT6B3P157B	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate163_pT6C6P157D.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate163_pT6C6P157D	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate201A_pT6C4P248.png	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate201A_pT6C4P248	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate201B_pT6C4P248.png	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate201B_pT6C4P248	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate213_pT6B3P244.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate213_pT6B3P244	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate225 228_pT5C4P33B.png.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate225 228_pT5C4P33B.png	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate341_pT6B3P2A.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate341_pT6B3P2A	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate371_pT6C6P372A4.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate371_pT6C6P372A4	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate374_pT6B3P392A.png	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate374_pT6B3P392A	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate387_pT6B3P2A.png	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate387_pT6B3P2A	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate63A-AD_pT6C4P63A.png.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate63A-AD_pT6C4P63A.png	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate89_pT5C4p67B.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate89_pT5C4p67B	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate98_pT6B3157F.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate98_pT6B3157F	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate_pL104.png	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate_pL104	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate_pL213 218 (1).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate_pL213 218 (1)	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate_pL213 218 (2).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate_pL213 218 (2)	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate_pL213 218 (3).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate_pL213 218 (3)	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plate_pL213 218.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: Plate_pL213 218	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plates199.200.216 pT6B3P244.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: Plates199.200.216 pT6B3P244	
+gdrive:My Drive/pP6/pP6 Results/Plates/Plib_310_316_87.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: Plib_310_316_87	
+gdrive:My Drive/pP6/pP6 Results/Plates/Pp6-238 (1).jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: Pp6-238 (1)	
+gdrive:My Drive/pP6/pP6 Results/Plates/Pp6-238.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: Pp6-238	
+gdrive:My Drive/pP6/pP6 Results/Plates/Pp6_207.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: Pp6_207	
+gdrive:My Drive/pP6/pP6 Results/Plates/TPJoin-82.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: TPJoin-82	
+gdrive:My Drive/pP6/pP6 Results/Plates/TPJoin_90.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: TPJoin_90	
+gdrive:My Drive/pP6/pP6 Results/Plates/TPjoin-pT6B3P157B.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: TPjoin-pT6B3P157B	
+gdrive:My Drive/pP6/pP6 Results/Plates/ferb_286_pp6.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: ferb_286_pp6	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6 - 287.png	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6 - 287	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6 135.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6 135	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6 Plate-219 -Unlabeled.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6 Plate-219 -Unlabeled	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6 Plate-219- Labeled.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6 Plate-219- Labeled	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-100.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-100	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-102.jpeg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-102	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-103 (1).HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-103 (1)	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-103.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-103	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-104.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-104	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-109.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-109	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-110.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-110	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-111.png	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-111	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-113[1].jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-113[1]	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-115_part2.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-115_part2	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-118.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-118	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-121.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-121	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-123.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-123	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-125.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-125	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-126.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-126	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-127.jpeg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-127	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-128.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-128	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-129.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-129	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-130.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-130	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-131.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-131	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-132.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-132	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-133.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-133	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-138.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-138	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-148.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-148	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-149.jpeg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-149	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-164.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-164	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-174.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-174	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-176.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-176	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-194.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-194	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-195.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-195	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-198.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-198	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-200.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-200	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-201.heic	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-201	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-202.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-202	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-203.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-203	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-206.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-206	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-208.png	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-208	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-209.jpeg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-209	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-210.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-210	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-211.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-211	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-213.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-213	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-214.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-214	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-216.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-216	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-218.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-218	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-223.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-223	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-226.jpeg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-226	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-227.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-227	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-228.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-228	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-281.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-281	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-288.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-288	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-292, 295.jpeg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-292, 295	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-302.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-302	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-307.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-307	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-308.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-308	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-309.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-309	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-310.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-310	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-314.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-314	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-316.jpeg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-316	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-319.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-319	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-321 plate.heic	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-321 plate	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-323.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-323	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-328.png	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-328	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-329.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-329	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-33.png	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-33	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-330.jpeg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-330	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-336plateS25.PNG	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-336plateS25	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-337.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-337	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-339.png	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-339	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-341.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-341	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-369.jpeg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-369	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-37.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-37	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-371.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-371	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-373.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-373	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-378.png	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-378	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-38.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-38	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-394.heic	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-394	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-44.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-44	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-45.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-45	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-46.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-46	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-47.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-47	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-48.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-48	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-481.png	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-481	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-482.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-482	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-49.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-49	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-50.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-50	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-51.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-51	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-53.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-53	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-54.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-54	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-56.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-56	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-58.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-58	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-63.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-63	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-65.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-65	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-67.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-67	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-68.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-68	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-69A.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-69A	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-69B.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-69B	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-71.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-71	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-72.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-72	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-75.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-75	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-76.png	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-76	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-78.jpeg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-78	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-82.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-82	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-83.heic	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-83	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-84.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-84	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-85.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-85	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-87 Plate.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-87 Plate	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-89.heic	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-89	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-93.png.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-93.png	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-94.jpeg	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-94	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-98.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-98	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6-99.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6-99	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6_315.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6_315	
+gdrive:My Drive/pP6/pP6 Results/Plates/pP6_320.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pP6_320	
+gdrive:My Drive/pP6/pP6 Results/Plates/pp6-124A.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pp6-124A	
+gdrive:My Drive/pP6/pP6 Results/Plates/pp6-222.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pp6-222	
+gdrive:My Drive/pP6/pP6 Results/Plates/pp6-225.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pp6-225	
+gdrive:My Drive/pP6/pP6 Results/Plates/pp6_242.JPG	pP6 Results/Plates (curated)	unknown	pP6	filename: pp6_242	
+gdrive:My Drive/pP6/pP6 Results/Plates/pp6_312.HEIC	pP6 Results/Plates (curated)	unknown	pP6	filename: pp6_312	
+gdrive:My Drive/pP6/pP6 Results/Plates/pp6_318.jpg	pP6 Results/Plates (curated)	unknown	pP6	filename: pp6_318	
+gdrive:My Drive/pP6/pP6 Results/Plates/tpjoin- plate109_pt6c6p109A.png .png	pP6 Results/Plates (curated)	unknown	pP6	filename: tpjoin- plate109_pt6c6p109A.png 	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/140L Colony Pick - s19.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/20251008_142135 - s46.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/20251020_140951 - s46.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_0502 - s63.JPG	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_1005 - s62.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_1023 - s49.HEIC	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_1514 - s57.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_1825 - s18.heic	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_2740 - s32.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_2945 - s55.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_3222 - s59.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_3754 - s40.HEIC	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_4424 - s54.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_4821 - s51.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_5036 - s31.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_5125 - s50.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_5529 - s48.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_5763 - s45.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_6251 - s34.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_6781 - s53.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_6818 - s16.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_7090 - s24.HEIC	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_7388 - s60.JPG	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_7471 - s39.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_7480 - s36.HEIC	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_7850 - s27.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_7949 - s36.HEIC	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_8873 - s43.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_9173 - s56.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_9843 - s35.heic	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/PP6_382 - s43.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/Pp6_422 - s45.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/Screenshot 2026-09-21 at 2.49.25 PM - s23.png	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/Screenshot 2026-10-14 at 2.34.15 PM - s58.png	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/blue light - s52.jpg	pP6 Petri Dish Upload form	blue	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/image_2025-09-29_153546009 - s38.png	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-371 - s25 (1).jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-371 - s25.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-380 - s61.HEIC	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-389 - s21.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-403 - s42.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-404 - s33.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-419 - s44.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-434 - s37.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-467 - s18.heic	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-470 - s34.jpeg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-472 - s64.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-474 - s47.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-491 - s26.jpg	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-495 - s41.png	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/pP6-533 - s58.HEIC	pP6 Petri Dish Upload form	unknown	pP6	form response sheet pP6 Petri Dish Upload (Responses) exists as a .gsheet pointer only; not read	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3_s4_pick_culture_2026-11-06_s08/Screenshot_2026-11-06_at_2.36.30_PM.png	Tlib3 tlib3_ptlib3_s4_pick_culture 2026-11-06	unknown	other: Tlib3 pick/culture plate		
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3_s4_pick_culture_2026-11-06_s08/Screenshot_2026-11-06_at_2.36.35_PM.png	Tlib3 tlib3_ptlib3_s4_pick_culture 2026-11-06	unknown	other: Tlib3 pick/culture plate		
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3_s4_pick_culture_2026-11-23_s08/Screenshot_2026-11-23_at_3.33.18_PM.png	Tlib3 tlib3_ptlib3_s4_pick_culture 2026-11-23	blue	other: Tlib3 pick/culture plate	notes mention: satellite; PI review on file	14_tlib3-screenshot-satellites.jpg
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3_s4_pick_culture_2026-11-23_s08/Screenshot_2026-11-23_at_3.33.28_PM.png	Tlib3 tlib3_ptlib3_s4_pick_culture 2026-11-23	unknown	other: Tlib3 pick/culture plate	notes mention: satellite; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3a_s3_transform_2026-11-08_s07/IMG_6331.jpeg	Tlib3 tlib3_ptlib3a_s3_transform 2026-11-08	blue	Tlib3 transform	notes mention: white colon; PI review on file	12_tlib3-white-colonies-2.jpg
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3a_s4_pick_culture_2026-10-12_s06/IMG_1784.jpeg	Tlib3 tlib3_ptlib3a_s4_pick_culture 2026-10-12	unknown	other: Tlib3 pick/culture plate	PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3a_s4_pick_culture_2026-10-19_s14/IMG_1578.jpeg	Tlib3 tlib3_ptlib3a_s4_pick_culture 2026-10-19	blue	other: Tlib3 pick/culture plate	student-reported count 20; PI review on file	09_tlib3-uneven-spread.jpg
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3a_s4_pick_culture_2026-10-19_s14/IMG_1580.jpeg	Tlib3 tlib3_ptlib3a_s4_pick_culture 2026-10-19	unknown	other: Tlib3 pick/culture plate	student-reported count 20; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s3_transform_2026-11-09_s05/IMG_8053.jpeg	Tlib3 tlib3_ptlib3b_s3_transform 2026-11-09	unknown	Tlib3 transform	notes mention: satellite, lots of colonies; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s3_transform_2026-11-09_s05/IMG_8054.jpeg	Tlib3 tlib3_ptlib3b_s3_transform 2026-11-09	white	Tlib3 transform	notes mention: satellite, lots of colonies; PI review on file	07_tlib3-many.jpg
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s3_transform_2026-11-09_s12/IMG_0557.jpg	Tlib3 tlib3_ptlib3b_s3_transform 2026-11-09	white	Tlib3 transform	notes mention: mold; PI review on file	05_tlib3-mold.jpg
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s4_pick_culture_2026-10-07_s04/Tlib3B_467_AmbientLight.png	Tlib3 tlib3_ptlib3b_s4_pick_culture 2026-10-07	white	other: Tlib3 pick/culture plate	student-reported count 14; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s4_pick_culture_2026-10-07_s04/Tlib3B_467_BlueLight.png	Tlib3 tlib3_ptlib3b_s4_pick_culture 2026-10-07	blue	other: Tlib3 pick/culture plate	student-reported count 14; PI review on file	08_tlib3-blue.jpg
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s4_pick_culture_2026-10-07_s04/Tlib3B_467_Labeled_Colonies.png	Tlib3 tlib3_ptlib3b_s4_pick_culture 2026-10-07	unknown	other: Tlib3 pick/culture plate	student-reported count 14; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s4_pick_culture_2026-11-09_s05/IMG_8053.jpeg	Tlib3 tlib3_ptlib3b_s4_pick_culture 2026-11-09	unknown	other: Tlib3 pick/culture plate	student-reported count 21; notes mention: satellite; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s4_pick_culture_2026-11-09_s05/IMG_8054.jpeg	Tlib3 tlib3_ptlib3b_s4_pick_culture 2026-11-09	unknown	other: Tlib3 pick/culture plate	student-reported count 21; notes mention: satellite; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s4_pick_culture_2026-11-20_s12/Tlib3B_Blue_Light_Plates.jpg	Tlib3 tlib3_ptlib3b_s4_pick_culture 2026-11-20	blue	other: Tlib3 pick/culture plate	PI review on file	10_tlib3-multiplate-blue.jpg
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s4_pick_culture_2026-11-20_s12/Tlib_3B_Natrual_Light_Plate.jpg	Tlib3 tlib3_ptlib3b_s4_pick_culture 2026-11-20	unknown	other: Tlib3 pick/culture plate	PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3c_s3_transform_2026-11-06_s03/image.png	Tlib3 tlib3_ptlib3c_s3_transform 2026-11-06	unknown	Tlib3 transform	notes mention: satellite	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3c_s3_transform_2026-11-16_s03/IMG_8124.jpeg	Tlib3 tlib3_ptlib3c_s3_transform 2026-11-16	unknown	Tlib3 transform	student-reported count 80-100; notes mention: satellite, blue, fishy; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3c_s3_transform_2026-11-16_s09/IMG_1090.heic	Tlib3 tlib3_ptlib3c_s3_transform 2026-11-16	white	Tlib3 transform	student-reported count 15-20; notes mention: satellite, contamina, blue; PI review on file	04_tlib3-satellites-or-contam.jpg
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3c_s3_transform_2026-11-16_s09/IMG_1092.heic	Tlib3 tlib3_ptlib3c_s3_transform 2026-11-16	unknown	Tlib3 transform	student-reported count 15-20; notes mention: satellite, contamina, blue; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3c_s3_transform_2026-11-20_s03/image.png	Tlib3 tlib3_ptlib3c_s3_transform 2026-11-20	blue	Tlib3 transform	student-reported count 80-100; notes mention: contamina, white colon, blue; PI review on file	11_tlib3-blue-crowded-contam.jpg
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3c_s4_pick_culture_2026-11-30_s03/IMG_8123.jpg	Tlib3 tlib3_ptlib3c_s4_pick_culture 2026-11-30	unknown	other: Tlib3 pick/culture plate	notes mention: satellite, white colon, fishy; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3c_s4_pick_culture_2026-11-30_s03/IMG_8352.jpg	Tlib3 tlib3_ptlib3c_s4_pick_culture 2026-11-30	unknown	other: Tlib3 pick/culture plate	notes mention: satellite, white colon, fishy; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3c_s4_pick_culture_2026-11-30_s03/IMG_8353.jpg	Tlib3 tlib3_ptlib3c_s4_pick_culture 2026-11-30	unknown	other: Tlib3 pick/culture plate	notes mention: satellite, white colon, fishy; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3d_s3_transform_2026-12-02_s10/tlib3d_colonies.jpg	Tlib3 tlib3_ptlib3d_s3_transform 2026-12-02	white	Tlib3 transform	student-reported count 7; notes mention: satellite; PI review on file	06_tlib3-sparse.jpg
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3d_s3_transform_2026-12-03_s01/IMG_7973.JPG	Tlib3 tlib3_ptlib3d_s3_transform 2026-12-03	blue	Tlib3 transform		01_tlib3-rihana-tuned.jpg
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3d_s3_transform_2026-12-03_s01/IMG_7974.JPG	Tlib3 tlib3_ptlib3d_s3_transform 2026-12-03	unknown	Tlib3 transform		
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3d_s4_pick_culture_2026-12-02_s10/tlib3d_colonies.jpg	Tlib3 tlib3_ptlib3d_s4_pick_culture 2026-12-02	unknown	other: Tlib3 pick/culture plate	student-reported count 7	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s3_transform_2026-10-16_s02/pTlib3U_490_transform_ambient_2026-10-16.jpeg	Tlib3 tlib3_ptlib3u_s3_transform 2026-10-16	white	Tlib3 transform	student-reported count 120; notes mention: satellite, blue; PI review on file	03_tlib3-crowded-white.jpg
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s3_transform_2026-10-16_s02/pTlib3U_490_transform_blue_2026-10-16.jpeg	Tlib3 tlib3_ptlib3u_s3_transform 2026-10-16	blue	Tlib3 transform	student-reported count 120; notes mention: satellite, blue; PI review on file	02_tlib3-crowded-blue.jpg
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s3_transform_2026-10-30_s11/Transformation.jpg	Tlib3 tlib3_ptlib3u_s3_transform 2026-10-30	blue	Tlib3 transform	student-reported count 9; PI review on file	13_tlib3-sparse-9.jpg
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s3_transform_2026-11-13_s02/IMG_3231.jpeg	Tlib3 tlib3_ptlib3u_s3_transform 2026-11-13	unknown	Tlib3 transform	student-reported count 20; notes mention: contamina, blue; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s3_transform_2026-11-13_s02/IMG_3232.jpeg	Tlib3 tlib3_ptlib3u_s3_transform 2026-11-13	unknown	Tlib3 transform	student-reported count 20; notes mention: contamina, blue; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s3_transform_2026-11-22_s13/1000025165.jpg	Tlib3 tlib3_ptlib3u_s3_transform 2026-11-22	unknown	Tlib3 transform	student-reported count 11; notes mention: white colon, best result; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s3_transform_2026-11-22_s13/1000025166.jpg	Tlib3 tlib3_ptlib3u_s3_transform 2026-11-22	unknown	Tlib3 transform	student-reported count 11; notes mention: white colon, best result; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s4_pick_culture_2026-10-30_s11/Transformation.jpg	Tlib3 tlib3_ptlib3u_s4_pick_culture 2026-10-30	unknown	other: Tlib3 pick/culture plate	student-reported count 9; notes mention: satellite, white colon, blue; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s4_pick_culture_2026-10-30_s11/Transformation2.jpg	Tlib3 tlib3_ptlib3u_s4_pick_culture 2026-10-30	unknown	other: Tlib3 pick/culture plate	student-reported count 9; notes mention: satellite, white colon, blue; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s4_pick_culture_2026-11-17_s02/IMG_3231.jpeg	Tlib3 tlib3_ptlib3u_s4_pick_culture 2026-11-17	unknown	other: Tlib3 pick/culture plate	student-reported count 10; notes mention: fishy; PI review on file	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s4_pick_culture_2026-11-17_s02/IMG_3232.jpeg	Tlib3 tlib3_ptlib3u_s4_pick_culture 2026-11-17	unknown	other: Tlib3 pick/culture plate	student-reported count 10; notes mention: fishy; PI review on file	
