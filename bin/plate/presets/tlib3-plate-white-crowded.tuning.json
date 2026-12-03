@@ -1,0 +1,74 @@
+{
+ "tool": "bin/plate/tune.py",
+ "clause": "Cortex runtime.md 2.95.8.2",
+ "started": "2026-12-03T08:26:11-08:00",
+ "photos": [
+  "test/plates/set/07_tlib3-many.jpg"
+ ],
+ "blue": null,
+ "white": null,
+ "start_params": "bin/plate/presets/tlib3-plate.json",
+ "name": "tlib3-plate-white-crowded",
+ "max_iterations": 8,
+ "status": "stopped",
+ "iterations": [
+  {
+   "n": 0,
+   "at": "2026-12-03T08:26:16-08:00",
+   "out": "iter_00",
+   "counts": {
+    "unclassified": 3,
+    "green": 0,
+    "white": 0,
+    "intermediate": 0,
+    "other": 0
+   },
+   "flags": [
+    "possible contamination: 2 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
+   ],
+   "colonies": 5,
+   "overlays": [
+    "(tuning folder, not kept)/iter_00/overlay_07_tlib3-many.png"
+   ],
+   "changed": {},
+   "notes": [
+    "start: bin/plate/presets/tlib3-plate.json"
+   ]
+  },
+  {
+   "n": 1,
+   "at": "2026-12-03T08:26:26-08:00",
+   "out": "iter_01",
+   "counts": {
+    "unclassified": 80,
+    "green": 0,
+    "white": 0,
+    "intermediate": 0,
+    "other": 0
+   },
+   "flags": [
+    "possible contamination: 47 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
+   ],
+   "colonies": 127,
+   "overlays": [
+    "(tuning folder, not kept)/iter_01/overlay_07_tlib3-many.png"
+   ],
+   "changed": {
+    "MIN_AREA_FRAC": {
+     "from": 0.0155,
+     "to": 0.004
+    },
+    "BLOB_Z_WHITE": {
+     "from": 10.0,
+     "to": 6.0
+    }
+   },
+   "notes": [
+    "07: hundreds of small cream colonies across the upper half are uncircled; only 3 large ones are found -> MIN_AREA_FRAC too large for small colonies under white light",
+    "07: colonies are low contrast against the clear agar -> BLOB_Z_WHITE too high"
+   ],
+   "stop_notes": []
+  }
+ ],
+ "closed": "2026-12-03T08:26:40-08:00"
+}

@@ -61,6 +61,10 @@ PARAMS = {
     "REG_MIN_MATCH_FRAC": 0.5,    # fewer matches than this fraction of colonies: photos did not register
     "LIGHT_EDGE_DARK": 0.5,       # blue light when the surround is darker than this x the centre ...
     "LIGHT_GREEN_OVER_BLUE": 1.6,  # ... and the centre's green exceeds its blue by this factor
+    "LIGHT_SURROUND_BLUE_OVER_GREEN": 1.3,  # ... or, instead of dark, the surround is purple: its blue over
+                                  # its green by this (a lit room seen through the orange filter; S5 photos 02, 09)
+    "LIGHT_GREEN_ALONE_OVER_BLUE": 3.0,  # blue light whatever the surround when the centre's green exceeds
+                                  # its blue by this (white-light Tlib3 photos in the S5 set reach 1.6; S5 photo 14)
     # added in C6 (S1 survey, docs/PLATE-IMAGE-ANALYSIS.md "What to borrow"); defaults = old behaviour
     "PLATE_FIT": "bbox",          # dish from the largest component's bounding box, or 'circle': least-squares fit to its rim
     "FLATTEN": "box",             # background model: 'box' local mean, 'gaussian', or 'median' (of a 4x-downsampled copy)
@@ -207,13 +211,17 @@ def signals(rgb, light):
 
 
 def lighting(rgb, P):
-    """'blue' when the surround is dark and the plate is green-dominant; else 'white'."""
+    """'blue' when the plate is green-dominant and the surround is dark or purple, or the plate is
+    green-dominant enough on its own; else 'white'."""
     h, w, _ = rgb.shape
     edge = np.concatenate([rgb[: h // 10].reshape(-1, 3), rgb[-h // 10:].reshape(-1, 3)])
     centre = rgb[h // 3: 2 * h // 3, w // 3: 2 * w // 3].reshape(-1, 3)
     dark = edge.mean() < P["LIGHT_EDGE_DARK"] * centre.mean()
-    greenish = centre[:, 1].mean() > centre[:, 2].mean() * P["LIGHT_GREEN_OVER_BLUE"]
-    return "blue" if dark and greenish else "white"
+    g_over_b = centre[:, 1].mean() / max(centre[:, 2].mean(), 1e-6)
+    purple = edge[:, 2].mean() > edge[:, 1].mean() * P["LIGHT_SURROUND_BLUE_OVER_GREEN"]
+    greenish = g_over_b > P["LIGHT_GREEN_OVER_BLUE"]
+    vivid = g_over_b > P["LIGHT_GREEN_ALONE_OVER_BLUE"]
+    return "blue" if (greenish and (dark or purple)) or vivid else "white"
 
 
 def assign_lighting(imgs, P, blue=None, white=None):
