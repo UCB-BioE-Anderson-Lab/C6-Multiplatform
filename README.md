@@ -1,56 +1,149 @@
 # C6-Multiplatform
 
-**Cross-platform toolkit for synthetic biology and molecular biology operations**
+**A suite of wetlab-centric synthetic biology tools, provided as a bag of pure functions.**
 
 [![npm version](https://img.shields.io/npm/v/c6-sim.svg?style=flat)](https://www.npmjs.com/package/c6-sim)  
 [![jsDelivr hits](https://data.jsdelivr.com/v1/package/npm/c6-sim/badge)](https://www.jsdelivr.com/package/npm/c6-sim)
 
 ---
 
-## Overview
+## What C6 is
 
-C6 is a JavaScript toolkit for simulating recombinant DNA workflows. It supports both browser-based and Node.js-based execution environments, enabling use in web applications, teaching tools, or backend design pipelines.
+C6 is the computational half of doing molecular biology at the bench: stating what you want to
+build, designing it, checking it in silico before anybody touches a pipette, planning the
+sessions that build it, and reading back what the bench produced.
 
-The central abstraction in C6 is the **Construction File (CF)** — a stepwise text specification describing a DNA assembly plan using PCR, restriction digest, Gibson assembly, Golden Gate cloning, transformation, and other procedures. C6 parses CFs into structured instructions and simulates the resulting chemical outcomes using modeled reactions.
-The Construction File format is introduced in [Anderson et al., 2023](https://pubmed.ncbi.nlm.nih.gov/37956196/), which provides the conceptual foundation for this abstraction.
+Text and data go in, text and data come out. Almost every function in the library is pure: no
+hidden state, no database, nothing to configure. That is what makes the same code run in Node, in
+a webpage, inside Google Apps Script, and under an LLM that is only allowed to call functions.
 
-C6 models DNA molecules using a `Polynucleotide` abstraction that reflects the physical and chemical properties of DNA fragments used in recombinant DNA procedures. This includes parameters such as strandedness (single or double), topology (linear or circular), RNA vs DNA, and 5′/3′ overhangs or modifications. Helper constructors are provided for common cases (e.g., `dsDNA`, `oligo`, `plasmid`), but the `Polynucleotide` class itself generalizes any linear or circular molecule encountered in assembly workflows.
+**What it covers:**
 
-Beyond simulation, C6 includes design and verification tools:
+| | |
+|---|---|
+| **simulation** | parse a Construction File and simulate PCR, digest, ligation, Gibson, Golden Gate, transformation; get the product or the reason there isn't one |
+| **genetic design** | oligos and EIPCR primers for standard schemes (BioBrick, MoClo, BglBrick, RBSLib); degenerate RBS libraries; constraint-based specification of what a construct must be, with every satisfying design enumerated |
+| **sequence work** | reverse complement, Tm, GC, self-complementarity, repeats, translation, a `Polynucleotide` model carrying strandedness, topology, overhangs and modifications |
+| **annotation** | map known features onto a sequence, group them into transcriptional units, infer which CDSs are likely expressed |
+| **sequence verification** | compare a read back to the intended map, parse a characterization file, say which constructs are accounted for and which are not |
+| **plate image analysis** | find the dish in a phone photo, register blue light onto white, flatten, detect and split colonies, call each green / intermediate / white, flag quality, draw an overlay you can check by eye |
+| **bench planning** | compile construction files into labsheets and lab packets: one tab per work session, what to fetch and from where, what goes in each reaction, what to write on every tube, which controls prove what |
+| **inventory** | samples across boxes and plates, with holds placed when a sheet is issued and released when it comes back |
 
-- Oligo design utilities for standard assembly schemes (e.g., BioBrick, MoClo, BglBrick, RBSLib)
-- Annotation and inference tools that map known features to sequences, group them into transcriptional units (TUs), and infer which CDS elements are likely expressed
-- Sequence manipulation utilities for reverse complementation, melting temperature, self-complementarity checks, and more
-- **Constraint-based specification** of what a construct must be — parts, devices and rules, with enumeration of every design that satisfies them ([`docs/planning/GOAL.md`](docs/planning/GOAL.md))
-- **Lab planning**: construction files compiled into labsheets and lab packets — one tab per work session, with what to fetch and from where, what goes in each reaction, what to write on every tube, and which controls prove what ([`docs/LABPLANNER.md`](docs/LABPLANNER.md))
-- **Sample inventory** across boxes and plates, with holds placed when a sheet is issued and resolved when it comes back
+**Honest about purity.** The library (`src/`, what `import C6 from 'c6-sim'` gives you) is pure
+functions over plain data. The `bin/c6-*` commands around it read and write files, because that is
+what a command does. The plate toolkit (`bin/plate/`) is Python, not JavaScript, because it needs
+numpy, PIL, scipy and scikit-image.
 
+**What C6 is not.** It does not optimize. There is no objective function, and it will not tell you
+which promoter makes the most protein or which pathway variant to try. It enumerates the designs
+that satisfy your rules and gives the reason each rejected one failed; choosing among the
+survivors is a person's job. It generates no robotic instructions. Gel electrophoresis is a bench
+operation it plans and prints, not an image it reads.
 
-C6 focuses on modeling the chemical logic of molecular biology protocols rather than abstract logic of synthetic circuits. It is useful for applications involving validation, verification, or generation of DNA designs in formats that correspond closely to wet-lab workflows and in vitro molecular biology techniques.
-
-C6 does not optimize designs. It has no objective function, and it will not tell you which promoter makes the most protein or which pathway variant to try. What it does do, since 2026, is let you state what a construct must be — its devices, the ordered parts each is made of, and the rules that hold across them — and enumerate every combination of available parts that satisfies those rules, with the reason each rejected one failed. That vocabulary is derived from [Eugene](https://doi.org/10.1371/journal.pone.0018882) (Bilitchenko et al., 2011). Choosing among the designs that survive remains a person's job.
-
-Its centre of gravity is still the construction strategy rather than the design: it verifies that a Construction File is syntactically well-formed, chemically coherent, and capable of producing the intended DNA product in silico, and it provides limited analysis of potential gene expression from the resulting constructs. From there it now goes to the bench — construction files compile into the labsheets somebody carries, with protocols transcluded and inventory tracked — though it still generates no robotic instructions.
+The Construction File format is introduced in
+[Anderson et al., 2023](https://pubmed.ncbi.nlm.nih.gov/37956196/). The constraint vocabulary is
+derived from [Eugene](https://doi.org/10.1371/journal.pone.0018882) (Bilitchenko et al., 2011).
 
 ---
 
-## Where to start
+## Using it from an LLM
 
-The **skills** are the front doors. Each is a plain JSON file naming the document to read first,
-the records it vouches for, and the rules that hold across it:
+This is the main way C6 gets used now, so it goes first.
+
+Clone C6 into the repository where your experiment lives, open that repository in Claude Code,
+Codex, or a similar harness, and the session can design and check your cloning for you:
+
+```bash
+git clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform.git
+npm install --prefix C6-Multiplatform
+```
+
+The session reads [`CLAUDE.md`](CLAUDE.md) at the repo root, which points it at the **skills**.
+A skill is a plain JSON file naming the document to read first (`data.entry`), the records it
+vouches for (`data.claims`), and the rules that hold across it (`data.invariants`). It is how an
+LLM finds the right tool without being told its name:
 
 | skill | what it covers |
 |---|---|
-| [`sharables/skills/experimental-planning.json`](sharables/skills/experimental-planning.json) | the whole arc — goal, materials, design, build, characterization, record — with the gate between each phase and what enforces it |
+| [`sharables/skills/experimental-planning.json`](sharables/skills/experimental-planning.json) | the whole arc: goal, materials, design, build, characterization, record, with the gate between each phase and what enforces it |
 | [`sharables/skills/goal.json`](sharables/skills/goal.json) | stating what a construct must be, before anything is known to exist to build it from |
-| [`sharables/skills/materials.json`](sharables/skills/materials.json) | what already exists that could fill a goal — ranked, never filtered, with the three kinds of "nothing found" kept apart |
-| [`sharables/skills/design.json`](sharables/skills/design.json) | turning a goal into construction files and oligo orders — and checking whether a design was derived with the tools or typed by hand |
+| [`sharables/skills/materials.json`](sharables/skills/materials.json) | what already exists that could fill a goal: ranked, never filtered, with the three kinds of "nothing found" kept apart |
+| [`sharables/skills/design.json`](sharables/skills/design.json) | turning a goal into construction files and oligo orders, and checking whether a design was derived with the tools or typed by hand |
 | [`sharables/skills/labsheets.json`](sharables/skills/labsheets.json) | construction file to bench and back |
 | [`sharables/skills/characterization.json`](sharables/skills/characterization.json) | what happens to the plasmid after it is built, and whether every construct is accounted for |
 | [`sharables/skills/record.json`](sharables/skills/record.json) | the sheet came back: holds released, samples appended, and what was promised but never made |
-| [`sharables/skills/plate-image-analysis.json`](sharables/skills/plate-image-analysis.json) | colonies counted from a plate photo: which plate tools in which order, reading the overlay against the photo, tuning dials into a per-plate-type preset, and reporting the algorithm's count with its preset and commit |
+| [`sharables/skills/plate-image-analysis.json`](sharables/skills/plate-image-analysis.json) | colonies counted from a plate photo: which plate tools in which order, reading the overlay against the photo, tuning dials into a per-plate-type preset, reporting the count with its preset and commit |
 
-### The documents
+From there the session calls the `bin/c6-*` commands. They are text in, text out, which is exactly
+what an LLM can drive:
+
+```bash
+./bin/c6-sim my-construction.cf    # simulate it, or say why it fails
+./bin/c6-check my-project/         # what is wrong with every CF in a project
+./bin/c6-plan  my-project/         # which bench sessions exist, in what order
+./bin/c6-labplan my-project/       # those sessions as a workbook to carry
+```
+
+There are 28 of them. `./bin/c6-commands` prints the full table with every flag; it is generated
+from `bin/`, so it cannot drift from what is actually there, and
+[`docs/LABPLANNER-API.md`](docs/LABPLANNER-API.md) § 3.3 says what the flags mean.
+
+This also works in a plain chatbot. The code base has been run in ChatGPT, where the model clones
+the repo, reads its instructions and operates the tools directly.
+
+### As a C11 world
+
+C6 is also a **C11 world**: a C11 installation can mount this checkout, and every record in
+`sharables/` becomes searchable by what you need and runnable by id, without a byte being copied.
+This is an optional backend, not what C6 is.
+See [`docs/C11-CONNECTOR.md`](docs/C11-CONNECTOR.md).
+
+---
+
+## Using it by script
+
+```bash
+npm install c6-sim
+```
+
+```javascript
+import C6 from 'c6-sim';
+
+const cf = C6.parseCF(`
+PCR Fwd Rev Template Product
+oligo Fwd CAAGTGGGAACGCGTAATG
+oligo Rev CGGTCACGGCACCACCATC
+plasmid Template TTCAAGTGGGAACGCGTAATGAATTTTGAAGATGGTGGTGCCGTGACCG
+`);
+
+console.log(C6.simCF(cf));
+```
+
+Pure functions mean you can call any of the 128 in isolation: `C6.revcomp`, `C6.translate`,
+`C6.gccontent`, `C6.annotateSequence`, `C6.findanneal`, the Eugene rule engine under
+`C6.Eugene`, the inventory under `C6.Inventory`.
+
+## Using it in a webpage
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/c6-sim/dist/c6-sim.min.js"></script>
+```
+
+The same flat `C6` namespace appears as a global. A hosted no-install playground, with CF
+simulation, annotation and expression inference, is at
+[**the C6 Interactive Demo**](https://ucb-bioe-anderson-lab.github.io/C6-Multiplatform).
+
+## Using it in Apps Script
+
+`apps-script/` holds a Google Apps Script server: `Code.gs`, a Drive adapter, and
+`c6-server.min.js`, the bundled library. Pushed to a Script project, it puts C6's functions behind
+custom functions and menu items in a Google Sheet, which is how the bench-facing spreadsheets
+call the simulator. See [`docs/INSTALLATION.md`](docs/INSTALLATION.md).
+
+---
+
+## The documents
 
 - [`docs/planning/README.md`](docs/planning/README.md) — the end-to-end workflow, phase by phase. Its pages: [GOAL](docs/planning/GOAL.md), [MATERIALS](docs/planning/MATERIALS.md), [DESIGN](docs/planning/DESIGN.md), [RECORD](docs/planning/RECORD.md)
 - [`docs/LABPLANNER.md`](docs/LABPLANNER.md) — the labplanner, start to finish; [`LABPLANNER-API.md`](docs/LABPLANNER-API.md) in domain terms; [`LABPLANNER-AUDIT.md`](docs/LABPLANNER-AUDIT.md) on why it did not feel navigable
@@ -68,67 +161,32 @@ the records it vouches for, and the rules that hold across it:
 
 ---
 
-## Installation
-
-```bash
-npm install c6-sim
-```
-
-Or load via CDN:
-
-```html
-<script src="https://cdn.jsdelivr.net/npm/c6-sim/dist/c6-sim.min.js"></script>
-```
-
----
-## Quickstart
-
-You can use C6 to simulate recombinant DNA steps in Node.js or in the browser.
-
-```javascript
-import C6 from 'c6-sim';
-
-const cfText = `
-PCR Fwd Rev Template Product
-oligo Fwd CAAGTGGGAACGCGTAATG
-oligo Rev CGGTCACGGCACCACCATC
-plasmid Template TTCAAGTGGGAACGCGTAATGAATTTTGAAGATGGTGGTGCCGTGACCG
-`;
-
-const cf = C6.parseCF(cfText);
-const result = C6.simCF(cf);
-console.log(result);
-```
-
----
-
-## Interactive Demo
-
-You can try the toolkit in your browser using the hosted demo:
-
-👉 [**C6 Interactive Demo**](https://ucb-bioe-anderson-lab.github.io/C6-Multiplatform)
-
-This includes CF simulation, annotation, and expression inference in a no-install playground.
-
----
-
-## Running Tests
-
-This project uses [Vitest](https://vitest.dev):
+## Running tests
 
 ```bash
 npm test
 ```
 
-Test coverage includes core simulation, sequence utilities, oligo design, and gene annotation.
+[Vitest](https://vitest.dev) over the JavaScript, plus Python tests for the plate and packet
+tools. Node 20 and a `python3` with `openpyxl` are required; the suite reports a skip as a
+failure rather than a pass.
+
+---
+
+## Where it came from
+
+C6 began as an effort with ChatGPT to make Apps Script translations of
+**ConstructionFileSimulator**, a Java package for simulating and validating cloning schemes. The
+Apps Script target is why it is a bag of pure functions with no dependencies, and that constraint
+is the reason the same code later ran unchanged in a browser, in Node, and under an LLM. In Fall
+2026 the work continued with Claude, which is when the design, planning, inventory and plate
+layers were added.
 
 ---
 
 ## Repository
 
 [GitHub – UCB BioE Anderson Lab](https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform)
-
----
 
 ## License
 
