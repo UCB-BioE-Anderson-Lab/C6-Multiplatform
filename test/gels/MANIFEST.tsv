@@ -1,0 +1,268 @@
+# MANIFEST.tsv: the lab's gel photographs, found for benchmarking the gel-image toolkit
+# Plan 20261203T124220-632e step G2 (Chris Anderson msg 1a23d9e4be15d70f). Swept 2026-12-03 by Cortex on the Mac mini, unattended.
+#
+# WHAT WAS SWEPT, AND HOW COMPLETELY
+#  gdrive:  ~/Library/CloudStorage/GoogleDrive-<owner>/My Drive, recursive find for jpg/jpeg/png/heic/heif/tif/gif/dng/scn: 633 images,
+#           of which 204 sit in a folder or file whose path says "gel": all under My Drive/pP6/pP6 Results (Gels/ 137, Gels/FERB II
+#           Spring '23 5, Gels/FERB II Spring '24 3, pP6 Gel Upload (File responses) 57, Petri Dish Upload 2). All 204 were OPENED this
+#           time (bin/drive_read.py lifts the placeholder policy that blocked the plate sweep). 6 are byte-identical duplicates, and 4
+#           are not gels (marked). Drive images outside "gel" paths (plates, forms, iGEM) were not opened.
+#           Shared drives: the folder is EMPTY on this machine; none mounted, none swept. Drive shortcuts not followed.
+#           The upload form's answers (student, group, lane notes) are in "pP6 Gel Upload (Responses).gsheet", a pointer; NOT read.
+#  pimar:   ~/Documents/GitHub/Pimar/experiments/*/*/checkpoints/*_s2_gel*: 22 photos, all Tlib3 pTlib3x s2 PCR gels (Fall 2026),
+#           listed for completeness. They are a different product, so none is in the pP6 set.
+#           No pP6 checkpoint filing exists in Pimar yet (the pP6 gel checkpoint, howto/pp6-gel-checkpoint.md, is a draft never run).
+#  dropbox: not swept for this step.
+#
+# THE PRODUCT AND THE LADDER
+#  Every pP6 row is the same PCR product, ~3.6 kb (cloning-tutorials docs/wetlab/gel.md; cortex howto/pp6-gel-checkpoint.md).
+#  The ladder is NOT named anywhere read: gel.md says only "a tube of marker (yellow)", one marker lane per section. The "ladder"
+#  column holds what the photo itself shows (a label strip reading MW / Marker / LAD, or written on the slab), for test-set rows only;
+#  "unknown" elsewhere. Students' labels are lane IDs (pP6 numbers), so the lane order is often readable from the photo.
+#
+# THIS REPOSITORY IS PUBLIC. Student names in paths are replaced by stable pseudonyms (s01, s02, ...). The key, with the real paths,
+# is in the private cortex repository, tmp/gels-manifest-key.tsv. Dates come from the filename (YYYY-MM-DD); "unknown" where absent.
+#
+# COLUMNS
+#  path      source:relative path (gdrive: Drive root; pimar: experiments/), names pseudonymised
+#  source    gdrive / pimar
+#  date      from the filename, or the checkpoint folder for pimar
+#  student   pseudonym(s) from the filename; unknown where none
+#  group     FERB II term from the Drive subfolder; the upload form's group is in its Responses sheet (not read)
+#  ladder    as seen on the photo (test-set rows); unknown otherwise
+#  product   pP6 (~3.6 kb) / Tlib3 s2 PCR (not pP6) / blank for non-gels
+#  kind      pP6 gel, duplicate, not a gel; for test-set rows, why it was chosen
+#  test_set  the file under test/gels/set/ if chosen
+#
+# TEST SET (test/gels/set/, 21 photos, all pP6): resized to 1600 px max side, converted to JPEG q90 (HEIC via sips), metadata
+# dropped; nothing else changed. Spans clean (01-03), grayscale imager screenshots (04-05), faint (06-08), smeared (09-10),
+# rotated/skewed (11-13), saturated (14-15), odd lighting: glare, photo of a screen, colour cast (16-19), ladder labelled on the
+# slab or note (02, 04, 11, 12, 15, 16, 20), many lanes (01, 21). Lab hardware visible: blue-light SafeImager and a UV imager.
+# No photo shows a student's name. Distinct ladder PRODUCTS could not be told apart: the lab appears to use one marker throughout.
+path	source	date	student	group	ladder	product	kind	test_set
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_2748 - s01.jpeg	gdrive	unknown	s01	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_09_18-3pm - s02.png	gdrive	2025-09-18	s02	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_0510 - s03.HEIC	gdrive	unknown	s03	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_10_23_2pm - s04.HEIC	gdrive	2025-10-23	s04	pP6 Gel Upload form (group in the Responses sheet, not read)	unlabelled	pP6 (~3.6 kb)	pP6 gel; faint, out of focus	06_faint-blurred.jpg
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026_09_14-2pm - s05.heic	gdrive	2026-09-14	s05	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_6625 - s06.heic	gdrive	unknown	s06	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/Screenshot 2026-09-18 at 12.19.31 PM - s07.png	gdrive	2026-09-18	s07	pP6 Gel Upload form (group in the Responses sheet, not read)	unlabelled	pP6 (~3.6 kb)	pP6 gel; bands saturated, marked with red boxes	14_saturated-green.jpg
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_0497 - s08.jpg	gdrive	unknown	s08	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_6589 - s09.jpeg	gdrive	unknown	s09	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/PP6-382 - s10.jpg	gdrive	unknown	s10	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_3216 - s11.JPG	gdrive	unknown	s11	pP6 Gel Upload form (group in the Responses sheet, not read)	lane 1, unlabelled	pP6 (~3.6 kb)	pP6 gel; clean, bright, wells visible	01_clean-blue-many-lanes.jpg
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026_09_16_2pm - s12.heic	gdrive	2026-09-16	s12	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_4860 - s13.jpg	gdrive	unknown	s13	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_20250917_145648832 - s14.jpg	gdrive	2025-09-17	s14	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/14_September_2026-245pm  - s15.png	gdrive	2026-09-14	s15	pP6 Gel Upload form (group in the Responses sheet, not read)	"MW" on sheet		duplicate of row 4; gel rotated 90 deg, label sheet beside it	11_rotated-90-paper-key.jpg
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_9151 - s16.jpeg	gdrive	unknown	s16	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_09_17-3:48pm - s17.JPG	gdrive	2025-09-17	s17	pP6 Gel Upload form (group in the Responses sheet, not read)	unlabelled	pP6 (~3.6 kb)	pP6 gel; imager screenshot, overexposed background	05_imager-gray-tape-label.jpg
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_09_18_3pm - s18.jpeg	gdrive	2025-09-18	s18	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/Screenshot 2025-09-15 at 12.39.09 PM - s19.png	gdrive	2025-09-15	s19	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown		not a gel: screenshot of text only	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026_09_14-2pm - s20.jpg	gdrive	2026-09-14	s20	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_10_22-2pm - s21.jpg	gdrive	2025-10-22	s21	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_09_12-3pm - s22.jpeg	gdrive	2025-09-12	s22	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_09_26_2pm - s23.jpg	gdrive	2025-09-26	s23	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_09_15-2pm-s24_s25_Gel - s26.jpeg	gdrive	2025-09-15	s26,s24,s25	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_11_10-3pm - s27.png	gdrive	2025-11-10	s27	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026_09_14-4PM - s28.JPG	gdrive	2026-09-14	s28	pP6 Gel Upload form (group in the Responses sheet, not read)	"1) Marker"	pP6 (~3.6 kb)	pP6 gel; clean, lanes numbered on gel, key on note	02_clean-blue-labelled-note.jpg
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026_09_14-3pm - s29.jpg	gdrive	2026-09-14	s29	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026_09_18-12pm - s07.png	gdrive	2026-09-18	s07	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown		duplicate of row 6	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025-09-12_3PM - s30.jpg	gdrive	2025-09-12	s30	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026_09_11-3pm - s31.jpg	gdrive	2026-09-11	s31	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_09_15-3pm - s32.png	gdrive	2025-09-15	s32	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_6776 - s33.HEIC	gdrive	unknown	s33	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_6904 - s34.jpeg	gdrive	unknown	s34	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/gel - s35.jpg	gdrive	unknown	s35	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026_09_14-02-54-PM - s36.jpg	gdrive	2026-09-14	s36	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026_09_16-2pm-1 - s33.png	gdrive	2026-09-16	s33	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/pP6gel - s31.jpg	gdrive	unknown	s31	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown		duplicate of row 29	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026_09_11_3pm - s37.png	gdrive	2026-09-11	s37	pP6 Gel Upload form (group in the Responses sheet, not read)	unlabelled	pP6 (~3.6 kb)	pP6 gel; heavy smears down lanes, orange light	09_smeared-lanes.jpg
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_09_15-2pm - s38.jpeg	gdrive	2025-09-15	s38	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026_10_07-6pm - s39.png	gdrive	2026-10-07	s39	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_9365 - s40.jpeg	gdrive	unknown	s40	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026_09_14-240pm.png - s41.jpeg	gdrive	2026-09-14	s41	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026_09_11-2_50pm - s42.png	gdrive	2026-09-11	s42	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026-09-11-2pm - s43.jpg	gdrive	2026-09-11	s43	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2026_09_14-3pm - s44.png	gdrive	2026-09-14	s44	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_3657 - s45.jpeg	gdrive	unknown	s45	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_8251 - s15.jpeg	gdrive	unknown	s15	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown		duplicate of row 41	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025-02-14_3PM - s46.png	gdrive	2025-02-14	s46	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_3193 - s47.jpeg	gdrive	unknown	s47	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_09_17-4pm - s48.png	gdrive	2025-09-17	s48	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_6955 - s34.jpeg	gdrive	unknown	s34	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_09_25-2pm - s21.jpg	gdrive	2025-09-25	s21	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_09_13_3PM - s49.jpg	gdrive	2025-09-13	s49	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_9_19-2pm - s50.HEIC	gdrive	2025-09-19	s50	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_09_17-2pm - s51.jpg	gdrive	2025-09-17	s51	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/2025_09_15-3pm - s52.png	gdrive	2025-09-15	s52	pP6 Gel Upload form (group in the Responses sheet, not read)	"LADDER" arrowed	pP6 (~3.6 kb)	pP6 gel; imager screenshot (grayscale), ladder arrowed in red	04_imager-gray-ladder-arrowed.jpg
+gdrive:My Drive/pP6/pP6 Results/pP6 Gel Upload (File responses)/Upload your gel image (File responses)/IMG_6167 - s43.jpeg	gdrive	unknown	s43	pP6 Gel Upload form (group in the Responses sheet, not read)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_09_2-53pm.HEIC	gdrive	2024-02-09	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_02_09-11am.png	gdrive	2023-02-09	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/FERB II Spring '23/Pp6-123.JPG	gdrive	unknown	unknown	FERB II Spring 2023	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/FERB II Spring '23/2023_04_20- s53-104.png .HEIC	gdrive	2023-04-20	s53	FERB II Spring 2023	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/FERB II Spring '23/20230425_104749[1]_165_ladder02.jpg	gdrive	2023-04-25	unknown	FERB II Spring 2023	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/FERB II Spring '23/pP6-121, 123, 125, 126, 127, 124, 128(?).jpg	gdrive	unknown	unknown	FERB II Spring 2023	unlabelled	pP6 (~3.6 kb)	pP6 gel; phone photo of an imager screen, letterboxed	18_photo-of-screen.jpg
+gdrive:My Drive/pP6/pP6 Results/Gels/FERB II Spring '23/pP6-122, 129, 130, 131, 132, 134, 135, 133, 136.HEIC	gdrive	unknown	unknown	FERB II Spring 2023	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_04_24-2pm.jpg	gdrive	2023-04-24	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_05_2-3pm.jpg	gdrive	2024-02-05	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/FERB II Spring '24/2024_03_14- 6:04PM  (1).jpg	gdrive	2024-03-14	unknown	FERB II Spring 2024	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/FERB II Spring '24/2024_03_14- 6:04PM .jpg	gdrive	2024-03-14	unknown	FERB II Spring 2024	unlabelled	pP6 (~3.6 kb)	pP6 gel; smeared, slab edge-on, many bands	10_smeared-ladder-rows.jpg
+gdrive:My Drive/pP6/pP6 Results/Gels/FERB II Spring '24/2024_03_14- 6:04PM  (2).jpg	gdrive	2024-03-14	unknown	FERB II Spring 2024	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_15-7pm.JPG	gdrive	2024-02-15	unknown	unknown (pP6 Results/Gels, no subfolder)	unlabelled	pP6 (~3.6 kb)	pP6 gel; faint, dark frame, few bands	07_faint-single-band.jpg
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_09_24-11am.png.heic	gdrive	2024-09-24	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/IMG_4747.HEIC	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_22_6pm-s54-s55.HEIC	gdrive	2022-09-22	s54,s55	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_22_4pm-s56-s57.jpeg	gdrive	2022-09-22	s56,s57	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_22_4pm.jpg	gdrive	2022-09-22	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/10-05-2022.jpg	gdrive	2022-10-05	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_2_13_5pm.HEIC	gdrive	2023-02-13	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_08-11am.jpg	gdrive	2024-02-08	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown		not a gel: petri dish	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_10_17-12pm.HEIC	gdrive	2022-10-17	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_02_01-9pm.png	gdrive	2023-02-01	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/  2024_02_02-4pm.heic	gdrive	2024-02-02	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/Gel 2Nov22 pp6 s58 s59 image 1.jpg	gdrive	unknown	s58,s59	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/IMG_2688.HEIC	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_02-4pm.png.HEIC	gdrive	2024-02-02	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_02_03-12pm.png.HEIC	gdrive	2023-02-03	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_02_09 12pm .HEIC	gdrive	2023-02-09	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_23-1pm.JPG	gdrive	2022-09-23	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/20220927_171552.jpg	gdrive	2022-09-27	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_09-9am-s63-s60-s61-s62.png	gdrive	2022-09-09	s60,s61,s62,s63	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/Gel_electrophoresis_s64_s65.png	gdrive	unknown	s64,s65	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_02_23-5pm.png	gdrive	2023-02-23	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/Gel 2Nov22 pp6 s58 s59 image 2.jpg	gdrive	unknown	s58,s59	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_02_13-3pm.HEIC	gdrive	2023-02-13	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_05-3pm.JPG	gdrive	2024-02-05	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2025_05_28-3PM.HEIC	gdrive	2025-05-28	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2025_02_10-2pm.HEIC	gdrive	2025-02-10	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024-02-07-2pm.jpg	gdrive	2024-02-07	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/9.28.22.JPG	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_21_10am_s66_s67.HEIC	gdrive	2022-09-21	s66,s67	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_23_6PM.jpg	gdrive	2022-09-23	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_10_7_11pm.JPG	gdrive	2022-10-07	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_10_08_1039am 289 s68 s69.jpg	gdrive	2024-10-08	s68,s69	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2025_02_12-5pm.HEIC	gdrive	2025-02-12	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/10_03_2022_5pm.jpg	gdrive	2022-10-03	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/09_23_2022-10am.JPG	gdrive	2022-09-23	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024-Oct-09-287:290.png	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_26_12pm_s70.HEIC	gdrive	2022-09-26	s70	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_09_26_10am.jpg	gdrive	2024-09-26	unknown	unknown (pP6 Results/Gels, no subfolder)	"Marker" on note	pP6 (~3.6 kb)	pP6 gel; glare and hot spots, reflections	16_glare-hotspot.jpg
+gdrive:My Drive/pP6/pP6 Results/Gels/20220928_140358.jpg	gdrive	2022-09-28	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_23_s71_s72.HEIC	gdrive	2022-09-23	s71,s72	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_02_07_11am.jpg	gdrive	2023-02-07	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2025_04_29-3pm.png	gdrive	2025-04-29	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_04_24-2pm.HEIC	gdrive	2024-04-24	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/20220923_173558.jpg	gdrive	2022-09-23	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/9.20.22.JPG	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_16_3pm.HEIC	gdrive	2024-02-16	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_9_23 -3pm -s74, s73.jpg	gdrive	2022-09-23	s73,s74	unknown (pP6 Results/Gels, no subfolder)	unlabelled	pP6 (~3.6 kb)	pP6 gel; clean bands, slab slightly rotated	03_clean-blue-tilted-slab.jpg
+gdrive:My Drive/pP6/pP6 Results/Gels/IMG_1647.heic	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_10_03_5pm.HEIC	gdrive	2022-10-03	unknown	unknown (pP6 Results/Gels, no subfolder)	"M" on tape	pP6 (~3.6 kb)	pP6 gel; many lanes, ladder bands sharp	21_many-lanes-ruler-label.jpg
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_10_28-7pm.HEIC	gdrive	2023-10-28	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/10-04-22_10am.HEIC	gdrive	2022-10-04	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/20250305-3pm.HEIC	gdrive	2025-03-05	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_10_20-10am.HEIC	gdrive	2022-10-20	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_08-12pm.HEIC	gdrive	2024-02-08	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/pP6-87 Gel.jpg	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2025_02_14-3pm.heic	gdrive	2025-02-14	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/310，316-s53 -87.jpg	gdrive	unknown	s53	unknown (pP6 Results/Gels, no subfolder)	unlabelled	pP6 (~3.6 kb)	pP6 gel; white glare across frame, small slab	17_glare-white-light.jpg
+gdrive:My Drive/pP6/pP6 Results/Gels/pp6_2025_3:18_3pm.PNG	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2025_02_11-2pm.png.jpeg	gdrive	2025-02-11	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_02_16-5:30pm.JPG	gdrive	2023-02-16	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/Pp6 293 9 22 24 1pm.jpeg	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unlabelled	pP6 (~3.6 kb)	pP6 gel; bands barely visible, glare	08_very-faint.jpg
+gdrive:My Drive/pP6/pP6 Results/Gels/2025-02-07-3pm.jpg	gdrive	2025-02-07	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_10_04-10am-s72-s75-s57.HEIC	gdrive	2022-10-04	s72,s75,s57	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_1-12pm.HEIC	gdrive	2024-02-01	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_15_11am.HEIC	gdrive	2024-02-15	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_2_10_11am.jpg	gdrive	2023-02-10	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_09_21-5pm.jpg	gdrive	2023-09-21	unknown	unknown (pP6 Results/Gels, no subfolder)	"Ladder" written on slab	pP6 (~3.6 kb)	pP6 gel; handwriting on slab "176 164 Ladder", hazy	20_ladder-named-on-slab.jpg
+gdrive:My Drive/pP6/pP6 Results/Gels/pP6 Gel.JPG	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022-09-27-2pm.jpg	gdrive	2022-09-27	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/20230404.HEIC	gdrive	2023-04-04	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/ 2023_02_09-1pm.png.HEIC	gdrive	2023-02-09	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_21-3pm.heic	gdrive	2022-09-21	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_23_s66_s67.JPG	gdrive	2022-09-23	s66,s67	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_02-4pm.HEIC	gdrive	2024-02-02	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown		duplicate of row 83	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_02_01-445pm.png	gdrive	2023-02-01	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2025_02_11-3pm.heic	gdrive	2025-02-11	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_23-12pm.JPG	gdrive	2022-09-23	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2025_02_05-4pm.jpg	gdrive	2025-02-05	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_02_24-5pm.png	gdrive	2023-02-24	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_01-11am.jpg	gdrive	2024-02-01	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_07-3pm.HEIC	gdrive	2024-02-07	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_9_21-10am-s55-s66.HEIC	gdrive	2022-09-21	s55,s66	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_12-11am-s76.HEIC	gdrive	2022-09-12	s76	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/pP6-302 & pP6-329.HEIC	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_05-3pm.jpeg	gdrive	2024-02-05	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_22_1pm_s66_s67.HEIC	gdrive	2022-09-22	s66,s67	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_23_s77_s78.JPG	gdrive	2022-09-23	s77,s78	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_10_10-1611.jpg	gdrive	2024-10-10	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024-02-09-4pm.HEIC	gdrive	2024-02-09	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_02_08-4pm.png.HEIC	gdrive	2023-02-08	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_04_24-3pm.heic	gdrive	2024-04-24	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2025_02_14-5pm.jpg	gdrive	2025-02-14	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/IMG_4505.HEIC	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2025_02_07-4pm.jpg	gdrive	2025-02-07	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/20220927_175713.jpg	gdrive	2022-09-27	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/321 and 337 gels.heic	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_01_30-4pm_OX.png	gdrive	2023-01-30	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_09_21-6pm.jpg	gdrive	2023-09-21	unknown	unknown (pP6 Results/Gels, no subfolder)	"Marker" (typed)	pP6 (~3.6 kb)	pP6 gel; slab photographed at an angle, typed label	12_skewed-perspective.jpg
+gdrive:My Drive/pP6/pP6 Results/Gels/2_10_2023_12pm.HEIC	gdrive	2023-01-02	unknown	unknown (pP6 Results/Gels, no subfolder)	"M" on tape	pP6 (~3.6 kb)	pP6 gel; green colour cast, low contrast	19_green-cast.jpg
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_02_10_10am.HEIC	gdrive	2023-02-10	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/09_28_2022_7pm.jpg	gdrive	2022-09-28	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/pP6-314-2025_02_10-11am.heic	gdrive	2025-02-10	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/s79_58.1_58.2_58.3.HEIC	gdrive	unknown	s79	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_14-2pm.HEIC	gdrive	2024-02-14	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/pP6 - s80.HEIC	gdrive	unknown	s80	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/IMG_0321.HEIC	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_08-12pm-s81-s82.jpg	gdrive	2022-09-08	s81,s82	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_23_4pm_s83_s61_s84.jpg	gdrive	2022-09-23	s83,s61,s84	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2025_02_05-3pm.png	gdrive	2025-02-05	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/pP6-336gelS25.PNG	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/02 18 2023-2PM.png	gdrive	2023-02-18	unknown	unknown (pP6 Results/Gels, no subfolder)	"LAD" on note	pP6 (~3.6 kb)	pP6 gel; bright yellow background, saturated ladder	15_saturated-yellow-bg.jpg
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_9_20-2pm-s55.HEIC	gdrive	2022-09-20	s55	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/10-04-22_11am.HEIC	gdrive	2022-10-04	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_04_18-s53-218.jpg	gdrive	2024-04-18	s53	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_05_3pm-s85 (Gel).jpg	gdrive	2024-02-05	s85	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2025-02-05-3:00s86.HEIC	gdrive	2025-02-05	s86	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2025_02_14-3pm.png	gdrive	2025-02-14	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/IMG_6696.jpg	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/09_23_2022-7pm.jpg	gdrive	2022-09-23	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/9.23.22.JPG	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2025_02_07-4pm.jpeg	gdrive	2025-02-07	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023_2_01s87.b&s88.s.jpg	gdrive	2023-02-01	s87,s88	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_28-6pm.HEIC	gdrive	2022-09-28	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2023 2 10.HEIC	gdrive	2023-02-10	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/20240209_Gel_227_224_223.jpg	gdrive	2024-02-09	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_28 s76 S.HEIC	gdrive	2022-09-28	s76	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2022_09_26-10am.JPG	gdrive	2022-09-26	unknown	unknown (pP6 Results/Gels, no subfolder)	unlabelled	pP6 (~3.6 kb)	pP6 gel; slab in a dim corner at an angle	13_skewed-dim-corner.jpg
+gdrive:My Drive/pP6/pP6 Results/Gels/10_7_11_1pm.heic	gdrive	2011-10-07	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/2024_02_02-2pm.jpg	gdrive	2024-02-02	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/IMG_5874.HEIC.jpeg	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/20240207_Gel.jpeg	gdrive	2024-02-07	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown	pP6 (~3.6 kb)	pP6 gel	
+gdrive:My Drive/pP6/pP6 Results/Gels/IMG_3214.heic	gdrive	unknown	unknown	unknown (pP6 Results/Gels, no subfolder)	unknown		duplicate of row 165	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/blue light - s89.jpg	gdrive	unknown	s89	unknown (pP6 Results/Gels, no subfolder)	unknown		not a gel: petri dish	
+gdrive:My Drive/pP6/pP6 Results/pP6 Petri Dish Upload (File responses)/Upload your petri dish image (File responses)/IMG_1514 - s49.jpg	gdrive	unknown	s49	unknown (pP6 Results/Gels, no subfolder)	unknown		not a gel: petri dish	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3_s2_gel_zymo_goldengate_2026-10-12_s90/IMG_6808.HEIC	pimar	2026-10-12	s90	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3a_s2_gel_zymo_goldengate_2026-10-07_s91/ptlib3a_s2_gel.tif	pimar	2026-10-07	s91	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3a_s2_gel_zymo_goldengate_2026-10-09_s92/IMG_6145.jpeg	pimar	2026-10-09	s92	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3a_s2_gel_zymo_goldengate_2026-10-12_s93/image.png	pimar	2026-10-12	s93	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3a_s2_gel_zymo_goldengate_2026-11-08_s92/IMG_6289.jpeg	pimar	2026-11-08	s92	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s2_gel_zymo_goldengate_2026-10-01_s94/467_TL3B_pPT2_gel_093026.png	pimar	2026-10-01	s94	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s2_gel_zymo_goldengate_2026-10-07_s95/<photo s95>	pimar	2026-10-07	s95	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s2_gel_zymo_goldengate_2026-10-23_s96/IMG_3478.jpeg	pimar	2026-10-23	s96	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s2_gel_zymo_goldengate_2026-10-23_s96/IMG_3581.jpeg	pimar	2026-10-23	s96	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s2_gel_zymo_goldengate_2026-10-23_s97/482_pTlib3B_PCR_Gel.jpg	pimar	2026-10-23	s97	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s2_gel_zymo_goldengate_2026-11-09_s98/20261028-1543.png	pimar	2026-11-09	s98	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s2_gel_zymo_goldengate_2026-11-09_s97/482_pTlib3B_PCR_Gel_trial_2.jpg	pimar	2026-11-09	s97	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s2_gel_zymo_goldengate_2026-12-02_s99/IMG_0591__1_.jpeg	pimar	2026-12-02	s99	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3c_s2_gel_zymo_goldengate_2026-10-21_s100/IMG_7705.jpeg	pimar	2026-10-21	s100	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3c_s2_gel_zymo_goldengate_2026-11-09_s101/pTlib3Cgelcheckpoint-id476.png	pimar	2026-11-09	s101	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3d_s2_gel_zymo_goldengate_2026-12-02_s102/pTlib3D_gel.jpg	pimar	2026-12-02	s102	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s2_gel_zymo_goldengate_2026-10-09_s103/Tlib3U_gel_490_2026-10-07.jpeg	pimar	2026-10-09	s103	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s2_gel_zymo_goldengate_2026-10-28_s104/1000024482.jpg	pimar	2026-10-28	s104	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s2_gel_zymo_goldengate_2026-10-30_s105/GEL.png	pimar	2026-10-30	s105	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s2_gel_zymo_goldengate_2026-11-06_s103/IMG_2759.jpeg	pimar	2026-11-06	s103	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3v_s2_gel_zymo_goldengate_2026-10-21_s106/2026_10_19-2pm.HEIC	pimar	2026-10-21	s106	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3v_s2_gel_zymo_goldengate_2026-10-21_s106/Screenshot_2026-10-21_at_2.04.09_PM.png	pimar	2026-10-21	s106	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
