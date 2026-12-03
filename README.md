@@ -48,6 +48,7 @@ the records it vouches for, and the rules that hold across it:
 | [`sharables/skills/labsheets.json`](sharables/skills/labsheets.json) | construction file to bench and back |
 | [`sharables/skills/characterization.json`](sharables/skills/characterization.json) | what happens to the plasmid after it is built, and whether every construct is accounted for |
 | [`sharables/skills/record.json`](sharables/skills/record.json) | the sheet came back: holds released, samples appended, and what was promised but never made |
+| [`sharables/skills/plate-image-analysis.json`](sharables/skills/plate-image-analysis.json) | colonies counted from a plate photo: which plate tools in which order, reading the overlay against the photo, tuning dials into a per-plate-type preset, and reporting the algorithm's count with its preset and commit |
 
 ### The documents
 

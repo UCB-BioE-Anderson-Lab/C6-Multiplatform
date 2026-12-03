@@ -1,0 +1,82 @@
+{
+ "schema": "clotho.sharable/1",
+ "id": "skills/plate-image-analysis",
+ "name": "Plate image analysis: colonies counted from a photo",
+ "type": "datum",
+ "conforms": "c11.skill",
+ "description": "counting and calling colonies on phone photos of agar plates with the plate.* toolkit — which tools to string together in which order (find and crop the dish, register blue-light onto white-light, flatten, detect, classify, check quality, overlay), how to read the overlay against the raw photo, how to tune named dials with a note per change, keeping a preset per plate type, and reporting the algorithm's count with its preset and commit",
+ "noun": "plate",
+ "verb": "count",
+ "phrases": [
+  "count the colonies on this plate photo",
+  "how many green and white colonies are on the plate",
+  "which plate tools do I run and in what order",
+  "the overlay does not match the plate",
+  "tune the colony counter for a new kind of plate",
+  "which preset do I use for Tlib3 plates",
+  "how do I report a colony count"
+ ],
+ "tags": [
+  "plate",
+  "colony",
+  "image",
+  "fluorescence",
+  "wetlab"
+ ],
+ "path": "docs/PLATE-IMAGE-ANALYSIS.md",
+ "data": {
+  "scope": "Reading a plate photo into numbers: dish found and cropped, photos registered, background flattened, colonies detected and split, each called green / intermediate / white, quality flagged, and an overlay drawn to check it all — then, when the overlay disagrees with the photo, tuning named dials into a preset. It is NOT judging the science: whether 13 green colonies is a good transformation is the experiment's question, not this skill's. It is NOT checkpoint handling — who sent the photo, who is told the count and by what route belongs to whatever installation mounts this world. It does NOT pick colonies or drive a robot; ColonyPicker-style coordinates are out of scope.",
+  "entry": "docs/PLATE-IMAGE-ANALYSIS.md",
+  "claims": [
+   "plate.find",
+   "plate.rotate",
+   "plate.register",
+   "plate.flatten",
+   "plate.edges",
+   "plate.detect",
+   "plate.classify",
+   "plate.quality",
+   "plate.overlay",
+   "plate.colonies",
+   "plate.tune"
+  ],
+  "references": [
+   "skills/record"
+  ],
+  "invariants": [
+   "THE COUNT IS THE ALGORITHM'S. A model or a person reading the photo is the CHECK on the count, never a second count and never a correction to it. When the reading and the overlay disagree, the disagreement moves a dial through plate.tune and the tool is run again; a number typed in by eye has no settings behind it and cannot be reproduced. plate.tune has no subcommand that takes a count.",
+   "GEOMETRY FIRST, PHOTOMETRY AFTER. Find and crop the dish (plate.find; PLATE_FIT=circle when a hand, label or lid touches it), reorient it (plate.rotate) and register the blue-light photo onto the white-light one (plate.register) before anything is measured. Then flatten (plate.flatten), detect and split (plate.detect), classify (plate.classify), check quality (plate.quality) and draw (plate.overlay). A count made on a mis-found dish or mis-registered pair is wrong in a way no later dial can fix, and it looks like a threshold problem. plate.colonies runs the same chain in one call and gives the same counts (test/plate/test_plate_toolkit.py); the single-stage tools are for seeing where a chain goes wrong.",
+   "READ THE OVERLAY AGAINST THE RAW PHOTO, NOT AGAINST THE NUMBERS. The overlay is drawn on a copy; put it beside the untouched photo and name each discrepancy as a place and a kind — a reflection circled as a colony, two touching colonies called one, a faint green called white, glare at the rim. plate.edges is there to look at colony edges when sharpness or splitting is in doubt.",
+   "ONE NOTE PER CHANGE, NAMING ITS DIAL. Every number the tools decide with is a named dial (bin/plate/platekit.py PARAMS). plate.tune next takes --note with --set and refuses a change with no note or a dial no note names; the loop ends matched, stopped, or bounded at --max (default 8, counting iteration 0), and tuning.json keeps each iteration's dials, counts, flags and notes. Change the dial the discrepancy implicates, not the one that happens to move the count.",
+   "A PRESET PER PLATE TYPE AND PHOTO SETUP. Every ending of plate.tune writes preset.json, parameters only; a preset worth keeping goes in bin/plate/presets/ with its tuning log beside it (tlib3-plate.json for Tlib3 plates, tuned on one plate on 2026-12-03). Run with --params <preset>, never with bare defaults, on a plate type that has one. A plate the preset does not match is tuned again; it is not counted by eye. A preset is proven by plates it was NOT tuned on (the corpus in test/plates/MANIFEST.tsv), not by the one it was tuned on.",
+   "A REPORTED COUNT NAMES ITS PRESET AND COMMIT. Every run writes settings.json beside its outputs: the resolved dials, the preset, the toolkit's git commit and whether bin/plate/ was dirty, each photo's sha256 and the settings of every file it was handed. A count reported without the preset and commit cannot answer 'how was this collected'; a count from a dirty toolkit says so."
+  ],
+  "branches": [
+   {
+    "name": "one call",
+    "what": "plate.colonies --params bin/plate/presets/<preset>.json <white.jpg> <blue.jpg> --out <dir>: the whole chain, counts, quality line, overlay and settings.json"
+   },
+   {
+    "name": "stage by stage",
+    "what": "plate.find → plate.rotate → plate.register → plate.flatten → plate.detect → plate.classify → plate.quality → plate.overlay, each writing settings.json that carries the chain; use when the one-call overlay is wrong and the stage at fault is not obvious"
+   },
+   {
+    "name": "tune",
+    "what": "plate.tune start / next --note --set / stop [--matches] / show: the overlay loop, ending in a preset.json"
+   },
+   {
+    "name": "what the survey says and why",
+    "what": "how OpenCFU, CellProfiler, AutoCellSeg and others solved each stage, read from source, and what this toolkit borrows or does differently",
+    "entry": "docs/PLATE-IMAGE-ANALYSIS.md"
+   },
+   {
+    "name": "what is NOT built",
+    "what": "overlays that draw why something was excluded (rim, size, roundness, colour outlier), a dial-sweep contact sheet, a choice of threshold method, colour-likelihood outlier exclusion, and a run of the tlib3-plate preset across the corpus it was not tuned on — all named under 'What to borrow' and 'What to do differently' in the survey",
+    "entry": "docs/PLATE-IMAGE-ANALYSIS.md"
+   }
+  ]
+ },
+ "notes": "WRITTEN 2026-12-03 (plan 20261203T074023-c5d8 S4, from Chris's msg 1a23c8ad47303639: 'a swiss army knife described in a skill as to how best to string the tools together'). ENFORCED: the claims, scope and invariants fields by test/skill-claims.test.js; one note per dial change and no count input by plate.tune itself (test/plate/test_plate_tune.py); chain = one-call equality by test/plate/test_plate_toolkit.py. NOTHING enforces the stage ORDER when tools are run by hand, that a reported count names its preset and commit, or that the reader compares the overlay with the raw photo rather than with the numbers — those are rules a reader keeps. The only preset, tlib3-plate, was tuned on a single plate and has not yet been checked against the corpus.",
+ "created": "2026-12-03",
+ "updated": "2026-12-03"
+}
