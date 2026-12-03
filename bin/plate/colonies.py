@@ -13,9 +13,9 @@ Output, all NEW files under --out (default: an `analysis/` folder beside the fir
   colonies.json        every detection, its position in each photo, fluorescence score, phenotype
   phenotype_table.tsv  phenotype <TAB> count
   quality.json         sharpness, coverage, satellites, contamination flags, the quality line
-  overlay_<photo>.png  a downsized, upright COPY with colour-coded circles (green = green,
-                       magenta = white, orange = intermediate, red = unresolved blob not counted,
-                       cyan = fluorescent spot with no white-light colony; thin = a split piece)
+  overlay_<photo>.png  a downsized, upright COPY with a ring per colony and the key drawn on it:
+                       one bullet per class, led by its ring in its own colour (platekit.KEY)
+  overlay_key.html     the same key as an HTML bulleted list, for a review page
   overlay_sources.json which photo each overlay was drawn from
   settings.json        resolved dials, preset, toolkit commit, each photo's sha256; passing it back
                        as --params reproduces the run
@@ -80,10 +80,12 @@ def analyse(paths, out, blue=None, white=None, P=None, preset=None, params_file=
         json.dump(quality, f, indent=1)
     with open(os.path.join(out, "overlay_sources.json"), "w") as f:
         json.dump(sources, f, indent=1)
+    with open(os.path.join(out, "overlay_key.html"), "w") as f:
+        f.write(pk.key_html())
     s = pk.settings("colonies.py", "colonies", P, preset, paths, params_file)
     s["chain"] = ["lighting", "find", "flatten", "detect", "register", "classify", "quality", "overlay"]
     pk.write_settings(out, s)
-    return {"lighting": light, "counts": cnt, "quality": quality, "overlays": overlays,
+    return {"lighting": light, "counts": cnt, "green_blue_only": sum(1 for c in colonies if c.get("blue_only")), "quality": quality, "overlays": overlays,
             "colonies": len(colonies), "out": out, "settings": os.path.join(out, "settings.json")}
 
 
@@ -110,6 +112,9 @@ def main(argv=None):
     print("phenotype\tcount")
     for k, v in res["counts"].items():
         print("%s\t%d" % (k, v))
+    if res["green_blue_only"]:
+        print("(%d of the green seen only under blue light: no colony there in the white-light photo)"
+              % res["green_blue_only"])
     print(res["quality"]["line"])
     print("files: " + res["out"])
     return 0

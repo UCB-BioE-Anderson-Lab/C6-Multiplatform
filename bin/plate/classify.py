@@ -7,7 +7,8 @@ Takes plate.detect's output for each photo (either may be missing). Registers wh
 plate.register does, then reads the blue-light z map in a window of FLUOR_WINDOW_X_RADIUS colony radii
 at each white-light colony: green at z >= HI, white below LO, intermediate between. White-light
 blobs below ROUND or larger than OVERSIZE_X_MEDIAN median areas are 'unresolved' and not counted; a
-blue spot >= HI with no white-light colony is 'fluorescent_only' and counts green. Blue alone counts
+blue spot >= HI with no white-light colony is a green colony seen only under blue light (phenotype
+green, blue_only true) and counts green. Blue alone counts
 only fluorescent colonies, and says so. Writes colonies.json, phenotype_table.tsv and classify.json
 (registration, the plate, flags) which plate.quality reads.
 """

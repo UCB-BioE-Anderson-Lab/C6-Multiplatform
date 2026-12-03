@@ -3,11 +3,12 @@
 
     bin/plate/overlay.py PHOTO COLONIES.json --out DIR [--light blue|white] [--params P] [--json]
 
-Circles from plate.classify's colonies.json on an upright, working-size COPY: green = green,
-magenta = white, orange = intermediate, red = unresolved (not counted), cyan = fluorescent spot with
-no white-light colony; a thinner line marks a piece of a split blob. On a blue-light photo each
-colony is drawn at its registered blue position. WORK must be the value the colonies were found at.
-Writes overlay_<photo>.png and overlay_sources.json naming the photo each overlay was drawn from.
+Rings from plate.classify's colonies.json on an upright, working-size COPY, with the key drawn on
+the image: one bullet per class, each led by its ring in its own colour (platekit.KEY). A green
+colony seen only under blue light is a dashed ring; a thinner ring marks a piece of a split blob. On
+a blue-light photo each colony is drawn at its registered blue position. WORK must be the value the
+colonies were found at. Writes overlay_<photo>.png, overlay_key.html (the same key as an HTML
+bulleted list) and overlay_sources.json naming the photo each overlay was drawn from.
 """
 import json
 import os
@@ -29,6 +30,8 @@ def main(argv=None):
     name = "overlay_%s.png" % _cli.stem(a.photo)
     o = os.path.join(a.out, name)
     pk.draw(im, _cli.read_json(a.colonies), os.path.basename(a.photo), light == "blue").save(o)
+    with open(os.path.join(a.out, "overlay_key.html"), "w") as f:
+        f.write(pk.key_html())
     src = os.path.join(a.out, "overlay_sources.json")
     m = _cli.read_json(src) if os.path.isfile(src) else {}
     m[name] = os.path.basename(a.photo)

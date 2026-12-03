@@ -31,7 +31,7 @@ import subprocess
 from collections import deque
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 
@@ -96,7 +96,30 @@ STAGE_DIALS = {
     "overlay": [],
 }
 COLOURS = {"green": (0, 230, 0), "white": (255, 0, 255), "intermediate": (255, 150, 0),
-           "other": (255, 255, 255), "unresolved": (255, 0, 0), "fluorescent_only": (0, 220, 255)}
+           "other": (255, 255, 255), "unresolved": (255, 0, 0), "unclassified": (170, 170, 170)}
+# The overlay key, one line per kind of ring. The picture's legend (draw) and the HTML key (key_html)
+# are both drawn from this list, and the text never names a colour: the ring shows it.
+KEY = [
+    {"phenotype": "green", "rgb": COLOURS["green"], "text": "green colony: glows under blue light"},
+    {"phenotype": "green", "blue_only": True, "rgb": COLOURS["green"], "dashed": True,
+     "text": "green colony seen only under blue light: no colony found there in the white-light photo; counted green"},
+    {"phenotype": "intermediate", "rgb": COLOURS["intermediate"], "text": "intermediate: glows weakly"},
+    {"phenotype": "white", "rgb": COLOURS["white"], "text": "white colony: does not glow"},
+    {"phenotype": "unresolved", "rgb": COLOURS["unresolved"],
+     "text": "not counted: irregular or oversized blob (glare, ink, condensation or contamination)"},
+    {"phenotype": "unclassified", "rgb": COLOURS["unclassified"], "text": "colony not classified: no blue-light photo to read it against"},
+    {"phenotype": "split", "rgb": COLOURS["green"], "thin": True, "text": "thinner ring: one piece of a blob split into touching colonies"},
+]
+
+
+def key_html():
+    """The overlay key as an HTML bulleted list: one <li> per KEY line, led by a ring in its colour."""
+    li = []
+    for k in KEY:
+        style = "%s %dpx rgb(%d,%d,%d)" % ("dashed" if k.get("dashed") else "solid", 1 if k.get("thin") else 3, *k["rgb"])
+        li.append('<li><span style="display:inline-block;width:14px;height:14px;border-radius:50%%;border:%s;'
+                  'vertical-align:middle;margin-right:6px"></span>%s</li>' % (style, k["text"]))
+    return '<ul class="plate-key" style="list-style:none;padding-left:0">\n' + "\n".join(li) + "\n</ul>\n"
 
 
 class Refused(SystemExit):
@@ -479,7 +502,7 @@ def classify(white, blue, P, wname=None, bname=None):
     """Phenotype per colony. white/blue: {"plate", "blobs", "z"} or None. Returns (colonies, reg, rnd,
     flags): a white-light colony is unresolved below ROUND or above OVERSIZE_X_MEDIAN medians, else
     green at blue-light z >= HI, white below LO, intermediate between; a blue spot >= HI with no
-    white-light colony is fluorescent_only (counted green)."""
+    white-light colony is a green colony seen only under blue light: phenotype green, blue_only True."""
     HI, LO = P["HI"], P["LO"]
     colonies, reg, rnd, flags = [], None, [], []
     if white and white["plate"]:
@@ -515,7 +538,7 @@ def classify(white, blue, P, wname=None, bname=None):
             for i, b in enumerate(blue["blobs"]):
                 if i not in used and b["z"] >= HI:
                     colonies.append(dict(b, photo=bname, blue_x=b["x"], blue_y=b["y"],
-                                         fluorescence_z=b["z"], phenotype="fluorescent_only"))
+                                         fluorescence_z=b["z"], phenotype="green", blue_only=True))
     elif blue and blue["plate"]:
         for b in blue["blobs"]:
             colonies.append(dict(b, photo=bname, blue_x=b["x"], blue_y=b["y"],
@@ -530,7 +553,6 @@ def counts(colonies):
         if col["phenotype"] == "unresolved":
             continue
         c[col["phenotype"]] = c.get(col["phenotype"], 0) + 1
-    c["green"] = c.get("green", 0) + c.pop("fluorescent_only", 0)
     for k in ("green", "white", "intermediate", "other"):
         c.setdefault(k, 0)
     return c
@@ -577,9 +599,35 @@ def quality(colonies, cnt, metrics, P, wname=None, wplate=None, reg=None, n_blue
             "registration": reg}
 
 
+def ring(d, x, y, r, rgb, width, dashed=False):
+    if not dashed:
+        d.ellipse([x - r, y - r, x + r, y + r], outline=rgb, width=width)
+        return
+    for a in range(0, 360, 30):
+        d.arc([x - r, y - r, x + r, y + r], a, a + 18, fill=rgb, width=width)
+
+
+def draw_key(im):
+    """KEY drawn onto the top-left of im as bullets, each led by its ring in its own colour."""
+    d = ImageDraw.Draw(im)
+    fs = max(12, im.size[0] // 60)
+    try:
+        font = ImageFont.load_default(size=fs)
+    except TypeError:                         # Pillow < 10.1: the bitmap default has one size
+        font = ImageFont.load_default()
+    pad, line, r = fs // 2, int(fs * 1.6), fs // 2 + 2
+    w = 2 * pad + 2 * r + pad + max(int(d.textlength(k["text"], font=font)) for k in KEY)
+    d.rectangle([0, 0, min(w, im.size[0] - 1), 2 * pad + line * len(KEY)], fill=(0, 0, 0))
+    for i, k in enumerate(KEY):
+        cy = pad + line * i + line // 2
+        ring(d, pad + r, cy, r, k["rgb"], 1 if k.get("thin") else 3, k.get("dashed"))
+        d.text((2 * pad + 2 * r, cy), k["text"], fill=(255, 255, 255), font=font, anchor="lm")
+
+
 def draw(im, colonies, photo, isblue):
-    """Colour-coded circles on a COPY of a PIL image; the copy is returned, the input untouched.
-    Pieces of a split blob are drawn with a thinner line so the split shows."""
+    """Colour-coded rings on a COPY of a PIL image, with the key drawn on it; the copy is returned,
+    the input untouched. Pieces of a split blob are drawn with a thinner line so the split shows; a
+    green colony seen only under blue light is a dashed ring."""
     im = im.copy()
     d = ImageDraw.Draw(im)
     for c in colonies:
@@ -590,8 +638,9 @@ def draw(im, colonies, photo, isblue):
         else:
             continue
         r = max(6, c["radius"] * 1.8)
-        d.ellipse([x - r, y - r, x + r, y + r], outline=COLOURS.get(c["phenotype"], (255, 255, 255)),
-                  width=2 if "split_from" in c else 3)
+        ring(d, x, y, r, COLOURS.get(c["phenotype"], (255, 255, 255)), 2 if "split_from" in c else 3,
+             c.get("blue_only", False))
+    draw_key(im)
     return im
 
 
