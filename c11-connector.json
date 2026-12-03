@@ -1,5 +1,6 @@
 {
   "name": "C6-Multiplatform",
+  "changes": "git",
   "what": "The wetlab construction toolkit: simulate and check construction files, design oligos and EIPCR primers, plan labsheets and lab packets, and track sample inventory across boxes and plates.",
   "sharables": "sharables",
   "bin": "bin",
