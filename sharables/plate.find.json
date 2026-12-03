@@ -1,0 +1,50 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "plate.find",
+  "type": "function",
+  "name": "Find and crop the dish in a plate photo",
+  "description": "Find the petri dish in a plate photo: its centre and radius, a mask of the region analysed, and a copy of the photo cropped to the dish. Dish detection by the bounding box of the largest above-Otsu component, or by a least-squares circle fit to its rim (PLATE_FIT=circle).",
+  "phrases": [
+    "find the petri dish in this photo",
+    "crop the plate photo to the dish",
+    "dish detection and mask for a plate image",
+    "where is the plate in the picture"
+  ],
+  "tags": [
+    "plate",
+    "colony",
+    "image-analysis",
+    "microbiology"
+  ],
+  "noun": "plate-image",
+  "verb": "find",
+  "requires": [
+    {
+      "path": "bin/plate/platekit.py",
+      "note": "the stage functions and dials every plate tool shares"
+    },
+    {
+      "path": "bin/plate/_cli.py",
+      "note": "--out/--params/--set/--json and settings.json"
+    },
+    {
+      "path": "bin/plate/find.py",
+      "note": "the command"
+    }
+  ],
+  "returns": "per photo: plate_<photo>.json (lighting, cx, cy, r in working pixels, crop box), crop_<photo>.png, mask_<photo>.png; settings.json.",
+  "entry": "plate/find.py",
+  "notes": "A hand, a label or a lid touching the dish enlarges the bounding box; try PLATE_FIT=circle and compare the mask on the photo. A plate on a yellow or beige bench may not be found ('no plate found'). Every number it decides with is a named dial (bin/plate/platekit.py PARAMS); --params takes a preset (bin/plate/presets/, tlib3-plate for Tlib3 plates) or a settings.json, --set NAME=VALUE overrides one, and an unknown name is refused by name before anything runs. Every run writes settings.json beside its outputs: the resolved dials, which of them this stage reads, the preset, the toolkit's git commit and whether bin/plate/ had uncommitted changes, each input photo's sha256, and the settings.json of every file it was handed (the chain). Photos are opened read-only; outputs are NEW files under --out, which may not be the photos' folder.",
+  "examples": [
+    {
+      "input": [
+        "test/fixtures/plate/white.jpg",
+        "--out",
+        "/tmp/c6plate_ex/find"
+      ],
+      "output": "plates: {\"white.jpg\""
+    }
+  ],
+  "created": "2026-12-03",
+  "updated": "2026-12-03"
+}

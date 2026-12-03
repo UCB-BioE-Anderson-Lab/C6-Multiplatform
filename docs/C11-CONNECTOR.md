@@ -49,7 +49,7 @@ That is the intended way to disagree with something here.
 
 ## What you get
 
-**459 records in `sharables/`.** 27 are written by hand at the top level, 7 are skills in
+**470 records in `sharables/`.** 38 are written by hand at the top level, 7 are skills in
 `sharables/skills/`, and 425 in `sharables/generated/` are generated from the JSDoc of the
 library's exported functions by `bin/c6-sharables`, so the descriptions and the code cannot
 drift apart: `npm test` fails when they do. `test/docs-match-code.test.js` fails when these
@@ -63,6 +63,7 @@ The hand-written ones are what most people reach for first:
 | `oligo.eipcr` | design EIPCR primers for a target edit |
 | `experiment.author` | author a labsheet or lab packet from a plan |
 | `labsheet.compile`, `.decide`, `.issue`, `.receive`, `.holds`, `.scenarios` | the labsheet lifecycle |
+| `plate.colonies`, `plate.find`, `.rotate`, `.flatten`, `.edges`, `.detect`, `.register`, `.classify`, `.quality`, `.overlay`, `.tune` | colony counting on agar plate photos, whole (`plate.colonies`) or one stage at a time; Python 3.12 in `bin/plate/`, presets in `bin/plate/presets/`, tests `test/plate/*.py`, design notes `docs/PLATE-IMAGE-ANALYSIS.md` |
 | `dna.view` | draw a DNA: circular map, linear map, sequence, or a molecule ladder with ends and overhangs. Zoom is a link. Its producer is `dna.layout` (`bin/c6-dna`) |
 
 The generated records cover the library underneath: sequence manipulation, oligo design and

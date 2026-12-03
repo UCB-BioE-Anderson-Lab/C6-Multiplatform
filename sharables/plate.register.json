@@ -1,0 +1,50 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "plate.register",
+  "type": "function",
+  "name": "Register the white-light plate photo onto the blue-light photo",
+  "description": "Align two photos of the same plate (blue-light fluorescence and white-light) by the rotation and shift that land the most white-light colonies on blue-light spots, so each colony can be looked up in the other photo.",
+  "phrases": [
+    "register the blue and white light photos",
+    "align two photos of the same plate",
+    "how far was the plate rotated between photos"
+  ],
+  "tags": [
+    "plate",
+    "colony",
+    "image-analysis",
+    "microbiology"
+  ],
+  "noun": "plate-image",
+  "verb": "register",
+  "requires": [
+    {
+      "path": "bin/plate/platekit.py",
+      "note": "the stage functions and dials every plate tool shares"
+    },
+    {
+      "path": "bin/plate/_cli.py",
+      "note": "--out/--params/--set/--json and settings.json"
+    },
+    {
+      "path": "bin/plate/register.py",
+      "note": "the command"
+    }
+  ],
+  "returns": "registration.json: rotation_deg, shift_radii, matched, points per side; settings.json carrying both detect settings.",
+  "entry": "plate/register.py",
+  "notes": "Searches +/- REG_ROT_DEG only; photos turned further than that do not register and plate.quality flags it. Few round colonies give few points to match on. Every number it decides with is a named dial (bin/plate/platekit.py PARAMS); --params takes a preset (bin/plate/presets/, tlib3-plate for Tlib3 plates) or a settings.json, --set NAME=VALUE overrides one, and an unknown name is refused by name before anything runs. Every run writes settings.json beside its outputs: the resolved dials, which of them this stage reads, the preset, the toolkit's git commit and whether bin/plate/ had uncommitted changes, each input photo's sha256, and the settings.json of every file it was handed (the chain). Photos are opened read-only; outputs are NEW files under --out, which may not be the photos' folder.",
+  "examples": [
+    {
+      "input": [
+        "/tmp/c6plate_ex/detect/blobs_white.json",
+        "/tmp/c6plate_ex/detectb/blobs_blue.json",
+        "--out",
+        "/tmp/c6plate_ex/reg"
+      ],
+      "output": "white: /tmp/c6plate_ex/detect/blobs_white.json"
+    }
+  ],
+  "created": "2026-12-03",
+  "updated": "2026-12-03"
+}

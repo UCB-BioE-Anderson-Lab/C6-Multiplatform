@@ -1,0 +1,140 @@
+{
+ "tool": "bin/plate_tune.py",
+ "clause": "runtime.md 2.95.8.2",
+ "started": "2026-12-03T07:22:34-08:00",
+ "photos": [
+  "/Users/jca20n/Documents/GitHub/Pimar/experiments/TPcon6/Tlib3/checkpoints/tlib3_ptlib3d_s3_transform_2026-12-03_rihana.abdv/IMG_7973.JPG",
+  "/Users/jca20n/Documents/GitHub/Pimar/experiments/TPcon6/Tlib3/checkpoints/tlib3_ptlib3d_s3_transform_2026-12-03_rihana.abdv/IMG_7974.JPG"
+ ],
+ "blue": null,
+ "white": null,
+ "start_params": null,
+ "name": "tlib3-plate",
+ "max_iterations": 8,
+ "status": "matched",
+ "iterations": [
+  {
+   "n": 0,
+   "at": "2026-12-03T07:22:45-08:00",
+   "out": "iter_00",
+   "counts": {
+    "green": 17,
+    "intermediate": 4,
+    "white": 7,
+    "other": 0
+   },
+   "flags": [
+    "possible contamination: 39 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
+   ],
+   "colonies": 67,
+   "overlays": [
+    "/tmp/tlib3_tune/iter_00/overlay_IMG_7973.png",
+    "/tmp/tlib3_tune/iter_00/overlay_IMG_7974.png"
+   ],
+   "changed": {},
+   "notes": [
+    "start: the tool's defaults"
+   ]
+  },
+  {
+   "n": 1,
+   "at": "2026-12-03T07:23:40-08:00",
+   "out": "iter_01",
+   "counts": {
+    "green": 13,
+    "intermediate": 2,
+    "white": 0,
+    "other": 0
+   },
+   "flags": [
+    "possible contamination: 4 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
+   ],
+   "colonies": 19,
+   "overlays": [
+    "/tmp/tlib3_tune/iter_01/overlay_IMG_7973.png",
+    "/tmp/tlib3_tune/iter_01/overlay_IMG_7974.png"
+   ],
+   "changed": {
+    "BLOB_Z_BLUE": {
+     "from": 5.0,
+     "to": 9.0
+    },
+    "BLOB_Z_WHITE": {
+     "from": 6.0,
+     "to": 10.0
+    },
+    "MIN_AREA_FRAC": {
+     "from": 0.008,
+     "to": 0.012
+    }
+   },
+   "notes": [
+    "Overlay iter 0 vs photo: the ink of Rihana's label (CB Tlib9 RA) across the top and her hand-written colony numbers are circled as blobs, as is the lid reflection upper-left and the glare/condensation streak at the right rim; 39 unresolved fires possible-contamination on a clean plate. These are low-contrast edges, so the blob thresholds BLOB_Z_BLUE and BLOB_Z_WHITE are too low to separate a colony from ink and glare. Tiny specks beside colonies 10/11 (magenta, called white) are below a real colony's size, so MIN_AREA_FRAC is too small."
+   ]
+  },
+  {
+   "n": 2,
+   "at": "2026-12-03T07:26:33-08:00",
+   "out": "iter_02",
+   "counts": {
+    "green": 13,
+    "white": 0,
+    "intermediate": 0,
+    "other": 0
+   },
+   "flags": [
+    "possible contamination: 7 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
+   ],
+   "colonies": 20,
+   "overlays": [
+    "/tmp/tlib3_tune/iter_02/overlay_IMG_7973.png",
+    "/tmp/tlib3_tune/iter_02/overlay_IMG_7974.png"
+   ],
+   "changed": {
+    "MIN_AREA_FRAC": {
+     "from": 0.012,
+     "to": 0.0155
+    },
+    "BG_WINDOW_FRAC": {
+     "from": 0.06,
+     "to": 0.04
+    }
+   },
+   "notes": [
+    "Iter 1 overlay vs photo: six false marks left, all on the lid-reflection glare band that crosses the upper left over the ink, and on the glare/condensation streak at the right rim. Cropping the raw white photo there shows a blurred bright streak and marker ink, no round colonies: the two orange intermediate marks at (113,446) and (213,474) are areas 103 and 98 px with fluorescence_z 3.0 and 4.7, well under every real colony here (60-78), so MIN_AREA_FRAC is still below the size of the glare specks. The three large irregular red marks there are the streak itself, 40+ px wide, read as one blob because BG_WINDOW_FRAC gives a local background half-window of 24 px that the streak is wide enough to set itself; a narrower window makes a broad glare gradient its own background while a 8-12 px colony still stands above it."
+   ]
+  },
+  {
+   "n": 3,
+   "at": "2026-12-03T07:27:12-08:00",
+   "out": "iter_03",
+   "counts": {
+    "green": 13,
+    "white": 0,
+    "intermediate": 0,
+    "other": 0
+   },
+   "flags": [
+    "possible contamination: 4 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
+   ],
+   "colonies": 17,
+   "overlays": [
+    "/tmp/tlib3_tune/iter_03/overlay_IMG_7973.png",
+    "/tmp/tlib3_tune/iter_03/overlay_IMG_7974.png"
+   ],
+   "changed": {
+    "BG_WINDOW_FRAC": {
+     "from": 0.04,
+     "to": 0.06
+    }
+   },
+   "notes": [
+    "Iter 2 overshot: BG_WINDOW_FRAC=0.04 was wrong. The narrower local-background half-window (16 px) did not suppress the glare band, it fragmented it - the upper-left streak split into more pieces and the right-rim streak into two, so unresolved went 4 to 7 - and it ate into real colonies' edges: the green colony at (255,896) lost roundness 0.50 to 0.48 and fell out as unresolved. Put BG_WINDOW_FRAC back to 0.06 (24 px, about 2-3 colony radii). MIN_AREA_FRAC=0.0155 from the same iteration was right and stays: both glare specks are gone and intermediate is now 0."
+   ],
+   "stop_notes": [
+    "Overlay matches the photo. Both overlays read against the raw photos: every bright green fluorescent spot on IMG_7973 now carries a green or cyan circle and nothing else does - 13 of them, which is exactly the 13 colonies Rihana numbered on the white-light photo and sits at the low end of Chris's 'about 14-16 green spots'; his 'mostly green and maybe one is white' is met with green 13, white 0, intermediate 0 (before: green 17, intermediate 4, white 7). On IMG_7974 no glare speck or ink stroke is circled as a colony any more. What remains, deliberately: four red (uncounted) marks - three on the lid-reflection glare band over the ink upper-left, one on the condensation streak at the right rim, which also overlies a real colony that is still counted from its blue blob - so the possible-contamination flag still reads 4 instead of 39. Those four are irregular (roundness 0.28-0.34) and that is the tool deferring to the photo, as its own flag text says; separating them would need a dial the tool does not have (a fluorescence floor on the contamination flag: all four read fluorescence_z 2.0-6.5 against 60-78 for every real colony here), which is a spec change, not a tuning move."
+   ]
+  }
+ ],
+ "closed": "2026-12-03T07:27:32-08:00"
+}

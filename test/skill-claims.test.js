@@ -109,8 +109,14 @@ describe('every skill in this world', () => {
     // 2026-10-22. They are a fifth scope and the clearest case yet: they say what a project, an
     // experiment and a tube ARE, which every skill in the store leans on and none is about.
     // `docs/ONTOLOGY.md` puts it as "C6 defines the shapes. It does not hold the instances."
+    //
+    // plate.* (2026-12-03) is the plate-image toolkit, moved here from Cortex. Its skill,
+    // skills/plate-image-analysis, is the next step of the same plan; when it lands and claims
+    // them, these eleven come off this list.
     expect(unclaimed.sort()).toEqual(['dna.drawing', 'dna.layout', 'dna.view',
-      'experiment.schema', 'oligo.eipcr', 'oligo.readall', 'oligo.schema', 'project.schema',
+      'experiment.schema', 'oligo.eipcr', 'oligo.readall', 'oligo.schema',
+      'plate.classify', 'plate.colonies', 'plate.detect', 'plate.edges', 'plate.find', 'plate.flatten',
+      'plate.overlay', 'plate.quality', 'plate.register', 'plate.rotate', 'plate.tune', 'project.schema',
       'provenance.schema', 'resource.clean', 'sample.schema', 'solution.read',
       'solution.schema']);
   });

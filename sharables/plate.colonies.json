@@ -1,0 +1,53 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "plate.colonies",
+  "type": "function",
+  "name": "Count and classify colonies on agar plate photos",
+  "description": "Count bacterial colonies on phone photos of one agar plate (a blue-light fluorescence shot and a white-light shot) and call each colony's phenotype: green fluorescent, white, intermediate. Runs the whole plate toolkit chain in one go (lighting, find dish, flatten illumination, detect and optionally split touching colonies, register blue to white, classify, quality checks, overlay) and writes a phenotype counts table, per-colony detections, quality metrics and colour-coded overlay PNGs on copies of the photos.",
+  "phrases": [
+    "count the colonies on this plate",
+    "how many green and white colonies are on the plate",
+    "colony counter for a GFP transformation plate",
+    "analyse the Tlib3 plate photos from a checkpoint",
+    "read a plate with the tlib3-plate preset",
+    "how was this colony count collected, which preset and commit"
+  ],
+  "tags": [
+    "plate",
+    "colony",
+    "image-analysis",
+    "microbiology"
+  ],
+  "noun": "plate-image",
+  "verb": "count",
+  "requires": [
+    {
+      "path": "bin/plate/platekit.py",
+      "note": "the stage functions and dials every plate tool shares"
+    },
+    {
+      "path": "bin/plate/_cli.py",
+      "note": "--out/--params/--set/--json and settings.json"
+    },
+    {
+      "path": "bin/plate/colonies.py",
+      "note": "the command"
+    }
+  ],
+  "returns": "the lighting decided per photo, the phenotype counts table, the quality line; with --json the full result. Files under --out: colonies.json, phenotype_table.tsv, quality.json, settings.json (with the chain of stages), overlay_<photo>.png, overlay_sources.json.",
+  "entry": "plate/colonies.py",
+  "notes": "THE COUNT IS THE ALGORITHM'S; a model's reading of the overlay is the check on it and moves dials through plate.tune, never the number. Run it with a named preset: --params bin/plate/presets/tlib3-plate.json for Tlib3 plates; on Rihana's tlib3_ptlib3d_s3_transform plate (2026-12-03) that gives green 13 / white 0 / intermediate 0 with 4 unresolved blobs (lid reflection, ink, rim glare), where the bare defaults give 17/7/4. Same code as the single-stage tools (plate.find, .flatten, .detect, .register, .classify, .quality, .overlay), so a chain of them gives the same counts (test/plate/test_plate_toolkit.py). FAILS AS: plate against a yellow or beige bench (dish not found, or bench taken for agar); very different camera angles (flagged 'photos did not register'); blue photo alone counts only fluorescent colonies and says so; white colonies with no yellow tint under white light read as agar. Moved from Cortex bin/plate_colonies.py (af31b326) unchanged in behaviour. Every number it decides with is a named dial (bin/plate/platekit.py PARAMS); --params takes a preset (bin/plate/presets/, tlib3-plate for Tlib3 plates) or a settings.json, --set NAME=VALUE overrides one, and an unknown name is refused by name before anything runs. Every run writes settings.json beside its outputs: the resolved dials, which of them this stage reads, the preset, the toolkit's git commit and whether bin/plate/ had uncommitted changes, each input photo's sha256, and the settings.json of every file it was handed (the chain). Photos are opened read-only; outputs are NEW files under --out, which may not be the photos' folder.",
+  "examples": [
+    {
+      "input": [
+        "test/fixtures/plate/white.jpg",
+        "test/fixtures/plate/blue.jpg",
+        "--out",
+        "/tmp/c6plate_ex/colonies"
+      ],
+      "output": "lighting: white.jpg=white, blue.jpg=blue\nphenotype\tcount\ngreen\t4\nwhite\t1\nintermediate\t0\nother\t0\n- Plate is interpretable"
+    }
+  ],
+  "created": "2026-12-03",
+  "updated": "2026-12-03"
+}

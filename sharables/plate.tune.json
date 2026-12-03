@@ -1,0 +1,40 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "plate.tune",
+  "type": "function",
+  "name": "Tune the plate dials against the photo, keeping every reason",
+  "description": "The tuning loop for plate colony counting: run the counter, read the overlay against the photo, note each discrepancy with the dial it implicates, change those dials, re-run; every iteration's dials, counts, flags and notes are kept, and the loop ends in a preset (parameters only).",
+  "phrases": [
+    "tune the colony counter on this plate",
+    "make a preset for a new kind of plate",
+    "the overlay does not match the photo, adjust the parameters"
+  ],
+  "tags": [
+    "plate",
+    "colony",
+    "image-analysis",
+    "microbiology"
+  ],
+  "noun": "plate-image",
+  "verb": "tune",
+  "requires": [
+    {
+      "path": "bin/plate/platekit.py",
+      "note": "the stage functions and dials every plate tool shares"
+    },
+    {
+      "path": "bin/plate/_cli.py",
+      "note": "--out/--params/--set/--json and settings.json"
+    },
+    {
+      "path": "bin/plate/tune.py",
+      "note": "the command"
+    }
+  ],
+  "returns": "tuning.json (every iteration), iter_NN/ outputs, and on close preset.json in the shape --params takes.",
+  "entry": "plate/tune.py",
+  "notes": "A change with no --note, or a dial no note names, is refused; no subcommand takes a count. A loop closes matched, stopped, or bounded at --max (default 8, counting iteration 0) and then refuses more. Every number it decides with is a named dial (bin/plate/platekit.py PARAMS); --params takes a preset (bin/plate/presets/, tlib3-plate for Tlib3 plates) or a settings.json, --set NAME=VALUE overrides one, and an unknown name is refused by name before anything runs. Every run writes settings.json beside its outputs: the resolved dials, which of them this stage reads, the preset, the toolkit's git commit and whether bin/plate/ had uncommitted changes, each input photo's sha256, and the settings.json of every file it was handed (the chain). Photos are opened read-only; outputs are NEW files under --out, which may not be the photos' folder.",
+  "examples": [],
+  "created": "2026-12-03",
+  "updated": "2026-12-03"
+}

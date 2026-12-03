@@ -1,0 +1,223 @@
+#!/opt/homebrew/opt/python@3.12/bin/python3.12
+"""Tune the plate toolkit's dials against what the photo shows, keeping every reason (c11 plate.tune).
+
+    bin/plate/tune.py start PHOTO... --out DIR [--params F] [--blue X] [--white Y] [--max 8]
+    bin/plate/tune.py next DIR --note "<discrepancy, naming the DIAL>" ... --set DIAL=VALUE ...
+    bin/plate/tune.py stop DIR [--matches] [--note "..."] [--name PRESET]
+    bin/plate/tune.py show DIR
+
+The loop (Chris, msg 1a23c707c9a13b34): run bin/plate/colonies.py, open the overlay PNG beside the
+raw photo, write down the SPECIFIC discrepancies (a circle on glare, a colony missed, a speck
+counted white, the contamination flag firing on a lid reflection), choose the dial each implicates
+and by how much, re-run. `start` is iteration 0. Each `next` is one iteration: every --note is a
+discrepancy read off the PREVIOUS iteration's overlay, and every dial changed must be named in a
+note, so each change carries its reason. The tool re-runs from the previous iteration's
+settings.json plus the changes, into DIR/iter_NN/.
+
+DIR/tuning.json keeps every iteration: number, dials changed (from/to), the counts and quality
+flags exactly as the tool returned them, the notes. The loop ends by `stop --matches` (the overlay
+matches the photo), `stop` (given up), or `bounded` at --max iterations; a closed loop refuses
+more. Every ending writes DIR/preset.json, the final parameters in the shape --params takes.
+
+No subcommand takes a count. The number reported is the algorithm's; the model's reading only
+moved the dials.
+"""
+import argparse
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+TOOL = os.path.join(HERE, "colonies.py")
+sys.path.insert(0, HERE)
+from platekit import PARAMS, resolve  # noqa: E402
+
+DEFAULT_MAX = 8
+
+
+def now():
+    return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def die(msg):
+    raise SystemExit("plate.tune: " + msg)
+
+
+def load(d):
+    p = os.path.join(d, "tuning.json")
+    if not os.path.isfile(p):
+        die("no tuning log at %s (run `start` first)" % p)
+    with open(p) as f:
+        return json.load(f)
+
+
+def save(d, t):
+    p = os.path.join(d, "tuning.json")
+    with open(p + ".tmp", "w") as f:
+        json.dump(t, f, indent=1)
+    os.replace(p + ".tmp", p)
+
+
+def run_tool(t, d, n, params_file, sets):
+    """One run of the colony tool into DIR/iter_NN; returns the iteration record (counts from the tool)."""
+    sub = "iter_%02d" % n
+    cmd = [sys.executable, TOOL, *t["photos"], "--out", os.path.join(d, sub), "--json"]
+    if t.get("blue"):
+        cmd += ["--blue", t["blue"]]
+    if t.get("white"):
+        cmd += ["--white", t["white"]]
+    if params_file:
+        cmd += ["--params", params_file]
+    for s in sets:
+        cmd += ["--set", s]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        die("plate.colonies failed on iteration %d: %s" % (n, (r.stderr or r.stdout).strip()[-400:]))
+    res = json.loads(r.stdout)
+    return {"n": n, "at": now(), "out": sub, "counts": res["counts"], "flags": res["quality"]["flags"],
+            "colonies": res["colonies"], "overlays": res["overlays"]}
+
+
+def to_read(t, d, it):
+    """What the model must open next: this iteration's overlays and the raw photos."""
+    lines = ["iteration %d: %s" % (it["n"], ", ".join("%s %d" % kv for kv in it["counts"].items()))]
+    lines += ["  flag: " + f for f in it["flags"]] or []
+    ov = it["overlays"]
+    for o in (ov.values() if isinstance(ov, dict) else ov):
+        lines.append("  overlay: " + (o if os.path.isabs(o) else os.path.join(d, it["out"], o)))
+    lines += ["  photo:   " + p for p in t["photos"]]
+    if t["status"] == "open":
+        left = t["max_iterations"] - it["n"] - 1
+        lines.append("  read the overlay against the photo; then `next %s --note ... --set DIAL=V` (%d left), or "
+                     "`stop %s --matches`" % (d, left, d))
+    else:
+        lines.append("  loop %s; preset: %s" % (t["status"], os.path.join(d, "preset.json")))
+    return "\n".join(lines)
+
+
+def close(t, d, status, name):
+    last = t["iterations"][-1]
+    with open(os.path.join(d, last["out"], "settings.json")) as f:
+        s = json.load(f)
+    t["status"], t["closed"] = status, now()
+    preset = {"preset": name or t.get("name") or os.path.basename(os.path.abspath(d)),
+              "matched": status == "matched", "status": status, "from_iteration": last["n"],
+              "tuning_log": os.path.abspath(os.path.join(d, "tuning.json")),
+              "tool_commit": s.get("commit"), "params": s["params"]}
+    with open(os.path.join(d, "preset.json"), "w") as f:
+        json.dump(preset, f, indent=1)
+
+
+def cmd_start(a):
+    d = a.out
+    if os.path.exists(os.path.join(d, "tuning.json")):
+        die("%s already holds a tuning log; continue it with `next`, or choose another --out" % d)
+    for p in a.photos:
+        if not os.path.isfile(p):
+            die("no such photo: %s" % p)
+    if a.max < 1:
+        die("--max must be at least 1")
+    os.makedirs(d, exist_ok=True)
+    t = {"tool": "bin/plate/tune.py", "clause": "Cortex runtime.md 2.95.8.2", "started": now(),
+         "photos": [os.path.abspath(p) for p in a.photos], "blue": a.blue, "white": a.white,
+         "start_params": os.path.abspath(a.params) if a.params else None, "name": a.name,
+         "max_iterations": a.max, "status": "open", "iterations": []}
+    it = run_tool(t, d, 0, a.params, [])
+    it["changed"], it["notes"] = {}, ["start: %s" % (a.params or "the tool's defaults")]
+    t["iterations"].append(it)
+    save(d, t)
+    print(to_read(t, d, it))
+
+
+def cmd_next(a):
+    d = a.dir
+    t = load(d)
+    if t["status"] != "open":
+        die("this loop is closed (%s); start a new one to tune further" % t["status"])
+    if not a.set:
+        die("next needs at least one --set DIAL=VALUE (nothing to change means `stop --matches`)")
+    if not a.note:
+        die("a change needs a --note: the discrepancy seen on the overlay that justifies it")
+    prev = t["iterations"][-1]
+    prev_settings = os.path.join(d, prev["out"], "settings.json")
+    with open(prev_settings) as f:
+        before = json.load(f)["params"]
+    new, _ = resolve(prev_settings, a.set)  # refuses an unknown dial by name
+    text = " ".join(a.note)
+    changed = {}
+    for kv in a.set:
+        k = kv.split("=", 1)[0]
+        if not re.search(r"(?<![A-Z_])%s(?![A-Z_])" % re.escape(k), text):
+            die("dial %s is changed but no --note names it; say which discrepancy implicates %s" % (k, k))
+        changed[k] = {"from": before[k], "to": new[k]}
+    if all(c["from"] == c["to"] for c in changed.values()):
+        die("every --set leaves its dial where it was (%s)" % ", ".join(changed))
+    n = prev["n"] + 1
+    it = run_tool(t, d, n, prev_settings, a.set)
+    it["changed"], it["notes"] = changed, list(a.note)
+    t["iterations"].append(it)
+    if n + 1 >= t["max_iterations"]:
+        close(t, d, "bounded", None)
+    save(d, t)
+    print(to_read(t, d, it))
+
+
+def cmd_stop(a):
+    d = a.dir
+    t = load(d)
+    if t["status"] != "open":
+        die("this loop is already closed (%s)" % t["status"])
+    if a.matches and not a.note:
+        die("--matches needs a --note saying what was checked on the overlay")
+    t["iterations"][-1].setdefault("stop_notes", []).extend(a.note or [])
+    close(t, d, "matched" if a.matches else "stopped", a.name)
+    save(d, t)
+    print(to_read(t, d, t["iterations"][-1]))
+
+
+def cmd_show(a):
+    t = load(a.dir)
+    for it in t["iterations"]:
+        ch = ", ".join("%s %s->%s" % (k, v["from"], v["to"]) for k, v in it["changed"].items()) or "-"
+        print("%2d  %-40s  %s" % (it["n"], ch, ", ".join("%s %d" % kv for kv in it["counts"].items())))
+        for n in it["notes"] + it.get("stop_notes", []):
+            print("      note: " + n)
+    print("status: %s (max %d)" % (t["status"], t["max_iterations"]))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    s = sp.add_parser("start", help="iteration 0: run the tool with the defaults or --params")
+    s.add_argument("photos", nargs="+")
+    s.add_argument("--out", required=True)
+    s.add_argument("--params", help="starting parameter file (a settings.json or preset.json)")
+    s.add_argument("--blue")
+    s.add_argument("--white")
+    s.add_argument("--max", type=int, default=DEFAULT_MAX, help="iterations allowed, counting iteration 0 (default %d)" % DEFAULT_MAX)
+    s.add_argument("--name", help="preset name for the result")
+    s.set_defaults(fn=cmd_start)
+    s = sp.add_parser("next", help="one iteration: discrepancy notes and the dials they implicate")
+    s.add_argument("dir")
+    s.add_argument("--note", action="append", default=[], help="a specific discrepancy; must name each dial changed")
+    s.add_argument("--set", action="append", default=[], metavar="DIAL=VALUE", help="one of: " + ", ".join(PARAMS))
+    s.set_defaults(fn=cmd_next)
+    s = sp.add_parser("stop", help="close the loop and write preset.json")
+    s.add_argument("dir")
+    s.add_argument("--matches", action="store_true", help="the overlay matches the photo")
+    s.add_argument("--note", action="append", default=[])
+    s.add_argument("--name", help="preset name")
+    s.set_defaults(fn=cmd_stop)
+    s = sp.add_parser("show", help="the tuning log, one line per iteration")
+    s.add_argument("dir")
+    s.set_defaults(fn=cmd_show)
+    a = ap.parse_args(argv)
+    a.fn(a)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
