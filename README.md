@@ -7,101 +7,97 @@
 
 ---
 
-## What C6 is
+## Overview
 
-C6 is the computational half of doing molecular biology at the bench: stating what you want to
-build, designing it, checking it in silico before anybody touches a pipette, planning the
-sessions that build it, and reading back what the bench produced.
+C6 supports the computational side of molecular biology work: specifying a construct, designing
+it, verifying the design in silico, planning the bench work to build it, and analyzing the
+results that come back from the lab.
 
-Text and data go in, text and data come out. Almost every function in the library is pure: no
-hidden state, no database, nothing to configure. That is what makes the same code run in Node, in
-a webpage, inside Google Apps Script, and under an LLM that is only allowed to call functions.
+Nearly all of the functions in the library are pure. They take text or data as input and return
+text or data, with no hidden state, database, or configuration. This is what allows the same code
+to run in Node.js, in a web page, in Google Apps Script, and as a set of tools called by an LLM.
 
-**What it covers:**
+C6 currently covers the following areas:
 
-| | |
+| area | functions |
 |---|---|
-| **simulation** | parse a Construction File and simulate PCR, digest, ligation, Gibson, Golden Gate, transformation; get the product or the reason there isn't one |
-| **genetic design** | oligos and EIPCR primers for standard schemes (BioBrick, MoClo, BglBrick, RBSLib); degenerate RBS libraries; constraint-based specification of what a construct must be, with every satisfying design enumerated |
-| **sequence work** | reverse complement, Tm, GC, self-complementarity, repeats, translation, a `Polynucleotide` model carrying strandedness, topology, overhangs and modifications |
-| **annotation** | map known features onto a sequence, group them into transcriptional units, infer which CDSs are likely expressed |
-| **sequence verification** | compare a read back to the intended map, parse a characterization file, say which constructs are accounted for and which are not |
-| **plate image analysis** | find the dish in a phone photo, register blue light onto white, flatten, detect and split colonies, call each green / intermediate / white, flag quality, draw an overlay you can check by eye |
-| **bench planning** | compile construction files into labsheets and lab packets: one tab per work session, what to fetch and from where, what goes in each reaction, what to write on every tube, which controls prove what |
-| **inventory** | samples across boxes and plates, with holds placed when a sheet is issued and released when it comes back |
+| **simulation** | parse a Construction File and simulate PCR, digestion, ligation, Gibson, Golden Gate, and transformation, returning the product or the reason the step fails |
+| **genetic design** | oligo and EIPCR primer design for standard assembly schemes (BioBrick, MoClo, BglBrick, RBSLib); degenerate RBS libraries; constraint-based specification of a construct, with enumeration of all designs that satisfy the constraints |
+| **sequence utilities** | reverse complement, Tm, GC content, self-complementarity, repeats, translation, and a `Polynucleotide` model that represents strandedness, topology, overhangs, and modifications |
+| **annotation** | mapping of known features onto a sequence, grouping into transcriptional units, and inference of which CDSs are likely expressed |
+| **sequence verification** | comparison of sequencing reads to the intended map, parsing of characterization files, and reporting of which constructs have been verified |
+| **plate image analysis** | colony detection and counting from phone photos of agar plates, including dish detection, registration of blue-light and white-light images, background flattening, colony segmentation, green/intermediate/white calls, quality flags, and an overlay image for visual checking |
+| **bench planning** | conversion of construction files into labsheets and lab packets, organized by work session, listing the materials to retrieve and their locations, reaction contents, tube labels, and controls |
+| **inventory** | tracking of samples across boxes and plates, with holds placed when a labsheet is issued and released when it is returned |
 
-**Honest about purity.** The library (`src/`, what `import C6 from 'c6-sim'` gives you) is pure
-functions over plain data. The `bin/c6-*` commands around it read and write files, because that is
-what a command does. The plate toolkit (`bin/plate/`) is Python, not JavaScript, because it needs
-numpy, PIL, scipy and scikit-image.
+The core library (`src/`, imported as `import C6 from 'c6-sim'`) is pure functions over plain
+data. The command-line tools in `bin/c6-*` read and write files. The plate image analysis tools
+(`bin/plate/`) are written in Python, since they depend on numpy, PIL, scipy, and scikit-image.
 
-**What C6 is not.** It does not optimize. There is no objective function, and it will not tell you
-which promoter makes the most protein or which pathway variant to try. It enumerates the designs
-that satisfy your rules and gives the reason each rejected one failed; choosing among the
-survivors is a person's job. It generates no robotic instructions. Gel electrophoresis is a bench
-operation it plans and prints, not an image it reads.
+C6 does not perform optimization. It will not select the promoter that gives the highest
+expression or choose among pathway variants. It enumerates the designs that satisfy a set of
+rules and reports why each rejected design failed; selecting among the valid designs is left to
+the user. C6 does not generate robotic instructions, and it does not analyze gel images. Gel
+electrophoresis is included as a bench step that C6 plans and prints.
 
-The Construction File format is introduced in
+The Construction File format is described in
 [Anderson et al., 2023](https://pubmed.ncbi.nlm.nih.gov/37956196/). The constraint vocabulary is
 derived from [Eugene](https://doi.org/10.1371/journal.pone.0018882) (Bilitchenko et al., 2011).
 
 ---
 
-## Using it from an LLM
+## Using C6 with an LLM
 
-This is the main way C6 gets used now, so it goes first.
+This is currently the primary way C6 is used.
 
-Clone C6 into the repository where your experiment lives, open that repository in Claude Code,
-Codex, or a similar harness, and the session can design and check your cloning for you:
+Clone C6 into the repository that holds your experiment, then open that repository in Claude
+Code, Codex, or a similar tool:
 
 ```bash
 git clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform.git
 npm install --prefix C6-Multiplatform
 ```
 
-The session reads [`CLAUDE.md`](CLAUDE.md) at the repo root, which points it at the **skills**.
-A skill is a plain JSON file naming the document to read first (`data.entry`), the records it
-vouches for (`data.claims`), and the rules that hold across it (`data.invariants`). It is how an
-LLM finds the right tool without being told its name:
+The LLM reads [`CLAUDE.md`](CLAUDE.md) at the root of the repository, which directs it to a set
+of **skills**. Each skill is a JSON file that names a document to read first (`data.entry`), the
+records it covers (`data.claims`), and the rules that apply throughout (`data.invariants`). The
+skills allow the LLM to locate the appropriate tools for a task without being given their names.
 
-| skill | what it covers |
+| skill | scope |
 |---|---|
-| [`sharables/skills/experimental-planning.json`](sharables/skills/experimental-planning.json) | the whole arc: goal, materials, design, build, characterization, record, with the gate between each phase and what enforces it |
-| [`sharables/skills/goal.json`](sharables/skills/goal.json) | stating what a construct must be, before anything is known to exist to build it from |
-| [`sharables/skills/materials.json`](sharables/skills/materials.json) | what already exists that could fill a goal: ranked, never filtered, with the three kinds of "nothing found" kept apart |
-| [`sharables/skills/design.json`](sharables/skills/design.json) | turning a goal into construction files and oligo orders, and checking whether a design was derived with the tools or typed by hand |
-| [`sharables/skills/labsheets.json`](sharables/skills/labsheets.json) | construction file to bench and back |
-| [`sharables/skills/characterization.json`](sharables/skills/characterization.json) | what happens to the plasmid after it is built, and whether every construct is accounted for |
-| [`sharables/skills/record.json`](sharables/skills/record.json) | the sheet came back: holds released, samples appended, and what was promised but never made |
-| [`sharables/skills/plate-image-analysis.json`](sharables/skills/plate-image-analysis.json) | colonies counted from a plate photo: which plate tools in which order, reading the overlay against the photo, tuning dials into a per-plate-type preset, reporting the count with its preset and commit |
+| [`sharables/skills/experimental-planning.json`](sharables/skills/experimental-planning.json) | the full workflow (goal, materials, design, build, characterization, record) and the checks between each phase |
+| [`sharables/skills/goal.json`](sharables/skills/goal.json) | specifying what a construct must be, before identifying parts to build it from |
+| [`sharables/skills/materials.json`](sharables/skills/materials.json) | identifying existing materials that could satisfy a goal, ranked rather than filtered |
+| [`sharables/skills/design.json`](sharables/skills/design.json) | converting a goal into construction files and oligo orders, and checking that a design was produced with the tools rather than written by hand |
+| [`sharables/skills/labsheets.json`](sharables/skills/labsheets.json) | from construction file to bench and back |
+| [`sharables/skills/characterization.json`](sharables/skills/characterization.json) | verification of a plasmid after it is built, and tracking of which constructs are verified |
+| [`sharables/skills/record.json`](sharables/skills/record.json) | processing a returned labsheet: releasing holds, adding samples, and identifying planned constructs that were not made |
+| [`sharables/skills/plate-image-analysis.json`](sharables/skills/plate-image-analysis.json) | counting colonies from a plate photo: the order in which to run the plate tools, checking the overlay against the photo, saving tuned parameters as a preset for each plate type, and reporting counts with the preset and commit used |
 
-From there the session calls the `bin/c6-*` commands. They are text in, text out, which is exactly
-what an LLM can drive:
+The LLM then runs the `bin/c6-*` commands, which take text input and produce text output:
 
 ```bash
-./bin/c6-sim my-construction.cf    # simulate it, or say why it fails
-./bin/c6-check my-project/         # what is wrong with every CF in a project
-./bin/c6-plan  my-project/         # which bench sessions exist, in what order
-./bin/c6-labplan my-project/       # those sessions as a workbook to carry
+./bin/c6-sim my-construction.cf    # simulate a construction file, or report why it fails
+./bin/c6-check my-project/         # check every construction file in a project
+./bin/c6-plan  my-project/         # list the bench sessions and their order
+./bin/c6-labplan my-project/       # write those sessions out as a workbook
 ```
 
-There are 28 of them. `./bin/c6-commands` prints the full table with every flag; it is generated
-from `bin/`, so it cannot drift from what is actually there, and
-[`docs/LABPLANNER-API.md`](docs/LABPLANNER-API.md) § 3.3 says what the flags mean.
+There are 28 commands. `./bin/c6-commands` prints the full list with all options, generated
+directly from `bin/`. The options are described in [`docs/LABPLANNER-API.md`](docs/LABPLANNER-API.md) § 3.3.
 
-This also works in a plain chatbot. The code base has been run in ChatGPT, where the model clones
-the repo, reads its instructions and operates the tools directly.
+C6 also works with a general chatbot. It has been run in ChatGPT, where the model clones the
+repository, reads its instructions, and runs the tools.
 
 ### As a C11 world
 
-C6 is also a **C11 world**: a C11 installation can mount this checkout, and every record in
-`sharables/` becomes searchable by what you need and runnable by id, without a byte being copied.
-This is an optional backend, not what C6 is.
-See [`docs/C11-CONNECTOR.md`](docs/C11-CONNECTOR.md).
+C6 can also be mounted as a **C11 world**. A C11 installation can mount this repository, and the
+records in `sharables/` then become searchable and runnable from that installation. This is
+optional. See [`docs/C11-CONNECTOR.md`](docs/C11-CONNECTOR.md).
 
 ---
 
-## Using it by script
+## Using C6 in a script
 
 ```bash
 npm install c6-sim
@@ -120,73 +116,72 @@ plasmid Template TTCAAGTGGGAACGCGTAATGAATTTTGAAGATGGTGGTGCCGTGACCG
 console.log(C6.simCF(cf));
 ```
 
-Pure functions mean you can call any of the 128 in isolation: `C6.revcomp`, `C6.translate`,
-`C6.gccontent`, `C6.annotateSequence`, `C6.findanneal`, the Eugene rule engine under
-`C6.Eugene`, the inventory under `C6.Inventory`.
+Each of the 128 functions can be called on its own, for example `C6.revcomp`, `C6.translate`,
+`C6.gccontent`, `C6.annotateSequence`, and `C6.findanneal`. The Eugene rule engine is under
+`C6.Eugene` and the inventory functions are under `C6.Inventory`.
 
-## Using it in a webpage
+## Using C6 in a web page
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/c6-sim/dist/c6-sim.min.js"></script>
 ```
 
-The same flat `C6` namespace appears as a global. A hosted no-install playground, with CF
-simulation, annotation and expression inference, is at
+This provides the same `C6` namespace as a global. A hosted demo with construction file
+simulation, annotation, and expression inference is available at
 [**the C6 Interactive Demo**](https://ucb-bioe-anderson-lab.github.io/C6-Multiplatform).
 
-## Using it in Apps Script
+## Using C6 in Google Apps Script
 
-`apps-script/` holds a Google Apps Script server: `Code.gs`, a Drive adapter, and
-`c6-server.min.js`, the bundled library. Pushed to a Script project, it puts C6's functions behind
-custom functions and menu items in a Google Sheet, which is how the bench-facing spreadsheets
-call the simulator. See [`docs/INSTALLATION.md`](docs/INSTALLATION.md).
-
----
-
-## The documents
-
-- [`docs/planning/README.md`](docs/planning/README.md) — the end-to-end workflow, phase by phase. Its pages: [GOAL](docs/planning/GOAL.md), [MATERIALS](docs/planning/MATERIALS.md), [DESIGN](docs/planning/DESIGN.md), [RECORD](docs/planning/RECORD.md)
-- [`docs/LABPLANNER.md`](docs/LABPLANNER.md) — the labplanner, start to finish; [`LABPLANNER-API.md`](docs/LABPLANNER-API.md) in domain terms; [`LABPLANNER-AUDIT.md`](docs/LABPLANNER-AUDIT.md) on why it did not feel navigable
-- [`docs/LABSHEET-SPEC.md`](docs/LABSHEET-SPEC.md) — what a labsheet is; [`LABSHEET-TRANSLATION.md`](docs/LABSHEET-TRANSLATION.md) for reading legacy workbooks in
-- [`docs/CHARACTERIZATION.md`](docs/CHARACTERIZATION.md) — what happens to a plasmid after it is verified
-- [`docs/OPERATIONS.md`](docs/OPERATIONS.md) — the bench operations C6 knows; [`ONTOLOGY.md`](docs/ONTOLOGY.md) — the nouns and verbs records are indexed by
-- [`docs/PLATE-IMAGE-ANALYSIS.md`](docs/PLATE-IMAGE-ANALYSIS.md) — colony counting on agar plate photos, read from the open-source counters' code; the toolkit it informed is `bin/plate/` (records `plate.*`, tests `test/plate/*.py`, Python 3.12 with numpy, PIL, scipy and scikit-image)
-- [`docs/RBS-LIBRARIES.md`](docs/RBS-LIBRARIES.md) — designing an expression-level library: the generic degenerate pattern, and RedLibs-derived reduction against predicted or measured values
-- [`docs/OLIGOPOOL-SPEC.md`](docs/OLIGOPOOL-SPEC.md) and [`docs/PACKAGING-SPEC.md`](docs/PACKAGING-SPEC.md) — file formats
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — what was settled and why; [`TOOLKIT-PLAN.md`](docs/TOOLKIT-PLAN.md) — what is still intended
-- [`docs/C11-CONNECTOR.md`](docs/C11-CONNECTOR.md) — for a C11 installation mounting this world; [`INSTALLATION.md`](docs/INSTALLATION.md) — installing C6 itself
-- [`docs/CLEANING-A-DATA-RESOURCE.md`](docs/CLEANING-A-DATA-RESOURCE.md) and [`FOR-REVIEW.md`](docs/FOR-REVIEW.md)
-
-`test/docs-index.test.js` fails when a document is added and this list is not.
+`apps-script/` contains a Google Apps Script server: `Code.gs`, a Drive adapter, and
+`c6-server.min.js`, the bundled library. When pushed to an Apps Script project, it makes C6's
+functions available as custom functions and menu items in Google Sheets. This is how our lab
+spreadsheets call the simulator. See [`docs/INSTALLATION.md`](docs/INSTALLATION.md).
 
 ---
 
-## Running tests
+## Documentation
+
+- [`docs/planning/README.md`](docs/planning/README.md): the end-to-end workflow, by phase, with pages for [GOAL](docs/planning/GOAL.md), [MATERIALS](docs/planning/MATERIALS.md), [DESIGN](docs/planning/DESIGN.md), and [RECORD](docs/planning/RECORD.md)
+- [`docs/LABPLANNER.md`](docs/LABPLANNER.md): the lab planner; [`docs/LABPLANNER-API.md`](docs/LABPLANNER-API.md): its interface; [`docs/LABPLANNER-AUDIT.md`](docs/LABPLANNER-AUDIT.md): a review of its usability
+- [`docs/LABSHEET-SPEC.md`](docs/LABSHEET-SPEC.md): the labsheet format; [`docs/LABSHEET-TRANSLATION.md`](docs/LABSHEET-TRANSLATION.md): importing older workbooks
+- [`docs/CHARACTERIZATION.md`](docs/CHARACTERIZATION.md): plasmid verification after construction
+- [`docs/OPERATIONS.md`](docs/OPERATIONS.md): the bench operations C6 supports; [`docs/ONTOLOGY.md`](docs/ONTOLOGY.md): the nouns and verbs used to index records
+- [`docs/PLATE-IMAGE-ANALYSIS.md`](docs/PLATE-IMAGE-ANALYSIS.md): colony counting from agar plate photos, based on a review of existing open-source colony counters. The tools are in `bin/plate/` (records `plate.*`, tests `test/plate/*.py`; Python 3.12 with numpy, PIL, scipy, and scikit-image)
+- [`docs/RBS-LIBRARIES.md`](docs/RBS-LIBRARIES.md): design of expression-level libraries, using either a degenerate RBS pattern or a RedLibs-based reduction against predicted or measured values
+- [`docs/OLIGOPOOL-SPEC.md`](docs/OLIGOPOOL-SPEC.md) and [`docs/PACKAGING-SPEC.md`](docs/PACKAGING-SPEC.md): file formats
+- [`docs/DECISIONS.md`](docs/DECISIONS.md): design decisions and their rationale; [`docs/TOOLKIT-PLAN.md`](docs/TOOLKIT-PLAN.md): planned work
+- [`docs/C11-CONNECTOR.md`](docs/C11-CONNECTOR.md): mounting C6 in a C11 installation; [`docs/INSTALLATION.md`](docs/INSTALLATION.md): installing C6
+- [`docs/CLEANING-A-DATA-RESOURCE.md`](docs/CLEANING-A-DATA-RESOURCE.md) and [`docs/FOR-REVIEW.md`](docs/FOR-REVIEW.md)
+
+`test/docs-index.test.js` checks that every document in `docs/` is listed here.
+
+---
+
+## Tests
 
 ```bash
 npm test
 ```
 
-[Vitest](https://vitest.dev) over the JavaScript, plus Python tests for the plate and packet
-tools. Node 20 and a `python3` with `openpyxl` are required; the suite reports a skip as a
-failure rather than a pass.
+The tests use [Vitest](https://vitest.dev) for the JavaScript and Python tests for the plate and
+lab packet tools. They require Node 20 and `python3` with `openpyxl`. Skipped tests are reported
+as failures.
 
 ---
 
-## Where it came from
+## History
 
-C6 began as an effort with ChatGPT to make Apps Script translations of
-**ConstructionFileSimulator**, a Java package for simulating and validating cloning schemes. The
-Apps Script target is why it is a bag of pure functions with no dependencies, and that constraint
-is the reason the same code later ran unchanged in a browser, in Node, and under an LLM. In Fall
-2026 the work continued with Claude, which is when the design, planning, inventory and plate
-layers were added.
+C6 began as a project with ChatGPT to translate **ConstructionFileSimulator**, a Java package for
+simulating and validating cloning schemes, into Google Apps Script. Targeting Apps Script required
+a bag of pure functions with no dependencies, which is why the same code later ran without
+modification in the browser, in Node.js, and with LLMs. Development continued with Claude in Fall
+2026, when the design, planning, inventory, and plate image analysis tools were added.
 
 ---
 
 ## Repository
 
-[GitHub – UCB BioE Anderson Lab](https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform)
+[GitHub: UCB BioE Anderson Lab](https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform)
 
 ## License
 
