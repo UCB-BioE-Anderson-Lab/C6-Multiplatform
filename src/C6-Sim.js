@@ -928,6 +928,21 @@ function goldengate(polynucleotides, enzyme) {
   const cut5 = enzymeDetails.cut5;
   const cut3 = enzymeDetails.cut3;
 
+  // WHICH CUT IS THE OUTER ONE DEPENDS ON THE ENZYME, and it is not always cut3.
+  // `cut5`/`cut3` are offsets from the end of the recognition site for the top and bottom
+  // strands. For a 5' cutter (BsaI, BsmBI, BbsI, SapI, AarI) cut5 < cut3, so the overhang runs
+  // from cut5 to cut3 and the double-stranded body starts at cut3. For a 3' cutter (BseRI,
+  // GAGGAG(10/8)) the two are the other way round: the overhang runs from cut3 to cut5 and the
+  // body starts at cut5. The overhang occupies the same coordinates in TOP-STRAND terms either
+  // way, which is why `isFivePrime` changes nothing about the assembled sequence and everything
+  // about where the body begins.
+  //
+  // This used the raw `cut3` for both, so on a 3' cutter the overhang bases sat inside the body
+  // AND came back as the sticky end, and the assembly laid them down twice: +4 bp per junction
+  // and a wrong sequence at every join. test/C6-Sim-bseri.test.js is the guard.
+  const overhangFrom = Math.min(cut5, cut3);   // where the single-stranded region starts
+  const bodyFrom = Math.max(cut5, cut3);       // where the duplex body starts
+
   // Collect digestion fragments
   const digestionFragments = [];
   polynucleotides.forEach((poly, idx) => {
@@ -957,9 +972,9 @@ function goldengate(polynucleotides, enzyme) {
     // slot there makes the cut position or the overhang member-dependent, so there is no single
     // product and nothing is returned.
     if (hasSlots(poly)) {
-      assertNoSlotInFootprint(poly, enzymeSite, enzymeSite + restrictionSequence.length + cut3,
+      assertNoSlotInFootprint(poly, enzymeSite, enzymeSite + restrictionSequence.length + bodyFrom,
         'GoldenGate', `the ${enzyme} site and its cut at index ${idx}`);
-      assertNoSlotInFootprint(poly, revEnzymeSite - cut3, revEnzymeSite + revRestrictionSequence.length,
+      assertNoSlotInFootprint(poly, revEnzymeSite - bodyFrom, revEnzymeSite + revRestrictionSequence.length,
         'GoldenGate', `the reverse ${enzyme} site and its cut at index ${idx}`);
 
       // **AND THE SITE COUNTS ABOVE ARE THE SKELETON'S, WHICH IS A FLOOR, NOT THE TRUTH.** They ran
@@ -973,15 +988,15 @@ function goldengate(polynucleotides, enzyme) {
     }
 
     // Extract the cut fragment, stickyEnd5 and stickyEnd3
-    const cutFragment = sequence.substring(enzymeSite + restrictionSequence.length + cut3, revEnzymeSite - cut3);
-    const stickyEnd5 = sequence.substring(enzymeSite + restrictionSequence.length + cut5, enzymeSite + restrictionSequence.length + cut3);
-    const stickyEnd3 = sequence.substring(revEnzymeSite - cut3, revEnzymeSite - cut5);
+    const cutFragment = sequence.substring(enzymeSite + restrictionSequence.length + bodyFrom, revEnzymeSite - bodyFrom);
+    const stickyEnd5 = sequence.substring(enzymeSite + restrictionSequence.length + overhangFrom, enzymeSite + restrictionSequence.length + bodyFrom);
+    const stickyEnd3 = sequence.substring(revEnzymeSite - bodyFrom, revEnzymeSite - overhangFrom);
     // The slots that survive into this fragment, re-based onto it. They travel WITH the fragment
     // because `sortAndValidateGoldenGateFragments` reorders them by sticky end — the order the
     // inputs were written in is not the order they assemble in, and slot offsets computed before
     // the sort would land on the wrong fragment entirely.
-    const cutFrom = enzymeSite + restrictionSequence.length + cut3;
-    const cutTo = revEnzymeSite - cut3;
+    const cutFrom = enzymeSite + restrictionSequence.length + bodyFrom;
+    const cutTo = revEnzymeSite - bodyFrom;
     digestionFragments.push({
       fragment: cutFragment,
       stickyEnd5: stickyEnd5,
