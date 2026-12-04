@@ -1,0 +1,161 @@
+{
+ "tool": "bin/gel/tune.py",
+ "clause": "Cortex runtime.md 2.95.8.2 (as plate.tune)",
+ "started": "2026-12-04T07:20:31-08:00",
+ "photos": [
+  "/Users/jca20n/Documents/GitHub/C6-Multiplatform/test/gels/set/03_clean-blue-tilted-slab.jpg"
+ ],
+ "start_params": null,
+ "name": "pp6-gel",
+ "max_iterations": 8,
+ "status": "stopped",
+ "iterations": [
+  {
+   "n": 0,
+   "at": "2026-12-04T07:20:35-08:00",
+   "out": "iter_00",
+   "counts": {
+    "present": 0,
+    "absent": 2
+   },
+   "flags": [],
+   "ladder": {
+    "ladder_lane": 3,
+    "rms_residual_frac": 0.0068,
+    "error": null
+   },
+   "calls": [
+    {
+     "lane": 1,
+     "present": false,
+     "bands": 1,
+     "nearest_bp": null
+    },
+    {
+     "lane": 2,
+     "present": false,
+     "bands": 4,
+     "nearest_bp": 5248
+    }
+   ],
+   "overlays": [
+    "tmp/2026-12-04-gel-g5/tune03/iter_00/overlay_03_clean-blue-tilted-slab.png"
+   ],
+   "changed": {},
+   "notes": [
+    "start: the tool's defaults EXPECTED_BP=3600"
+   ]
+  },
+  {
+   "n": 1,
+   "at": "2026-12-04T07:20:41-08:00",
+   "out": "iter_01",
+   "counts": {
+    "present": 1,
+    "absent": 0
+   },
+   "flags": [],
+   "ladder": {
+    "ladder_lane": 2,
+    "rms_residual_frac": 0.0668,
+    "error": null
+   },
+   "calls": [
+    {
+     "lane": 1,
+     "present": true,
+     "bp": 3179,
+     "y": 221.26,
+     "error_frac": -0.1169,
+     "residual_frac": 0.0751,
+     "relative_intensity": 0.233,
+     "volume": 130.2,
+     "snr": 66.8,
+     "saturated": false,
+     "bands": 3
+    }
+   ],
+   "overlays": [
+    "tmp/2026-12-04-gel-g5/tune03/iter_01/overlay_03_clean-blue-tilted-slab.png"
+   ],
+   "changed": {
+    "GEL_CROP": {
+     "from": "auto",
+     "to": "0.18,0.27,0.74,0.92"
+    },
+    "DESKEW_MAX_DEG": {
+     "from": 5.0,
+     "to": 20.0
+    },
+    "SIGNAL": {
+     "from": "gray",
+     "to": "green"
+    }
+   },
+   "notes": [
+    "slab crop missed: whole photo used, lanes 1-2 off the slab; slab tilted ~15 deg beyond the 5 deg search; bands are green on orange: GEL_CROP=0.18,0.27,0.74,0.92 DESKEW_MAX_DEG=20 SIGNAL=green"
+   ]
+  },
+  {
+   "n": 2,
+   "at": "2026-12-04T07:20:56-08:00",
+   "out": "iter_02",
+   "counts": {
+    "present": 0,
+    "absent": 4
+   },
+   "flags": [],
+   "ladder": {
+    "ladder_lane": null,
+    "rms_residual_frac": null,
+    "error": "no lane has 5 bands that fit ladder neb-1kb"
+   },
+   "calls": [
+    {
+     "lane": 1,
+     "present": false,
+     "bands": 3,
+     "nearest_bp": null
+    },
+    {
+     "lane": 2,
+     "present": false,
+     "bands": 4,
+     "nearest_bp": null
+    },
+    {
+     "lane": 3,
+     "present": false,
+     "bands": 5,
+     "nearest_bp": null
+    },
+    {
+     "lane": 4,
+     "present": false,
+     "bands": 4,
+     "nearest_bp": null
+    }
+   ],
+   "overlays": [
+    "tmp/2026-12-04-gel-g5/tune03/iter_02/overlay_03_clean-blue-tilted-slab.png"
+   ],
+   "changed": {
+    "LANE_PITCH_MAX_FRAC": {
+     "from": 0.35,
+     "to": 0.2
+    },
+    "LADDER_LANE": {
+     "from": "auto",
+     "to": "1"
+    }
+   },
+   "notes": [
+    "found 2 lanes of 4 visible (pitch doubled: lanes at x~180 and ~245 skipped) and the ladder was put on sample lane 4: LANE_PITCH_MAX_FRAC=0.2 LADDER_LANE=1"
+   ],
+   "stop_notes": [
+    "lanes match (4 of 4) but the blurred ladder resolves 2 bands, too few to fit: gel 03 cannot be sized from this photo"
+   ]
+  }
+ ],
+ "closed": "2026-12-04T07:21:06-08:00"
+}

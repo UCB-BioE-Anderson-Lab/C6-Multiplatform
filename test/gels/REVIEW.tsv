@@ -1,0 +1,5 @@
+gel	lanes_visible	reviewed	note
+01_clean-blue-many-lanes	5 loaded of 7 wells (ladder in well 2)	pp6-gel	WRONG: slab crop takes the gel's side walls as lanes 1 and 5; ladder put on sample well 4 (lane 3); 'present' on lane 1 is the wall above the wells. Product sizes not usable.
+03_clean-blue-tilted-slab	4 (ladder lane 1)	pp6-gel	WRONG: deskew right (15.5 deg) but lane 1 is off the slab and the ladder is put on sample lane 4; the real ladder is blurred to 2 bands and cannot be fitted. Not sizable from this photo.
+05_imager-gray-tape-label	3 loaded of 5 wells (ladder well 1)	pp6-gel	WRONG: slab not found (whole screenshot used, 11 lanes on the frame); every 'present' is on the tape label above the wells; the two real product bands are not called.
+21_many-lanes-ruler-label	6 (MW + 5), wells on the left	default	WRONG under default: photo turned a quarter (wells on the left), label strip taken as the slab; needs ROTATE=270 (new dial) and a crop. Not read under pp6-gel.

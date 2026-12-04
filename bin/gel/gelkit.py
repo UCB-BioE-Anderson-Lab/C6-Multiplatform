@@ -36,6 +36,7 @@ LADDERS_FILE = os.path.join(HERE, "presets", "ladders.json")
 
 PARAMS = {
     "WORK": 1000,                 # long side, in pixels, that analysis runs at
+    "ROTATE": "0",                # quarter turns counter-clockwise applied on load, so the wells are at the top: 0, 90, 180, 270
     "SIGNAL": "gray",             # channel bands are read on: 'gray' mean of RGB, 'green' (SYBR on blue light), 'max'
     "INVERT": "auto",             # bands dark on light? 'auto' (slab median above 128), 'yes', 'no'
     "GEL_CROP": "auto",           # 'auto' (slab = the largest region unlike the border), 'none', or 'x0,y0,x1,y1' fractions
@@ -73,9 +74,9 @@ PARAMS = {
     "EXPECTED_BP": 0,             # call: the product's expected size (0 = refuse to call)
     "CALL_TOL_FRAC": 0.15,        # call: a band within this fraction of EXPECTED_BP is the product
 }
-CHOICES = {"SIGNAL": ("gray", "green", "max"), "INVERT": ("auto", "yes", "no"),
+CHOICES = {"ROTATE": ("0", "90", "180", "270"), "SIGNAL": ("gray", "green", "max"), "INVERT": ("auto", "yes", "no"),
            "BACKGROUND": ("opening", "linear", "none"), "FIT": ("linear", "quadratic", "piecewise")}
-_F = ["WORK", "SIGNAL", "INVERT", "GEL_CROP", "CROP_DIFF", "CROP_MIN_FRAC", "CROP_INSET_FRAC", "DESKEW_DEG",
+_F = ["WORK", "ROTATE", "SIGNAL", "INVERT", "GEL_CROP", "CROP_DIFF", "CROP_MIN_FRAC", "CROP_INSET_FRAC", "DESKEW_DEG",
       "DESKEW_MAX_DEG", "DESKEW_STEP_DEG"]
 _L = _F + ["WELL_SKIP_FRAC", "LANE_X", "LANES", "LANE_PITCH_MIN_FRAC", "LANE_PITCH_MAX_FRAC", "LANE_PROM_Z",
            "LANE_PROM_FRAC", "LANE_MIN_SEP_X_PITCH", "LANE_FILL_GAPS", "LANE_WIDTH_X_PITCH"]
@@ -247,6 +248,8 @@ def peaks(v, min_prom, min_width=0.0, min_sep=1.0):
 def load(path, P):
     with Image.open(path) as im:
         im = ImageOps.exif_transpose(im).convert("RGB")
+    if P["ROTATE"] != "0":
+        im = im.rotate(int(P["ROTATE"]), expand=True)
     s = min(1.0, P["WORK"] / max(im.size))
     if s < 1.0:
         im = im.resize((round(im.size[0] * s), round(im.size[1] * s)), Image.LANCZOS)

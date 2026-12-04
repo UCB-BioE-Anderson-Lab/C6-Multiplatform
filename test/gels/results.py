@@ -47,11 +47,6 @@ def main(run, preset, review=os.path.join(HERE, "REVIEW.tsv")):
            " as a fraction of bp." % preset, ""]
     if sizes:
         m, sd = st.mean(sizes), st.pstdev(sizes)
-        rs = [s for s, row in zip(sizes, [r for r in rows if r[1] not in ("none", "error")]) if row[6] == "reviewed"]
-        out += ["**Product size spread** over %d of %d gels with a call: mean %d bp, SD %d bp (CV %.1f%%), range %d to %d."
-                % (len(sizes), len(rows), m, sd, 100 * sd / m, min(sizes), max(sizes))]
-        if len(rs) > 1:
-            out += ["Reviewed gels only (%d): mean %d bp, SD %d bp (CV %.1f%%)." % (len(rs), st.mean(rs), st.pstdev(rs), 100 * st.pstdev(rs) / st.mean(rs))]
         out += [""]
     out += ["| gel | product bp (median) | lanes called present (bp) | ladder fit | lanes found | lanes visible | overlay | note |",
             "|---|---|---|---|---|---|---|---|"]
