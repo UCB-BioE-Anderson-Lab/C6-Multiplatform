@@ -13,7 +13,8 @@ pipeline (colonies.py) compute with the same code. The stages, in the order the 
     detect      spots above z, with optional splitting of touching colonies (distance transform,
                 peak spacing, watershed: the scikit-image recipe, docs/PLATE-IMAGE-ANALYSIS.md)
     register    rotation and shift taking the white-light colonies onto the blue-light spots
-    classify    phenotype per colony from the blue-light z at its registered position
+    classify    phenotype per colony from the blue-light z at its registered position; with VOTE on,
+                a colony is counted from agreement between the two photos' detections (vote)
     quality     the quality line: no colonies, blur, satellites, contamination, coverage, registration
     overlay     colour-coded circles drawn on a COPY of a photo
 
@@ -78,6 +79,15 @@ PARAMS = {
     "PALE_RATIO": 0.0,            # blue-only photo: a spot whose centre red/green is at or above this is a
                                   # white colony (it reflects the light, pale cream; a green colony emits
                                   # green and adds no red). 0 = off: every spot is green or intermediate
+    # added for plate round 4 (Chris msg 1a241bba3de979a7: "detecting colonies based on vote at
+    # positions between two images"): both photos detect, and a colony is counted from their agreement
+    "VOTE": 0,                    # 1 = count from a two-photo vote (vote); 0 = off: every white-light blob
+                                  # counts, and a blue spot alone counts only at HI or above
+    "VOTE_MATCH_RADII": 0.03,     # ... a white-light blob and a blue spot closer than this, in plate radii,
+                                  # after registration, are one colony seen in both photos
+    "VOTE_SOLO_Z_WHITE": 12.0,    # ... a white-light blob with no blue spot counts at white z >= this
+    "VOTE_SOLO_Z_BLUE": 8.0,      # ... a blue spot with no white-light blob counts at blue z >= this; below
+                                  # HI it counts as intermediate, or white when PALE_RATIO calls it pale
 }
 CHOICES = {"PLATE_FIT": ("bbox", "circle"), "FLATTEN": ("box", "gaussian", "median"),
            "EDGE_METHOD": ("sobel", "canny")}
@@ -94,7 +104,8 @@ STAGE_DIALS = {
                "BLOB_Z_WHITE", "MIN_AREA_FRAC", "MIN_AREA_MIN", "SPLIT_MIN_DIST_RADII", "SPLIT_MIN_AREA_X_MEDIAN"],
     "register": ["ROUND", "OVERSIZE_X_MEDIAN", "REG_ROT_DEG", "REG_SHIFT_RADII", "REG_STEP_RADII", "REG_MATCH_RADII"],
     "classify": ["HI", "LO", "ROUND", "OVERSIZE_X_MEDIAN", "FLUOR_WINDOW_X_RADIUS", "FLUOR_WINDOW_MIN",
-                 "REG_MATCH_RADII", "PALE_RATIO"],
+                 "REG_MATCH_RADII", "PALE_RATIO", "VOTE", "VOTE_MATCH_RADII", "VOTE_SOLO_Z_WHITE",
+                 "VOTE_SOLO_Z_BLUE"],
     "quality": ["SHARP", "RIM", "SATELLITE_RADIUS_FRAC", "SATELLITE_NEAR_RADII", "COVERAGE_MAX",
                 "REG_MIN_MATCH_FRAC"],
     "overlay": [],
@@ -588,7 +599,9 @@ def classify(white, blue, P, wname=None, bname=None):
             else:
                 row.setdefault("phenotype", "unclassified")
             colonies.append(row)
-        if reg is not None:
+        if reg is not None and P.get("VOTE", 0):
+            colonies = vote(colonies, blue["blobs"], blue["plate"], P, bname, reg)
+        elif reg is not None:
             for i, b in enumerate(blue["blobs"]):
                 if i not in used and b["z"] >= HI:
                     colonies.append(dict(b, photo=bname, blue_x=b["x"], blue_y=b["y"],
@@ -606,6 +619,58 @@ def classify(white, blue, P, wname=None, bname=None):
         else:
             flags.append("no white-light photo: only fluorescent colonies can be seen")
     return colonies, reg, rnd, flags
+
+
+def blue_phenotype(b, P):
+    """A blue spot's phenotype read from the blue-light photo alone: green at z >= HI, else
+    intermediate, or white when PALE_RATIO is on and its centre's red/green is at or above it."""
+    pale = P.get("PALE_RATIO", 0.0)
+    if pale > 0 and b.get("red_over_green", 0.0) >= pale:
+        return "white"
+    return "green" if b["z"] >= P["HI"] else "intermediate"
+
+
+def vote(colonies, blobs, bp, P, bname, reg):
+    """The two-photo vote. colonies: classify's white-light rows, each at its refined position on
+    the blue photo (blue_x, blue_y); blobs: the blue photo's spots. Each round white-light colony is
+    paired with the nearest unpaired blue spot within VOTE_MATCH_RADII plate radii. A pair is a
+    colony (votes white+blue), its phenotype from the blue z as before. A white-light colony with no
+    spot counts when its white z >= VOTE_SOLO_Z_WHITE (votes white); a spot with no colony counts
+    when its blue z >= VOTE_SOLO_Z_BLUE (votes blue, blue_only, blue_phenotype). Unresolved blobs
+    neither vote nor are paired. What was dropped is listed in reg["vote"]; it is not a colony."""
+    rr = P["VOTE_MATCH_RADII"] * bp[2]
+    taken, out, dropped = set(), [], []
+    tally = {"both": 0, "white_only_counted": 0, "white_only_dropped": 0, "blue_only_counted": 0,
+             "blue_only_dropped": 0}
+    for row in colonies:
+        if row["phenotype"] == "unresolved":
+            out.append(row)
+            continue
+        near = [(math.hypot(b["x"] - row["blue_x"], b["y"] - row["blue_y"]), i) for i, b in enumerate(blobs)
+                if i not in taken]
+        near = [t for t in near if t[0] < rr]
+        if near:
+            taken.add(min(near)[1])
+            tally["both"] += 1
+            out.append(dict(row, votes=["white", "blue"]))
+        elif row["z"] >= P["VOTE_SOLO_Z_WHITE"]:
+            tally["white_only_counted"] += 1
+            out.append(dict(row, votes=["white"]))
+        else:
+            tally["white_only_dropped"] += 1
+            dropped.append({"photo": row.get("photo"), "x": round(row["x"]), "y": round(row["y"]), "z": row["z"]})
+    for i, b in enumerate(blobs):
+        if i in taken:
+            continue
+        if b["z"] >= P["VOTE_SOLO_Z_BLUE"]:
+            tally["blue_only_counted"] += 1
+            out.append(dict(b, photo=bname, blue_x=b["x"], blue_y=b["y"], fluorescence_z=b["z"],
+                            phenotype=blue_phenotype(b, P), blue_only=True, votes=["blue"]))
+        else:
+            tally["blue_only_dropped"] += 1
+            dropped.append({"photo": bname, "x": round(b["x"]), "y": round(b["y"]), "z": b["z"]})
+    reg["vote"] = dict(tally, dropped=dropped)
+    return out
 
 
 def counts(colonies):
