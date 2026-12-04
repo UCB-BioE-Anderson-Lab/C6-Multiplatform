@@ -1,0 +1,1059 @@
+{
+ "about": "Golden fixtures, gel round 1: Chris Anderson's answers to the 15-gel review page (msg 1a241cb9528df8cb, 2026-12-04), read field by field. Plan 20261204T082210-585d step G1.",
+ "how_to_read": [
+  "Each field is {value, inferred, basis}. inferred=false: the value is in his words (basis quotes them). inferred=true: Cortex worked it out (from the photo, a label on it, or his other answers) and basis says how. value null = he did not say and nothing was inferred.",
+  "his_words is his answer as copied verbatim in cortex log/gel-golden/2026-12-04-round1/chris-round1.md, with the line breaks joined into spaces; typos kept.",
+  "Every answer began 'undefined on;': a bug in the page's Copy button, not his words; it carries no agree/disagree. It is stripped from his_words.",
+  "Lanes are given by offset from the marker: 1 = the lane next to it, going away from the marker (rightwards when the marker is on the left, leftwards when it is on the right). his_lane is his number: he calls the marker lane 1 and does not number a cut well before it.",
+  "Orientation: wells at the top, as after the rotation he named. well_from_left counts wells in that upright orientation.",
+  "rotate_dial is gelkit's ROTATE (quarter turns counter-clockwise on load, so wells end at the top). deskew_ccw_deg is the small rotation he named, positive counter-clockwise.",
+  "product: yes / faint / no / empty. Items 1 and 2 are two photos of ONE gel (he asked why they were numbered separately); 02 carries same_gel_as."
+ ],
+ "expected_bp": 3600,
+ "gels": {
+  "01_clean-blue-many-lanes": {
+   "item": 1,
+   "marker": {
+    "side": {
+     "value": "left",
+     "inferred": false
+    },
+    "well_from_left": {
+     "value": 2,
+     "inferred": false,
+     "basis": "'there is a cut lane, then the marker lane'"
+    }
+   },
+   "rotation": {
+    "his_words": null,
+    "rotate_dial": {
+     "value": null,
+     "inferred": false,
+     "basis": "no rotation named"
+    }
+   },
+   "lanes": [
+    {
+     "offset": 1,
+     "his_lane": 2,
+     "product": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "smeary though correctly-sized band"
+     },
+     "primer_dimer": {
+      "value": "yes",
+      "inferred": false
+     },
+     "smeary": {
+      "value": true,
+      "inferred": false
+     }
+    },
+    {
+     "offset": 2,
+     "his_lane": 3,
+     "product": {
+      "value": "faint",
+      "inferred": false,
+      "basis": "faint band of the correct size and good tightness"
+     },
+     "primer_dimer": {
+      "value": "no",
+      "inferred": true,
+      "basis": "no primer dimer mentioned for lane 3"
+     }
+    },
+    {
+     "offset": 3,
+     "his_lane": 4,
+     "product": {
+      "value": "yes",
+      "inferred": true,
+      "basis": "'very overloaded and thus smeary'; product not named"
+     },
+     "primer_dimer": {
+      "value": "yes",
+      "inferred": false
+     },
+     "overloaded": {
+      "value": true,
+      "inferred": false
+     },
+     "smeary": {
+      "value": true,
+      "inferred": false
+     }
+    },
+    {
+     "offset": 4,
+     "his_lane": 5,
+     "product": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "good band of the correct size, then a heavy smaller band"
+     },
+     "primer_dimer": {
+      "value": "yes",
+      "inferred": false
+     },
+     "note": "also a heavy smaller band"
+    }
+   ],
+   "lane_offsets": {
+    "value": "consecutive",
+    "inferred": true,
+    "basis": "his lane k is offset k-1 from the marker: assumes he numbers consecutive wells, empty ones included (item 4: 'Lane 2 is empty')"
+   },
+   "primer_dimer": {
+    "value": "yes",
+    "inferred": false
+   },
+   "image_quality": {
+    "value": "good",
+    "inferred": false,
+    "basis": "'imaged correctly, the edges are in focus, nothing obstructing the view'"
+   },
+   "sizable": {
+    "value": "yes",
+    "inferred": true,
+    "basis": "image good and he calls bands 'correct size'"
+   },
+   "his_words": "so, there is a cut lane, then the marker lane. We could do an independent skill in all this just for detecting the marker lane since each image has it. We will call that lane 1. Lane 2 has primer dimers, and a smeary though correctly-sized band. Lane 3 has a faint band of the correct size and good tightness. Lane 4 is very overloaded and thus smeary. It has primer dimers too. Lane 5 has a good band of hte correct size, then a heavy smaller band, and the primer dimer band at the bottom. The gel is imaged correctly, the edges are in focus, nothing obstructing the view."
+  },
+  "02_clean-blue-labelled-note": {
+   "item": 2,
+   "same_gel_as": "01_clean-blue-many-lanes",
+   "marker": {
+    "side": {
+     "value": "left",
+     "inferred": true,
+     "basis": "same gel as item 1; the note reads '1) Marker'"
+    },
+    "well_from_left": {
+     "value": 2,
+     "inferred": true,
+     "basis": "same gel as item 1"
+    }
+   },
+   "rotation": {
+    "his_words": null,
+    "rotate_dial": {
+     "value": null,
+     "inferred": false,
+     "basis": "no rotation named"
+    }
+   },
+   "lanes": "same_as:01_clean-blue-many-lanes",
+   "primer_dimer": {
+    "value": "yes",
+    "inferred": true,
+    "basis": "same gel as item 1"
+   },
+   "image_quality": {
+    "value": "good",
+    "inferred": true,
+    "basis": "not rated; a second photo of the item 1 gel"
+   },
+   "sizable": {
+    "value": "yes",
+    "inferred": true,
+    "basis": "same gel as item 1"
+   },
+   "his_words": "That's the same gel, right? I'm confused by your gui. Why is this 2 and the first one 1 if this is the sae gel? Your interpretation is pretty garbage. Your tool overlay is nonsensical."
+  },
+  "03_clean-blue-tilted-slab": {
+   "item": 3,
+   "marker": {
+    "side": {
+     "value": "left",
+     "inferred": false
+    },
+    "well_from_left": {
+     "value": 1,
+     "inferred": true,
+     "basis": "'Lane 1 is marker again'; no cut well mentioned"
+    }
+   },
+   "rotation": {
+    "his_words": null,
+    "rotate_dial": {
+     "value": null,
+     "inferred": false,
+     "basis": "no rotation named"
+    }
+   },
+   "lanes": [
+    {
+     "offset": 1,
+     "his_lane": 2,
+     "product": {
+      "value": "no",
+      "inferred": false,
+      "basis": "'all primer dimer'"
+     },
+     "primer_dimer": {
+      "value": "yes",
+      "inferred": false
+     }
+    },
+    {
+     "offset": 2,
+     "his_lane": 3,
+     "product": {
+      "value": "faint",
+      "inferred": false
+     },
+     "primer_dimer": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "'heavy on primer dimer'"
+     }
+    },
+    {
+     "offset": 3,
+     "his_lane": 4,
+     "product": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "'same deal ... a little better selectivity for the correct product'"
+     },
+     "primer_dimer": {
+      "value": "yes",
+      "inferred": false
+     }
+    }
+   ],
+   "lane_offsets": {
+    "value": "consecutive",
+    "inferred": true,
+    "basis": "his lane k is offset k-1 from the marker: assumes he numbers consecutive wells, empty ones included (item 4: 'Lane 2 is empty')"
+   },
+   "marker_smeary": {
+    "value": true,
+    "inferred": false,
+    "basis": "'Lane 1 is marker again, very smeary'"
+   },
+   "primer_dimer": {
+    "value": "yes",
+    "inferred": false
+   },
+   "image_quality": {
+    "value": "blurry",
+    "inferred": false,
+    "basis": "'the gel is blurry. That is an error in taking the pick'"
+   },
+   "sizable": {
+    "value": "yes",
+    "inferred": true,
+    "basis": "he calls a band 'the correct size' despite the blur"
+   },
+   "his_words": "the gel is blurry. That is an error in taking the pick. Lane 1 is marker again, very smeary. Next lane is all primer dimer. Lane 3 is heavy on primer dimer and a faint band of the correct size. Same deal with lane 4, but a little better selectivity for the correct product."
+  },
+  "04_imager-gray-ladder-arrowed": {
+   "item": 4,
+   "marker": {
+    "side": {
+     "value": "left",
+     "inferred": false,
+     "basis": "'The first lane is marker'; upright orientation"
+    },
+    "well_from_left": {
+     "value": 1,
+     "inferred": true,
+     "basis": "first lane; matches the photo's LADDER arrow on the bottom well, which is leftmost once upright"
+    }
+   },
+   "rotation": {
+    "his_words": "the gel is turned 90 degrees counterclockwise",
+    "rotate_dial": {
+     "value": "270",
+     "inferred": true,
+     "basis": "his words describe the photo's state; wells are on the left in the photo (seen), so upright needs a clockwise quarter turn = gelkit ROTATE 270"
+    }
+   },
+   "lanes": [
+    {
+     "offset": 1,
+     "his_lane": 2,
+     "product": {
+      "value": "empty",
+      "inferred": false
+     },
+     "primer_dimer": {
+      "value": "no",
+      "inferred": true,
+      "basis": "empty lane"
+     }
+    },
+    {
+     "offset": 2,
+     "his_lane": 3,
+     "product": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "'one clear band of the correct size'"
+     },
+     "primer_dimer": {
+      "value": "no",
+      "inferred": true,
+      "basis": "'one clear band'"
+     }
+    }
+   ],
+   "lane_offsets": {
+    "value": "consecutive",
+    "inferred": true,
+    "basis": "his lane k is offset k-1 from the marker: assumes he numbers consecutive wells, empty ones included (item 4: 'Lane 2 is empty')"
+   },
+   "primer_dimer": {
+    "value": "no",
+    "inferred": true,
+    "basis": "only 'one clear band' named"
+   },
+   "image_quality": {
+    "value": "good",
+    "inferred": true,
+    "basis": "he rates the marker 'very clear -- about as good as our gels get'; the image itself not rated"
+   },
+   "sizable": {
+    "value": "yes",
+    "inferred": true,
+    "basis": "clear marker and 'correct size'"
+   },
+   "his_words": "the gel is turned 90 degrees counterclockwise. The first lane is marker, which is very clear -- about as good as our gels get. Lane 2 is empty. Lane 3 has one clear band of the correct size."
+  },
+  "05_imager-gray-tape-label": {
+   "item": 5,
+   "marker": {
+    "side": {
+     "value": "left",
+     "inferred": false
+    },
+    "well_from_left": {
+     "value": 1,
+     "inferred": true,
+     "basis": "'Marker lane is very faint at lane 1'; no cut well mentioned"
+    }
+   },
+   "rotation": {
+    "his_words": null,
+    "rotate_dial": {
+     "value": null,
+     "inferred": false,
+     "basis": "no rotation named"
+    }
+   },
+   "lanes": [
+    {
+     "offset": 1,
+     "his_lane": 2,
+     "product": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "clear band of correct size"
+     },
+     "primer_dimer": {
+      "value": "yes",
+      "inferred": false
+     }
+    },
+    {
+     "offset": 2,
+     "his_lane": 3,
+     "product": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "clear band of correct size"
+     },
+     "primer_dimer": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "'look very similar ... some primer dimer'; he then wrote 'at least on lane 1 there is primer dimer', ambiguous"
+     }
+    }
+   ],
+   "lane_offsets": {
+    "value": "consecutive",
+    "inferred": true,
+    "basis": "his lane k is offset k-1 from the marker: assumes he numbers consecutive wells, empty ones included (item 4: 'Lane 2 is empty')"
+   },
+   "marker_faint": {
+    "value": true,
+    "inferred": false
+   },
+   "primer_dimer": {
+    "value": "yes",
+    "inferred": false
+   },
+   "image_quality": {
+    "value": null,
+    "inferred": false,
+    "basis": "not rated"
+   },
+   "sizable": {
+    "value": "yes",
+    "inferred": true,
+    "basis": "'clear band of correct size' with a faint marker"
+   },
+   "his_words": "Marker lane is very faint at lane 1. Lane 2 and 3 look very similar -- clear band of correct size and some primer dimer, at least on lane 1 there is primer dimer"
+  },
+  "06_faint-blurred": {
+   "item": 6,
+   "marker": {
+    "side": {
+     "value": "right",
+     "inferred": false,
+     "basis": "'I think the last lane is marker'"
+    },
+    "well_from_right": {
+     "value": 1,
+     "inferred": false
+    },
+    "well_from_left": {
+     "value": null,
+     "inferred": false,
+     "basis": "wells not countable from the photo"
+    }
+   },
+   "rotation": {
+    "his_words": null,
+    "rotate_dial": {
+     "value": null,
+     "inferred": false,
+     "basis": "no rotation named"
+    }
+   },
+   "lanes": [
+    {
+     "offset": 1,
+     "his_lane": "next to last",
+     "product": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "'robust single band'"
+     },
+     "primer_dimer": {
+      "value": "no",
+      "inferred": true,
+      "basis": "'single band'"
+     }
+    }
+   ],
+   "primer_dimer": {
+    "value": "no",
+    "inferred": true,
+    "basis": "'single band'"
+   },
+   "image_quality": {
+    "value": "blurry",
+    "inferred": false,
+    "basis": "'Low quality image. Very blurry'"
+   },
+   "sizable": {
+    "value": "no",
+    "inferred": false,
+    "basis": "'The sizes are pretty uninteligable'"
+   },
+   "his_uncertainty": {
+    "value": "'I think'",
+    "inferred": false
+   },
+   "his_words": "Low quality image. Very blurry. I think the last lane is marker and the next to last is the pcr, and it has a robust single band. The sizes are pretty uninteligable."
+  },
+  "08_very-faint": {
+   "item": 7,
+   "marker": {
+    "side": {
+     "value": "right",
+     "inferred": false,
+     "basis": "'The marker is the last lane'"
+    },
+    "well_from_right": {
+     "value": 1,
+     "inferred": false
+    },
+    "well_from_left": {
+     "value": null,
+     "inferred": false,
+     "basis": "wells not countable from the photo"
+    }
+   },
+   "rotation": {
+    "his_words": "turned 90 ccw",
+    "rotate_dial": {
+     "value": "270",
+     "inferred": true,
+     "basis": "same words as item 4; the photo is too faint to see which side the wells are on, so the direction is not checked"
+    }
+   },
+   "lanes": [
+    {
+     "offset": 1,
+     "his_lane": "next to last",
+     "product": {
+      "value": "faint",
+      "inferred": false,
+      "basis": "'only see one band, but very faint due to being overrun'"
+     },
+     "primer_dimer": {
+      "value": "no",
+      "inferred": true,
+      "basis": "one band only"
+     }
+    }
+   ],
+   "overrun": {
+    "value": true,
+    "inferred": false,
+    "basis": "'much of the marker has run off'"
+   },
+   "primer_dimer": {
+    "value": "no",
+    "inferred": true,
+    "basis": "'I only see one band'"
+   },
+   "image_quality": {
+    "value": "bad",
+    "inferred": false,
+    "basis": "'Horrible image'"
+   },
+   "sizable": {
+    "value": "no",
+    "inferred": true,
+    "basis": "marker mostly run off"
+   },
+   "his_words": "Horrible image. turned 90 ccw. I think that's been overrun and much of the marker has run off. The marker is the last lane, pcr next to last. I only see one band, but very faint due to being overrun."
+  },
+  "09_smeared-lanes": {
+   "item": 8,
+   "marker": {
+    "side": {
+     "value": "left",
+     "inferred": false
+    },
+    "well_from_left": {
+     "value": 1,
+     "inferred": false,
+     "basis": "'Lane 1 is MW'"
+    }
+   },
+   "rotation": {
+    "his_words": null,
+    "rotate_dial": {
+     "value": null,
+     "inferred": false,
+     "basis": "no rotation named"
+    }
+   },
+   "lanes": [
+    {
+     "offset": 1,
+     "his_lane": 2,
+     "product": {
+      "value": "empty",
+      "inferred": true,
+      "basis": "not named; he lists only 3 and 5 as pcrs"
+     },
+     "primer_dimer": {
+      "value": "no",
+      "inferred": true,
+      "basis": "empty"
+     }
+    },
+    {
+     "offset": 2,
+     "his_lane": 3,
+     "product": {
+      "value": "yes",
+      "inferred": false
+     },
+     "primer_dimer": {
+      "value": "no",
+      "inferred": true,
+      "basis": "not mentioned"
+     },
+     "smeary": {
+      "value": true,
+      "inferred": false,
+      "basis": "'very smeary, and I doubt tht is a gel artifact'"
+     },
+     "note": "'fishy'"
+    },
+    {
+     "offset": 3,
+     "his_lane": 4,
+     "product": {
+      "value": "empty",
+      "inferred": true,
+      "basis": "not named"
+     },
+     "primer_dimer": {
+      "value": "no",
+      "inferred": true,
+      "basis": "empty"
+     }
+    },
+    {
+     "offset": 4,
+     "his_lane": 5,
+     "product": {
+      "value": "yes",
+      "inferred": false
+     },
+     "primer_dimer": {
+      "value": "no",
+      "inferred": true,
+      "basis": "not mentioned"
+     },
+     "smeary": {
+      "value": true,
+      "inferred": true,
+      "basis": "'Yeah, that is smeary' of the gel"
+     }
+    }
+   ],
+   "lane_offsets": {
+    "value": "consecutive",
+    "inferred": true,
+    "basis": "his lane k is offset k-1 from the marker: assumes he numbers consecutive wells, empty ones included (item 4: 'Lane 2 is empty')"
+   },
+   "primer_dimer": {
+    "value": "no",
+    "inferred": true,
+    "basis": "not mentioned"
+   },
+   "image_quality": {
+    "value": null,
+    "inferred": false,
+    "basis": "not rated; smear is the gel, not the photo"
+   },
+   "sizable": {
+    "value": "yes",
+    "inferred": false,
+    "basis": "'The sizes look good'"
+   },
+   "his_words": "Yeah, that is smeary. Lane 1 is MW, lande 3 and 5 are pcrs. Lane 3 in particular is fishy -- very smeary, and I doubt tht is a gel artifact. The sizes look good."
+  },
+  "11_rotated-90-paper-key": {
+   "item": 9,
+   "marker": {
+    "side": {
+     "value": "left",
+     "inferred": false,
+     "basis": "'First lane is marker'"
+    },
+    "well_from_left": {
+     "value": 1,
+     "inferred": true,
+     "basis": "paper key starts 'MW'"
+    }
+   },
+   "rotation": {
+    "his_words": "yeah, rotated 90 ccw",
+    "rotate_dial": {
+     "value": "270",
+     "inferred": false,
+     "basis": "his words; the photo's wells are on the left and the key reads bottom to top (seen), so upright = clockwise quarter turn = gelkit ROTATE 270"
+    }
+   },
+   "lanes": {
+    "value": "all product + some primer dimer",
+    "inferred": true,
+    "basis": "'All pcrs look about the same ... Some primer dimer, but otherwise all look ok'; lane count not stated"
+   },
+   "all_lanes": {
+    "product": {
+     "value": "yes",
+     "inferred": false,
+     "basis": "'all look ok'"
+    },
+    "primer_dimer": {
+     "value": "yes",
+     "inferred": false,
+     "basis": "'Some primer dimer'"
+    }
+   },
+   "primer_dimer": {
+    "value": "yes",
+    "inferred": false
+   },
+   "image_quality": {
+    "value": null,
+    "inferred": false,
+    "basis": "not rated"
+   },
+   "sizable": {
+    "value": "yes",
+    "inferred": true,
+    "basis": "'all look ok'"
+   },
+   "his_words": "yeah, rotated 90 ccw. All pcrs look about the same. First lane is marker. Some primer dimer, but otherwise all look ok."
+  },
+  "12_skewed-perspective": {
+   "item": 10,
+   "marker": {
+    "side": {
+     "value": "right",
+     "inferred": false,
+     "basis": "'last lane is marker'"
+    },
+    "well_from_right": {
+     "value": 1,
+     "inferred": false
+    },
+    "well_from_left": {
+     "value": 3,
+     "inferred": true,
+     "basis": "label on the photo reads '176, 164, Marker'"
+    }
+   },
+   "rotation": {
+    "his_words": "yeah, need to rotate 30 deg ccw",
+    "deskew_ccw_deg": {
+     "value": 30,
+     "inferred": false,
+     "basis": "his action word; positive = counter-clockwise, as PIL"
+    }
+   },
+   "lanes": [
+    {
+     "offset": 1,
+     "his_lane": "one before marker",
+     "product": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "'good band'"
+     },
+     "primer_dimer": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "'lots of primer dimer'"
+     }
+    },
+    {
+     "offset": 2,
+     "his_lane": "two before marker",
+     "product": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "'good band'"
+     },
+     "primer_dimer": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "'lots of primer dimer'"
+     }
+    }
+   ],
+   "primer_dimer": {
+    "value": "yes",
+    "inferred": false
+   },
+   "image_quality": {
+    "value": null,
+    "inferred": false,
+    "basis": "not rated"
+   },
+   "sizable": {
+    "value": "yes",
+    "inferred": true,
+    "basis": "'good band'"
+   },
+   "his_words": "yeah, need to rotate 30 deg ccw. last lane is marker, two before it are pcrs with a good band and lots of primer dimer"
+  },
+  "14_saturated-green": {
+   "item": 11,
+   "marker": {
+    "side": {
+     "value": "left",
+     "inferred": false
+    },
+    "well_from_left": {
+     "value": 2,
+     "inferred": false,
+     "basis": "'Lane 2 being marker'; the MW box on the photo sits over well 2"
+    }
+   },
+   "rotation": {
+    "his_words": null,
+    "rotate_dial": {
+     "value": null,
+     "inferred": false,
+     "basis": "no rotation named"
+    }
+   },
+   "lanes": [
+    {
+     "offset": 1,
+     "his_lane": 3,
+     "product": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "'good looking band'"
+     },
+     "primer_dimer": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "'Very little primer dimer'"
+     },
+     "overloaded": {
+      "value": true,
+      "inferred": false,
+      "basis": "'It's overloaded in lane 3'"
+     }
+    }
+   ],
+   "marker_quality": {
+    "value": "well resolved",
+    "inferred": false
+   },
+   "primer_dimer": {
+    "value": "yes",
+    "inferred": false,
+    "basis": "'Very little primer dimer'"
+   },
+   "image_quality": {
+    "value": "good",
+    "inferred": true,
+    "basis": "'good looking band', marker 'well resolved'"
+   },
+   "sizable": {
+    "value": "yes",
+    "inferred": true,
+    "basis": "marker well resolved"
+   },
+   "his_words": "good looking band. It's overloaded in lane 3. Lane 2 being marker, well resolved. Very little primer dimer."
+  },
+  "16_glare-hotspot": {
+   "item": 12,
+   "marker": {
+    "side": {
+     "value": "left",
+     "inferred": true,
+     "basis": "label reads 'Marker 291 294'"
+    },
+    "well_from_left": {
+     "value": 1,
+     "inferred": true,
+     "basis": "label order"
+    }
+   },
+   "rotation": {
+    "his_words": null,
+    "rotate_dial": {
+     "value": null,
+     "inferred": false,
+     "basis": "no rotation named"
+    }
+   },
+   "lanes": [
+    {
+     "offset": 1,
+     "his_lane": "291",
+     "product": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "'See pcr 291'"
+     },
+     "primer_dimer": {
+      "value": null,
+      "inferred": false,
+      "basis": "not stated"
+     }
+    },
+    {
+     "offset": 2,
+     "his_lane": "294",
+     "product": {
+      "value": "no",
+      "inferred": false,
+      "basis": "'nothing on 294'"
+     },
+     "primer_dimer": {
+      "value": "no",
+      "inferred": true,
+      "basis": "nothing on 294"
+     }
+    }
+   ],
+   "lane_offsets": {
+    "value": "label order",
+    "inferred": true,
+    "basis": "lane positions from the label strip 'Marker 291 294'"
+   },
+   "marker_faint": {
+    "value": true,
+    "inferred": false,
+    "basis": "'Can barely see marker'"
+   },
+   "primer_dimer": {
+    "value": null,
+    "inferred": false,
+    "basis": "not stated"
+   },
+   "image_quality": {
+    "value": "bad",
+    "inferred": false,
+    "basis": "'bad image'"
+   },
+   "sizable": {
+    "value": "no",
+    "inferred": true,
+    "basis": "'Can barely see marker'"
+   },
+   "his_words": "bad image. Can barely see marker. See pcr 291 and nothing on 294."
+  },
+  "18_photo-of-screen": {
+   "item": 13,
+   "marker": {
+    "side": {
+     "value": null,
+     "inferred": false,
+     "basis": "not stated"
+    },
+    "well_from_left": {
+     "value": null,
+     "inferred": false,
+     "basis": "not stated"
+    }
+   },
+   "rotation": {
+    "his_words": "need to zoom in and crop, rotate 15 cw",
+    "deskew_ccw_deg": {
+     "value": -15,
+     "inferred": false,
+     "basis": "his action word; positive = counter-clockwise, as PIL"
+    }
+   },
+   "crop": {
+    "value": true,
+    "inferred": false,
+    "basis": "'need to zoom in and crop'"
+   },
+   "lanes": {
+    "value": "product faint; some lanes empty",
+    "inferred": true,
+    "basis": "'Lots of primer dimer, kinda faint relatively on the main band. Some lanes look empty???'; which lanes not stated"
+   },
+   "primer_dimer": {
+    "value": "yes",
+    "inferred": false,
+    "basis": "'Lots of primer dimer'"
+   },
+   "image_quality": {
+    "value": "bad",
+    "inferred": true,
+    "basis": "photo of a screen that he says needs zoom, crop and rotation"
+   },
+   "sizable": {
+    "value": null,
+    "inferred": false,
+    "basis": "not stated"
+   },
+   "his_words": "need to zoom in and crop, rotate 15 cw. Lots of primer dimer, kinda faint relatively on the main band. Some lanes look empty???"
+  },
+  "20_ladder-named-on-slab": {
+   "item": 14,
+   "marker": {
+    "side": {
+     "value": "right",
+     "inferred": true,
+     "basis": "slab writing reads '176 164 Ladder'"
+    },
+    "well_from_left": {
+     "value": 3,
+     "inferred": true,
+     "basis": "slab writing"
+    }
+   },
+   "rotation": {
+    "his_words": null,
+    "rotate_dial": {
+     "value": null,
+     "inferred": false,
+     "basis": "no rotation named"
+    }
+   },
+   "lanes": {
+    "value": "176, 164: product + primer dimer",
+    "inferred": true,
+    "basis": "'Lots of primer dimer'; labels per the slab writing"
+   },
+   "primer_dimer": {
+    "value": "yes",
+    "inferred": false,
+    "basis": "'Lots of primer dimer'"
+   },
+   "image_quality": {
+    "value": "blurry",
+    "inferred": false,
+    "basis": "'very blurry bands'"
+   },
+   "labels": {
+    "value": "clearly marked",
+    "inferred": false
+   },
+   "sizable": {
+    "value": null,
+    "inferred": false,
+    "basis": "not stated"
+   },
+   "his_words": "very blurry bands. Clearly marked labels. Lots of primer dimer."
+  },
+  "23_zip-very-dark-marker-label": {
+   "item": 15,
+   "marker": {
+    "side": {
+     "value": "none",
+     "inferred": false,
+     "basis": "'I don't see a. marker'"
+    },
+    "well_from_left": {
+     "value": null,
+     "inferred": false,
+     "basis": "no marker seen"
+    }
+   },
+   "rotation": {
+    "his_words": null,
+    "rotate_dial": {
+     "value": null,
+     "inferred": false,
+     "basis": "no rotation named"
+    }
+   },
+   "lanes": [
+    {
+     "offset": null,
+     "his_lane": null,
+     "product": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "'a pcr band of good quality'"
+     },
+     "primer_dimer": {
+      "value": "yes",
+      "inferred": false,
+      "basis": "'with a weaker primer dimer band'"
+     }
+    }
+   ],
+   "primer_dimer": {
+    "value": "yes",
+    "inferred": false
+   },
+   "image_quality": {
+    "value": null,
+    "inferred": false,
+    "basis": "not rated"
+   },
+   "sizable": {
+    "value": "no",
+    "inferred": true,
+    "basis": "no marker seen, so nothing to size against"
+   },
+   "his_words": "I don't see a. marker. Just a pcr band of good quality with a weaker primer dimer band."
+  }
+ }
+}
