@@ -305,3 +305,13 @@ The most complete automatic DNA-gel pipeline found.
 - **Dependencies: numpy + PIL only**, as in `bin/plate/platekit.py`. scipy and scikit-image are not
   installed on the mini, so `find_peaks`, PCHIP and `grey_opening` get small numpy versions
   (EMSA-gel-analysis shows a whole gel pipeline in numpy + PIL is feasible).
+
+## The marker lane, as its own stage (2026-12-04)
+
+Chris, msg 1a241cb9528df8cb: *"an independent skill ... just for detecting the marker lane since
+each image has it."* `gel.marker` (bin/gel/marker.py) runs after lanes and background and says which
+lane is the ladder, its side and a confidence, or none. A ladder is many bands spread evenly down
+one lane; a pP6 sample lane is one or two bands and a primer dimer at the bottom (not counted). Score
+per lane = bands x span / (1 + gap CV), each threshold a MARKER_* dial. `gel.ladder` fits the
+ladder on that lane by default (LADDER_LANE=marker; 'auto' is the old best-fit search over every
+lane, which put the ladder on a sample lane in G5). Round-1 score is in sharables/gel.marker_lane.json.

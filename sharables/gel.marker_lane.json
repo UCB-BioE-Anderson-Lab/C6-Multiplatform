@@ -1,0 +1,51 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "gel.marker_lane",
+  "type": "function",
+  "name": "Find the marker lane of a gel",
+  "description": "Say which lane of an agarose gel photo is the DNA marker (ladder), which side it is on and how confident, or that the gel has none. Scores each lane for ladder-ness: many bands, spread down the lane, evenly spaced (a pP6 sample lane is one or two bands plus a primer dimer at the bottom, which is not counted). Runs after crop, deskew, lanes and background; gel.ladder and gel.overlay fit the ladder on this lane by default (LADDER_LANE=marker).",
+  "phrases": [
+    "which lane is the ladder on this gel",
+    "detect the marker lane",
+    "does this gel photo have a DNA ladder",
+    "find the MW lane on a gel"
+  ],
+  "tags": [
+    "gel",
+    "electrophoresis",
+    "image-analysis",
+    "dna",
+    "ladder"
+  ],
+  "noun": "gel-marker-lane",
+  "verb": "detect",
+  "requires": [
+    {
+      "path": "bin/gel/gelkit.py",
+      "note": "marker() and the MARKER_* dials"
+    },
+    {
+      "path": "bin/gel/_cli.py",
+      "note": "--out/--params/--set/--json and settings.json"
+    },
+    {
+      "path": "bin/gel/marker.py",
+      "note": "the command"
+    }
+  ],
+  "returns": "marker_<photo>.json: marker_lane (from the left of the slab, or null), side (left/right/none), confidence (1 - second lane's score / best), why, and per lane: counted bands, dimer_dropped, span, gap_cv, score; settings.json with every dial.",
+  "entry": "gel/marker.py",
+  "examples": [
+    {
+      "input": [
+        "test/fixtures/gel/synthetic.png",
+        "--out",
+        "/tmp/c6gel_ex/marker"
+      ],
+      "output": "file: /tmp/c6gel_ex/marker/marker_synthetic.json\nmarker_lane: 1\nside: left\nconfidence: 1.0\nwhy: lane 1: 9 bands over 63% of the lane, gap CV 0.27\nsettings: /tmp/c6gel_ex/marker/settings.json"
+    }
+  ],
+  "notes": "Scored 2026-12-04 against Chris's round-1 golden answers (test/gels/golden/round1.json, 15 pP6 gels, his ROTATE and deskew given as dials): marker side right on 7 of the 13 gels he read a marker on (01 02 04 05 06 08 11); wrong side on 12 14 20; none on 03 09 16 (best lane under MARKER_MIN_SCORE 2.0); marker well right on 2 of 10 (01, 20). Gel 23 has no marker and was called lane 4 (score 2.18). Most well misses are the lane finder, not this score: on 08, 11, 05 the slab crop takes in the surround and lanes do not line up with wells (11 finds 28 lanes). Confidence is low (under 0.2) on several right answers (01 0.06), so do not read it as a probability. A heavily smeared sample lane can outscore a faint ladder; MARKER_PROM_FRAC drops ripples under 15% of a lane's strongest band. Dials: MARKER (auto/none/lane), MARKER_PROM_Z, MARKER_PROM_FRAC, MARKER_DIMER_FRAC, MARKER_MIN_BANDS, MARKER_MIN_SCORE, MARKER_MIN_MARGIN; every run records them in settings.json. Plan 20261204T082210-585d G2, Chris msg 1a241cb9528df8cb.",
+  "created": "2026-12-04",
+  "updated": "2026-12-04"
+}

@@ -12,7 +12,9 @@ compute with the same code (the shape of bin/plate/platekit.py). The stages, in 
                 (the rolling ball with a flat element), a straight line between end percentiles, or none
     bands       peaks of the corrected profile: prominence in robust noise units, width, minimum
                 separation, wells skipped; parabolic refinement; clipped-pixel fraction per band
-    ladder      the marker lane (named or the best-fitting) and its bands assigned to a named ladder
+    marker      which lane is the DNA marker, with a confidence, or none: a ladder is many bands spread
+                evenly down one lane; a sample lane is one or two bands and a primer dimer at the bottom
+    ladder      the marker lane (gel.marker's, named, or the best-fitting) and its bands assigned to a named ladder
                 definition (presets/ladders.json), log10(bp) fitted against migration
     size        every other band sized against the fit, with the fit's residual where it sits
     call        is the expected product present in each lane: its size and relative intensity
@@ -65,8 +67,15 @@ PARAMS = {
     "BAND_MIN_SEP_FRAC": 0.010,   # bands at least this fraction of slab height apart (weaker one dropped)
     "SAT_LEVEL": 250,             # raw grey level counted as clipped
     "SAT_WARN_FRAC": 0.005,       # a band with more clipped pixels than this is flagged saturated
+    "MARKER": "auto",             # marker lane: 'auto' (detect), 'none' (this gel has no marker), or a lane number from 1
+    "MARKER_PROM_Z": 4.0,         # a marker band's prominence, in robust noise units of its lane ...
+    "MARKER_PROM_FRAC": 0.15,     # ... and at least this fraction of the lane's strongest band (drops a smear's ripples)
+    "MARKER_DIMER_FRAC": 0.2,     # the lowest band, if in this bottom fraction of the lane, is not counted (primer dimer)
+    "MARKER_MIN_BANDS": 4,        # a lane with fewer counted bands is not a marker
+    "MARKER_MIN_SCORE": 2.0,      # best lane's score (bands x span / (1 + gap CV)) below this: 'none'
+    "MARKER_MIN_MARGIN": 0.0,     # confidence (1 - second score / best) below this: 'none'
     "LADDER": "neb-1kb",          # ladder definition, by name, in presets/ladders.json
-    "LADDER_LANE": "auto",        # 'auto' (the lane that fits the ladder best) or a lane number from 1
+    "LADDER_LANE": "marker",      # 'marker' (gel.marker's lane), 'auto' (the lane that fits the ladder best) or a lane number
     "LADDER_MIN_BANDS": 5,        # fewest assigned bands a ladder fit is accepted on
     "LADDER_MISS_PENALTY": 0.01,  # score added per ladder size left unassigned (log10 units)
     "FIT": "quadratic",           # log10(bp) against migration: 'linear', 'quadratic', 'piecewise'
@@ -82,11 +91,13 @@ _L = _F + ["WELL_SKIP_FRAC", "LANE_X", "LANES", "LANE_PITCH_MIN_FRAC", "LANE_PIT
            "LANE_PROM_FRAC", "LANE_MIN_SEP_X_PITCH", "LANE_FILL_GAPS", "LANE_WIDTH_X_PITCH"]
 _G = _L + ["BACKGROUND", "BG_WINDOW_FRAC", "BG_LINEAR_PCT"]
 _B = _G + ["BAND_SMOOTH_FRAC", "BAND_PROM_Z", "BAND_MIN_WIDTH_FRAC", "BAND_MIN_SEP_FRAC", "SAT_LEVEL", "SAT_WARN_FRAC"]
-_D = _B + ["LADDER", "LADDER_LANE", "LADDER_MIN_BANDS", "LADDER_MISS_PENALTY", "FIT"]
-STAGE_DIALS = {"find": _F, "lanes": _L, "background": _G, "bands": _B, "ladder": _D, "size": _D + ["EXTRAPOLATE"],
+_M = _B + ["MARKER", "MARKER_PROM_Z", "MARKER_PROM_FRAC", "MARKER_DIMER_FRAC", "MARKER_MIN_BANDS", "MARKER_MIN_SCORE",
+           "MARKER_MIN_MARGIN"]
+_D = _M + ["LADDER", "LADDER_LANE", "LADDER_MIN_BANDS", "LADDER_MISS_PENALTY", "FIT"]
+STAGE_DIALS = {"find": _F, "lanes": _L, "background": _G, "bands": _B, "marker": _M, "ladder": _D, "size": _D + ["EXTRAPOLATE"],
                "call": _D + ["EXTRAPOLATE", "EXPECTED_BP", "CALL_TOL_FRAC"],
                "overlay": _D + ["EXTRAPOLATE", "EXPECTED_BP", "CALL_TOL_FRAC"]}
-STAGES = ["find", "lanes", "background", "bands", "ladder", "size", "call"]
+STAGES = ["find", "lanes", "background", "bands", "marker", "ladder", "size", "call"]
 
 
 class Refused(SystemExit):
@@ -439,10 +450,72 @@ def _fit(ys, lb, kind):
     return (lambda y: np.polyval(c, y)), np.polyval(c, ys) - lb
 
 
-def ladder(B, P):
+def marker(f, prof, L, P):
+    """Which lane is the marker, its side, a confidence (1 - second score / best), or none.
+
+    Per lane: bands of the corrected profile at MARKER_PROM_Z noise and MARKER_PROM_FRAC of the lane's
+    strongest; the lowest dropped when it sits in the bottom MARKER_DIMER_FRAC (a primer dimer). Score
+    = bands x span (fraction of the lane below the wells) / (1 + CV of the gaps): many, spread, even."""
+    H = f["signal"].shape[0]
+    y0 = int(P["WELL_SKIP_FRAC"] * H)
+    W = f["signal"].shape[1]
+    per = []
+    for pr in prof:
+        c = pr["corrected"]
+        nz = noise(c[y0:])
+        pk = [p for p in peaks(gauss1(c, P["BAND_SMOOTH_FRAC"] * H), P["MARKER_PROM_Z"] * nz,
+                               P["BAND_MIN_WIDTH_FRAC"] * H, P["BAND_MIN_SEP_FRAC"] * H) if p["i"] >= y0]
+        top = max([p["prom"] for p in pk] or [0])
+        ys = [p["y"] for p in pk if p["prom"] >= P["MARKER_PROM_FRAC"] * top]
+        dimer = bool(ys) and (ys[-1] - y0) / max(1, H - y0) > 1 - P["MARKER_DIMER_FRAC"]
+        if dimer:
+            ys = ys[:-1]
+        n, sc, span, cv = len(ys), 0.0, 0.0, None
+        if n >= 2:
+            span = (ys[-1] - ys[0]) / max(1, H - y0)
+            g = np.diff(ys)
+            cv = float(np.std(g) / np.mean(g))
+            sc = n * span / (1 + cv) if n >= P["MARKER_MIN_BANDS"] else 0.0
+        per.append({"lane": pr["lane"], "bands": n, "dimer_dropped": dimer, "span": round(span, 3),
+                    "gap_cv": None if cv is None else round(cv, 3), "score": round(sc, 3)})
+    xs = {ln["lane"]: ln["x"] for ln in L["lanes"]}
+    side = lambda n: "left" if xs[n] < W / 2 else "right"  # noqa: E731
+    out = {"lanes": per, "dial": P["MARKER"]}
+    if P["MARKER"] == "none":
+        return dict(out, marker_lane=None, side="none", confidence=None, why="MARKER=none")
+    if P["MARKER"] != "auto":
+        try:
+            n = int(P["MARKER"])
+        except ValueError:
+            raise Refused("MARKER wants 'auto', 'none' or a lane number, got %r" % P["MARKER"])
+        if n not in xs:
+            raise Refused("MARKER %d: no such lane (lanes 1-%d)" % (n, len(xs)))
+        return dict(out, marker_lane=n, side=side(n), confidence=None, why="MARKER=%d" % n)
+    ranked = sorted(per, key=lambda d: -d["score"])
+    if not ranked or ranked[0]["score"] <= 0:
+        return dict(out, marker_lane=None, side="none", confidence=0.0,
+                    why="no lane has %d evenly spread bands" % P["MARKER_MIN_BANDS"])
+    best = ranked[0]
+    second = ranked[1]["score"] if len(ranked) > 1 else 0.0
+    conf = round(1 - second / best["score"], 3)
+    if best["score"] < P["MARKER_MIN_SCORE"] or conf < P["MARKER_MIN_MARGIN"]:
+        return dict(out, marker_lane=None, side="none", confidence=conf,
+                    why="best lane %d scores %.2f (MARKER_MIN_SCORE %.2f), confidence %.2f (MARKER_MIN_MARGIN %.2f)"
+                    % (best["lane"], best["score"], P["MARKER_MIN_SCORE"], conf, P["MARKER_MIN_MARGIN"]))
+    return dict(out, marker_lane=best["lane"], side=side(best["lane"]), confidence=conf,
+                why="lane %d: %d bands over %.0f%% of the lane, gap CV %.2f" % (
+                    best["lane"], best["bands"], 100 * best["span"], best["gap_cv"]))
+
+
+def ladder(B, P, M=None):
     """The marker lane and its bands assigned to the named ladder; the fit of log10(bp) on migration."""
     sizes = sorted(ladder_def(P)["bp"], reverse=True)
-    if P["LADDER_LANE"] == "auto":
+    if P["LADDER_LANE"] == "marker":
+        if M is None or M.get("marker_lane") is None:
+            return {"ladder": P["LADDER"], "ladder_lane": None, "marker": M,
+                    "error": "gel.marker found no marker lane" + (": " + M["why"] if M else "")}
+        cand = [b for b in B if b["lane"] == M["marker_lane"]]
+    elif P["LADDER_LANE"] == "auto":
         cand = [b for b in B if len(b["bands"]) >= P["LADDER_MIN_BANDS"]]
     else:
         try:
@@ -466,12 +539,12 @@ def ladder(B, P):
                 if best is None or score < best[0]:
                     best = (score, b["lane"], yy, bp, r)
     if best is None:
-        return {"ladder": P["LADDER"], "ladder_lane": None,
+        return {"ladder": P["LADDER"], "ladder_lane": None, "marker": M,
                 "error": "no lane has %d bands that fit ladder %s" % (P["LADDER_MIN_BANDS"], P["LADDER"])}
     score, lane, yy, bp, r = best
     fn, _ = _fit(yy, np.log10(bp), P["FIT"])
     resid = [float(10 ** (np.log10(b) + e) / b - 1) for b, e in zip(bp, r)]
-    return {"ladder": P["LADDER"], "ladder_lane": lane, "fit": P["FIT"], "score": round(score, 4),
+    return {"ladder": P["LADDER"], "ladder_lane": lane, "marker": M, "fit": P["FIT"], "score": round(score, 4),
             "rms_residual_frac": round(float(np.sqrt(np.mean(np.square(resid)))), 4),
             "assigned": [{"y": y, "bp": b, "residual_frac": round(e, 4)} for y, b, e in zip(yy, bp, resid)],
             "_fn": fn}
@@ -531,7 +604,10 @@ def run(im, P, upto):
     r["bands"] = bands(r["find"], r["profiles"], P)
     if upto == "bands":
         return r
-    r["ladder"] = ladder(r["bands"], P)
+    r["marker"] = marker(r["find"], r["profiles"], r["lanes"], P)
+    if upto == "marker":
+        return r
+    r["ladder"] = ladder(r["bands"], P, r["marker"])
     if upto == "ladder":
         return r
     r["size"] = size(r["bands"], r["ladder"], P)
@@ -558,6 +634,7 @@ def draw(r, P):
     d = ImageDraw.Draw(base)
     font = ImageFont.load_default()
     LD = r.get("ladder", {})
+    MK = r.get("marker") or {}
     sized = {l["lane"]: l for l in r.get("size", [])}
     calls = {c["lane"]: c for c in r.get("call", [])}
     hw = r["lanes"]["half_width"]
@@ -568,6 +645,8 @@ def draw(r, P):
         isl = ln["lane"] == LD.get("ladder_lane")
         d.rectangle([x - hw, pad, x + hw, pad + H - 1], outline=(0, 200, 255) if isl else (120, 120, 255))
         d.text((x - 4, 2), str(ln["lane"]), fill=(255, 255, 255), font=font)
+        if ln["lane"] == MK.get("marker_lane"):
+            d.text((x + 6, 2), "M", fill=(0, 220, 255), font=font)
         c = calls.get(ln["lane"], {})
         for b in (sized.get(ln["lane"], bl) if not isl else bl)["bands"]:
             y = pad + b["y"]
@@ -583,8 +662,9 @@ def draw(r, P):
                 d.text((x + hw + 2, y - 5), str(b["bp"]), fill=(0, 255, 0) if prod else (255, 220, 0), font=font)
         if c and not c.get("present"):
             d.text((x - 6, pad + H - 14), "--", fill=(255, 80, 80), font=font)
-    hdr = "deskew %.2f deg | ladder %s lane %s fit %s rms %s | expected %s bp" % (
-        f["deskew_deg"], P["LADDER"], LD.get("ladder_lane"), P["FIT"],
+    hdr = "deskew %.2f deg | marker %s%s | ladder %s lane %s fit %s rms %s | expected %s bp" % (
+        f["deskew_deg"], MK.get("marker_lane") or "none",
+        " conf %.2f" % MK["confidence"] if MK.get("confidence") is not None else "", P["LADDER"], LD.get("ladder_lane"), P["FIT"],
         "%.1f%%" % (100 * LD["rms_residual_frac"]) if "rms_residual_frac" in LD else "-", P["EXPECTED_BP"] or "-")
     d.text((max(30, a.shape[1] // 2 - 3 * len(hdr)), 12), hdr, fill=(200, 200, 200), font=font)
     return base
@@ -596,7 +676,7 @@ def public(r):
     o = {"find": {k: f[k] for k in ("work_size", "deskew_deg", "crop_box", "inverted")}}
     if "lanes" in r:
         o["lanes"] = r["lanes"]
-    for k in ("bands", "size", "call"):
+    for k in ("bands", "marker", "size", "call"):
         if k in r:
             o[k] = r[k]
     if "ladder" in r:
