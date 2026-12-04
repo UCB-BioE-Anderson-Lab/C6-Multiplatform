@@ -13,6 +13,11 @@
 #           listed for completeness. They are a different product, so none is in the pP6 set.
 #           No pP6 checkpoint filing exists in Pimar yet (the pP6 gel checkpoint, howto/pp6-gel-checkpoint.md, is a draft never run).
 #  dropbox: not swept for this step.
+#  zip:     Chris zip 2026-12-04 (plan 20261204T070820-9266 G5a, Chris msg 1a241922d05eee9c): My Drive/Gels-20261204T143844Z-1-001.zip,
+#           148 photos from his laptop, 2022-2025. Every one was compared by sha256 against the 220 files this manifest lists:
+#           145 are byte-identical to a gdrive row here (41 of them under a changed name: ':' or "'" became '_', .HEIC became .heif),
+#           3 are new and are the 'zip' rows at the end, all pP6 gels, all in the test set (22-24). None is a non-gel. Row 24's
+#           photo is a second, differently framed shot of the gel in "FERB II Spring '23/pP6-122, 129, 130, 131, ...".
 #
 # THE PRODUCT AND THE LADDER
 #  Every pP6 row is the same PCR product, ~3.6 kb (cloning-tutorials docs/wetlab/gel.md; cortex howto/pp6-gel-checkpoint.md).
@@ -25,7 +30,7 @@
 #
 # COLUMNS
 #  path      source:relative path (gdrive: Drive root; pimar: experiments/), names pseudonymised
-#  source    gdrive / pimar
+#  source    gdrive / pimar / Chris zip 2026-12-04
 #  date      from the filename, or the checkpoint folder for pimar
 #  student   pseudonym(s) from the filename; unknown where none
 #  group     FERB II term from the Drive subfolder; the upload form's group is in its Responses sheet (not read)
@@ -34,7 +39,7 @@
 #  kind      pP6 gel, duplicate, not a gel; for test-set rows, why it was chosen
 #  test_set  the file under test/gels/set/ if chosen
 #
-# TEST SET (test/gels/set/, 21 photos, all pP6): resized to 1600 px max side, converted to JPEG q90 (HEIC via sips), metadata
+# TEST SET (test/gels/set/, 21 photos from G2 and 3 from the zip, all pP6): resized to 1600 px max side, converted to JPEG q90 (HEIC via sips), metadata
 # dropped; nothing else changed. Spans clean (01-03), grayscale imager screenshots (04-05), faint (06-08), smeared (09-10),
 # rotated/skewed (11-13), saturated (14-15), odd lighting: glare, photo of a screen, colour cast (16-19), ladder labelled on the
 # slab or note (02, 04, 11, 12, 15, 16, 20), many lanes (01, 21). Lab hardware visible: blue-light SafeImager and a UV imager.
@@ -266,3 +271,6 @@ pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s2_gel_zymo_goldengate_2026-10-30_s
 pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3u_s2_gel_zymo_goldengate_2026-11-06_s103/IMG_2759.jpeg	pimar	2026-11-06	s103	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
 pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3v_s2_gel_zymo_goldengate_2026-10-21_s106/2026_10_19-2pm.HEIC	pimar	2026-10-21	s106	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
 pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3v_s2_gel_zymo_goldengate_2026-10-21_s106/Screenshot_2026-10-21_at_2.04.09_PM.png	pimar	2026-10-21	s106	BioE140L Fall 2026 (Tlib3 checkpoint)	unknown	Tlib3 s2 PCR (not pP6)	Tlib3 gel, other product; not in the pP6 set	
+zip:Gels-20261204T143844Z-1-001.zip/Gels/2023_02_15.heif	Chris zip 2026-12-04	2023-02-15	unknown	unknown	"Mw" on label strip	pP6 (~3.6 kb)	pP6 gel; dim, short slab, two lanes, scratched imager	22_zip-dim-two-lanes-mw-label.jpg
+zip:Gels-20261204T143844Z-1-001.zip/Gels/2025_02_11-12pm.heif	Chris zip 2026-12-04	2025-02-11	unknown	unknown	"marker" on label strip	pP6 (~3.6 kb)	pP6 gel; very dark, one faint band pair, label strip with wells drawn	23_zip-very-dark-marker-label.jpg
+zip:Gels-20261204T143844Z-1-001.zip/Gels/FERB II Spring _23/pP6-122, 129, 130, 121, 132, 134, 135, 133, 136.heif	Chris zip 2026-12-04	unknown	unknown	FERB II Spring 2023	"MW" on label strip	pP6 (~3.6 kb)	pP6 gel; another shot of the FERB II '23 122-136 gel, UV glare, small gel in a large frame	24_zip-uv-glare-many-lanes.jpg
