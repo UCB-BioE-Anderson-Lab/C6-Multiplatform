@@ -347,3 +347,26 @@ called blurry and not sized; his 'bad' 08, 16, 18 and 'blurry' 20 are called goo
 falsely; on a synthetic gel it reads band rows as more periodic than lanes. Its two tests are
 strict xfail, and pp6-gel keeps ROTATE=0. `GEL_CROP=slab` with `DESKEW_MAX_DEG=35` scored one
 inferred check worse than the preset (27+11 pass vs 27+12), so the preset is unchanged.
+
+## Band classes per lane (2026-12-04)
+
+Chris's round-1 reads (msg 1a241cb9528df8cb) name what is in a sample lane: the ~3.6 kb product
+(*"faint band of the correct size and good tightness"*, *"smeary though correctly-sized"*, *"very
+overloaded and thus smeary"*), *"a heavy smaller band"* (item 1, lane 5), and *"the primer dimer
+band at the bottom"*. `gel.call` reports each, per lane, with a dial for every threshold:
+
+- **Product**: `present`, its `bp` from the marker fit (withheld when the image is not good, as
+  before), and `product_class`: `overloaded` (saturated, or volume at least `OVERLOAD_X_MEDIAN`
+  times the median product of the gel's present lanes), else `faint` (SNR below `FAINT_SNR`, or
+  volume at most `FAINT_X_MEDIAN` times that median), else `tight`.
+- **Primer dimer**: `primer_dimer` `yes`/`no`: a band in the bottom `DIMER_FRAC` of the slab with
+  SNR at least `DIMER_MIN_SNR`. The gel's own `primer_dimer` is `yes` when any non-marker lane has one.
+- **Smear**: `smeary` true when the product's width at half height is over `SMEAR_WIDTH_FRAC` of the
+  slab height, or the lane's mean raw signal between its product (or the wells) and the dimer zone
+  stands above the slab background (`SMEAR_BG_PCT` percentile) by `SMEAR_LEVEL_FRAC` of the lane's
+  strongest band. `overloaded` true for an overloaded product.
+- **Extra bands**: `extra_bands`, every other band (not the product, not the dimer) with its bp
+  (or y when unsized), SNR and volume relative to the product.
+
+`score.py` scores `primer_dimer`, `smeary` and `overloaded` per lane and for the gel against
+round1.json.

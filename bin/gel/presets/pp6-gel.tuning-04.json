@@ -1,0 +1,520 @@
+{
+ "tool": "bin/gel/tune.py",
+ "clause": "Cortex runtime.md 2.95.8.2 (as plate.tune)",
+ "started": "2026-12-04T09:52:19-08:00",
+ "photos": [
+  "/Users/jca20n/Documents/GitHub/C6-Multiplatform/test/gels/set/01_clean-blue-many-lanes.jpg"
+ ],
+ "start_params": "/Users/jca20n/Documents/GitHub/C6-Multiplatform/bin/gel/presets/pp6-gel.json",
+ "name": "pp6-gel",
+ "max_iterations": 8,
+ "status": "stopped",
+ "iterations": [
+  {
+   "n": 0,
+   "at": "2026-12-04T09:52:22-08:00",
+   "out": "iter_00",
+   "counts": {
+    "present": 3,
+    "absent": 1
+   },
+   "flags": [],
+   "ladder": {
+    "ladder_lane": 3,
+    "rms_residual_frac": 0.0474,
+    "error": null
+   },
+   "calls": [
+    {
+     "lane": 1,
+     "present": true,
+     "primer_dimer": "no",
+     "smeary": true,
+     "extra_bands": [
+      {
+       "bp": 2175,
+       "y": 135.12,
+       "snr": 10.1,
+       "relative_volume": 0.5
+      },
+      {
+       "bp": 1591,
+       "y": 161.95,
+       "snr": 17.5,
+       "relative_volume": 0.53
+      },
+      {
+       "bp": 1030,
+       "y": 201.65,
+       "snr": 24.6,
+       "relative_volume": 0.43
+      },
+      {
+       "bp": 578,
+       "y": 259.97,
+       "snr": 6.3,
+       "relative_volume": 0.23
+      },
+      {
+       "bp": null,
+       "y": 303.38,
+       "snr": 12.9,
+       "relative_volume": 0.65
+      }
+     ],
+     "bands": 6,
+     "bp": 3775,
+     "y": 90.64,
+     "error_frac": 0.0486,
+     "residual_frac": 0.0073,
+     "relative_intensity": 0.299,
+     "volume": 279.8,
+     "snr": 14.2,
+     "width": 29,
+     "saturated": false,
+     "overloaded": false,
+     "product_class": "faint"
+    },
+    {
+     "lane": 2,
+     "present": true,
+     "primer_dimer": "yes",
+     "smeary": true,
+     "extra_bands": [
+      {
+       "bp": null,
+       "y": 29.86,
+       "snr": 7.4,
+       "relative_volume": 0.45
+      },
+      {
+       "bp": 4982,
+       "y": 69.44,
+       "snr": 8.2,
+       "relative_volume": 0.68
+      },
+      {
+       "bp": 2298,
+       "y": 130.53,
+       "snr": 22.9,
+       "relative_volume": 2.39
+      },
+      {
+       "bp": 1612,
+       "y": 160.79,
+       "snr": 32.7,
+       "relative_volume": 2.05
+      },
+      {
+       "bp": 1159,
+       "y": 190.58,
+       "snr": 36.4,
+       "relative_volume": 7.7
+      },
+      {
+       "bp": 613,
+       "y": 253.59,
+       "snr": 19.2,
+       "relative_volume": 4.51
+      },
+      {
+       "bp": null,
+       "y": 283.98,
+       "snr": 16.0,
+       "relative_volume": 2.32
+      },
+      {
+       "bp": null,
+       "y": 301.41,
+       "snr": 17.0,
+       "relative_volume": 2.76
+      }
+     ],
+     "bands": 10,
+     "bp": 3695,
+     "y": 92.3,
+     "error_frac": 0.0264,
+     "residual_frac": 0.0072,
+     "relative_intensity": 0.039,
+     "volume": 72.1,
+     "snr": 6.1,
+     "width": 12,
+     "saturated": false,
+     "overloaded": false,
+     "product_class": "faint"
+    },
+    {
+     "lane": 4,
+     "present": true,
+     "primer_dimer": "no",
+     "smeary": true,
+     "extra_bands": [
+      {
+       "bp": 8512,
+       "y": 30.39,
+       "snr": 21.4,
+       "relative_volume": 1.48
+      },
+      {
+       "bp": 5438,
+       "y": 62.89,
+       "snr": 14.2,
+       "relative_volume": 1.02
+      },
+      {
+       "bp": 1998,
+       "y": 142.3,
+       "snr": 26.0,
+       "relative_volume": 1.62
+      },
+      {
+       "bp": 1459,
+       "y": 169.62,
+       "snr": 68.4,
+       "relative_volume": 3.49
+      },
+      {
+       "bp": 1095,
+       "y": 195.9,
+       "snr": 40.1,
+       "relative_volume": 2.71
+      },
+      {
+       "bp": null,
+       "y": 282.31,
+       "snr": 36.6,
+       "relative_volume": 2.67
+      }
+     ],
+     "bands": 7,
+     "bp": 4017,
+     "y": 85.83,
+     "error_frac": 0.1158,
+     "residual_frac": 0.0075,
+     "relative_intensity": 0.071,
+     "volume": 99.9,
+     "snr": 10.2,
+     "width": 15,
+     "saturated": false,
+     "overloaded": false,
+     "product_class": "faint"
+    },
+    {
+     "lane": 5,
+     "present": false,
+     "primer_dimer": "no",
+     "smeary": true,
+     "extra_bands": [
+      {
+       "bp": 4491,
+       "y": 77.28,
+       "snr": 6.2,
+       "relative_volume": null
+      },
+      {
+       "bp": 2377,
+       "y": 127.74,
+       "snr": 7.4,
+       "relative_volume": null
+      },
+      {
+       "bp": 1710,
+       "y": 155.65,
+       "snr": 15.2,
+       "relative_volume": null
+      },
+      {
+       "bp": 1425,
+       "y": 171.78,
+       "snr": 23.3,
+       "relative_volume": null
+      },
+      {
+       "bp": 707,
+       "y": 238.73,
+       "snr": 8.9,
+       "relative_volume": null
+      },
+      {
+       "bp": null,
+       "y": 294.7,
+       "snr": 11.1,
+       "relative_volume": null
+      }
+     ],
+     "bands": 6,
+     "nearest_bp": 4491,
+     "product_class": null,
+     "overloaded": false
+    }
+   ],
+   "overlays": [
+    "tmp/2026-12-04-gel-g4/tune01/iter_00/overlay_01_clean-blue-many-lanes.png"
+   ],
+   "changed": {},
+   "notes": [
+    "start: bin/gel/presets/pp6-gel.json"
+   ]
+  },
+  {
+   "n": 1,
+   "at": "2026-12-04T09:52:41-08:00",
+   "out": "iter_01",
+   "counts": {
+    "present": 3,
+    "absent": 1
+   },
+   "flags": [],
+   "ladder": {
+    "ladder_lane": 2,
+    "rms_residual_frac": 0.0797,
+    "error": null
+   },
+   "calls": [
+    {
+     "lane": 1,
+     "present": true,
+     "primer_dimer": "no",
+     "smeary": true,
+     "extra_bands": [
+      {
+       "bp": 8220,
+       "y": 90.64,
+       "snr": 14.2,
+       "relative_volume": 2.32
+      },
+      {
+       "bp": 6290,
+       "y": 135.12,
+       "snr": 10.1,
+       "relative_volume": 1.16
+      },
+      {
+       "bp": 5243,
+       "y": 161.95,
+       "snr": 17.5,
+       "relative_volume": 1.23
+      },
+      {
+       "bp": 2365,
+       "y": 259.97,
+       "snr": 6.3,
+       "relative_volume": 0.54
+      },
+      {
+       "bp": 1557,
+       "y": 303.38,
+       "snr": 12.9,
+       "relative_volume": 1.5
+      }
+     ],
+     "bands": 6,
+     "bp": 3894,
+     "y": 201.65,
+     "error_frac": 0.0817,
+     "residual_frac": 0.0792,
+     "relative_intensity": 0.129,
+     "volume": 120.5,
+     "snr": 24.6,
+     "width": 6,
+     "saturated": false,
+     "overloaded": false,
+     "product_class": "tight"
+    },
+    {
+     "lane": 3,
+     "present": true,
+     "primer_dimer": "no",
+     "smeary": true,
+     "extra_bands": [
+      {
+       "bp": null,
+       "y": 30.39,
+       "snr": 18.3,
+       "relative_volume": 0.26
+      },
+      {
+       "bp": null,
+       "y": 60.88,
+       "snr": 7.7,
+       "relative_volume": 0.19
+      },
+      {
+       "bp": 9181,
+       "y": 69.86,
+       "snr": 25.1,
+       "relative_volume": 0.5
+      },
+      {
+       "bp": 8453,
+       "y": 85.56,
+       "snr": 15.9,
+       "relative_volume": 0.39
+      },
+      {
+       "bp": 7386,
+       "y": 109.27,
+       "snr": 7.9,
+       "relative_volume": 0.1
+      },
+      {
+       "bp": 5875,
+       "y": 145.44,
+       "snr": 23.2,
+       "relative_volume": 1.16
+      },
+      {
+       "bp": 5037,
+       "y": 167.57,
+       "snr": 23.2,
+       "relative_volume": 0.47
+      },
+      {
+       "bp": 2049,
+       "y": 275.37,
+       "snr": 26.3,
+       "relative_volume": 1.01
+      }
+     ],
+     "bands": 9,
+     "bp": 4072,
+     "y": 195.96,
+     "error_frac": 0.1311,
+     "residual_frac": 0.0699,
+     "relative_intensity": 0.197,
+     "volume": 202.3,
+     "snr": 24.5,
+     "width": 16,
+     "saturated": false,
+     "overloaded": false,
+     "product_class": "tight"
+    },
+    {
+     "lane": 4,
+     "present": true,
+     "primer_dimer": "no",
+     "smeary": true,
+     "extra_bands": [
+      {
+       "bp": null,
+       "y": 30.39,
+       "snr": 21.4,
+       "relative_volume": 0.55
+      },
+      {
+       "bp": null,
+       "y": 62.89,
+       "snr": 14.2,
+       "relative_volume": 0.38
+      },
+      {
+       "bp": 8440,
+       "y": 85.83,
+       "snr": 10.2,
+       "relative_volume": 0.37
+      },
+      {
+       "bp": 6000,
+       "y": 142.3,
+       "snr": 26.0,
+       "relative_volume": 0.6
+      },
+      {
+       "bp": 4963,
+       "y": 169.62,
+       "snr": 68.4,
+       "relative_volume": 1.29
+      },
+      {
+       "bp": 1917,
+       "y": 282.31,
+       "snr": 36.6,
+       "relative_volume": 0.99
+      }
+     ],
+     "bands": 7,
+     "bp": 4074,
+     "y": 195.9,
+     "error_frac": 0.1317,
+     "residual_frac": 0.0698,
+     "relative_intensity": 0.194,
+     "volume": 270.5,
+     "snr": 40.1,
+     "width": 12,
+     "saturated": false,
+     "overloaded": false,
+     "product_class": "tight"
+    },
+    {
+     "lane": 5,
+     "present": false,
+     "primer_dimer": "no",
+     "smeary": true,
+     "extra_bands": [
+      {
+       "bp": 8835,
+       "y": 77.28,
+       "snr": 6.2,
+       "relative_volume": null
+      },
+      {
+       "bp": 6595,
+       "y": 127.74,
+       "snr": 7.4,
+       "relative_volume": null
+      },
+      {
+       "bp": 5480,
+       "y": 155.65,
+       "snr": 15.2,
+       "relative_volume": null
+      },
+      {
+       "bp": 4886,
+       "y": 171.78,
+       "snr": 23.3,
+       "relative_volume": null
+      },
+      {
+       "bp": 2860,
+       "y": 238.73,
+       "snr": 8.9,
+       "relative_volume": null
+      },
+      {
+       "bp": 1698,
+       "y": 294.7,
+       "snr": 11.1,
+       "relative_volume": null
+      }
+     ],
+     "bands": 6,
+     "nearest_bp": 2860,
+     "product_class": null,
+     "overloaded": false
+    }
+   ],
+   "overlays": [
+    "tmp/2026-12-04-gel-g4/tune01/iter_01/overlay_01_clean-blue-many-lanes.png"
+   ],
+   "changed": {
+    "LADDER_LANE": {
+     "from": "auto",
+     "to": "marker"
+    },
+    "GEL_CROP": {
+     "from": "auto",
+     "to": "slab"
+    }
+   },
+   "notes": [
+    "ladder fitted on lane 3 while gel.marker says lane 2: the preset pins LADDER_LANE=auto (G2 made 'marker' the default); set LADDER_LANE=marker",
+    "slab box includes the wells row and the tray frame; lanes 1 and 5 lie on the frame and their 'bands' are frame texture (S, +6): GEL_CROP=slab to cut the frame"
+   ],
+   "stop_notes": [
+    "Not matched. Band classes read correctly only once lanes sit on wells; on 01 the lanes stage puts 5 lanes at a pitch that misses the 6 wells, and GEL_CROP=slab did not change the box. Class dials not moved: no lane here is a fair test of them. Upstream (lanes/crop) is the next fix."
+   ]
+  }
+ ],
+ "closed": "2026-12-04T09:52:52-08:00"
+}

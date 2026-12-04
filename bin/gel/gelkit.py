@@ -92,6 +92,14 @@ PARAMS = {
     "EXTRAPOLATE": 0,             # size bands outside the ladder's span (1) or report them unsized (0)
     "EXPECTED_BP": 0,             # call: the product's expected size (0 = refuse to call)
     "CALL_TOL_FRAC": 0.15,        # call: a band within this fraction of EXPECTED_BP is the product
+    "DIMER_FRAC": 0.15,           # call: a band in this bottom fraction of the slab is primer dimer ...
+    "DIMER_MIN_SNR": 8.0,         # ... when its SNR is at least this
+    "FAINT_SNR": 15.0,            # call: a product below this SNR is 'faint' ...
+    "FAINT_X_MEDIAN": 0.35,       # ... or with volume at most this times the median product of the gel's present lanes
+    "OVERLOAD_X_MEDIAN": 3.0,     # call: a product saturated, or this many times the median product volume, is 'overloaded'
+    "SMEAR_WIDTH_FRAC": 0.03,     # call: a product wider at half height than this fraction of slab height is smeary ...
+    "SMEAR_LEVEL_FRAC": 0.15,     # ... or the lane's mean raw signal from product (or wells) to dimer zone over the slab
+    "SMEAR_BG_PCT": 10.0,         #     background (this percentile) is at least SMEAR_LEVEL_FRAC of the lane's strongest band
 }
 CHOICES = {"ROTATE": ("0", "90", "180", "270", "auto"), "ROTATE_TURNED": ("90", "180", "270"), "QUALITY_GATE": ("yes", "no"), "SIGNAL": ("gray", "green", "max"), "INVERT": ("auto", "yes", "no"),
            "BACKGROUND": ("opening", "linear", "none"), "FIT": ("linear", "quadratic", "piecewise")}
@@ -105,9 +113,10 @@ _B = _G + ["BAND_SMOOTH_FRAC", "BAND_PROM_Z", "BAND_MIN_WIDTH_FRAC", "BAND_MIN_S
 _M = _B + ["MARKER", "MARKER_PROM_Z", "MARKER_PROM_FRAC", "MARKER_DIMER_FRAC", "MARKER_MIN_BANDS", "MARKER_MIN_SCORE",
            "MARKER_MIN_MARGIN"]
 _D = _M + ["LADDER", "LADDER_LANE", "LADDER_MIN_BANDS", "LADDER_MISS_PENALTY", "FIT"]
+_C = _D + ["EXTRAPOLATE", "EXPECTED_BP", "CALL_TOL_FRAC", "DIMER_FRAC", "DIMER_MIN_SNR", "FAINT_SNR", "FAINT_X_MEDIAN",
+            "OVERLOAD_X_MEDIAN", "SMEAR_WIDTH_FRAC", "SMEAR_LEVEL_FRAC", "SMEAR_BG_PCT"]
 STAGE_DIALS = {"find": _F, "lanes": _L, "background": _G, "bands": _B, "marker": _M, "ladder": _D, "size": _D + ["EXTRAPOLATE"],
-               "call": _D + ["EXTRAPOLATE", "EXPECTED_BP", "CALL_TOL_FRAC"],
-               "overlay": _D + ["EXTRAPOLATE", "EXPECTED_BP", "CALL_TOL_FRAC"]}
+               "call": _C, "overlay": _C}
 STAGES = ["find", "lanes", "background", "bands", "marker", "ladder", "size", "call"]
 
 
@@ -672,24 +681,53 @@ def size(B, LD, P):
     return out
 
 
-def call(S, LD, P):
+def call(S, LD, P, f=None, prof=None):
+    """Per lane: the product (present, bp, product_class), primer_dimer, smeary, overloaded, extra_bands.
+    `f` and `prof` (find and profiles) let smear be read on the raw lane profile; without them it is width only."""
     if P["EXPECTED_BP"] <= 0:
         raise Refused("gel.call: set EXPECTED_BP (the product's expected size in bp)")
     exp, tol = P["EXPECTED_BP"], P["CALL_TOL_FRAC"]
+    H = f["signal"].shape[0] if f is not None else None
+    y0 = int(P["WELL_SKIP_FRAC"] * H) if H else 0
+    ydim = (1 - P["DIMER_FRAC"]) * H if H else None
+    bg = float(np.percentile(f["signal"][y0:], P["SMEAR_BG_PCT"])) if f is not None else None
+    raw = {p["lane"]: p["profile"] for p in prof or []}
     out = []
     for l in S:
         tot = sum(x["volume"] for x in l["bands"]) or 0.0
-        hit = [x for x in l["bands"] if x.get("bp") and abs(x["bp"] - exp) <= tol * exp]
-        if not hit:
+        dim = [x for x in l["bands"] if ydim is not None and x["y"] >= ydim and x["snr"] >= P["DIMER_MIN_SNR"]]
+        hit = [x for x in l["bands"] if x.get("bp") and abs(x["bp"] - exp) <= tol * exp and x not in dim]
+        h = max(hit, key=lambda x: x["volume"]) if hit else None
+        smear = bool(h and H and h["width"] > P["SMEAR_WIDTH_FRAC"] * H)
+        if l["lane"] in raw and l["bands"]:
+            a = int(h["y"] + h["width"]) if h else y0
+            seg = raw[l["lane"]][a:int(ydim)]
+            top = max(x["prominence"] for x in l["bands"])
+            smear = smear or bool(seg.size and float(seg.mean()) - bg >= P["SMEAR_LEVEL_FRAC"] * top)
+        c = {"lane": l["lane"], "present": bool(h), "primer_dimer": "yes" if dim else "no", "smeary": smear,
+             "extra_bands": [{"bp": x.get("bp"), "y": x["y"], "snr": x["snr"],
+                              "relative_volume": round(x["volume"] / h["volume"], 2) if h and h["volume"] else None}
+                             for x in l["bands"] if x is not h and x not in dim],
+             "bands": len(l["bands"])}
+        if not h:
             near = min((x for x in l["bands"] if x.get("bp")), key=lambda x: abs(x["bp"] - exp), default=None)
-            out.append({"lane": l["lane"], "present": False, "bands": len(l["bands"]),
-                        "nearest_bp": near["bp"] if near else None})
+            c.update(nearest_bp=near["bp"] if near else None, product_class=None, overloaded=False)
+            out.append(c)
             continue
-        h = max(hit, key=lambda x: x["volume"])
-        out.append({"lane": l["lane"], "present": True, "bp": h["bp"], "y": h["y"],
-                    "error_frac": round((h["bp"] - exp) / exp, 4), "residual_frac": h["residual_frac"],
-                    "relative_intensity": round(h["volume"] / tot, 3) if tot else None,
-                    "volume": h["volume"], "snr": h["snr"], "saturated": h["saturated"], "bands": len(l["bands"])})
+        c.update(bp=h["bp"], y=h["y"], error_frac=round((h["bp"] - exp) / exp, 4), residual_frac=h["residual_frac"],
+                 relative_intensity=round(h["volume"] / tot, 3) if tot else None, volume=h["volume"], snr=h["snr"],
+                 width=h["width"], saturated=h["saturated"])
+        out.append(c)
+    vols = [c["volume"] for c in out if c["present"]]
+    med = float(np.median(vols)) if vols else 0.0
+    for c in out:
+        if not c["present"]:
+            continue
+        many = len(vols) >= 2 and med > 0
+        over = c["saturated"] or (many and c["volume"] >= P["OVERLOAD_X_MEDIAN"] * med)
+        faint = c["snr"] < P["FAINT_SNR"] or (many and c["volume"] <= P["FAINT_X_MEDIAN"] * med)
+        c["overloaded"] = bool(over)
+        c["product_class"] = "overloaded" if over else "faint" if faint else "tight"
     return out
 
 
@@ -715,13 +753,15 @@ def run(im, P, upto):
     if upto == "size":
         return r
     if upto == "call" or P["EXPECTED_BP"] > 0:
-        r["call"] = call(r["size"], r["ladder"], P)
+        r["call"] = call(r["size"], r["ladder"], P, r["find"], r["profiles"])
         q = r["find"]["quality"]["call"]
         if q != "good" and P["QUALITY_GATE"] == "yes":
             for c in r["call"]:
                 for k in ("bp", "error_frac", "residual_frac", "nearest_bp"):
                     if k in c:
                         c[k] = None
+                for x in c["extra_bands"]:
+                    x["bp"] = None
                 c["not_sized"] = "image %s" % q
     return r
 
@@ -770,6 +810,11 @@ def draw(r, P):
                 d.text((x + hw + 2, y - 5), str(b["bp"]), fill=(0, 255, 0) if prod else (255, 220, 0), font=font)
         if c and not c.get("present"):
             d.text((x - 6, pad + H - 14), "--", fill=(255, 80, 80), font=font)
+        tags = [t for t, on in (((c.get("product_class") or "")[:1].upper(), c.get("present")), ("S", c.get("smeary")),
+                                ("PD", c.get("primer_dimer") == "yes"), ("+%d" % len(c.get("extra_bands") or []), c.get("extra_bands")))
+                if on]
+        if tags:   # T tight, F faint, O overloaded; S smeary; PD primer dimer; +n extra bands
+            d.text((x - hw, pad + H - 28), " ".join(tags), fill=(255, 160, 255), font=font)
     q = f["quality"]
     hdr = "turn %s deskew %.2f deg | image %s (sharp %.3f, contrast %.1f)%s | marker %s%s | ladder %s lane %s fit %s rms %s | expected %s bp" % (
         f["rotate"], f["deskew_deg"], q["call"], q["sharpness"], q["contrast"],
@@ -790,6 +835,9 @@ def public(r):
     for k in ("bands", "marker", "size", "call"):
         if k in r:
             o[k] = r[k]
+    if "call" in r:   # the gel has primer dimer when any sample lane does
+        ml = (r.get("marker") or {}).get("marker_lane")
+        o["primer_dimer"] = "yes" if any(c["primer_dimer"] == "yes" for c in r["call"] if c["lane"] != ml) else "no"
     if "ladder" in r:
         o["ladder"] = {k: v for k, v in r["ladder"].items() if not k.startswith("_")}
     return o
