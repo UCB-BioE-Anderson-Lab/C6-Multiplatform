@@ -1,0 +1,41 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "plate.score",
+  "type": "function",
+  "name": "Score plate colony counts against a person's golden answers",
+  "description": "Compares the green and white colony counts the plate toolkit produced, one folder per plate, with a person's golden answers for the same plates, and prints per plate his count, the tool's count and the delta, with floors ('>=3', '>0') scored as met or not, excluded plates named with the reason, and a total over the scored plates.",
+  "phrases": [
+    "score the colony counter against my counts",
+    "how far off is the tool from the golden plate answers",
+    "before and after tuning, how many plates match"
+  ],
+  "tags": [
+    "plate",
+    "colony",
+    "image-analysis",
+    "microbiology",
+    "golden-set"
+  ],
+  "noun": "plate-image",
+  "verb": "score",
+  "requires": [
+    {
+      "path": "bin/plate/score.py",
+      "note": "the command; standard library only"
+    }
+  ],
+  "returns": "a table, one row per plate: scored or excluded, his green/white, the tool's green/white, the delta (0 when a floor is met); then scored, read, exact matches and total |delta|. --json gives the same as data.",
+  "entry": "plate/score.py",
+  "examples": [
+    {
+      "input": [
+        "test/plate/score/answers.json",
+        "test/plate/score/results"
+      ],
+      "output": "plate          his g/w     tool g/w    delta g/w\np01   scored   13/0        13/0        +0/+0\np02   scored   7/>=3       6/6         -1/+0\np03   scored   45/>0       44/0        -1/-1\np04   excluded 0/0         MISSING                  ambiguous\np05   scored   2/>=3       2/3         +0/+0\nscored 4, read 4, exact 2, total |delta| 3"
+    }
+  ],
+  "notes": "Counts come from each plate folder's result.json (colonies.py --json) or else the LAST iteration of its tuning.json (plate.tune), never the first. A plate with neither is MISSING, never zero, and a scored plate that is missing is named on the total line. Golden values: an integer is equality; '>=N' is a floor; '>N' or '>0, many' is strictly more than N, so 'many' scores only as more than zero and says nothing about how many. The total |delta| treats one colony on any plate alike; read the rows. Built for plate round 3 (Cortex plan 20261203T131308-2b2a); the golden file is Cortex log/plate-golden/2026-12-03-round2/answers.json. test/plate/test_plate_score.py was seen red with the strict floor broken.",
+  "created": "2026-12-04",
+  "updated": "2026-12-04"
+}

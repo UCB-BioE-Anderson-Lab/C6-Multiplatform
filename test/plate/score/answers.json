@@ -1,0 +1,42 @@
+{
+ "plates": {
+  "p01": {
+   "golden": {
+    "green": 13,
+    "white": 0
+   },
+   "scored": true
+  },
+  "p02": {
+   "golden": {
+    "green": 7,
+    "white": ">=3"
+   },
+   "scored": true
+  },
+  "p03": {
+   "golden": {
+    "green": 45,
+    "white": ">0, many"
+   },
+   "scored": true
+  },
+  "p04": {
+   "golden": {
+    "green": 0,
+    "white": 0
+   },
+   "scored": false
+  },
+  "p05": {
+   "golden": {
+    "green": 2,
+    "white": ">=3"
+   },
+   "scored": true
+  }
+ },
+ "excluded_plates": {
+  "p04": "ambiguous"
+ }
+}

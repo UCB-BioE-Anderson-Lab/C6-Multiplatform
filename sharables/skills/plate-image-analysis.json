@@ -38,7 +38,8 @@
    "plate.quality",
    "plate.overlay",
    "plate.colonies",
-   "plate.tune"
+   "plate.tune",
+   "plate.score"
   ],
   "references": [
    "skills/record"

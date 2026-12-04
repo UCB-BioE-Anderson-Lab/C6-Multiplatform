@@ -1,0 +1,49 @@
+{
+ "tool": "bin/plate/tune.py",
+ "clause": "Cortex runtime.md 2.95.8.2",
+ "started": "2026-12-04T06:48:22-08:00",
+ "photos": [
+  "/private/tmp/claude-501/s/614258850261/scratchpad/in/p06_a.jpg",
+  "/private/tmp/claude-501/s/614258850261/scratchpad/in/p06_b.jpg"
+ ],
+ "blue": null,
+ "white": null,
+ "start_params": "/Users/jca-macbook-2026/Documents/GitHub/C6-Multiplatform/bin/plate/presets/tlib3-plate.json",
+ "name": "tlib3-p06",
+ "max_iterations": 8,
+ "status": "matched",
+ "iterations": [
+  {
+   "n": 0,
+   "at": "2026-12-04T06:48:23-08:00",
+   "out": "iter_00",
+   "counts": {
+    "green": 20,
+    "white": 0,
+    "intermediate": 0,
+    "other": 0
+   },
+   "flags": [
+    "possible contamination: 2 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
+   ],
+   "colonies": 22,
+   "overlays": [
+    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p06/iter_00/overlay_p06_a.png",
+    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p06/iter_00/overlay_p06_b.png"
+   ],
+   "changed": {},
+   "notes": [
+    "start: /Users/jca-macbook-2026/Documents/GitHub/C6-Multiplatform/bin/plate/presets/tlib3-plate.json"
+   ],
+   "stop_notes": [
+    "green and white equal his confirmed round-2 count ('tool numbers right', msg 1a23dbbae1bd163e), which he read off the overlay of this same preset and these same photos; no discrepancy to tune against. Every green scores fluorescence 24 or above, so the p07 cut at 20 would not move this plate either"
+   ]
+  }
+ ],
+ "closed": "2026-12-04T06:48:35-08:00",
+ "photo_sources": {
+  "/private/tmp/claude-501/s/614258850261/scratchpad/in/p06_a.jpg": "pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s3_transform_2026-11-09_s05/IMG_8053.jpeg",
+  "/private/tmp/claude-501/s/614258850261/scratchpad/in/p06_b.jpg": "pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s3_transform_2026-11-09_s05/IMG_8054.jpeg"
+ },
+ "photo_sources_note": "the photos above are byte copies (sha256 in each iteration's settings.json) made in a scratch folder on JCA-MacBook-Pro for plate round 3, 2026-12-04; this is where each came from; checkpoint folders are named by the pseudonyms of test/plates/MANIFEST.tsv"
+}
