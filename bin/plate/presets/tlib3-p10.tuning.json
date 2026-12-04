@@ -1,129 +1,21 @@
 {
  "tool": "bin/plate/tune.py",
  "clause": "Cortex runtime.md 2.95.8.2",
- "started": "2026-12-04T06:51:04-08:00",
+ "started": "2026-12-04T09:20:53-08:00",
  "photos": [
-  "/private/tmp/claude-501/s/614258850261/scratchpad/in/p10_a.jpg"
+  "/Users/jca20n/Documents/GitHub/C6-Multiplatform/test/plates/set/12_tlib3-white-colonies-2.jpg"
  ],
  "blue": null,
  "white": null,
- "start_params": "/Users/jca-macbook-2026/Documents/GitHub/C6-Multiplatform/bin/plate/presets/tlib3-plate.json",
- "name": "tlib3-p10",
+ "start_params": "/Users/jca20n/Documents/GitHub/C6-Multiplatform/bin/plate/presets/tlib3-p10.json",
+ "name": null,
  "max_iterations": 8,
  "status": "matched",
  "iterations": [
   {
    "n": 0,
-   "at": "2026-12-04T06:51:04-08:00",
+   "at": "2026-12-04T09:20:54-08:00",
    "out": "iter_00",
-   "counts": {
-    "green": 45,
-    "white": 0,
-    "intermediate": 0,
-    "other": 0
-   },
-   "flags": [
-    "no white-light photo: only fluorescent colonies can be seen"
-   ],
-   "colonies": 45,
-   "overlays": [
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p10/iter_00/overlay_p10_a.png"
-   ],
-   "changed": {},
-   "notes": [
-    "start: /Users/jca-macbook-2026/Documents/GitHub/C6-Multiplatform/bin/plate/presets/tlib3-plate.json"
-   ]
-  },
-  {
-   "n": 1,
-   "at": "2026-12-04T06:51:04-08:00",
-   "out": "iter_01",
-   "counts": {
-    "green": 38,
-    "white": 7,
-    "intermediate": 0,
-    "other": 0
-   },
-   "flags": [
-    "no white-light photo: white colonies called by colour under blue light (centre red/green >= PALE_RATIO 0.72), not seen in white light"
-   ],
-   "colonies": 45,
-   "overlays": [
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p10/iter_01/overlay_p10_a.png"
-   ],
-   "changed": {
-    "PALE_RATIO": {
-     "from": 0.0,
-     "to": 0.72
-    }
-   },
-   "notes": [
-    "the overlay rings 45 spots green, but under blue light at least 7 of them are pale cream, not glowing (e.g. work 578,557 and 656,599, where Chris sees white colonies equal in size to the green). Centre red/green of the 45 is bimodal: green 0.58 to 0.70, pale 0.74 and up. Set PALE_RATIO to 0.72, in the gap"
-   ]
-  },
-  {
-   "n": 2,
-   "at": "2026-12-04T06:51:15-08:00",
-   "out": "iter_02",
-   "counts": {
-    "white": 14,
-    "green": 43,
-    "intermediate": 0,
-    "other": 0
-   },
-   "flags": [
-    "no white-light photo: white colonies called by colour under blue light (centre red/green >= PALE_RATIO 0.72), not seen in white light"
-   ],
-   "colonies": 57,
-   "overlays": [
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p10/iter_02/overlay_p10_a.png"
-   ],
-   "changed": {
-    "BLOB_Z_BLUE": {
-     "from": 9.0,
-     "to": 5.0
-    }
-   },
-   "notes": [
-    "PALE_RATIO calls the 7 pale spots it is given correctly, but most pale colonies the size of the green ones have no ring at all (right half, e.g. view 690,685 and 730,660): pale colonies sit lower on the green-over-red signal than glowing ones and fall under BLOB_Z_BLUE=9. Lower BLOB_Z_BLUE to 5"
-   ]
-  },
-  {
-   "n": 3,
-   "at": "2026-12-04T06:51:26-08:00",
-   "out": "iter_03",
-   "counts": {
-    "white": 14,
-    "green": 42,
-    "intermediate": 0,
-    "other": 0
-   },
-   "flags": [
-    "no white-light photo: white colonies called by colour under blue light (centre red/green >= PALE_RATIO 0.72), not seen in white light"
-   ],
-   "colonies": 56,
-   "overlays": [
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p10/iter_03/overlay_p10_a.png"
-   ],
-   "changed": {
-    "RIM": {
-     "from": 0.92,
-     "to": 0.88
-    },
-    "BLOB_Z_BLUE": {
-     "from": 5.0,
-     "to": 4.0
-    }
-   },
-   "notes": [
-    "two white rings sit on the dish wall, not on agar (9 o'clock at the edge, and 12 o'clock above the label): rim glare. Pull RIM in from 0.92 to 0.88",
-    "pale colonies near the size of the green ones are still unringed in the upper right and centre; lower BLOB_Z_BLUE from 5 to 4"
-   ]
-  },
-  {
-   "n": 4,
-   "at": "2026-12-04T06:51:44-08:00",
-   "out": "iter_04",
    "counts": {
     "white": 16,
     "green": 44,
@@ -135,26 +27,43 @@
    ],
    "colonies": 60,
    "overlays": [
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p10/iter_04/overlay_p10_a.png"
+    "tmp/2026-12-04-plate-tune-r4/p10/iter_00/overlay_12_tlib3-white-colonies-2.png"
+   ],
+   "changed": {},
+   "notes": [
+    "start: bin/plate/presets/tlib3-p10.json"
+   ]
+  },
+  {
+   "n": 1,
+   "at": "2026-12-04T09:23:06-08:00",
+   "out": "iter_01",
+   "counts": {
+    "white": 31,
+    "green": 44,
+    "intermediate": 0,
+    "other": 0
+   },
+   "flags": [
+    "no white-light photo: white colonies called by colour under blue light (centre red/green >= PALE_RATIO 0.72), not seen in white light"
+   ],
+   "colonies": 75,
+   "overlays": [
+    "tmp/2026-12-04-plate-tune-r4/p10/iter_01/overlay_12_tlib3-white-colonies-2.png"
    ],
    "changed": {
-    "RIM": {
-     "from": 0.88,
-     "to": 0.92
+    "MIN_AREA_FRAC": {
+     "from": 0.0155,
+     "to": 0.011
     }
    },
    "notes": [
-    "RIM=0.88 dropped two real green colonies at the edge (view 111,383 and 792,673) and did not remove the 12 o'clock white ring above the label, so the dish fit, not RIM, places it on agar; put RIM back to 0.92"
+    "around 10 o'clock (overlay 60-300, 330-500) pale cream colonies are unringed, smaller than the ringed ones (e.g. ~150,420, ~260,350, ~85,470): they fall under the MIN_AREA_FRAC 0.0155 floor; lower MIN_AREA_FRAC to 0.011 and watch that green does not rise past ~45"
    ],
    "stop_notes": [
-    "overlay read against the photo: the large pale colonies he describes are ringed white (16 in all), and the green count is 44 against his 45. Three of the 16 white are false, on the dish wall: one at 12 o'clock above the label and two at 9 o'clock, so about 13 white colonies are real; no dial tried removes them without losing edge greens (the blue-only path applies no roundness test). Small pale dots well under green-colony size stay uncounted, as satellites, which matches his 'equal in size to the green ones'. White here is called by colour under blue light (PALE_RATIO 0.72); no white-light photo of this plate exists",
-    "correction made before commit: this note first said 14 white, read off iteration 2; iteration 4 gives 16, and the false ones are three, not two"
+    "green held at 44 while white rose to 31: the pale colonies at 10 o'clock (88,630, 262,300, 262,347) are now ringed white; some of the new small whites at 2 to 4 o'clock may be satellites, so white is a range, not an exact count"
    ]
   }
  ],
- "closed": "2026-12-04T06:51:45-08:00",
- "photo_sources": {
-  "/private/tmp/claude-501/s/614258850261/scratchpad/in/p10_a.jpg": "C6-Multiplatform test/plates/set/12_tlib3-white-colonies-2.jpg (= pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3a_s3_transform_2026-11-08_s07/IMG_6331.jpeg)"
- },
- "photo_sources_note": "the photos above are byte copies (sha256 in each iteration's settings.json) made in a scratch folder on JCA-MacBook-Pro for plate round 3, 2026-12-04; this is where each came from; checkpoint folders are named by the pseudonyms of test/plates/MANIFEST.tsv"
+ "closed": "2026-12-04T09:23:17-08:00"
 }

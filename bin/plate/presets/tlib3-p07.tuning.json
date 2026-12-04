@@ -1,73 +1,22 @@
 {
  "tool": "bin/plate/tune.py",
  "clause": "Cortex runtime.md 2.95.8.2",
- "started": "2026-12-04T06:53:35-08:00",
+ "started": "2026-12-04T09:20:48-08:00",
  "photos": [
   "/Users/jca20n/cortex/tmp/2026-12-03-plate-golden-round2/in/p07_a.jpg",
   "/Users/jca20n/cortex/tmp/2026-12-03-plate-golden-round2/in/p07_b.jpg"
  ],
  "blue": null,
  "white": null,
- "start_params": "/Users/jca20n/Documents/GitHub/C6-Multiplatform/bin/plate/presets/tlib3-plate.json",
- "name": "tlib3-p07",
+ "start_params": "/Users/jca20n/Documents/GitHub/C6-Multiplatform/bin/plate/presets/tlib3-p07.json",
+ "name": null,
  "max_iterations": 8,
  "status": "matched",
  "iterations": [
   {
    "n": 0,
-   "at": "2026-12-04T06:53:44-08:00",
+   "at": "2026-12-04T09:20:52-08:00",
    "out": "iter_00",
-   "counts": {
-    "green": 7,
-    "white": 1,
-    "intermediate": 2,
-    "other": 0
-   },
-   "flags": [
-    "possible contamination: 3 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
-   ],
-   "colonies": 13,
-   "overlays": [
-    "tmp/2026-12-03-plate-tune/p07/iter_00/overlay_p07_a.png",
-    "tmp/2026-12-03-plate-tune/p07/iter_00/overlay_p07_b.png"
-   ],
-   "changed": {},
-   "notes": [
-    "start: bin/plate/presets/tlib3-plate.json"
-   ]
-  },
-  {
-   "n": 1,
-   "at": "2026-12-04T06:54:13-08:00",
-   "out": "iter_01",
-   "counts": {
-    "green": 7,
-    "intermediate": 3,
-    "white": 1,
-    "other": 0
-   },
-   "flags": [
-    "possible contamination: 6 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
-   ],
-   "colonies": 17,
-   "overlays": [
-    "tmp/2026-12-03-plate-tune/p07/iter_01/overlay_p07_a.png",
-    "tmp/2026-12-03-plate-tune/p07/iter_01/overlay_p07_b.png"
-   ],
-   "changed": {
-    "BLOB_Z_WHITE": {
-     "from": 10.0,
-     "to": 7.0
-    }
-   },
-   "notes": [
-    "white-light overlay: the two cream colonies at 6:30 mid-plate inside the dark shadow (overlay ~x408 y855) carry no ring, so they were never detected; the shadow lowers their contrast, so BLOB_Z_WHITE 10 is too strict there"
-   ]
-  },
-  {
-   "n": 2,
-   "at": "2026-12-04T06:54:35-08:00",
-   "out": "iter_02",
    "counts": {
     "green": 7,
     "intermediate": 1,
@@ -79,22 +28,55 @@
    ],
    "colonies": 17,
    "overlays": [
-    "tmp/2026-12-03-plate-tune/p07/iter_02/overlay_p07_a.png",
-    "tmp/2026-12-03-plate-tune/p07/iter_02/overlay_p07_b.png"
+    "tmp/2026-12-04-plate-tune-r4/p07/iter_00/overlay_p07_a.png",
+    "tmp/2026-12-04-plate-tune-r4/p07/iter_00/overlay_p07_b.png"
+   ],
+   "changed": {},
+   "notes": [
+    "start: bin/plate/presets/tlib3-p07.json"
+   ]
+  },
+  {
+   "n": 1,
+   "at": "2026-12-04T09:22:42-08:00",
+   "out": "iter_01",
+   "counts": {
+    "intermediate": 2,
+    "green": 12,
+    "white": 4,
+    "other": 0
+   },
+   "flags": [
+    "possible contamination: 9 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
+   ],
+   "colonies": 27,
+   "overlays": [
+    "tmp/2026-12-04-plate-tune-r4/p07/iter_01/overlay_p07_a.png",
+    "tmp/2026-12-04-plate-tune-r4/p07/iter_01/overlay_p07_b.png"
    ],
    "changed": {
-    "LO": {
-     "from": 3.0,
-     "to": 5.0
+    "MIN_AREA_FRAC": {
+     "from": 0.0155,
+     "to": 0.011
+    },
+    "BLOB_Z_BLUE": {
+     "from": 9.0,
+     "to": 6.0
+    },
+    "VOTE": {
+     "from": 0,
+     "to": 1
     }
    },
    "notes": [
-    "the two 6:30 colonies are now found but ringed orange (intermediate) at fluorescence z 3.4 and 4.6; they look the same cream as the white one (z 2.2) and nothing like the greens (z >= 8.8), so LO 3 sits just below them; raise LO to 5"
+    "small colonies seen in BOTH photos are unringed (white photo ~720,738, 900,835, 1105,915, 437,445; blue overlay 740,742, 905,785): they are under the MIN_AREA_FRAC 0.0155 floor; lower MIN_AREA_FRAC to 0.011",
+    "the small glowing dots in the blue overlay (640,630, 740,742, 905,785) are dimmer than the ringed greens and under BLOB_Z_BLUE=9; lower BLOB_Z_BLUE to 6",
+    "with spots this faint, a single-photo hit should need both photos to agree, as Chris suggested (msg 1a241bba3de979a7): set VOTE to 1"
    ],
    "stop_notes": [
-    "white-light overlay: both 6:30 mid-plate colonies now magenta (white), green 7 and white 3 = his target (green 7, white >=3). Residuals not moved by a dial: one cream colony at ~7:30 near the rim (overlay x255 y1055) still unringed, and the colony beside the ink at 10 o'clock is ringed red (merged with ink)"
+    "rings now sit on the colonies in the white photo and the small two-photo colonies are counted (green 12, white 4, intermediate 2, above his floors 7 and 3); still off: the cream colony at the rim about 7:30 (white overlay 255,1055) is unringed, and the intermediate at 715,225 sits on the ink '9' of the label and may be ink"
    ]
   }
  ],
- "closed": "2026-12-04T06:54:43-08:00"
+ "closed": "2026-12-04T09:22:52-08:00"
 }

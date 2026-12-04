@@ -1,21 +1,21 @@
 {
  "tool": "bin/plate/tune.py",
  "clause": "Cortex runtime.md 2.95.8.2",
- "started": "2026-12-04T06:48:22-08:00",
+ "started": "2026-12-04T09:20:44-08:00",
  "photos": [
-  "/private/tmp/claude-501/s/614258850261/scratchpad/in/p06_a.jpg",
-  "/private/tmp/claude-501/s/614258850261/scratchpad/in/p06_b.jpg"
+  "/Users/jca20n/cortex/tmp/2026-12-03-plate-golden-round2/in/p06_a.jpg",
+  "/Users/jca20n/cortex/tmp/2026-12-03-plate-golden-round2/in/p06_b.jpg"
  ],
  "blue": null,
  "white": null,
- "start_params": "/Users/jca-macbook-2026/Documents/GitHub/C6-Multiplatform/bin/plate/presets/tlib3-plate.json",
- "name": "tlib3-p06",
+ "start_params": "/Users/jca20n/Documents/GitHub/C6-Multiplatform/bin/plate/presets/tlib3-p06.json",
+ "name": null,
  "max_iterations": 8,
  "status": "matched",
  "iterations": [
   {
    "n": 0,
-   "at": "2026-12-04T06:48:23-08:00",
+   "at": "2026-12-04T09:20:47-08:00",
    "out": "iter_00",
    "counts": {
     "green": 20,
@@ -28,22 +28,106 @@
    ],
    "colonies": 22,
    "overlays": [
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p06/iter_00/overlay_p06_a.png",
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p06/iter_00/overlay_p06_b.png"
+    "tmp/2026-12-04-plate-tune-r4/p06/iter_00/overlay_p06_a.png",
+    "tmp/2026-12-04-plate-tune-r4/p06/iter_00/overlay_p06_b.png"
    ],
    "changed": {},
    "notes": [
-    "start: /Users/jca-macbook-2026/Documents/GitHub/C6-Multiplatform/bin/plate/presets/tlib3-plate.json"
+    "start: bin/plate/presets/tlib3-p06.json"
+   ]
+  },
+  {
+   "n": 1,
+   "at": "2026-12-04T09:21:13-08:00",
+   "out": "iter_01",
+   "counts": {
+    "green": 23,
+    "white": 0,
+    "intermediate": 0,
+    "other": 0
+   },
+   "flags": [
+    "possible contamination: 2 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
+   ],
+   "colonies": 25,
+   "overlays": [
+    "tmp/2026-12-04-plate-tune-r4/p06/iter_01/overlay_p06_a.png",
+    "tmp/2026-12-04-plate-tune-r4/p06/iter_01/overlay_p06_b.png"
+   ],
+   "changed": {
+    "BLOB_Z_BLUE": {
+     "from": 9.0,
+     "to": 6.0
+    }
+   },
+   "notes": [
+    "overlay rings 20 but at least 9 clearly glowing colonies in the left-centre cluster have no ring (overlay view ~360,480 and 360,500 pair, 410,545, 410,580, 475,607, 545,440, 372,630, 455,860): smaller and dimmer than the ringed ones, so they fall under BLOB_Z_BLUE=9. Lower BLOB_Z_BLUE to 6"
+   ]
+  },
+  {
+   "n": 2,
+   "at": "2026-12-04T09:21:31-08:00",
+   "out": "iter_02",
+   "counts": {
+    "green": 23,
+    "white": 0,
+    "intermediate": 0,
+    "other": 0
+   },
+   "flags": [
+    "possible contamination: 2 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
+   ],
+   "colonies": 25,
+   "overlays": [
+    "tmp/2026-12-04-plate-tune-r4/p06/iter_02/overlay_p06_a.png",
+    "tmp/2026-12-04-plate-tune-r4/p06/iter_02/overlay_p06_b.png"
+   ],
+   "changed": {
+    "BLOB_Z_BLUE": {
+     "from": 6.0,
+     "to": 4.0
+    }
+   },
+   "notes": [
+    "BLOB_Z_BLUE=6 ringed 360,478, 360,500 and 475,607, but glowing colonies at 410,545, 410,580, 545,440, 372,630 and 455,860 are still unringed, as clear in the raw blue photo as the ringed ones; lower BLOB_Z_BLUE to 4 (the p10 value)"
+   ]
+  },
+  {
+   "n": 3,
+   "at": "2026-12-04T09:22:06-08:00",
+   "out": "iter_03",
+   "counts": {
+    "green": 34,
+    "white": 0,
+    "intermediate": 0,
+    "other": 0
+   },
+   "flags": [
+    "possible contamination: 7 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
+   ],
+   "colonies": 41,
+   "overlays": [
+    "tmp/2026-12-04-plate-tune-r4/p06/iter_03/overlay_p06_a.png",
+    "tmp/2026-12-04-plate-tune-r4/p06/iter_03/overlay_p06_b.png"
+   ],
+   "changed": {
+    "SPLIT_MIN_DIST_RADII": {
+     "from": 0.0,
+     "to": 0.02
+    },
+    "MIN_AREA_FRAC": {
+     "from": 0.0155,
+     "to": 0.011
+    }
+   },
+   "notes": [
+    "BLOB_Z_BLUE=4 merged touching glowing pairs into one ring each (360,478+360,500; 563,373+555,397; 557,718+587,730), three colonies lost: splitting is off, so set SPLIT_MIN_DIST_RADII to 0.02",
+    "bright glowing colonies at 410,545, 410,580 and 545,440 are still unringed at any z: they are smaller than the MIN_AREA_FRAC 0.0155 floor (about 9 px radius on a 590 px plate) though plainly colonies in the blue photo; lower MIN_AREA_FRAC to 0.011"
    ],
    "stop_notes": [
-    "green and white equal his confirmed round-2 count ('tool numbers right', msg 1a23dbbae1bd163e), which he read off the overlay of this same preset and these same photos; no discrepancy to tune against. Every green scores fluorescence 24 or above, so the p07 cut at 20 would not move this plate either"
+    "every clear glowing colony in the blue photo now has a ring, touching pairs split; one ring is doubtful: the elongated yellow streak at overlay 760,965 near the lid edge looks like glare, so the true green is about 33"
    ]
   }
  ],
- "closed": "2026-12-04T06:48:35-08:00",
- "photo_sources": {
-  "/private/tmp/claude-501/s/614258850261/scratchpad/in/p06_a.jpg": "pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s3_transform_2026-11-09_s05/IMG_8053.jpeg",
-  "/private/tmp/claude-501/s/614258850261/scratchpad/in/p06_b.jpg": "pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s3_transform_2026-11-09_s05/IMG_8054.jpeg"
- },
- "photo_sources_note": "the photos above are byte copies (sha256 in each iteration's settings.json) made in a scratch folder on JCA-MacBook-Pro for plate round 3, 2026-12-04; this is where each came from; checkpoint folders are named by the pseudonyms of test/plates/MANIFEST.tsv"
+ "closed": "2026-12-04T09:22:19-08:00"
 }
