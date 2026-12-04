@@ -6,7 +6,7 @@
 Offline for everything but the last check. `bin/plate/presets/tlib3-plate.json` must be a parameter set
 `--params` takes, with every key a dial `bin/plate/colonies.py` knows; `bin/plate/presets/
 tlib3-plate.tuning.json` must be the matched loop that produced it, and the preset's parameters
-must be that loop's final iteration, not a hand-edit. When Rihana's checkpoint photos are present
+must be that loop's final iteration, not a hand-edit. When the s01 checkpoint photos are present
 (they live in Pimar, not here), the preset is re-run on them and must give the counts and quality
 flags the loop recorded.
 """
@@ -21,9 +21,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__
 TOOL = os.path.join(ROOT, "bin", "plate", "colonies.py")
 PRESET = os.path.join(ROOT, "bin", "plate", "presets", "tlib3-plate.json")
 LOG = os.path.join(ROOT, "bin", "plate", "presets", "tlib3-plate.tuning.json")
-PHOTOS = os.path.expanduser(
-    "~/Documents/GitHub/Pimar/experiments/TPcon6/Tlib3/checkpoints/"
-    "tlib3_ptlib3d_s3_transform_2026-12-03_rihana.abdv")
+def _checkpoint(pattern="tlib3_ptlib3d_s3_transform_2026-12-03_*"):
+    """The s01 checkpoint folder in Pimar, found by pattern: its real name carries the student's
+    username, which this public repository does not (test/plates/MANIFEST.tsv uses pseudonyms)."""
+    import glob
+    hits = sorted(glob.glob(os.path.join(os.path.expanduser(
+        "~/Documents/GitHub/Pimar/experiments/TPcon6/Tlib3/checkpoints"), pattern)))
+    return hits[0] if hits else os.path.expanduser("~/Documents/GitHub/Pimar/(s01 checkpoint not present)")
+
+
+PHOTOS = _checkpoint()
 
 fails = []
 

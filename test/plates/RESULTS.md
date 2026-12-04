@@ -15,7 +15,7 @@ colour unknown). Green/white calls need the pair.
 
 | # | photo | light (tool) | counts | quality line | where algorithm and eye disagree |
 |---|---|---|---|---|---|
-| 01 | tlib3-rihana-tuned | blue | green 13 | no white-light photo | none: the preset was tuned on this plate |
+| 01 | tlib3-s01-tuned | blue | green 13 | no white-light photo | none: the preset was tuned on this plate |
 | 02+03 | tlib3-crowded blue + white, run as a pair (`--blue`) | blue / white, registered (5°, 14 matched) | green 23, intermediate 1 | possible contamination: 18 blobs, all the ink label `pTlib3U-4%` and rim glare | the eye sees ~22 large green colonies: agrees. Satellites (~100 pinpricks) are not counted, by design; the student's 120 included them |
 | 02 | tlib3-crowded-blue alone | **was white, now blue** | green 23 (was unclassified 5) | no white-light photo | agrees once lighting is right |
 | 03 | tlib3-crowded-white alone | white | unclassified 15 | possible contamination: 18 (ink label) | the ~20 large colonies are found; ink circled as contamination |

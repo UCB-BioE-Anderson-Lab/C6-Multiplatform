@@ -3,8 +3,8 @@
  "clause": "runtime.md 2.95.8.2",
  "started": "2026-12-03T07:22:34-08:00",
  "photos": [
-  "/Users/jca20n/Documents/GitHub/Pimar/experiments/TPcon6/Tlib3/checkpoints/tlib3_ptlib3d_s3_transform_2026-12-03_rihana.abdv/IMG_7973.JPG",
-  "/Users/jca20n/Documents/GitHub/Pimar/experiments/TPcon6/Tlib3/checkpoints/tlib3_ptlib3d_s3_transform_2026-12-03_rihana.abdv/IMG_7974.JPG"
+  "pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3d_s3_transform_2026-12-03_s01/IMG_7973.JPG",
+  "pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3d_s3_transform_2026-12-03_s01/IMG_7974.JPG"
  ],
  "blue": null,
  "white": null,
@@ -69,7 +69,7 @@
     }
    },
    "notes": [
-    "Overlay iter 0 vs photo: the ink of Rihana's label (CB Tlib9 RA) across the top and her hand-written colony numbers are circled as blobs, as is the lid reflection upper-left and the glare/condensation streak at the right rim; 39 unresolved fires possible-contamination on a clean plate. These are low-contrast edges, so the blob thresholds BLOB_Z_BLUE and BLOB_Z_WHITE are too low to separate a colony from ink and glare. Tiny specks beside colonies 10/11 (magenta, called white) are below a real colony's size, so MIN_AREA_FRAC is too small."
+    "Overlay iter 0 vs photo: the ink of the student's label (CB Tlib9 RA) across the top and her hand-written colony numbers are circled as blobs, as is the lid reflection upper-left and the glare/condensation streak at the right rim; 39 unresolved fires possible-contamination on a clean plate. These are low-contrast edges, so the blob thresholds BLOB_Z_BLUE and BLOB_Z_WHITE are too low to separate a colony from ink and glare. Tiny specks beside colonies 10/11 (magenta, called white) are below a real colony's size, so MIN_AREA_FRAC is too small."
    ]
   },
   {
@@ -132,7 +132,7 @@
     "Iter 2 overshot: BG_WINDOW_FRAC=0.04 was wrong. The narrower local-background half-window (16 px) did not suppress the glare band, it fragmented it - the upper-left streak split into more pieces and the right-rim streak into two, so unresolved went 4 to 7 - and it ate into real colonies' edges: the green colony at (255,896) lost roundness 0.50 to 0.48 and fell out as unresolved. Put BG_WINDOW_FRAC back to 0.06 (24 px, about 2-3 colony radii). MIN_AREA_FRAC=0.0155 from the same iteration was right and stays: both glare specks are gone and intermediate is now 0."
    ],
    "stop_notes": [
-    "Overlay matches the photo. Both overlays read against the raw photos: every bright green fluorescent spot on IMG_7973 now carries a green or cyan circle and nothing else does - 13 of them, which is exactly the 13 colonies Rihana numbered on the white-light photo and sits at the low end of Chris's 'about 14-16 green spots'; his 'mostly green and maybe one is white' is met with green 13, white 0, intermediate 0 (before: green 17, intermediate 4, white 7). On IMG_7974 no glare speck or ink stroke is circled as a colony any more. What remains, deliberately: four red (uncounted) marks - three on the lid-reflection glare band over the ink upper-left, one on the condensation streak at the right rim, which also overlies a real colony that is still counted from its blue blob - so the possible-contamination flag still reads 4 instead of 39. Those four are irregular (roundness 0.28-0.34) and that is the tool deferring to the photo, as its own flag text says; separating them would need a dial the tool does not have (a fluorescence floor on the contamination flag: all four read fluorescence_z 2.0-6.5 against 60-78 for every real colony here), which is a spec change, not a tuning move."
+    "Overlay matches the photo. Both overlays read against the raw photos: every bright green fluorescent spot on IMG_7973 now carries a green or cyan circle and nothing else does - 13 of them, which is exactly the 13 colonies the student numbered on the white-light photo and sits at the low end of Chris's 'about 14-16 green spots'; his 'mostly green and maybe one is white' is met with green 13, white 0, intermediate 0 (before: green 17, intermediate 4, white 7). On IMG_7974 no glare speck or ink stroke is circled as a colony any more. What remains, deliberately: four red (uncounted) marks - three on the lid-reflection glare band over the ink upper-left, one on the condensation streak at the right rim, which also overlies a real colony that is still counted from its blue blob - so the possible-contamination flag still reads 4 instead of 39. Those four are irregular (roundness 0.28-0.34) and that is the tool deferring to the photo, as its own flag text says; separating them would need a dial the tool does not have (a fluorescence floor on the contamination flag: all four read fluorescence_z 2.0-6.5 against 60-78 for every real colony here), which is a spec change, not a tuning move."
    ]
   }
  ],

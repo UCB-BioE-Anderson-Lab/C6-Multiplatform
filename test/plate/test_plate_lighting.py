@@ -49,7 +49,7 @@ def test_white_photos_stay_white():
 
 
 def test_blue_photos_already_called_blue_still_are():
-    for name in ["01_tlib3-rihana-tuned.jpg", "08_tlib3-blue.jpg", "10_tlib3-multiplate-blue.jpg",
+    for name in ["01_tlib3-s01-tuned.jpg", "08_tlib3-blue.jpg", "10_tlib3-multiplate-blue.jpg",
                  "11_tlib3-blue-crowded-contam.jpg", "12_tlib3-white-colonies-2.jpg",
                  "13_tlib3-sparse-9.jpg"]:
         assert _call(name) == "blue", name

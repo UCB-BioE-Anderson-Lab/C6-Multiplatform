@@ -224,7 +224,7 @@ hand-written variant of it.
    FinalThreshold per image). Our fixed z is one option. Otsu, robust-background and hysteresis
    (ColonyCounter) are cheap to add. The resolved number goes into the results either way.
 6. **Rim band rule** (ColonyCounter): inside a band near the rim, require higher circularity
-   rather than cutting hard at `RIM`. That handles the condensation and glare we saw on Rihana's
+   rather than cutting hard at `RIM`. That handles the condensation and glare we saw on the s01
    plate.
 7. **Outlier exclusion by colour likelihood** (OpenCFU `Step_FiltLik`) as a contamination flag.
    This is a model of what the plate's colonies look like, which suits a reflection or an ink mark
