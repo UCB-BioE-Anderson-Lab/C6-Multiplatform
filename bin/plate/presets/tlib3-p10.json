@@ -41,5 +41,6 @@
   "EDGE_SIGMA": 2.0,
   "CROP_MARGIN_FRAC": 0.03,
   "PALE_RATIO": 0.72
- }
+ },
+ "tool_commit_note": "tuned at local commit 397b5da, which a rebase before push published as ecea4f2 with bin/plate/ byte-identical (git diff 397b5da ecea4f2 -- bin/plate is empty); read ecea4f2"
 }
