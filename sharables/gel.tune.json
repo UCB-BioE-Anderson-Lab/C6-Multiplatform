@@ -1,0 +1,48 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "gel.tune",
+  "type": "function",
+  "name": "Tune the gel toolkit's dials, keeping every reason",
+  "description": "An iteration log for tuning the gel toolkit against what a gel photo shows: start runs gel.call (iteration 0), each next records the discrepancies read off the previous overlay and the dials they implicate (every changed dial must be named in a note), stop closes it and writes preset.json. Like plate.tune.",
+  "phrases": [
+    "tune the gel analysis dials",
+    "iterate the gel band calling against the overlay",
+    "make a gel preset"
+  ],
+  "tags": [
+    "gel",
+    "electrophoresis",
+    "image-analysis",
+    "tuning"
+  ],
+  "noun": "gel-preset",
+  "verb": "tune",
+  "requires": [
+    {
+      "path": "bin/gel/tune.py",
+      "note": "the command"
+    },
+    {
+      "path": "bin/gel/call.py",
+      "note": "the tool each iteration runs"
+    }
+  ],
+  "returns": "DIR/tuning.json (every iteration: dials changed from/to, present/absent counts, each lane's call, notes), DIR/iter_NN/ (the tool's outputs), and on closing DIR/preset.json.",
+  "entry": "gel/tune.py",
+  "notes": "Refuses a next whose changed dial no --note names, a next that changes nothing, and any step after the loop closed. No subcommand takes a call: the answer is the algorithm's; the reading only moved the dials. --max bounds the loop (default 8).",
+  "examples": [
+    {
+      "input": [
+        "start",
+        "test/fixtures/gel/synthetic.png",
+        "--out",
+        "/tmp/c6gel_ex/tune",
+        "--set",
+        "EXPECTED_BP=3600"
+      ],
+      "output": "iteration 0: present 4, absent 1"
+    }
+  ],
+  "created": "2026-12-04",
+  "updated": "2026-12-04"
+}

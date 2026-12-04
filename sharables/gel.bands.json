@@ -1,0 +1,49 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "gel.bands",
+  "type": "function",
+  "name": "Call the bands in each gel lane",
+  "description": "Detect DNA bands in every lane of an agarose gel: peaks of the background-corrected profile with prominence in robust noise units, a minimum width and a minimum separation as dials, below the wells; each band's position, SNR, volume and clipped-pixel fraction (saturation).",
+  "phrases": [
+    "find the bands in each lane of the gel",
+    "band detection on a gel image",
+    "which lanes have bands"
+  ],
+  "tags": [
+    "gel",
+    "electrophoresis",
+    "image-analysis",
+    "dna"
+  ],
+  "noun": "gel-band",
+  "verb": "find",
+  "requires": [
+    {
+      "path": "bin/gel/gelkit.py",
+      "note": "the stage functions and dials every gel tool shares"
+    },
+    {
+      "path": "bin/gel/_cli.py",
+      "note": "--out/--params/--set/--json and settings.json"
+    },
+    {
+      "path": "bin/gel/bands.py",
+      "note": "the command"
+    }
+  ],
+  "returns": "bands_<photo>.json: per lane its noise and bands (y, prominence, snr, width, volume, clipped_frac, saturated); settings.json.",
+  "entry": "gel/bands.py",
+  "notes": "A saturated band's volume is a floor, not a measurement. Every number it decides with is a named dial (bin/gel/gelkit.py PARAMS); --set NAME=VALUE overrides one and an unknown name (or unknown LADDER) is refused by name before anything runs; --params takes a preset or a settings.json. Every run writes settings.json beside its outputs: resolved dials, the dials this stage reads, the preset, the ladder definition, the toolkit's git commit and whether bin/gel/ had uncommitted changes, the photo's sha256. The photo is opened read-only; --out may not be its folder. numpy + PIL only. Defaults are NOT yet tuned on real pP6 photos (plan 20261203T124220-632e step 5): on a phone photo with bench or tray around the gel GEL_CROP=auto can take in the surround, and the well row can be called as bands; check the overlay, then use GEL_CROP=x0,y0,x1,y1 and WELL_SKIP_FRAC.",
+  "examples": [
+    {
+      "input": [
+        "test/fixtures/gel/synthetic.png",
+        "--out",
+        "/tmp/c6gel_ex/bands"
+      ],
+      "output": "file: /tmp/c6gel_ex/bands/bands_synthetic.json"
+    }
+  ],
+  "created": "2026-12-04",
+  "updated": "2026-12-04"
+}

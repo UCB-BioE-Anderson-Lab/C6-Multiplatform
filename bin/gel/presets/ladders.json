@@ -1,0 +1,9 @@
+{
+ "about": "Ladder definitions gel.ladder assigns marker bands to, by name (LADDER=<name>). bp largest first as the vendor lists them; 'bright' is the reference band printed heavier on the vendor's gel picture. Add a ladder here, not in code.",
+ "ladders": {
+  "neb-1kb": {"vendor": "NEB N3232 1 kb DNA Ladder", "bp": [10002, 8001, 6001, 5001, 4001, 3001, 2000, 1500, 1000, 517, 500], "bright": 3001},
+  "neb-1kb-plus": {"vendor": "NEB N3200 1 kb Plus DNA Ladder", "bp": [10002, 8001, 6001, 5001, 4001, 3001, 2000, 1500, 1200, 1000, 900, 800, 700, 600, 517, 500, 400, 300, 200, 100], "bright": 3001},
+  "neb-100bp": {"vendor": "NEB N3231 100 bp DNA Ladder", "bp": [1517, 1200, 1000, 900, 800, 700, 600, 517, 500, 400, 300, 200, 100], "bright": 500},
+  "generuler-1kb": {"vendor": "Thermo SM0311 GeneRuler 1 kb DNA Ladder", "bp": [10000, 8000, 6000, 5000, 4000, 3500, 3000, 2500, 2000, 1500, 1000, 750, 500, 250], "bright": 3000}
+ }
+}

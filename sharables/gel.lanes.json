@@ -1,0 +1,49 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "gel.lanes",
+  "type": "function",
+  "name": "Find the lanes of a gel",
+  "description": "Find the lane centres of an agarose gel from its column profile: lane pitch by autocorrelation, lane peaks above noise, gaps of whole pitches filled with empty lanes; LANE_X overrides with a list of positions, LANES keeps the N strongest.",
+  "phrases": [
+    "find the lanes on this gel",
+    "lane detection for an agarose gel image",
+    "how many lanes are on the gel"
+  ],
+  "tags": [
+    "gel",
+    "electrophoresis",
+    "image-analysis",
+    "dna"
+  ],
+  "noun": "gel-lane",
+  "verb": "find",
+  "requires": [
+    {
+      "path": "bin/gel/gelkit.py",
+      "note": "the stage functions and dials every gel tool shares"
+    },
+    {
+      "path": "bin/gel/_cli.py",
+      "note": "--out/--params/--set/--json and settings.json"
+    },
+    {
+      "path": "bin/gel/lanes.py",
+      "note": "the command"
+    }
+  ],
+  "returns": "lanes_<photo>.json: lane number, x (slab px), x_frac, pitch, half-width, source (profile or LANE_X); settings.json.",
+  "entry": "gel/lanes.py",
+  "notes": "An empty lane at the end of the comb is not found (only gaps between found lanes are filled); give LANES or LANE_X. Every number it decides with is a named dial (bin/gel/gelkit.py PARAMS); --set NAME=VALUE overrides one and an unknown name (or unknown LADDER) is refused by name before anything runs; --params takes a preset or a settings.json. Every run writes settings.json beside its outputs: resolved dials, the dials this stage reads, the preset, the ladder definition, the toolkit's git commit and whether bin/gel/ had uncommitted changes, the photo's sha256. The photo is opened read-only; --out may not be its folder. numpy + PIL only. Defaults are NOT yet tuned on real pP6 photos (plan 20261203T124220-632e step 5): on a phone photo with bench or tray around the gel GEL_CROP=auto can take in the surround, and the well row can be called as bands; check the overlay, then use GEL_CROP=x0,y0,x1,y1 and WELL_SKIP_FRAC.",
+  "examples": [
+    {
+      "input": [
+        "test/fixtures/gel/synthetic.png",
+        "--out",
+        "/tmp/c6gel_ex/lanes"
+      ],
+      "output": "file: /tmp/c6gel_ex/lanes/lanes_synthetic.json\npitch: 59.8"
+    }
+  ],
+  "created": "2026-12-04",
+  "updated": "2026-12-04"
+}
