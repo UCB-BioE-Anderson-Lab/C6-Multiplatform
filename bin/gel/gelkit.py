@@ -38,16 +38,26 @@ LADDERS_FILE = os.path.join(HERE, "presets", "ladders.json")
 
 PARAMS = {
     "WORK": 1000,                 # long side, in pixels, that analysis runs at
-    "ROTATE": "0",                # quarter turns counter-clockwise applied on load, so the wells are at the top: 0, 90, 180, 270
+    "ROTATE": "0",                # quarter turns counter-clockwise applied on load, so the wells are at the top: 0, 90, 180, 270, or 'auto'
+    "ROTATE_TURNED": "270",       # auto: the turn applied when the gel is found turned (270 = wells were on the left)
+    "ROTATE_PERIOD_MIN": 0.15,    # auto: the row profile's periodicity (autocorrelation peak) must reach this ...
+    "ROTATE_MARGIN": 0.10,        # ... and beat the column profile's by this, for the gel to count as turned
     "SIGNAL": "gray",             # channel bands are read on: 'gray' mean of RGB, 'green' (SYBR on blue light), 'max'
     "INVERT": "auto",             # bands dark on light? 'auto' (slab median above 128), 'yes', 'no'
-    "GEL_CROP": "auto",           # 'auto' (slab = the largest region unlike the border), 'none', or 'x0,y0,x1,y1' fractions
+    "GEL_CROP": "auto",           # 'auto' (slab = the largest region unlike the border), 'slab' (auto, then white label/key/frame
+                                  # rows and columns cut away), 'none', or 'x0,y0,x1,y1' fractions
+    "CROP_WHITE": 235,            # slab: a raw grey level this bright is paper or a frame, not gel
+    "CROP_WHITE_FRAC": 0.25,      # slab: a column or row with more white pixels than this is not gel
     "CROP_DIFF": 25.0,            # grey levels a pixel must differ from the border median to count as slab
     "CROP_MIN_FRAC": 0.10,        # a slab smaller than this fraction of the photo is not trusted: whole photo used
     "CROP_INSET_FRAC": 0.04,      # trim inward from the slab's box, as a fraction of its size (edges, rotation wedges)
     "DESKEW_DEG": "auto",         # 'auto' (search), or a fixed angle in degrees (0 = none)
     "DESKEW_MAX_DEG": 5.0,        # auto searches +/- this ...
-    "DESKEW_STEP_DEG": 0.25,      # ... in steps of this
+    "DESKEW_STEP_DEG": 0.25,      # ... in steps of this, around the best coarse angle
+    "DESKEW_COARSE_DEG": 1.0,     # first pass step when DESKEW_MAX_DEG is wider than 5
+    "QUALITY_MIN_SHARP": 0.08,    # focus: steepest band edge over band height (median of 8 strips) below this = 'blurry'
+    "QUALITY_MIN_CONTRAST": 0.5,  # contrast: slab p99 minus median, over robust noise, below this = 'bad'
+    "QUALITY_GATE": "yes",        # 'yes': a photo not 'good' is not sized (call gives presence, no bp); 'no': size anyway
     "WELL_SKIP_FRAC": 0.08,       # top fraction of the slab not read for lanes or bands (the wells)
     "LANE_X": "",                 # override: lane centres as fractions of slab width, comma-separated
     "LANES": 0,                   # keep this many lanes, the most prominent (0 = as found)
@@ -83,10 +93,11 @@ PARAMS = {
     "EXPECTED_BP": 0,             # call: the product's expected size (0 = refuse to call)
     "CALL_TOL_FRAC": 0.15,        # call: a band within this fraction of EXPECTED_BP is the product
 }
-CHOICES = {"ROTATE": ("0", "90", "180", "270"), "SIGNAL": ("gray", "green", "max"), "INVERT": ("auto", "yes", "no"),
+CHOICES = {"ROTATE": ("0", "90", "180", "270", "auto"), "ROTATE_TURNED": ("90", "180", "270"), "QUALITY_GATE": ("yes", "no"), "SIGNAL": ("gray", "green", "max"), "INVERT": ("auto", "yes", "no"),
            "BACKGROUND": ("opening", "linear", "none"), "FIT": ("linear", "quadratic", "piecewise")}
-_F = ["WORK", "ROTATE", "SIGNAL", "INVERT", "GEL_CROP", "CROP_DIFF", "CROP_MIN_FRAC", "CROP_INSET_FRAC", "DESKEW_DEG",
-      "DESKEW_MAX_DEG", "DESKEW_STEP_DEG"]
+_F = ["WORK", "ROTATE", "ROTATE_TURNED", "ROTATE_PERIOD_MIN", "ROTATE_MARGIN", "SIGNAL", "INVERT", "GEL_CROP", "CROP_DIFF",
+      "CROP_MIN_FRAC", "CROP_INSET_FRAC", "CROP_WHITE", "CROP_WHITE_FRAC", "DESKEW_DEG", "DESKEW_MAX_DEG", "DESKEW_STEP_DEG",
+      "DESKEW_COARSE_DEG", "QUALITY_MIN_SHARP", "QUALITY_MIN_CONTRAST", "QUALITY_GATE"]
 _L = _F + ["WELL_SKIP_FRAC", "LANE_X", "LANES", "LANE_PITCH_MIN_FRAC", "LANE_PITCH_MAX_FRAC", "LANE_PROM_Z",
            "LANE_PROM_FRAC", "LANE_MIN_SEP_X_PITCH", "LANE_FILL_GAPS", "LANE_WIDTH_X_PITCH"]
 _G = _L + ["BACKGROUND", "BG_WINDOW_FRAC", "BG_LINEAR_PCT"]
@@ -259,7 +270,7 @@ def peaks(v, min_prom, min_width=0.0, min_sep=1.0):
 def load(path, P):
     with Image.open(path) as im:
         im = ImageOps.exif_transpose(im).convert("RGB")
-    if P["ROTATE"] != "0":
+    if P["ROTATE"] not in ("0", "auto"):
         im = im.rotate(int(P["ROTATE"]), expand=True)
     s = min(1.0, P["WORK"] / max(im.size))
     if s < 1.0:
@@ -279,17 +290,17 @@ def _border(a):
     return np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
 
 
-def slab_box(g, P):
+def slab_box(g, P, white=None):
     """(x0, y0, x1, y1) of the gel slab in grey image g, or the whole image."""
     H, W = g.shape
     if P["GEL_CROP"] == "none":
         return (0, 0, W, H)
-    if P["GEL_CROP"] != "auto":
+    if P["GEL_CROP"] not in ("auto", "slab"):
         try:
             f = [float(t) for t in P["GEL_CROP"].split(",")]
             assert len(f) == 4
         except (ValueError, AssertionError):
-            raise Refused("GEL_CROP wants 'auto', 'none' or x0,y0,x1,y1 fractions, got %r" % P["GEL_CROP"])
+            raise Refused("GEL_CROP wants 'auto', 'slab', 'none' or x0,y0,x1,y1 fractions, got %r" % P["GEL_CROP"])
         return (int(f[0] * W), int(f[1] * H), int(f[2] * W), int(f[3] * H))
     m = np.abs(g - np.median(_border(g))) > P["CROP_DIFF"]
     rows, cols = np.where(m.mean(axis=1) > 0.5)[0], np.where(m.mean(axis=0) > 0.5)[0]
@@ -297,8 +308,37 @@ def slab_box(g, P):
         return (0, 0, W, H)
     box = (int(cols[0]), int(rows[0]), int(cols[-1]) + 1, int(rows[-1]) + 1)
     if (box[2] - box[0]) * (box[3] - box[1]) < P["CROP_MIN_FRAC"] * W * H:
-        return (0, 0, W, H)
+        box = (0, 0, W, H)
+    if P["GEL_CROP"] == "slab" and white is not None:
+        box = _unwhite(white, box, P)
     return box
+
+
+def _longest(ok):
+    """(start, end) of the longest run of True in ok, or None."""
+    best, run0 = None, None
+    for i, v in enumerate(list(ok) + [False]):
+        if v and run0 is None:
+            run0 = i
+        elif not v and run0 is not None:
+            if best is None or i - run0 > best[1] - best[0]:
+                best = (run0, i)
+            run0 = None
+    return best
+
+
+def _unwhite(white, box, P):
+    """Narrow box to the longest run of columns, then rows, that are not mostly white (label, key, frame)."""
+    x0, y0, x1, y1 = box
+    w = white[y0:y1, x0:x1]
+    c = _longest(w.mean(axis=0) <= P["CROP_WHITE_FRAC"])
+    if c is None or c[1] - c[0] < 0.2 * (x1 - x0):
+        return box
+    w = w[:, c[0]:c[1]]
+    r = _longest(w.mean(axis=1) <= P["CROP_WHITE_FRAC"])
+    if r is None or r[1] - r[0] < 0.2 * (y1 - y0):
+        r = (0, y1 - y0)
+    return (x0 + c[0], y0 + r[0], x0 + c[1], y0 + r[1])
 
 
 def inset(box, f):
@@ -322,31 +362,92 @@ def deskew_angle(g, P):
     im = Image.fromarray(g.astype(np.float32), mode="F")
     H, W = g.shape
     c = (int(W * 0.15), int(H * 0.15), int(W * 0.85), int(H * 0.85))
-    best = (-1.0, 0.0)
-    for a in np.arange(-P["DESKEW_MAX_DEG"], P["DESKEW_MAX_DEG"] + 1e-9, P["DESKEW_STEP_DEG"]):
-        r = np.asarray(im.rotate(float(a), resample=Image.BILINEAR).crop(c))
-        s = _sharp(r)
-        if s > best[0] + 1e-9 or (abs(s - best[0]) <= 1e-9 and abs(a) < abs(best[1])):
-            best = (s, float(a))
+    m = P["DESKEW_MAX_DEG"]
+
+    def search(lo, hi, step, best):
+        for a in np.arange(lo, hi + 1e-9, step):
+            r = np.asarray(im.rotate(float(a), resample=Image.BILINEAR).crop(c))
+            s = _sharp(r)
+            if s > best[0] + 1e-9 or (abs(s - best[0]) <= 1e-9 and abs(a) < abs(best[1])):
+                best = (s, float(a))
+        return best
+    if m > 5.0 and P["DESKEW_COARSE_DEG"] > P["DESKEW_STEP_DEG"]:
+        k = P["DESKEW_COARSE_DEG"]
+        b = search(-m, m, k, (-1.0, 0.0))
+        best = search(max(-m, b[1] - k), min(m, b[1] + k), P["DESKEW_STEP_DEG"], b)
+    else:
+        best = search(-m, m, P["DESKEW_STEP_DEG"], (-1.0, 0.0))
     return round(best[1], 3)
+
+
+def _periodicity(p):
+    """Height of the first autocorrelation peak after the first zero, lags 2.5-25% of the length."""
+    p = p - gauss1(p, len(p) / 15.0)
+    p = p - p.mean()
+    n = len(p)
+    ac = np.correlate(p, p, "full")[n - 1:]
+    if ac[0] <= 0:
+        return 0.0
+    ac = ac / ac[0]
+    lo, hi = max(1, int(n * 0.025)), int(n * 0.25)
+    neg = np.where(ac[lo:] < 0)[0]
+    z = lo + int(neg[0]) if len(neg) else hi
+    return float(ac[z:hi].max()) if hi > z else 0.0
+
+
+def orient(g, P):
+    """ROTATE=auto: (turn, column periodicity, row periodicity). Lanes are evenly spaced; band rows are not."""
+    a = g if np.median(g) < 128 else 255.0 - g
+    col = _periodicity(a.mean(axis=0))
+    row = _periodicity(a.mean(axis=1))
+    turned = row >= P["ROTATE_PERIOD_MIN"] and row - col >= P["ROTATE_MARGIN"]
+    return (P["ROTATE_TURNED"] if turned else "0"), round(col, 3), round(row, 3)
+
+
+def quality(sig, P):
+    """Focus and contrast of the band signal; call 'good', 'blurry' or 'bad'."""
+    H, W = sig.shape
+    sh = []
+    for i in range(8):
+        c = gauss1(sig[:, int(W * i / 8):int(W * (i + 1) / 8)].mean(axis=1), 1.0)
+        h = float(np.percentile(c, 99) - np.median(c))
+        if h > 1.0:
+            sh.append(float(np.abs(np.diff(c)).max()) / h)
+    sharp = float(np.median(sh)) if sh else 0.0
+    med = float(np.median(sig))
+    mad = 1.4826 * float(np.median(np.abs(sig - med)))
+    con = (float(np.percentile(sig, 99)) - med) / max(mad, 1.0)
+    call_ = "bad" if con < P["QUALITY_MIN_CONTRAST"] else ("blurry" if sharp < P["QUALITY_MIN_SHARP"] else "good")
+    return {"call": call_, "sharpness": round(sharp, 4), "contrast": round(con, 2),
+            "min_sharp": P["QUALITY_MIN_SHARP"], "min_contrast": P["QUALITY_MIN_CONTRAST"]}
 
 
 def find(im, P):
     """The slab: crop box (in the deskewed working image), angle, the slab's RGB, raw grey and band signal."""
     rgb = np.asarray(im, dtype=np.float32)
     g0 = channel(rgb, P)
-    first = inset(slab_box(g0, P), P["CROP_INSET_FRAC"])
+    rot, per = P["ROTATE"], None
+    if rot == "auto":
+        b = inset(slab_box(g0, P, rgb.mean(axis=2) >= P["CROP_WHITE"]), P["CROP_INSET_FRAC"])
+        rot, pc, pr = orient(g0[b[1]:b[3], b[0]:b[2]], P)
+        per = {"columns": pc, "rows": pr}
+        if rot != "0":
+            im = im.rotate(int(rot), expand=True)
+            rgb = np.asarray(im, dtype=np.float32)
+            g0 = channel(rgb, P)
+    first = inset(slab_box(g0, P, rgb.mean(axis=2) >= P["CROP_WHITE"]), P["CROP_INSET_FRAC"])
     ang = deskew_angle(g0[first[1]:first[3], first[0]:first[2]], P)
     fill = tuple(int(v) for v in np.median(np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]]), axis=0))
     rim = im.rotate(ang, resample=Image.BICUBIC, fillcolor=fill) if ang else im
     rgb = np.asarray(rim, dtype=np.float32)
-    box = inset(slab_box(channel(rgb, P), P), P["CROP_INSET_FRAC"])
+    box = inset(slab_box(channel(rgb, P), P, rgb.mean(axis=2) >= P["CROP_WHITE"]), P["CROP_INSET_FRAC"])
     x0, y0, x1, y1 = box
     srgb = rgb[y0:y1, x0:x1]
     raw = channel(srgb, P)
     inv = P["INVERT"] == "yes" or (P["INVERT"] == "auto" and float(np.median(raw)) > 128)
     sig = (255.0 - raw) if inv else raw
-    return {"work_size": list(im.size), "deskew_deg": ang, "crop_box": [int(v) for v in box], "inverted": inv,
+    return {"work_size": list(im.size), "rotate": rot, "periodicity": per, "deskew_deg": ang,
+            "crop_box": [int(v) for v in box], "inverted": inv, "quality": quality(sig, P),
             "rotated": rim, "slab_rgb": srgb, "raw": raw, "signal": sig}
 
 
@@ -615,6 +716,13 @@ def run(im, P, upto):
         return r
     if upto == "call" or P["EXPECTED_BP"] > 0:
         r["call"] = call(r["size"], r["ladder"], P)
+        q = r["find"]["quality"]["call"]
+        if q != "good" and P["QUALITY_GATE"] == "yes":
+            for c in r["call"]:
+                for k in ("bp", "error_frac", "residual_frac", "nearest_bp"):
+                    if k in c:
+                        c[k] = None
+                c["not_sized"] = "image %s" % q
     return r
 
 
@@ -662,8 +770,10 @@ def draw(r, P):
                 d.text((x + hw + 2, y - 5), str(b["bp"]), fill=(0, 255, 0) if prod else (255, 220, 0), font=font)
         if c and not c.get("present"):
             d.text((x - 6, pad + H - 14), "--", fill=(255, 80, 80), font=font)
-    hdr = "deskew %.2f deg | marker %s%s | ladder %s lane %s fit %s rms %s | expected %s bp" % (
-        f["deskew_deg"], MK.get("marker_lane") or "none",
+    q = f["quality"]
+    hdr = "turn %s deskew %.2f deg | image %s (sharp %.3f, contrast %.1f)%s | marker %s%s | ladder %s lane %s fit %s rms %s | expected %s bp" % (
+        f["rotate"], f["deskew_deg"], q["call"], q["sharpness"], q["contrast"],
+        " NOT SIZED" if q["call"] != "good" and P["QUALITY_GATE"] == "yes" and r.get("call") else "", MK.get("marker_lane") or "none",
         " conf %.2f" % MK["confidence"] if MK.get("confidence") is not None else "", P["LADDER"], LD.get("ladder_lane"), P["FIT"],
         "%.1f%%" % (100 * LD["rms_residual_frac"]) if "rms_residual_frac" in LD else "-", P["EXPECTED_BP"] or "-")
     d.text((max(30, a.shape[1] // 2 - 3 * len(hdr)), 12), hdr, fill=(200, 200, 200), font=font)
@@ -673,7 +783,8 @@ def draw(r, P):
 def public(r):
     """A stage result without arrays or functions, for JSON."""
     f = r["find"]
-    o = {"find": {k: f[k] for k in ("work_size", "deskew_deg", "crop_box", "inverted")}}
+    o = {"find": {k: f[k] for k in ("work_size", "rotate", "periodicity", "deskew_deg", "crop_box", "inverted", "quality")},
+         "image_quality": f["quality"]["call"]}
     if "lanes" in r:
         o["lanes"] = r["lanes"]
     for k in ("bands", "marker", "size", "call"):

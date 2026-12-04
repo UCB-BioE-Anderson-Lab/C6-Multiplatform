@@ -315,3 +315,35 @@ one lane; a pP6 sample lane is one or two bands and a primer dimer at the bottom
 per lane = bands x span / (1 + gap CV), each threshold a MARKER_* dial. `gel.ladder` fits the
 ladder on that lane by default (LADDER_LANE=marker; 'auto' is the old best-fit search over every
 lane, which put the ladder on a sample lane in G5). Round-1 score is in sharables/gel.marker_lane.json.
+
+## Orientation, crop and image quality (2026-12-04)
+
+Chris's round-1 answers (msg 1a241cb9528df8cb): three photos *"turned 90 degrees
+counterclockwise"* (his items 4, 7, 9), one to *"rotate 30 deg ccw"* (10), one to *"zoom in and
+crop, rotate 15 cw"* (13), and five *"very blurry"*, *"bad image"* or *"horrible image"* (3, 6, 7,
+12, 14). `gel.find` now decides these itself, each with a dial, and says what it decided:
+
+- **Quarter turn.** `ROTATE=auto` (pp6-gel default) measures how periodic the column profile and
+  the row profile are (lanes are evenly spaced, band rows are not; `ROTATE_PERIOD_MIN` and
+  `ROTATE_MARGIN`). When the rows are the periodic axis the gel is turned; `ROTATE_TURNED` (270,
+  wells on the left, as on every turned pP6 photo seen) says which way back. 0/90/180/270 still
+  fix it by hand. `find.rotate` in the run's JSON is the turn applied.
+- **Larger skews.** `DESKEW_MAX_DEG` up to 35 (pp6-gel: 35), searched coarse (`DESKEW_COARSE_DEG`)
+  then at `DESKEW_STEP_DEG` around the best.
+- **Crop to the slab.** `GEL_CROP=slab` takes the 'auto' box, then keeps the longest run of
+  columns, then rows, that are not mostly white (`CROP_WHITE`, `CROP_WHITE_FRAC`), so a white label,
+  paper key or screen frame beside the gel falls outside.
+- **Image quality.** `gel.find` reports `quality`: a focus measure (`sharpness`, the mean of the
+  steepest band edges in the row profile over the band's height, so it does not depend on
+  exposure) and `contrast` (lane signal p99 minus median, over robust noise). Below `QUALITY_MIN_SHARP` the photo is
+  `blurry`; below `QUALITY_MIN_CONTRAST` it is `bad`; otherwise `good`. A photo not `good` is
+  reported as such and **not sized**: `gel.call` returns presence but no bp, and the overlay header
+  says why (`QUALITY_GATE=no` sizes it anyway). Scored against round1.json's image_quality.
+
+**Round-1 score (G3).** Quality: 6 of 10 rated gels right; his two 'very blurry' (03, 06) are
+called blurry and not sized; his 'bad' 08, 16, 18 and 'blurry' 20 are called good (their contrast,
+2.2 to 2.3, is no lower than good gels'; 20's sharp labels hide its blurred bands). Quarter turn:
+**not working.** The periodicity measure found 1 of 3 turned photos (11) and turned 06 and 23
+falsely; on a synthetic gel it reads band rows as more periodic than lanes. Its two tests are
+strict xfail, and pp6-gel keeps ROTATE=0. `GEL_CROP=slab` with `DESKEW_MAX_DEG=35` scored one
+inferred check worse than the preset (27+11 pass vs 27+12), so the preset is unchanged.
