@@ -1,49 +1,49 @@
 {
  "tool": "bin/plate/tune.py",
  "clause": "Cortex runtime.md 2.95.8.2",
- "started": "2026-12-04T06:47:06-08:00",
+ "started": "2026-12-04T06:53:35-08:00",
  "photos": [
-  "/private/tmp/claude-501/s/614258850261/scratchpad/in/p07_a.jpg",
-  "/private/tmp/claude-501/s/614258850261/scratchpad/in/p07_b.jpg"
+  "/Users/jca20n/cortex/tmp/2026-12-03-plate-golden-round2/in/p07_a.jpg",
+  "/Users/jca20n/cortex/tmp/2026-12-03-plate-golden-round2/in/p07_b.jpg"
  ],
  "blue": null,
  "white": null,
- "start_params": "/Users/jca-macbook-2026/Documents/GitHub/C6-Multiplatform/bin/plate/presets/tlib3-plate.json",
+ "start_params": "/Users/jca20n/Documents/GitHub/C6-Multiplatform/bin/plate/presets/tlib3-plate.json",
  "name": "tlib3-p07",
  "max_iterations": 8,
  "status": "matched",
  "iterations": [
   {
    "n": 0,
-   "at": "2026-12-04T06:47:07-08:00",
+   "at": "2026-12-04T06:53:44-08:00",
    "out": "iter_00",
    "counts": {
     "green": 7,
     "white": 1,
-    "intermediate": 1,
+    "intermediate": 2,
     "other": 0
    },
    "flags": [
     "possible contamination: 3 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
    ],
-   "colonies": 12,
+   "colonies": 13,
    "overlays": [
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p07/iter_00/overlay_p07_a.png",
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p07/iter_00/overlay_p07_b.png"
+    "tmp/2026-12-03-plate-tune/p07/iter_00/overlay_p07_a.png",
+    "tmp/2026-12-03-plate-tune/p07/iter_00/overlay_p07_b.png"
    ],
    "changed": {},
    "notes": [
-    "start: /Users/jca-macbook-2026/Documents/GitHub/C6-Multiplatform/bin/plate/presets/tlib3-plate.json"
+    "start: bin/plate/presets/tlib3-plate.json"
    ]
   },
   {
    "n": 1,
-   "at": "2026-12-04T06:47:07-08:00",
+   "at": "2026-12-04T06:54:13-08:00",
    "out": "iter_01",
    "counts": {
-    "white": 7,
-    "green": 4,
-    "intermediate": 0,
+    "green": 7,
+    "intermediate": 3,
+    "white": 1,
     "other": 0
    },
    "flags": [
@@ -51,106 +51,50 @@
    ],
    "colonies": 17,
    "overlays": [
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p07/iter_01/overlay_p07_a.png",
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p07/iter_01/overlay_p07_b.png"
+    "tmp/2026-12-03-plate-tune/p07/iter_01/overlay_p07_a.png",
+    "tmp/2026-12-03-plate-tune/p07/iter_01/overlay_p07_b.png"
    ],
    "changed": {
-    "LO": {
-     "from": 3.0,
-     "to": 8.5
-    },
-    "HI": {
-     "from": 8.0,
-     "to": 9.0
-    },
     "BLOB_Z_WHITE": {
      "from": 10.0,
      "to": 7.0
     }
    },
    "notes": [
-    "the two colonies at 6:30 inside the lid shadow read pale cream under blue light, not green; the lower one (work 405,947) scores fluorescence 7.9 and is called intermediate because LO=3 makes white only below 3. True greens on this plate score 70 to 81 except the 12 o'clock colony at 9.4, which he counts green. Raise LO to 8.5 and HI to 9.0 so 7.9 is white and 9.4 stays green",
-    "the upper 6:30 colony (work ~414,855) has no ring at all: it is below BLOB_Z_WHITE=10 in the shadow; lower BLOB_Z_WHITE to 7"
+    "white-light overlay: the two cream colonies at 6:30 mid-plate inside the dark shadow (overlay ~x408 y855) carry no ring, so they were never detected; the shadow lowers their contrast, so BLOB_Z_WHITE 10 is too strict there"
    ]
   },
   {
    "n": 2,
-   "at": "2026-12-04T06:47:22-08:00",
+   "at": "2026-12-04T06:54:35-08:00",
    "out": "iter_02",
    "counts": {
-    "green": 9,
-    "white": 4,
-    "intermediate": 0,
+    "green": 7,
+    "intermediate": 1,
+    "white": 3,
     "other": 0
    },
    "flags": [
-    "possible contamination: 3 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
+    "possible contamination: 6 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
    ],
-   "colonies": 16,
+   "colonies": 17,
    "overlays": [
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p07/iter_02/overlay_p07_a.png",
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p07/iter_02/overlay_p07_b.png"
+    "tmp/2026-12-03-plate-tune/p07/iter_02/overlay_p07_a.png",
+    "tmp/2026-12-03-plate-tune/p07/iter_02/overlay_p07_b.png"
    ],
    "changed": {
-    "BLOB_Z_WHITE": {
-     "from": 7.0,
-     "to": 10.0
-    },
-    "MIN_AREA_FRAC": {
-     "from": 0.0155,
-     "to": 0.013
-    }
-   },
-   "notes": [
-    "iteration 1 broke registration: BLOB_Z_WHITE=7 added irregular patches, the white-to-blue alignment moved, and the 1 o'clock colony that scored 81 now reads 1.3 (white). Put BLOB_Z_WHITE back to 10",
-    "the upper 6:30 colony scores z 28.6, so it was not too faint: at BLOB_Z_WHITE=10 its spot is just under the minimum area (MIN_AREA_FRAC 0.0155 gives 233 px on this 556 px plate). Lower MIN_AREA_FRAC to 0.013"
-   ]
-  },
-  {
-   "n": 3,
-   "at": "2026-12-04T06:48:07-08:00",
-   "out": "iter_03",
-   "counts": {
-    "white": 6,
-    "green": 6,
-    "intermediate": 0,
-    "other": 0
-   },
-   "flags": [
-    "possible contamination: 4 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides"
-   ],
-   "colonies": 16,
-   "overlays": [
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p07/iter_03/overlay_p07_a.png",
-    "/Users/jca-macbook-2026/.cortex/chats/6129d7df-95e/tmp/2026-12-04-plate-tune/p07/iter_03/overlay_p07_b.png"
-   ],
-   "changed": {
-    "HI": {
-     "from": 9.0,
-     "to": 20.0
-    },
     "LO": {
-     "from": 8.5,
-     "to": 20.0
-    },
-    "ROUND": {
-     "from": 0.5,
-     "to": 0.55
+     "from": 3.0,
+     "to": 5.0
     }
    },
    "notes": [
-    "read beside the blue photo: the colonies that glow bright green score fluorescence 29 to 82; every colony that looks pale cream under blue light scores 7.9 to 13.7 (both 12 o'clock colonies at 9.4 and 13.7, the upper 6:30 colony at 10.6, the lower at 7.9). HI=9 and LO=8.5 cut inside that pale group. Put the cut in the gap: HI=20, LO=20, so every pale colony is white",
-    "the new spot at work (130,415), roundness 0.51, lies on the ink of the pTlib3B label against rim glare, not a colony; raise ROUND to 0.55 so it is not counted (real colonies here are 0.63 and up)"
+    "the two 6:30 colonies are now found but ringed orange (intermediate) at fluorescence z 3.4 and 4.6; they look the same cream as the white one (z 2.2) and nothing like the greens (z >= 8.8), so LO 3 sits just below them; raise LO to 5"
    ],
    "stop_notes": [
-    "overlay read against both photos: both 6:30 colonies ringed white (his missed two), the label colony white, three bright green colonies plus three seen only under blue light green. Disagrees with his green 7 by one: the 12 o'clock colony (fluorescence 9.4) looks the same pale cream under blue light as the 6:30 ones, so with the cut in the gap it is white; put to him in round 3"
+    "white-light overlay: both 6:30 mid-plate colonies now magenta (white), green 7 and white 3 = his target (green 7, white >=3). Residuals not moved by a dial: one cream colony at ~7:30 near the rim (overlay x255 y1055) still unringed, and the colony beside the ink at 10 o'clock is ringed red (merged with ink)"
    ]
   }
  ],
- "closed": "2026-12-04T06:48:15-08:00",
- "photo_sources": {
-  "/private/tmp/claude-501/s/614258850261/scratchpad/in/p07_a.jpg": "pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s4_pick_culture_2026-10-07_s04/Tlib3B_467_BlueLight.png (converted to JPEG, quality 95, by PIL; byte copy is not the round-2 p07_a.jpg)",
-  "/private/tmp/claude-501/s/614258850261/scratchpad/in/p07_b.jpg": "pimar:TPcon6/Tlib3/checkpoints/tlib3_ptlib3b_s4_pick_culture_2026-10-07_s04/Tlib3B_467_AmbientLight.png (converted to JPEG, quality 95, by PIL; byte copy is not the round-2 p07_b.jpg)"
- },
- "photo_sources_note": "the photos above are byte copies (sha256 in each iteration's settings.json) made in a scratch folder on JCA-MacBook-Pro for plate round 3, 2026-12-04; this is where each came from; checkpoint folders are named by the pseudonyms of test/plates/MANIFEST.tsv"
+ "closed": "2026-12-04T06:54:43-08:00"
 }
