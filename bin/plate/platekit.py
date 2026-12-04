@@ -74,6 +74,10 @@ PARAMS = {
     "EDGE_METHOD": "sobel",       # edges tool: 'sobel' magnitude or 'canny'
     "EDGE_SIGMA": 2.0,            # ... canny's gaussian sigma, in px
     "CROP_MARGIN_FRAC": 0.03,     # crop tool: margin outside the dish, as a fraction of its radius
+    # added for plate round 3 (p10): white colonies on a plate photographed under blue light only
+    "PALE_RATIO": 0.0,            # blue-only photo: a spot whose centre red/green is at or above this is a
+                                  # white colony (it reflects the light, pale cream; a green colony emits
+                                  # green and adds no red). 0 = off: every spot is green or intermediate
 }
 CHOICES = {"PLATE_FIT": ("bbox", "circle"), "FLATTEN": ("box", "gaussian", "median"),
            "EDGE_METHOD": ("sobel", "canny")}
@@ -90,7 +94,7 @@ STAGE_DIALS = {
                "BLOB_Z_WHITE", "MIN_AREA_FRAC", "MIN_AREA_MIN", "SPLIT_MIN_DIST_RADII", "SPLIT_MIN_AREA_X_MEDIAN"],
     "register": ["ROUND", "OVERSIZE_X_MEDIAN", "REG_ROT_DEG", "REG_SHIFT_RADII", "REG_STEP_RADII", "REG_MATCH_RADII"],
     "classify": ["HI", "LO", "ROUND", "OVERSIZE_X_MEDIAN", "FLUOR_WINDOW_X_RADIUS", "FLUOR_WINDOW_MIN",
-                 "REG_MATCH_RADII"],
+                 "REG_MATCH_RADII", "PALE_RATIO"],
     "quality": ["SHARP", "RIM", "SATELLITE_RADIUS_FRAC", "SATELLITE_NEAR_RADII", "COVERAGE_MAX",
                 "REG_MIN_MATCH_FRAC"],
     "overlay": [],
@@ -540,10 +544,17 @@ def classify(white, blue, P, wname=None, bname=None):
                     colonies.append(dict(b, photo=bname, blue_x=b["x"], blue_y=b["y"],
                                          fluorescence_z=b["z"], phenotype="green", blue_only=True))
     elif blue and blue["plate"]:
+        pale = P.get("PALE_RATIO", 0.0)
         for b in blue["blobs"]:
-            colonies.append(dict(b, photo=bname, blue_x=b["x"], blue_y=b["y"],
-                                 fluorescence_z=b["z"], phenotype="green" if b["z"] >= HI else "intermediate"))
-        flags.append("no white-light photo: only fluorescent colonies can be seen")
+            ph = "green" if b["z"] >= HI else "intermediate"
+            if pale > 0 and b.get("red_over_green", 0.0) >= pale:
+                ph = "white"   # pale under blue light: reflects, does not glow
+            colonies.append(dict(b, photo=bname, blue_x=b["x"], blue_y=b["y"], fluorescence_z=b["z"], phenotype=ph))
+        if pale > 0:
+            flags.append("no white-light photo: white colonies called by colour under blue light "
+                         "(centre red/green >= PALE_RATIO %.2f), not seen in white light" % pale)
+        else:
+            flags.append("no white-light photo: only fluorescent colonies can be seen")
     return colonies, reg, rnd, flags
 
 
@@ -656,5 +667,21 @@ def per_photo(rgb, light, P):
     k = bg_window(pl, P)
     z, noise = flatten(sig, inside, k, P)
     zmin = P["BLOB_Z_WHITE"] if light == "white" else P["BLOB_Z_BLUE"]
-    return {"plate": pl, "blobs": detect(z, inside, pl, zmin, P), "z": z, "noise": noise, "k": k,
+    blobs = detect(z, inside, pl, zmin, P)
+    if light == "blue":
+        for b in blobs:
+            b["red_over_green"] = red_over_green(rgb, b)
+    return {"plate": pl, "blobs": blobs, "z": z, "noise": noise, "k": k,
             "signal": sig, "inside": inside}
+
+
+def red_over_green(rgb, b, f=0.5):
+    """Mean red over mean green in the central disc (f x radius) of a spot: an illumination-free
+    colour. Under blue light a green colony reads about 0.6, a pale (non-glowing) one 0.74 and up,
+    the agar about 1.1 (test/plates/set/12)."""
+    rr = max(1.5, b["radius"] * f)
+    y0, y1 = max(0, int(b["y"] - rr)), min(rgb.shape[0], int(b["y"] + rr) + 2)
+    x0, x1 = max(0, int(b["x"] - rr)), min(rgb.shape[1], int(b["x"] + rr) + 2)
+    Y, X = np.ogrid[y0:y1, x0:x1]
+    c = rgb[y0:y1, x0:x1][(Y - b["y"]) ** 2 + (X - b["x"]) ** 2 <= rr * rr].mean(0)
+    return round(float(c[0] / max(c[1], 1.0)), 2)
