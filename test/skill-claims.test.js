@@ -113,11 +113,10 @@ describe('every skill in this world', () => {
     // plate.* (2026-12-03), the plate-image toolkit moved here from Cortex, was on this list until
     // skills/plate-image-analysis claimed all eleven the same day.
     //
-    // gel.* (2026-12-04), the gel-image toolkit (plan 20261203T124220-632e G3), is here until the
-    // gel-image-analysis skill (G4) claims all nine; take them off this list when it does.
+    // gel.* (2026-12-04), the gel-image toolkit (plan 20261203T124220-632e G3), was on this list
+    // until skills/gel-image-analysis (G4) claimed all nine the same day.
     expect(unclaimed.sort()).toEqual(['dna.drawing', 'dna.layout', 'dna.view',
-      'experiment.schema', 'gel.background', 'gel.bands', 'gel.call', 'gel.find', 'gel.ladder',
-      'gel.lanes', 'gel.overlay', 'gel.size', 'gel.tune', 'oligo.eipcr', 'oligo.readall', 'oligo.schema',
+      'experiment.schema', 'oligo.eipcr', 'oligo.readall', 'oligo.schema',
       'project.schema',
       'provenance.schema', 'resource.clean', 'sample.schema', 'solution.read',
       'solution.schema']);

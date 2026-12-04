@@ -1,0 +1,82 @@
+{
+ "schema": "clotho.sharable/1",
+ "id": "skills/gel-image-analysis",
+ "name": "Gel image analysis: band sizes and the product call from a gel photo",
+ "type": "datum",
+ "conforms": "c11.skill",
+ "description": "sizing DNA bands and calling the expected PCR product on photos of agarose gels with the gel.* toolkit: which tools to string together in which order (find, crop and deskew the slab, find lanes, subtract background, detect bands, fit the ladder, size, call, overlay), how to read the overlay against the raw photo, how to tune named dials with a note per change, keeping a preset per gel type, and reporting the algorithm's size and call with its preset and commit",
+ "noun": "gel",
+ "verb": "analyze",
+ "phrases": [
+  "is the PCR product on this gel photo",
+  "what size is the band in each lane",
+  "which gel tools do I run and in what order",
+  "the gel overlay does not match the photo",
+  "the ladder fit is wrong on this gel",
+  "tune the band caller for a new kind of gel",
+  "how do I report a band size from a gel"
+ ],
+ "tags": [
+  "gel",
+  "agarose",
+  "electrophoresis",
+  "ladder",
+  "image",
+  "wetlab"
+ ],
+ "path": "docs/GEL-IMAGE-ANALYSIS.md",
+ "data": {
+  "scope": "Reading an agarose gel photo into numbers: slab found, cropped and deskewed, lanes located, each lane's profile background-corrected, bands detected, the marker lane assigned to a named ladder and fitted, every band sized, the expected product called present or absent per lane, and an overlay drawn to check it all; then, when the overlay disagrees with the photo, tuning named dials into a preset. It is NOT judging the science: whether a 3.6 kb band means the right construct is the experiment's question (present means a band within tolerance, not the right product). It is NOT checkpoint handling: who sent the photo, who is told the call and by what route belongs to whatever installation mounts this world. It does NOT quantify DNA mass from band intensity against a standard, and it does NOT analyse westerns or protein gels.",
+  "entry": "docs/GEL-IMAGE-ANALYSIS.md",
+  "claims": [
+   "gel.find",
+   "gel.lanes",
+   "gel.background",
+   "gel.bands",
+   "gel.ladder",
+   "gel.size",
+   "gel.call",
+   "gel.overlay",
+   "gel.tune"
+  ],
+  "references": [
+   "skills/record",
+   "skills/plate-image-analysis"
+  ],
+  "invariants": [
+   "THE SIZE IS THE ALGORITHM'S. A model or a person reading the photo is the CHECK on the sizes and calls, never a second estimate and never a correction to them. When the reading and the overlay disagree, the disagreement moves a dial through gel.tune and the tool is run again; a size read off the ladder by eye has no settings behind it and cannot be reproduced. gel.tune has no subcommand that takes a size or a call.",
+   "GEOMETRY FIRST, THEN LANES, BACKGROUND, BANDS, LADDER, SIZE, CALL, OVERLAY. Find, crop and deskew the slab (gel.find; INVERT=auto for dark bands on light), then locate lanes (gel.lanes; give LANES or LANE_X when the comb has empty lanes at its ends), subtract each lane's background (gel.background), detect bands (gel.bands), assign and fit the ladder (gel.ladder; name LADDER_LANE when a smear could win), size every band (gel.size), call the expected product (gel.call, which refuses without EXPECTED_BP) and draw (gel.overlay). A size made on a skewed slab or a misplaced lane is wrong in a way no later dial can fix, and it looks like a ladder problem. Each tool runs the chain up to its own stage (bin/gel/gelkit.py STAGES), so gel.call is the one call; the single-stage tools are for seeing where a chain goes wrong.",
+   "READ THE OVERLAY AGAINST THE RAW PHOTO, NOT AGAINST THE NUMBERS. The overlay is drawn on a copy of the deskewed slab; put it beside the untouched photo and name each discrepancy as a lane and a kind: a lane strip off its lane, a band missed or a smear called as bands, a ladder band assigned the wrong bp (a missed ladder band shifts every size below it and shows as large residuals), a clipped band painted red whose volume is only a floor.",
+   "ONE NOTE PER CHANGE, NAMING ITS DIAL. Every number the tools decide with is a named dial (bin/gel/gelkit.py PARAMS, and STAGE_DIALS says which stage reads which). gel.tune next takes --note with --set and refuses a change with no note, a dial no note names, or a next that changes nothing; the loop ends matched, stopped, or bounded at --max (default 8). Change the dial the discrepancy implicates, not the one that happens to move the size toward the expected one.",
+   "A PRESET PER GEL TYPE AND PHOTO SETUP. Every ending of gel.tune writes preset.json, parameters only; a preset worth keeping goes in bin/gel/presets/ with its tuning log beside it, and the lab's ladders are in bin/gel/presets/ladders.json. Run with --params <preset>, never with bare defaults, on a gel type that has one. A preset is proven by gels it was NOT tuned on: for pP6 gels, every sample lane carries the same product, so the spread of its estimated size across the corpus (test/gels/MANIFEST.tsv) is the error and lanes with no call near it are the misses.",
+   "A REPORTED NUMBER NAMES ITS PRESET AND COMMIT. Every run writes settings.json beside its outputs: the resolved dials, the dials its stage reads, the preset, the ladder definition, the toolkit's git commit and whether bin/gel/ was dirty, and each photo's sha256. A size or a call reported without the preset and commit cannot answer 'how was this collected'; one from a dirty toolkit says so."
+  ],
+  "branches": [
+   {
+    "name": "one call",
+    "what": "gel.call --params bin/gel/presets/<preset>.json --set EXPECTED_BP=<bp> <photo> --out <dir>: the whole chain, a per-lane call with size, error, ladder residual, relative intensity, SNR and saturation, the overlay and settings.json"
+   },
+   {
+    "name": "stage by stage",
+    "what": "gel.find, gel.lanes, gel.background, gel.bands, gel.ladder, gel.size, gel.call, gel.overlay, each writing settings.json; use when the one-call overlay is wrong and the stage at fault is not obvious"
+   },
+   {
+    "name": "tune",
+    "what": "gel.tune start / next --note --set / stop [--matches] / show: the overlay loop, ending in a preset.json"
+   },
+   {
+    "name": "what the survey says and why",
+    "what": "how ImageJ Gel Analyzer, GelJ, PyElph, GelGenie, photo51, BandWagon and others solved each stage, read from source, and what this toolkit borrows or does differently",
+    "entry": "docs/GEL-IMAGE-ANALYSIS.md"
+   },
+   {
+    "name": "what is NOT built",
+    "what": "smile correction from two or more ladder lanes, profiles drawn beside each lane with rejected peaks, dial-sweep contact sheets, an optional segmentation-model cross-check, and a pp6-gel preset benchmarked across the corpus; named under 'What to borrow' and 'What to do differently' in the survey",
+    "entry": "docs/GEL-IMAGE-ANALYSIS.md"
+   }
+  ]
+ },
+ "notes": "WRITTEN 2026-12-04 (plan 20261203T124220-632e step 4, run as plan 20261204T063138-a88d G4, from Chris's msg 1a23d9e4be15d70f: 'build out those skills in C6-Multiplatform ... making your own parameter-adjustable toolkit'), in the shape of skills/plate-image-analysis. ENFORCED: the claims, entry, scope and invariants fields by test/skill-claims.test.js; one note per dial change, no size input and refusal of unknown dials by gel.tune and gelkit.resolve (test/gel/test_gel_toolkit.py). NOTHING enforces the stage ORDER when tools are run by hand, that a reported number names its preset and commit, or that the reader compares the overlay with the raw photo rather than with the numbers; those are rules a reader keeps. No gel preset exists yet beyond the ladder definitions; the pp6-gel preset is the plan's benchmark step.",
+ "created": "2026-12-04",
+ "updated": "2026-12-04"
+}
