@@ -6,7 +6,8 @@
 Rings from plate.classify's colonies.json on an upright, working-size COPY, with the key drawn on
 the image: one bullet per class, each led by its ring in its own colour (platekit.KEY). A green
 colony seen only under blue light is a dashed ring; a thinner ring marks a piece of a split blob. On
-a blue-light photo each colony is drawn at its registered blue position. WORK must be the value the
+a blue-light photo each colony is drawn at its registered blue position, refined below the grid
+step and, for a colony that glows, centred on its blue spot (platekit.refine, snap). WORK must be the value the
 colonies were found at. Writes overlay_<photo>.png, overlay_key.html (the same key as an HTML
 bulleted list) and overlay_sources.json naming the photo each overlay was drawn from.
 """

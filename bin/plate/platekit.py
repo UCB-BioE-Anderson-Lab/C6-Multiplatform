@@ -502,13 +502,57 @@ def to_blue(c, wp, bp, deg, dx, dy):
     return bp[0] + x * bp[2], bp[1] + y * bp[2]
 
 
+def refine(src, wp, dst, bp, deg, dx, dy, P):
+    """The grid registration refined below its step: a least-squares similarity (scale, rotation,
+    shift, in pixels) fitted to the pairs the grid matched (each src colony to its nearest blue spot
+    within REG_MATCH_RADII). The grid moves in whole degrees and REG_STEP_RADII steps and cannot
+    scale, so a plate radius found slightly differently in the two photos leaves colonies a radius or
+    two off their spots (p07, round 3: up to 22 px, 2.5 colony radii). None with fewer than 3 pairs,
+    or when the fit does not lower the pairs' mean residual."""
+    pairs = []
+    for c in src:
+        bx, by = to_blue(c, wp, bp, deg, dx, dy)
+        b = min(dst, key=lambda b: math.hypot(b["x"] - bx, b["y"] - by)) if dst else None
+        if b is not None and math.hypot(b["x"] - bx, b["y"] - by) < P["REG_MATCH_RADII"] * bp[2]:
+            pairs.append((c["x"], c["y"], bx, by, b["x"], b["y"]))
+    if len(pairs) < 3:
+        return None
+    a = np.array(pairs, dtype=float)
+    x, y = a[:, 0], a[:, 1]
+    A = np.zeros((2 * len(a), 4))
+    A[0::2] = np.column_stack([x, -y, np.ones_like(x), np.zeros_like(x)])
+    A[1::2] = np.column_stack([y, x, np.zeros_like(x), np.ones_like(x)])
+    rhs = np.empty(2 * len(a))
+    rhs[0::2], rhs[1::2] = a[:, 4], a[:, 5]
+    (p, q, tx, ty), *_ = np.linalg.lstsq(A, rhs, rcond=None)
+    before = float(np.hypot(a[:, 2] - a[:, 4], a[:, 3] - a[:, 5]).mean())
+    after = float(np.hypot(p * x - q * y + tx - a[:, 4], q * x + p * y + ty - a[:, 5]).mean())
+    if after >= before:
+        return None
+    return {"map": lambda c: (p * c["x"] - q * c["y"] + tx, q * c["x"] + p * c["y"] + ty),
+            "pairs": len(a), "residual_px": [round(before, 1), round(after, 1)]}
+
+
+def snap(blobs, x, y, rr):
+    """The centre of the blue spot nearest (x, y) within rr, or (x, y) when none is that close."""
+    near = [b for b in blobs if math.hypot(b["x"] - x, b["y"] - y) <= rr]
+    if not near:
+        return x, y
+    b = min(near, key=lambda b: math.hypot(b["x"] - x, b["y"] - y))
+    return b["x"], b["y"]
+
+
 def classify(white, blue, P, wname=None, bname=None):
     """Phenotype per colony. white/blue: {"plate", "blobs", "z"} or None. Returns (colonies, reg, rnd,
     flags): a white-light colony is unresolved below ROUND or above OVERSIZE_X_MEDIAN medians, else
     green at blue-light z >= HI, white below LO, intermediate between; a blue spot >= HI with no
-    white-light colony is a green colony seen only under blue light: phenotype green, blue_only True."""
+    white-light colony is a green colony seen only under blue light: phenotype green, blue_only True.
+    The blue z is read in a window at the grid-registered position; blue_x/blue_y, where the overlay
+    draws the colony on the blue photo, is that position refined (refine), and for a colony that
+    glows, moved onto the centre of the blue spot in that window (snap)."""
     HI, LO = P["HI"], P["LO"]
     colonies, reg, rnd, flags = [], None, [], []
+    fit = None
     if white and white["plate"]:
         wb = white["blobs"]
         areas = sorted(b["area"] for b in wb) or [1]
@@ -517,6 +561,9 @@ def classify(white, blue, P, wname=None, bname=None):
             rnd = registrable(wb, P)
             deg, dx, dy, n = register(rnd, white["plate"], blue["blobs"], blue["plate"], P)
             reg = {"rotation_deg": deg, "shift_radii": [round(dx, 2), round(dy, 2)], "matched": n}
+            fit = refine(rnd, white["plate"], blue["blobs"], blue["plate"], deg, dx, dy, P)
+            if fit:
+                reg["refined"] = {"pairs": fit["pairs"], "residual_px": fit["residual_px"]}
         used = set()
         for c in wb:
             row = dict(c, photo=wname)
@@ -530,8 +577,11 @@ def classify(white, blue, P, wname=None, bname=None):
                 y0, y1 = max(0, int(by) - rr), min(z.shape[0], int(by) + rr + 1)
                 x0, x1 = max(0, int(bx) - rr), min(z.shape[1], int(bx) + rr + 1)
                 fz = float(z[y0:y1, x0:x1].max()) if y1 > y0 and x1 > x0 else 0.0
-                row.update(blue_x=round(bx, 1), blue_y=round(by, 1), fluorescence_z=round(fz, 1))
                 row.setdefault("phenotype", "green" if fz >= HI else "white" if fz < LO else "intermediate")
+                dx_, dy_ = fit["map"](c) if fit else (bx, by)
+                if row["phenotype"] in ("green", "intermediate"):
+                    dx_, dy_ = snap(blue["blobs"], dx_, dy_, rr)
+                row.update(blue_x=round(dx_, 1), blue_y=round(dy_, 1), fluorescence_z=round(fz, 1))
                 for i, b in enumerate(blue["blobs"] if row["phenotype"] != "unresolved" else []):
                     if math.hypot(b["x"] - bx, b["y"] - by) < P["REG_MATCH_RADII"] * blue["plate"][2]:
                         used.add(i)
