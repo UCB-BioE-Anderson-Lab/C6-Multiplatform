@@ -1,377 +1,307 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>C6 Multiplatform Demo</title>
-  <script src="https://cdn.jsdelivr.net/npm/c6-sim@1.0.11/dist/c6-sim.min.js"></script>
-  <style>
-    body {
-      font-family: sans-serif;
-      margin: 2em;
-      line-height: 1.6;
-    }
-    pre {
-      background: #f4f4f4;
-      padding: 1em;
-      overflow-x: auto;
-    }
-    .section {
-      border-top: 1px solid #ccc;
-      margin-top: 2em;
-      padding-top: 1em;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C6 Multiplatform — design a DNA construction, simulate it, plan the bench work</title>
+<meta name="description" content="C6 is a synthetic biology toolkit of pure functions: specify a construct, design it, simulate the cloning before anybody touches a pipette, and plan the bench work. Runs in a web page, in an LLM chat, and on the command line.">
+<link rel="icon" href="docs/brand/c6-badge.svg">
+<link rel="stylesheet" href="docs/site/site.css">
 </head>
 <body>
-  <h1>C6 Multiplatform Demo</h1>
-  <p>
-    C6 is a JavaScript-based synthetic biology toolkit for modeling, designing, and simulating DNA construction strategies.
-    It provides functionality for sequence manipulation, cloning simulation, annotation, oligo design, and more.
-    This demo site illustrates how to use each part of the C6 library in live browser-based code.
-  </p>
 
-  <div class="section">
-    <h2>C6-Seq: Sequence Utilities</h2>
-    <p>Functions for cleaning, validating, reversing, and analyzing DNA sequences, as well as representing DNA molecules as structured objects that include strandedness, end chemistries, and circularity.</p>
+<header class="topbar">
+  <div class="wrap">
+    <img src="docs/brand/c6-badge-blue.svg" alt="">
+    <span class="brandname">C6</span>
+    <nav>
+      <a href="#run">Simulate</a>
+      <a href="#see">See</a>
+      <a href="#design" class="optional">Design</a>
+      <a href="#llm" class="optional">With an LLM</a>
+      <a href="#install" class="optional">Install</a>
+      <a href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">GitHub</a>
+    </nav>
+  </div>
+</header>
 
-    <h3>Live Examples</h3>
-
-    <div id="c6seq_code">
-      <pre><code id="c6seq_readonly" class="language-js">
-// Clean up and validate a DNA sequence
-const cleaned = C6.cleanup("4201 ACAACCCCAA GGACCGCGCC");
-console.log("Cleaned:", cleaned);
-
-// Reverse complement
-const rev = C6.revcomp("ACAACCCCAA");
-console.log("Reverse complement:", rev);
-
-// GC content
-const gc = C6.gccontent("ACAACCCCAA");
-console.log("GC content:", gc);
-
-// Base balance
-const balance = C6.basebalance("ACAACCCCAA");
-console.log("Base balance:", balance);
-
-// Max repeat
-const repeat = C6.maxrepeat("AAACCCGGGTTT");
-console.log("Max repeat:", repeat);
-
-// Palindromic check
-console.log("AATT is palindromic?", C6.isPalindromic("AATT"));
-
-// Translate
-console.log("Translated protein:", C6.translate("ATGGAGAACTAGGGTCTC"));
-
-// Instantiating a double stranded circular plasmid as a Polynucleotide:
-const plasmid1 = C6.plasmid("ACAACCCCAA");
-console.log("Plasmid object:", plasmid1);
-
-// Instantiating a single stranded linear oligo as a Polynucleotide:
-const oligo1 = C6.oligo("ACAACCCCAA");
-console.log("Oligo object:", oligo1);
-
-// Instantiating a double stranded linear DNA:
-const dsdna1 = C6.dsDNA("ACAACCCCAA");
-console.log("dsDNA object:", dsdna1);
-
-// Instantiating a double stranded linear DNA with sticky ends:
-const sticky = C6.polynucleotide("ACAACCCCAA", "GATC", "-TGCA", true, false, false, "", "");
-console.log("Sticky-Ended DNA object:", sticky);
-
-
-  </code></pre>
-      <button onclick="openC6SeqEditor()">Try It</button>
-      <div id="c6seq_editor" style="display:none;">
-        <textarea id="c6seq_code_area" rows="14" cols="80"></textarea><br>
-        <button onclick="runC6SeqDemo()">Run</button>
-        <button onclick="resetC6SeqDemo()">Reset</button>
-        <pre><code id="c6seq_output"></code></pre>
+<div class="hero">
+  <div class="wrap">
+    <img src="docs/brand/c6-badge-white.svg" alt="The C6 mark: a plasmid with one fragment cut out and lifted clear">
+    <div>
+      <h1>C6</h1>
+      <p class="sub">Design a DNA construction, <strong>simulate it before anybody touches a pipette</strong>, and plan the bench work that builds it.</p>
+      <div class="chips">
+        <span class="chip">in a web page</span>
+        <span class="chip">in an LLM chat</span>
+        <span class="chip">on the command line</span>
+        <span class="chip">in Google Sheets</span>
+      </div>
+      <div class="cta">
+        <a class="btn btn-primary" href="#run">Run a construction below</a>
+        <a class="btn btn-ghost" href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">Source on GitHub</a>
       </div>
     </div>
   </div>
+</div>
 
-  <div class="section">
-    <h2>C6-Oligos: Oligonucleotide Design</h2>
-    <p>Functions for designing and evaluating oligonucleotides for synthetic biology applications, including support for standards like BioBrick, BglBrick, MoClo, and more.</p>
+<section>
+  <div class="wrap">
+    <p class="kicker">What it is</p>
+    <h2 class="measure">A bag of pure functions for the computational side of cloning.</h2>
+    <p class="lede measure">Nearly every function in C6 takes text or data and returns text or data, with
+      no hidden state, no database, and no configuration. That is the whole reason the same code runs
+      in Node, in this page, in Google Apps Script, and as tools an LLM calls.</p>
 
-
-    <h3>Live Examples</h3>
-    <div id="c6oligos_code">
-      <pre><code id="c6oligos_readonly" class="language-js">
-// BglBrick oligos
-const orf = "atgcatgtaagtaattttacagctggattgctattacttgtaatagcatttggcggaacataa";
-console.log("BglBrick Forward:", C6.bglbrick(orf, 'F'));
-console.log("BglBrick Reverse:", C6.bglbrick(orf, 'R'));
-
-// BioBrick oligos
-console.log("BioBrick Forward:", C6.biobrick(orf, true, 'F'));
-console.log("BioBrick Reverse:", C6.biobrick(orf, true, 'R'));
-
-// MoClo oligos
-const ptet = "tccctatcagtgatagagattgacatccctatcagtgatagagatactgagcac";
-console.log("MoClo Forward:", C6.moclo(ptet, 'P', 'F'));
-console.log("MoClo Reverse:", C6.moclo(ptet, 'P', 'R'));
-
-// Genejoin oligo
-console.log("Genejoin Forward:", C6.genejoin(ptet, orf, 'F'));
-
-// PCA synthesis oligos
-const pcaseq = "ccataGAATTCATGCCGTCTGGTCGGCCACTGGGGCACCACCCCGGGCCTGAACTTCCTTCTCGCCCACATCAACCGCCTGATCGCCGATCACCAGCAGAACACCGTGTTCATCATGGGTCCTGGCCACGGCGGCCCCGGATCCatcag";
-console.log("PCA oligos:", C6.pca(pcaseq));
-
-// LCA synthesis oligos
-const lcaseq = "ccataGAATTCATGCCGTCTGGTCGGCCACTGGGGCACATACACCCCGGTATGCCTGAACTTCCTTCTCGCCATACACATCAACCGCCTGATCGCCGATCACCAGCAGAACACCGTGTTCATCATGGGTCCTGGCCACGGCGGCCCCTAAGGATCCcatag";
-console.log("LCA oligos:", C6.lca(lcaseq));
-
-// RBS library
-const glgS = "atggatcatagtcttaattctttaaataatttcgatttcctggcgcgtagttttgccagaatgcacgcagaaggtcgcccggtcgatattctggccgttactggtaacatggatgaagaacatagaacctggttttgcgcacgttatgcctggtattgtcaacagatgatgcaggcaagagagctggagttagagcactga";
-const utr = "gccttaaaaggtatgcgataaccggaggatgtgctt";
-console.log("RBS Library Forward:", C6.rbslib(glgS, utr, 'F'));
-console.log("RBS Library Reverse:", C6.rbslib(glgS, utr, 'R'));
-      </code></pre>
-      <button onclick="openC6OligosEditor()">Try It</button>
-      <div id="c6oligos_editor" style="display:none;">
-        <textarea id="c6oligos_code_area" rows="16" cols="80"></textarea><br>
-        <button onclick="runC6OligosDemo()">Run</button>
-        <button onclick="resetC6OligosDemo()">Reset</button>
-        <pre><code id="c6oligos_output"></code></pre>
+    <div class="three">
+      <div>
+        <span class="num">1</span>
+        <h3>It tells you why, not just no</h3>
+        <p>A step that cannot work says which primer failed to anneal and to what, which site was
+          missing, which overhangs did not match. A failed simulation is a diagnosis.</p>
+      </div>
+      <div>
+        <span class="num">2</span>
+        <h3>It stops at the valid designs</h3>
+        <p>Given constraints, C6 enumerates every design that satisfies them and reports why each
+          rejected one failed. It will not rank them for you, and it does not pretend to know which is best.</p>
+      </div>
+      <div>
+        <span class="num">3</span>
+        <h3>It goes all the way to the bench</h3>
+        <p>A construction file becomes labsheets and a lab packet: what to pull from which box, what
+          goes in each tube, what to label it, which controls to run.</p>
       </div>
     </div>
   </div>
+</section>
 
-  <div class="section">
-    <h2>C6-Sim: Construction Simulation</h2>
-    <p>Run full molecular simulations of cloning workflows defined in Construction Files (CFs).</p>
-    <h3>Live Examples</h3>
-    <div id="c6sim_code">
-      <pre><code id="c6sim_readonly" class="language-js">
-// PCR simulation
-const fwd = C6.oligo("gacttGAATTCgcggccgctTCTAGAgTCCCTATCAGTGATAGAG");
-const rev = C6.oligo("catcaACTAGTaGTGCTCAGTATCTCTATCAC");
-const tmpl = C6.plasmid("tccctatcagtgatagagattgacatccctatcagtgatagagatactgagcac");
-console.log("PCR product:", C6.PCR(fwd, rev, tmpl));
+<section class="alt" id="run">
+  <div class="wrap">
+    <p class="kicker">Demo · runs in your browser</p>
+    <h2 class="measure">Simulate a construction.</h2>
+    <p class="lede measure">A <strong>construction file</strong> is the plan: one line per step, then the
+      sequences it refers to. C6 reads it, carries out each step on the actual sequences, and gives you
+      the product or the reason the step fails.</p>
 
-// Golden Gate Assembly
-const frag1 = C6.dsDNA("ccaaaGGTCTCAGCTTTGATCGATTCAACCTACTTCCCCTTCATAATCGGTACTAGAGACCacgac");
-const frag2 = C6.dsDNA("GGTCTCATACTCAAAATTTACTGACTGGACATGGTCACCACTTAAGTAAGCTTTGAGACC");
-console.log("GoldenGate product:", C6.goldengate([frag1, frag2], "BsaI"));
-
-// Gibson Assembly
-const gfrag1 = C6.dsDNA("TTGGGTGCACGAGTGGGTTACatcgaactggatctcaacagcggtaagatccttgagagttttcgccccgaagaacgttttccaatgatgagcacttttaaagttctgctatgtggcgcggtattatcccgtATTGACGCCGGGCAAGAGCAACT");
-const gfrag2 = C6.dsDNA("ATTGACGCCGGGCAAGAGCAACTcggtcgccgcatacactattctcagaatgacttggttgagtactcaccagtcacagaaaagcatcttacggatggcatgacagtaagagaattatgcagtgctgccataaccatgagtgataacactgcggccaacttacttctgacaacgatcggaggaccgaaggagctaaccgcttttttgcacaacATGGGGGATCATGTAACTCg");
-const gfrag3 = C6.dsDNA("ATGGGGGATCATGTAACTCgccttgatcgaaagtaaaagatgctgaagatcagTTGGGTGCACGAGTGGGTTAC");
-console.log("Gibson product:", C6.gibson([gfrag1, gfrag2, gfrag3]));
-
-// Restriction Digest
-const digestTarget = C6.plasmid("AAAAAGAATTCTTTTTTTTTTTTTTTTTTTTTTTTTTTTGGATCCGGGGG");
-const digestResult = C6.digest(digestTarget, ["EcoRI", "BamHI"], 0);
-console.log("Digest product:", digestResult);
-
-// Simulate a full Construction File
-const CF = {
-  steps: [
-    {
-      operation: "PCR",
-      output: "P6",
-      forward_oligo: "P6libF",
-      reverse_oligo: "P6libR",
-      template: "pTP1"
-    },
-    {
-      operation: "GoldenGate",
-      output: "pP6",
-      enzyme: "BsaI",
-      dnas: ["P6"]
-    },
-    {
-      operation: "Transform",
-      dna: "pP6",
-      output: "colonies"
-    }
-  ],
-  sequences: {
-    P6libF: C6.oligo("ccaaaggtctcATTATANNNNNNNNNNNNNNNNNTGTCAANNNNGAacccaggactcctcgaagtcgttcttaagacaac"),
-    P6libR: C6.oligo("cagttGGTCTCAATAATNNNNNNANNNNGTtagtatttctcctcgtctacggttaactgatactc"),
-    pTP1: C6.plasmid("ATTACCGCCTTTGAGTGAGCTGATACCGCTCGCCGCAGCCGAACGACCGAGCGCAGCGAGTCAGTGAGCGAGGAAGCCTGCAATGTCTGCCACGTATCGCCAGATGTTCCAGACTAGAATAAAGAAAAAGGGAGCCCATGGGCTCCCTTAATTTAAAATGGTTGTCTTAAGAACGACTTCTTTACATTTTTGCTTCCGTGTGGTATTATGGGAGCAGTAGGTCTACGGTTAACTGATACTCCCTAATACAGGAGATACTAGATGTCTTATTCAAAGCATGGCATCGTACAAGAAATGAAGACGAAATACCATATGGAAGGCAGTGTCAATGGCCATGAATTTACGATCGAAGGTGTAGGAACTGGGTACCCTTACGAAGGGAAACAGATGTCCGAATTAGTGATCATCAAGCCTGCGGGAAAACCCCTTCCATTCTCCTTTGACATACTGTCATCAGTCTTTCAATATGGAAACCGTTGCTTCACAAAGTACCCGGCAGACATGCCTGACTATTTCAAGCAAGCATTCCCAGATGGAATGTCATATGAAAGGTCATTTCTATTTGAGGATGGAGCAGTTGCTACAGCCAGCTGGAACATTCGACTCGAAGGAAATTGCTTCATCCACAAATCCATCTTTCATGGCGTAAACTTTCCCGCTGATGGACCCGTAATGAAAAAGAAGACCATTGACTGGGATAAGTCCTTCGAAAAAATGACTGTGTCTAAAGAGGTGCTAAGAGGTGACGTGACTATGTTTCTTATGCTCGAAGGAGGTGGTTCTCACAGATGCCAATTTCACTCCACTTACAAAACAGAGAAGCCGGTCACACTGCCCCCGAATCATGTCGTAGAACATCAAATTGTGAGGACCGACCTTGGCCAAAGTGCAAAAGGCTTTACAGTCAAGCTGGAAGCACATGCCGCGGCTCATGTTAACCCTTTGAAGGTTAAATAAGTTCCGGTGGAGCTCCAGCTTTTGTTCCCTTTAGTGAGGGTTAATTGCGCGCTTGGCGGCCGGCTTATCGGTCAGTTTCACCTGATTTACGTAAAAACCCGCTTCGGCGGGTTTTTGCTTTTGGAGGGGCAGAAAGATGAATGACTGTCCACGACGCTATACCCAAAAGAAATGTTCATGGTCATAGCTGTTTCCTGTGTGGTGGTAGATCCTCTACGCCGGACGCATCGTGGCCGGCATCACCGGCGCCACAGGTGCGGTTGCTGGCGCCTATATCGCCGACATCACCCAGAAATCATCCTTAGCGAAAGCTAAGGATTTTTTTTATCTGAAATTCTGCCTCGTGATACGCCTATTTTTATAGGTTAATGTCATGATAATAATGGTTTCTTAGACGTCAGGTGGCACTTTTCGGGGAAATGTGCGCGGAACCCCTATTTGTTTATTTTTCTAAATACATTCAAATATGTATCCGCTCATGAGACAATAACCCTGATAAATGCTTCAATAATATTGAAAAAGGAAGAGTATGAGTATTCAACATTTCCGTGTCGCCCTTATTCCCTTTTTTGCGGCATTTTGCCTTCCTGTTTTTGCTCACCCAGAAACGCTGGTGAAAGTAAAAGATGCTGAAGATCAGTTGGGTGCACGAGTGGGTTACATCGAACTGGATCTCAACAGCGGTAAGATCCTTGAGAGTTTTCGCCCCGAAGAACGTTTTCCAATGATGAGCACTTTTAAAGTTCTGCTATGTGGCGCGGTATTATCCCGTATTGACGCCGGGCAAGAGCAACTCGGTCGCCGCATACACTATTCTCAGAATGACTTGGTTGAGTACTCACCAGTCACAGAAAAGCATCTTACGGATGGCATGACAGTAAGAGAATTATGCAGTGCTGCCATAACCATGAGTGATAACACTGCGGCCAACTTACTTCTGACAACGATCGGAGGACCGAAGGAGCTAACCGCTTTTTTGCACAACATGGGGGATCATGTAACTCGCCTTGATCGTTGGGAACCGGAGCTGAATGAAGCCATACCAAACGACGAGCGTGACACCACGATGCCTGTAGCAATGGCAACAACGTTGCGCAAACTATTAACTGGCGAACTACTTACTCTAGCTTCCCGGCAACAATTAATAGACTGGATGGAGGCGGATAAAGTTGCAGGACCACTTCTGCGCTCGGCCCTTCCGGCTGGCTGGTTTATTGCTGATAAATCTGGAGCCGGTGAGCGTGGCTCTCGCGGTATCATTGCAGCACTGGGGCCAGATGGTAAGCCCTCCCGTATCGTAGTTATCTACACGACGGGGAGTCAGGCAACTATGGATGAACGAAATAGACAGATCGCTGAGATAGGTGCCTCACTGATTAAGCATTGGTAATTTTTTTAAGGCAGTTATTGGTGCCTACTATGGAACTGCCTCGGTGAGTTTTCTCCTTCATTACAGAAACGGCTTTTTCAAAAATATGGTATTGATAATCCTGATATGAATAAATTGCAGTTTCATTTGATGCTCGATGAGTTTTTCTAACTGAACTCTTTACAAATCTAAAATGTTTGTGACTGTATTATAAGAACAGAAATCCCCCTTACACGGAGGCATCAGTGACCAAACAGGAAAAAACCGCCCTTAACATGGCCCGCTTTATCAGAAGCCAGACATTAACGCTTCTGGAGAAACTCAACGAGCTGGACGCGGATGAACAGGCAGACATCTGTGAATCGCTTCACGACCACGCTGATGAGCTTTACCGCAGCTGCCTCGCGCGTTTCGGTGATGACGGTGAAAACCTCTGACACATGCAGCTCCCAGCAAAAGGCCAGGAACCGTAAAAAGGCCGCGTTGCTGGCGTTTTTCCATAGGCTCCGCCCCCCTGACGAGCATCACAAAAATCGACGCTCAAGTCAGAGGTGGCGAAACCCGACAGGACTATAAAGATACCAGGCGTTTCCCCCTGGAAGCTCCCTCGTGCGCTCTCCTGTTCCGACCCTGCCGCTTACCGGATACCTGTCCGCCTTTCTCCCTTCGGGAAGCGTGGCGCTTTCTCATAGCTCACGCTGTAGGTATCTCAGTTCGGTGTAGGTCGTTCGCTCCAAGCTGGGCTGTGTGCACGAACCCCCCGTTCAGCCCGACCGCTGCGCCTTATCCGGTAACTATCGTCTTGAGTCCAACCCGGTAAGACACGACTTATCGCCACTGGCAGCAGCCACTGGTAACAGGATTAGCAGAGCGAGGTATGTAGGCGGTGCTACAGAGTTCTTGAAGTGGTGGCCTAACTACGGCTACACTAGAAGGACAGTATTTGGTATCTGCGCTCTGCTGAAGCCAGTTACCTTCGGAAAAAGAGTTGGTAGCTCTTGATCCGGCAAACAAACCACCGCTGGTAGCGGTGGTTTTTTTGTTTGCAAGCAGCAGATTACGCGCAGAAAAAAAGGATCTCAAGAAGATCCTTTGATCTTTTCTACGGGGTCTGACGCTCAGTGGAACGAAAACTCACGTTAAGGGATTTTGGTCATGAGATTATCAAAAAGGATCTTCACCTAGATCCTTCG")
-  }
-};
-console.log("Simulated CF:", C6.simCF(CF));
-      </code></pre>
-      <button onclick="openC6SimEditor()">Try It</button>
-      <div id="c6sim_editor" style="display:none;">
-        <textarea id="c6sim_code_area" rows="20" cols="80"></textarea><br>
-        <button onclick="runC6SimDemo()">Run</button>
-        <button onclick="resetC6SimDemo()">Reset</button>
-        <pre><code id="c6sim_output"></code></pre>
+    <div class="demo">
+      <div class="demo-bar">
+        <label for="cf-example">Example</label>
+        <select id="cf-example"></select>
+        <span class="spacer"></span>
+        <button type="button" class="btn-run" id="cf-run">Simulate</button>
+        <button type="button" class="btn-quiet" id="cf-draw" disabled>Draw the product</button>
+      </div>
+      <div class="demo-body">
+        <div class="demo-in">
+          <textarea id="cf-in" spellcheck="false" aria-label="Construction file"></textarea>
+        </div>
+        <div class="demo-out" id="cf-out"></div>
       </div>
     </div>
+    <p class="small muted measure" id="cf-note" style="margin-top:0.8rem"></p>
+    <p class="small muted measure">Edit anything above and press Simulate. The columns are separated by
+      tabs. The format is described in
+      <a href="https://pubmed.ncbi.nlm.nih.gov/37956196/">Anderson et al., 2023</a>.</p>
   </div>
+</section>
 
-  <div class="section">
-    <h2>C6-Annotator: Feature Detection</h2>
-    <p>Annotate sequences with biological features and infer transcriptional units and expression.</p>
-    <h3>Live Example</h3>
-    <div id="c6annotator_code">
-      <pre><code id="c6annotator_readonly" class="language-js">
-// Load and annotate a plasmid sequence
-const seq = "ATTACCGCCTTTGAGTGAGCaGATACCGCTCGCCGCAGCCGAACGACCGAGCGCAGCTTTGATCGATTCAACCTCTGATCATCACATTCTGACCCTGCTCCGGCAGGGTTTTTTGTTATCGAGTACCTAGCCTACGACGAGTCGTGATTGACATCTGGCCGATCCCAGCCTATAATCTGTCCATGAGGTGAGACTTCCCCTTCATAATCGGTACTGAGGTTGTCGTTGGTAATGAACtctagatttaagaaggagatatacatatgagtaaaggagaagctgtgattaaagagttcatgcgcttcaaagttcacatggagggttctatgaacggtcacgagttcgagatcgaaggcgaaggcgagggccgtccgtatgaaggcacccagaccgccaaactgaaagtgactaaaggcggcccgctgcctttttcctgggacatcctgagcccgcaatttatgtacggttctagggcgttcatcaaacacccagcggatatcccggactattataagcagtcttttccggaaggtttcaagtgggaacgcgtaatgaattttgaagatggtggtgccgtgaccgtcactcaggacacctccctggaggatggcaccctgatctataaagttaaactgcgtggtactaattttccacctgatggcccggtgatgcagaaaaagacgatgggttgggaggcgtctaccgaacgcttgtatccggaagatggtgtgctgaaaggcgacattaaaatggccctgcgcctgaaagatggcggccgctatctggctgacttcaaaaccacgtacaaagccaagaaacctgtgcagatgcctggcgcgtacaatgtggaccgcaaactggacatcacctctcataatgaagattatacggtggtagagcaatatgagcgctccgagggtcgtcattctaccggtggcatggatgaactatacaaataaCTTCATGTATGACCTTAAGCGCGCTTGATTCTTAGTTTCTCGTTGGGCTGCTTTAAGCAGGATGGGGATTTCTCCCCATTCATTTTATTCCCAACATCACATGGACAAGTTCGACTCTGAATTTACAGGACCAGTCCTAAATGATATAATGAATCGACTTGGTGGGCTTCCTTTATTAGCACATGTACTTTGTCGTAGTATCCCGAGTACACGAATAACATTAGTCTCCTTCGGGAGACTTTTTTTCATTTTACCAGCCACGTATCGCCAGATGTTTACATTTAATGATAATGTATTGACTGTAACAGAAGGATCTAAAATAACTCTATCAATGATAGAGTGTCAACAAAAATTAGGAATTAATGATGAGTAGATTAGATAAAAGTAAAGTGATTAACAGCGCATTAGAGCTGCTTAATGAGGTCGGAATCGAAGGTTTAAAAACCCGTAAACTCGCCCAGAAACTTGGTGTAGAGCAGCCTACATTGTATTGGCATGTAAAAAATAAGCGGGCTTTGCTCGACGCCTTAGCCATTGAGATGTTAGATAGGCACCATACTCACTTTTGCCCTTTAGAAGGGGAAAGCTGGCAAGATTTTTTACGTAATAACGCTAAAAGTTTTAGATGTGCTTTACTAAGTCATCGCGATGGAGCAAAAGTACATTTAGGTACACGGCCTACAGAAAAACAGTATGAAACTCTCGAAAATCAATTAGCCTTTTTATGCCAACAAGGTTTTTCACTAGAGAATGCATTATATGCACTCAGCGCTGTGGGGCATTTTACTTTAGGTTGCGTATTGGAAGATCAAGAGCATCAAGTCGCTAAAGAAGAAAGGGAAACACCTACTACTGATAGTATGCCGGCATTATTACGACAAGCTATCGAATTATTTGAACACCAAGGTGCAGAGCCAGCCTTCTTATTCGGCCTTGAATTGATCATATGCGGATTAGAAAAACAACTTAAATGTGAAAGTGGGTCTTAACGACTGCTCCAAGCTATCGGCTTggacataagcctgttcggttcgtaagctgtaatgcaagtagcgtatgcgctcacgcaactggtccagaaccttgaccgaacgcagcggtggtaacggcgcagtggcggttttcatggcttgttatgactgtttttttggggtacagtctatgcctcgggcatccaagcagcaagcgcgttacgccgtgggtcgatgtttgatgttatggagcagcaacgatgttacgcagcagggcagtcgccctaaaacaaagttaaacatcatgagggaagcggtgatcgccgaagtatcgactcaactatcagaggtagttggcgtcatcgagcgccatctcgaaccgacgttgctggccgtacatttgtacggctccgcagtggatggcggcctgaagccacacagtgatattgatttgctggttacggtgaccgtaaggcttgatgaaacaacgcggcgagctttgatcaacgaccttttggaaacttcggcttcccctggagagagcgagattctccgcgctgtagaagtcaccattgttgtgcacgacgacatcattccgtggcgttatccagctaagcgcgaactgcaatttggagaatggcagcgcaatgacattcttgcaggtatcttcgagccagccacgatcgacattgatctggctatcttgctgacaaaagcaagagaacatagcgttgccttggtaggtccagcggcggaggaactctttgatccggttcctgaacaggatctatttgaggcgctaaatgaaaccttaacgctatggaactcgccgcccgactgggctggcgatgagcgaaatgtagtgcttacgttgtcccgcatttggtacagcgcagtaaccggcaaaatcgcgccgaaggatgtcgctgccgactgggcaatggagcgcctgccggcccagtatcagcccgtcatacttgaagctagacaggcttatcttggacaagaagaagatcgcttggcctcgcgcgcagatcagttggaagaatttgtccactacgtgaaaggcgagatcaccaaggtagtcggcaaataatgtctaacaattcgttcaagcGCTTCCGGCTTATCGGTCAGTTTCACCTGATTTACGTAAAAACCCGCTTCGGCGGGTTTTTGCTTTTGGAGGGGCAGAAAGATGAATGACTGTCCACGACGCTATACCCAAAAGAAATGTTCATGGTCATAGCTGTTTCCTGTGTGGTGGTAGATCCTCTACGCCGGACGCATCGTGGCCGGCATCACCGGCGCCACAGGTGCGGTTGCTGGCGCCTATATCGCCGACATCACCCAGAAATCATCCTTAGCGAAAGCTAAGGATTTTTTTTATCTGAAATTCTGCCTCGTGATACgttgatgataccgctgccttactgggtgcattagccagtctgaatgacctgtcacgggataatccgaagtggtcagactggaaaatcagagggcaggaactgctgaacagcaaaaagtcagatagcaccacatagcagacccgccataaaacgccctgagaagcccgtgacgggcttttcttgtattatgggtagtttccttgcatgaatccataaaaggcgcctgtagtgccatttacccccattcactgccagagccgtgagcgcagcgaactgaatgtcacgaaaaagacagcgactcaggtgcctgatggtcggagacaaaaggaatattcagcgatttgcccgattgcggccgcaaccgagcttgcgagggtgctacttaagcctttagggttttaaggtctgttttgtagaggagcaaacagcgtttgcgacatccttttgtaatactgcggaactgactaaagtagtgagttatCcacagggctgggatctattctttttatctttttttattctttctttattctataaattataaccacttgaatataaacaaaaaaaacacacaaaggtctagcggaatttacagagggtctagcagaatttacaagttttccagcaaaggtctagcagaatttacagatacccacaactcaaaggaaaaggactagtaattatcattgactagcccatctcaattggtatagtgattaaaatcacctagaccaattgagatgtatgtctgaattagttgttttcaaagcaaatgaactagcgattagtcgctatgacttaacggagcatgaaaccaagctaattttatgctgtgtggcactactcaaccccacgattgaaaaccctacaaggaaagaacggacggtatcgttcacttataaccaatacgctcagatgatgaacatcagtagggaaaatgcttatggtgtattagctaaagcaaccagagagctgatgacgagaactgtggaaatcaggaatcctttggttaaaggctttgagattttccagtggacaaactatgccaagttctcaagcgaaaaattagaattagtttttagtgaagagatattgccttatcttttccagttaaaaaaattcataaaatataatctggaacatgttaagtcttttgaaaacaaatactctatgaggatttatgagtggttattaaaagaactaacacaaaagaaaactcacaaggcaaatatagagattagccttgatgaatttaagttcatgttaatgcttgaaaataactaccatgagtttaaaaggcttaaccaatgggttttgaaaccaataagtaaagatttaaacacttacagcaatatgaaattggtggttgataagcgaggccgcccgactgatacgttgattttccaagttgaactagatagacaaatggatctcgtaaccgaacttgagaacaaccagataaaaatgaatggtgacaaaataccaacaaccattacatcagattcctacctacgtaacggactaagaaaaacactacacgatgctttaactgcaaaaattcagctcaccagttttgaggcaaaatttttgagtgacatgcaaagtaagcatgatctcaatggttcgttctcatggctcacgcaaaaacaacgaaccacactagagaacatactggctaaatacggaaggatctgaggttcttatggctcttgtatC";
-const features = C6.annotateSequence(seq);
-console.log("Features:", features);
+<section id="see">
+  <div class="wrap">
+    <p class="kicker">Demo · the same view C6 draws everywhere</p>
+    <h2 class="measure">See the molecule, at the level you need.</h2>
+    <p class="lede measure">Whole plasmid, a stretch of it, the letters of both strands, or the sugars,
+      phosphates and base pairs themselves. One molecule, four levels of detail; the controls ask for a
+      new drawing rather than scaling the old one.</p>
 
-// Infer transcriptional units
-const tus = C6.inferTranscriptionalUnits(features);
-console.log("TUs:", tus);
-
-// Expressed proteins
-const proteins = C6.inferExpressedProteins(tus);
-console.log("Expressed proteins:", proteins);
-
-// Non-expressed CDS
-const missing = C6.findNonExpressedCDS(features, proteins);
-console.log("Non-expressed CDS:", missing);
-      </code></pre>
-      <button onclick="openC6AnnotatorEditor()">Try It</button>
-      <div id="c6annotator_editor" style="display:none;">
-        <textarea id="c6annotator_code_area" rows="12" cols="80"></textarea><br>
-        <button onclick="runC6AnnotatorDemo()">Run</button>
-        <button onclick="resetC6AnnotatorDemo()">Reset</button>
-        <pre><code id="c6annotator_output"></code></pre>
+    <div class="demo demo-wide">
+      <div class="demo-bar">
+        <button type="button" class="btn-quiet" id="dna-load-puc19">Load pUC19</button>
+        <button type="button" class="btn-quiet" id="dna-load-sticky">A cut end</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet" id="dna-paste">Draw what I pasted below</button>
+      </div>
+      <div id="dna-host"></div>
+    </div>
+    <div class="demo" style="margin-top:1rem">
+      <div class="demo-body demo-wide">
+        <textarea id="dna-in" spellcheck="false" style="min-height:7rem"
+          placeholder="Paste a GenBank file or a bare sequence here, then press the button above."></textarea>
       </div>
     </div>
+    <p class="small muted measure" style="margin-top:0.8rem">Every coordinate on that drawing is decided
+      once, in <code>src/views/dna-layout.js</code>, and the view only turns it into shapes. The same
+      payload is what the command line draws, so there is one answer to where a feature is, not two.</p>
   </div>
+</section>
 
-  <!-- C6-Utils: Utilities section removed -->
+<section class="alt" id="design">
+  <div class="wrap">
+    <p class="kicker">Demo · runs in your browser</p>
+    <h2 class="measure">Design the oligos for a standard assembly.</h2>
+    <p class="lede measure">Give C6 a part and a scheme; it returns the primers that put that part into
+      that scheme, with the sites, scars and fusion sites the standard requires.</p>
 
-  <div style="background: #eef9ff; border-left: 6px solid #3399ff; padding: 1em; margin-top: 3em;">
-    <h2 style="margin-top: 0;">🔬 Live Demonstration Console</h2>
-    <p>
-      Open your browser console (press <strong>F12</strong> or <strong>Ctrl+Shift+I</strong>) to interact with the C6 library directly.
-      All C6 modules are accessible via the global <code>C6</code> object.
-    </p>
-    <p>
-      Try commands like:
-      <pre><code>console.log(C6.revcomp("ATGC"));</code></pre>
-      <pre><code>console.log(C6.plasmid("ACAACCCCAA"));</code></pre>
-    </p>
+    <div class="demo">
+      <div class="demo-bar">
+        <label for="oligo-scheme">Scheme</label>
+        <select id="oligo-scheme"></select>
+        <span class="spacer"></span>
+        <button type="button" class="btn-run" id="oligo-run">Design</button>
+      </div>
+      <div class="demo-body">
+        <div class="demo-in">
+          <textarea id="oligo-in" spellcheck="false" style="min-height:8rem" aria-label="Part sequence"></textarea>
+          <div id="oligo-second-wrap" hidden>
+            <p class="small muted" style="padding:0 0.9rem;margin:0.4rem 0 0">Second sequence, to join to the first:</p>
+            <textarea id="oligo-second" spellcheck="false" style="min-height:6rem" aria-label="Second sequence"></textarea>
+          </div>
+        </div>
+        <div class="demo-out" id="oligo-out"></div>
+      </div>
+    </div>
+    <p class="small muted measure" id="oligo-note" style="margin-top:0.8rem"></p>
   </div>
+</section>
 
-  <script>
-    const defaultC6SeqCode = document.getElementById("c6seq_readonly").textContent.trim();
+<section id="bench">
+  <div class="wrap">
+    <p class="kicker">Demo · type and watch</p>
+    <h2 class="measure">The small things, on whatever you type.</h2>
+    <div class="demo">
+      <div class="demo-body">
+        <div class="demo-in">
+          <textarea id="bench-in" spellcheck="false" style="min-height:8rem" aria-label="A sequence"></textarea>
+        </div>
+        <div class="demo-out" id="bench-out"></div>
+      </div>
+    </div>
+    <p class="small muted measure" style="margin-top:0.8rem">C6 also models strandedness, topology,
+      overhangs and end chemistry as a <code>Polynucleotide</code>, so a blunt end and a phosphorylated
+      sticky end are different things to it, not the same string.</p>
+  </div>
+</section>
 
-    function openC6SeqEditor() {
-      document.getElementById("c6seq_editor").style.display = 'block';
-      document.getElementById("c6seq_code_area").value = defaultC6SeqCode;
-    }
+<section class="alt" id="llm">
+  <div class="wrap">
+    <p class="kicker">How it is mostly used</p>
+    <h2 class="measure">Point an LLM at it and talk about your experiment.</h2>
+    <p class="lede measure">Clone C6 into the repository that holds your experiment and open it in Claude
+      Code, Codex or a similar tool. It reads <code>CLAUDE.md</code>, which sends it to a set of skills:
+      JSON files naming what to read first, what the records mean, and the rules that hold throughout. It
+      then runs the <code>bin/c6-*</code> commands itself. Try these.</p>
 
-    function runC6SeqDemo() {
-      const output = document.getElementById("c6seq_output");
-      output.textContent = '';
-      try {
-        const code = document.getElementById("c6seq_code_area").value;
-        const originalLog = console.log;
-        console.log = (...args) => {
-          output.textContent += args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' ') + '\n';
-        };
-        eval(code);
-        console.log = originalLog;
-      } catch (err) {
-        output.textContent = 'Error: ' + err.message;
-      }
-    }
+    <div class="prompt">
+      <div class="prompt-head">
+        <h3>Start from the goal, not the plasmid</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet copy">Copy</button>
+      </div>
+      <p class="why">The usual failure is designing a construct before saying what it has to do. The goal skill makes that explicit first.</p>
+      <pre>Read sharables/skills/goal.json and follow it.
 
-    function resetC6SeqDemo() {
-      document.getElementById("c6seq_code_area").value = defaultC6SeqCode;
-      document.getElementById("c6seq_output").textContent = '';
-    }
+I want a plasmid that expresses GFP from an arabinose-inducible promoter
+in E. coli DH10B, with kanamycin selection. Write the goal, then tell me
+what I have not specified that you need.</pre>
+    </div>
 
-    // C6-Oligos interactive section
-    const defaultC6OligosCode = document.getElementById("c6oligos_readonly").textContent.trim();
+    <div class="prompt">
+      <div class="prompt-head">
+        <h3>Turn a plan into a simulated construction</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet copy">Copy</button>
+      </div>
+      <p class="why">The design skill insists the design came out of the tools rather than being written by hand, and the simulation has to pass before anything reaches the bench.</p>
+      <pre>Read sharables/skills/design.json and follow it.
 
-    function openC6OligosEditor() {
-      document.getElementById("c6oligos_editor").style.display = 'block';
-      document.getElementById("c6oligos_code_area").value = defaultC6OligosCode;
-    }
+Design a Golden Gate assembly that puts my insert into pUC19, write the
+construction file, and simulate it with ./bin/c6-sim. If a step fails,
+tell me what failed and why before you change anything.</pre>
+    </div>
 
-    function runC6OligosDemo() {
-      const output = document.getElementById("c6oligos_output");
-      output.textContent = '';
-      try {
-        const code = document.getElementById("c6oligos_code_area").value;
-        const originalLog = console.log;
-        console.log = (...args) => {
-          output.textContent += args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' ') + '\n';
-        };
-        eval(code);
-        console.log = originalLog;
-      } catch (err) {
-        output.textContent = 'Error: ' + err.message;
-      }
-    }
+    <div class="prompt">
+      <div class="prompt-head">
+        <h3>Take it to the bench</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet copy">Copy</button>
+      </div>
+      <p class="why">A labsheet names the tubes, the boxes they are in, and the controls. Issuing one places holds on the samples it uses.</p>
+      <pre>Read sharables/skills/labsheets.json and follow it.
 
-    function resetC6OligosDemo() {
-      document.getElementById("c6oligos_code_area").value = defaultC6OligosCode;
-      document.getElementById("c6oligos_output").textContent = '';
-    }
+Turn my construction file into a lab packet for Thursday. Tell me what I
+need to pull from the freezer, what goes in each reaction, and which
+controls to run.</pre>
+    </div>
 
-    // C6-Sim interactive section
-    const defaultC6SimCode = document.getElementById("c6sim_readonly").textContent.trim();
+    <div class="prompt">
+      <div class="prompt-head">
+        <h3>Did it work?</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet copy">Copy</button>
+      </div>
+      <p class="why">Sequencing reads compared against the intended map, and a plain answer about which constructs are verified.</p>
+      <pre>Read sharables/skills/characterization.json and follow it.
 
-    function openC6SimEditor() {
-      document.getElementById("c6sim_editor").style.display = 'block';
-      document.getElementById("c6sim_code_area").value = defaultC6SimCode;
-    }
+Here are the sequencing reads that came back for my four clones. Compare
+them to the intended map and tell me which clones are correct, which are
+not, and what the wrong ones actually are.</pre>
+    </div>
+  </div>
+</section>
 
-    function runC6SimDemo() {
-      const output = document.getElementById("c6sim_output");
-      output.textContent = '';
-      try {
-        const code = document.getElementById("c6sim_code_area").value;
-        const originalLog = console.log;
-        console.log = (...args) => {
-          output.textContent += args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' ') + '\n';
-        };
-        eval(code);
-        console.log = originalLog;
-      } catch (err) {
-        output.textContent = 'Error: ' + err.message;
-      }
-    }
+<section id="install">
+  <div class="wrap">
+    <p class="kicker">Get it</p>
+    <h2 class="measure">Four ways in.</h2>
 
-    function resetC6SimDemo() {
-      document.getElementById("c6sim_code_area").value = defaultC6SimCode;
-      document.getElementById("c6sim_output").textContent = '';
-    }
+    <div class="cards">
+      <div class="card">
+        <h3>With an LLM</h3>
+        <p>Clone it beside your experiment and open the folder. This is the main way C6 is used.</p>
+      </div>
+      <div class="card">
+        <h3>On the command line</h3>
+        <p>The <code>bin/c6-*</code> commands take text in and print text out.</p>
+      </div>
+      <div class="card">
+        <h3>In a web page</h3>
+        <p>Load it from a CDN, or import the ES modules directly, as this page does.</p>
+      </div>
+      <div class="card">
+        <h3>In Google Sheets</h3>
+        <p>The same functions run as Apps Script custom functions beside your data.</p>
+      </div>
+    </div>
 
-    // C6-Annotator interactive section
-    const defaultC6AnnotatorCode = document.getElementById("c6annotator_readonly").textContent.trim();
+<pre class="install"><span class="c"># clone it next to the repository that holds your experiment</span>
+git clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform.git
+npm install --prefix C6-Multiplatform
 
-    function openC6AnnotatorEditor() {
-      document.getElementById("c6annotator_editor").style.display = 'block';
-      document.getElementById("c6annotator_code_area").value = defaultC6AnnotatorCode;
-    }
+<span class="c"># simulate a construction file, or say why it fails</span>
+./bin/c6-sim my-construction.cf
 
-    function runC6AnnotatorDemo() {
-      const output = document.getElementById("c6annotator_output");
-      output.textContent = '';
-      try {
-        const code = document.getElementById("c6annotator_code_area").value;
-        const originalLog = console.log;
-        console.log = (...args) => {
-          output.textContent += args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' ') + '\n';
-        };
-        eval(code);
-        console.log = originalLog;
-      } catch (err) {
-        output.textContent = 'Error: ' + err.message;
-      }
-    }
+<span class="c"># draw a molecule</span>
+./bin/c6-dna --file pUC19.gb --region 380..460
 
-    function resetC6AnnotatorDemo() {
-      document.getElementById("c6annotator_code_area").value = defaultC6AnnotatorCode;
-      document.getElementById("c6annotator_output").textContent = '';
-    }
-  </script>
+<span class="c"># or in a web page</span>
+&lt;script src="https://cdn.jsdelivr.net/npm/c6-sim/dist/c6-sim.min.js"&gt;&lt;/script&gt;</pre>
+
+    <p class="small muted measure" style="margin-top:1.5rem">C6 does not optimize: it will not pick the
+      promoter that expresses highest or choose among pathway variants. It does not generate robot
+      instructions, and it does not read gel images. Everything it does, it does on sequences you can
+      check.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <img src="docs/brand/c6-badge-blue.svg" alt="">
+    <span>C6-Multiplatform · <a href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">source</a> · MIT · J. Christopher Anderson, UC Berkeley Bioengineering</span>
+    <span class="spacer"></span>
+    <span><a href="docs/site/legacy-demo.html">the older function-by-function demo</a></span>
+  </div>
+</footer>
+
+<script type="module" src="docs/site/app.js"></script>
 </body>
 </html>

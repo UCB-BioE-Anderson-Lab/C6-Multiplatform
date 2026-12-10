@@ -24,6 +24,7 @@ import path from 'node:path';
 import { layout } from '../src/views/dna-layout.js';
 import { parseGenbank, looksLikeGenbank } from '../src/c6-server/parsers/genbank.js';
 import { parseSequence } from '../src/c6-server/parsers/sequence.js';
+import { moleculeFrom, sequenceProblem } from '../src/views/dna-input.js';
 
 // Written as the flags themselves, so `c6-commands` can list them in the API doc.
 const KNOWN = new Set(['--file', '--sequence', '--poly', '--name', '--ext5', '--ext3', '--mod5',
@@ -77,25 +78,11 @@ export function readFile(file) {
   } catch (e) {
     return unreadable(`it did not parse: ${e.message}`);
   }
-  const d = parsed.data || {};
-  if (!d.sequence) {
-    return unreadable(genbank
-      ? 'it has no sequence: there is no ORIGIN block, so it is not a GenBank file C6 can read'
-      : 'it has no sequence in it');
-  }
-  const notes = [];
-  if (!genbank) {
-    notes.push(`Topology is not recorded in ${ext} files; C6 guessed ${d.isCircular ? 'circular' : d.isDoubleStranded ? 'linear double-stranded' : 'single-stranded'} from the file name.`);
-  }
-  return {
-    ...base,
-    description: parsed.description || '',
-    sequence: d.sequence, ext5: d.ext5 || '', ext3: d.ext3 || '', mod5: d.mod_ext5 || '', mod3: d.mod_ext3 || '',
-    isCircular: Boolean(d.isCircular), isDoubleStranded: d.isDoubleStranded !== false, isRNA: Boolean(d.isRNA),
-    featureStatus: genbank ? 'carried' : 'not_carried',
-    rawFeatures: d.features || [],
-    notes,
-  };
+  // The shaping lives in `src/views/dna-input.js`, so that a web page drawing the same view does
+  // not need a second copy of which key holds the topology.
+  const mol = moleculeFrom(parsed, { genbank, origin: `${ext} files`, guessedFrom: 'the file name' });
+  if (!mol) return unreadable(sequenceProblem(text, { genbank }));
+  return { ...base, ...mol };
 }
 
 function fromSequence(args) {
