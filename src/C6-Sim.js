@@ -1693,7 +1693,8 @@ function simCF(cfData) {
             // ... add more cases for other operations as needed
 
             default:
-                // throw new Error(`Unsupported operation: ${step.operation}`);
+                // An unknown step must not be skipped: it would yield no product and no error.
+                throw new Error(`Unsupported operation: ${step.operation}`);
         }
     }
 

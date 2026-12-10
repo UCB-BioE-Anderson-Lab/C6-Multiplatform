@@ -23,7 +23,7 @@ C6 currently covers the following areas:
 |---|---|
 | **simulation** | parse a Construction File and simulate PCR, digestion, ligation, Gibson, Golden Gate, and transformation, returning the product or the reason the step fails |
 | **genetic design** | oligo and EIPCR primer design for standard assembly schemes (BioBrick, MoClo, BglBrick, RBSLib); degenerate RBS libraries; constraint-based specification of a construct, with enumeration of all designs that satisfy the constraints |
-| **sequence utilities** | reverse complement, Tm, GC content, self-complementarity, repeats, translation, and a `Polynucleotide` model that represents strandedness, topology, overhangs, and modifications |
+| **sequence utilities** | reverse complement, GC content, self-complementarity, repeats, translation, and a `Polynucleotide` model that represents strandedness, topology, overhangs, and modifications |
 | **annotation** | mapping of known features onto a sequence, grouping into transcriptional units, and inference of which CDSs are likely expressed |
 | **sequence verification** | comparison of sequencing reads to the intended map, parsing of characterization files, and reporting of which constructs have been verified |
 | **plate image analysis** | colony detection and counting from phone photos of agar plates, including dish detection, registration of blue-light and white-light images, background flattening, colony segmentation, green/intermediate/white calls, quality flags, and an overlay image for visual checking |

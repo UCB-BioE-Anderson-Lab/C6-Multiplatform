@@ -170,3 +170,13 @@ plasmid	pGhost3-A	ATTACCGCCTTTGAGTGAGCaGATACCGCTCGCCGCAGCCGAACGACCGAGCGCAGCTTTGA
 
 });
 
+
+describe('simCF unknown operation', () => {
+  it('throws rather than silently skipping a step it cannot simulate', () => {
+    const input = {
+      steps: [{ operation: 'QuickChange', dna: 'tmpl', output: 'mut' }],
+      sequences: { tmpl: dsDNA('tccctatcagtgatagagattgacatccctatcagtgatagag') }
+    };
+    expect(() => simCF(input)).toThrow(/Unsupported operation: QuickChange/);
+  });
+});

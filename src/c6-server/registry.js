@@ -8,6 +8,9 @@ import * as Sim from '../C6-Sim.js';
 import * as Annotator from '../C6-Annotator.js';
 import * as Utils from '../C6-Utils.js';
 
+// Callers over JSON send sequences as strings; the simulators take Polynucleotides.
+const asPoly = (x, make) => (typeof x === 'string' ? make(x) : x);
+
 // Canonical registry: snake_case names that sheets/API callers use.
 // Values are functions that accept (args: any[]) and return a result.
 const REGISTRY = {
@@ -35,10 +38,14 @@ const REGISTRY = {
   // Sim
   parse_cf:   (args) => Sim.parseCF(...args),
   sim_cf:     (args) => Sim.simCF(args[0]),
-  pcr:        (args) => Sim.PCR(args[0]),
-  golden_gate:(args) => Sim.goldengate(args[0]),
-  gibson:     (args) => Sim.gibson(args[0]),
-  digest:     (args) => Sim.digest(args[0]),
+  pcr:        (args) => {
+    if (args.length !== 3) throw new Error(`pcr needs 3 arguments (forward, reverse, template), got ${args.length}`);
+    const [fwd, rev, tmpl] = args;
+    return Sim.PCR(asPoly(fwd, Seq.oligo), asPoly(rev, Seq.oligo), asPoly(tmpl, Seq.dsDNA));
+  },
+  golden_gate:(args) => Sim.goldengate(...args),
+  gibson:     (args) => Sim.gibson(...args),
+  digest:     (args) => Sim.digest(...args),
   ligate:     (args) => Sim.ligate(args[0]),
   phosphorylate:   (args) => Sim.phosphorylate(args[0]),
   dephosphorylate: (args) => Sim.dephosphorylate(args[0]),
