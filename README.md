@@ -151,6 +151,8 @@ spreadsheets call the simulator. See [`docs/INSTALLATION.md`](docs/INSTALLATION.
 - [`docs/RBS-LIBRARIES.md`](docs/RBS-LIBRARIES.md): design of expression-level libraries, using either a degenerate RBS pattern or a RedLibs-based reduction against predicted or measured values
 - [`docs/PCR-ANNEAL-SPEC.md`](docs/PCR-ANNEAL-SPEC.md): how an oligo is decided to anneal, and
   where the Tm floor and the ambiguity threshold come from
+- [`docs/PCR-MULTITEMPLATE-SPEC.md`](docs/PCR-MULTITEMPLATE-SPEC.md): SOE, PCA and Klenow as PCR
+  with a different template list, and the thermocycling loop that keeps its strand pool
 - [`docs/OLIGOPOOL-SPEC.md`](docs/OLIGOPOOL-SPEC.md) and [`docs/PACKAGING-SPEC.md`](docs/PACKAGING-SPEC.md): file formats
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): design decisions and their rationale; [`docs/TOOLKIT-PLAN.md`](docs/TOOLKIT-PLAN.md): planned work
 - [`docs/C11-CONNECTOR.md`](docs/C11-CONNECTOR.md): mounting C6 in a C11 installation; [`docs/INSTALLATION.md`](docs/INSTALLATION.md): installing C6

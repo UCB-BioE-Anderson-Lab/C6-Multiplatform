@@ -471,6 +471,110 @@ const EXACT_PROBE_LENGTH = 18;
  *
  * @returns {string} finalProduct - The predicted PCR product.
  */
+/**
+ * How many thermal cycles the pool is allowed before not converging is called an error, and how
+ * many distinct strands it may hold. docs/PCR-MULTITEMPLATE-SPEC.md.
+ */
+export const MAX_CYCLES = 30;
+export const MAX_POOL = 4000;
+
+/**
+ * One extension: primer `P` anneals to strand `S` and is extended along it.
+ *
+ * `findAnnealSite` takes the strand the oligo MATCHES, and a primer base-pairs with `S`, so the
+ * question is asked on `revcomp(S)`. If the primer's 3'-terminal base sits at index `i` there,
+ * the product is the whole primer (5' tail included) followed by everything downstream.
+ */
+function extendOn(primerSeq, strandSeq) {
+  if (primerSeq === strandSeq) return null;          // a strand does not prime itself
+  const matching = revcomp(strandSeq);
+  let site;
+  try {
+    site = findAnnealSite(primerSeq, matching);
+  } catch (e) {
+    // Two hot sites on one strand is cross-priming, and findAnnealSite throws for it
+    // (docs/PCR-ANNEAL-SPEC.md). In a pool that is a fact about this PAIR; it is re-thrown with
+    // the pair named, because "the reverse oligo is ambiguous" is useless without saying on what.
+    throw new Error(`Ambiguous annealing in the pool: ${e.message}`);
+  }
+  if (!site) return null;
+  const tail = matching.slice(site.index + 1);
+  if (!tail) return null;                            // already at the 3' end: nothing to copy
+  return primerSeq + tail;
+}
+
+/**
+ * PCR OVER A POOL OF STRANDS: SOE (N fragments), PCA (an oligo pool) and Klenow (no template at
+ * all) are this function with a different template list, and that is the whole of the difference.
+ * docs/PCR-MULTITEMPLATE-SPEC.md governs it.
+ *
+ * The loop is deliberately NOT CFS's. CFS drops the strand pool each round and never checks for
+ * convergence; a four-fragment SOE needs round 1's chimera and the original fragments present
+ * together in round 2, so dropping the pool is why CFS's own four-fragment case fails. Here the
+ * pool only grows, the loop stops at a real fixed point, and more than one full-length species
+ * is an error rather than a first-one-wins.
+ */
+function pcrOverPool(forwardSeq, reverseSeq, templates) {
+  const fwd = forwardSeq.toUpperCase();
+  const rev = reverseSeq.toUpperCase();
+  const revRC = revcomp(rev);
+
+  // The starting pool: both primers, and both strands of every double-stranded template. An
+  // oligo in a PCA pool is single-stranded and contributes only itself.
+  const pool = new Set([fwd, rev]);
+  for (const t of templates) {
+    if (t.isCircular) {
+      throw new Error('A circular template cannot go in the multi-template pool: extension along '
+        + 'a circle does not terminate. Simulate a plasmid as a single template, which rotates it '
+        + 'into a linear window first (docs/PCR-MULTITEMPLATE-SPEC.md).');
+    }
+    const seq = t.sequence.toUpperCase();
+    pool.add(seq);
+    if (t.isDoubleStranded) pool.add(revcomp(seq));
+  }
+
+  let cycles = 0;
+  for (; cycles < MAX_CYCLES; cycles++) {
+    const strands = [...pool];
+    const made = [];
+    for (const primer of strands) {
+      for (const strand of strands) {
+        const product = extendOn(primer, strand);
+        if (product && !pool.has(product)) made.push(product);
+      }
+    }
+    if (made.length === 0) break;                    // THE CONVERGENCE CHECK
+    for (const m of made) pool.add(m);
+    if (pool.size > MAX_POOL) {
+      throw new Error(`The strand pool passed ${MAX_POOL} distinct species after ${cycles + 1} `
+        + 'cycles without converging. That is not a reaction with a product to report.');
+    }
+  }
+  if (cycles >= MAX_CYCLES) {
+    throw new Error(`The strand pool was still producing new species after ${MAX_CYCLES} cycles, `
+      + `so it has no fixed point; ${pool.size} distinct strands. Returning whatever happened to `
+      + 'be in the pool would be a guess (docs/PCR-MULTITEMPLATE-SPEC.md).');
+  }
+
+  // THE PRODUCT IS THE STRAND CARRYING BOTH PRIMERS — that is what an exponentially amplified
+  // species is. Anything else in the pool is a single-primer extension, which accumulates
+  // linearly and is not a band.
+  const products = [...pool].filter((p) => p.startsWith(fwd) && p.endsWith(revRC));
+
+  if (products.length === 0) {
+    throw new Error('No product: after ' + cycles + ' cycles the pool holds ' + pool.size
+      + ' distinct strands and none of them carries both primers. The templates may not overlap, '
+      + 'or an oligo may not anneal above ' + TM_FLOOR + ' C.');
+  }
+  if (products.length > 1) {
+    const lengths = products.map((p) => p.length).sort((a, b) => a - b);
+    throw new Error('More than one product: ' + products.length + ' distinct strands carry both '
+      + 'primers, of lengths ' + lengths.join(', ') + '. That is two or more bands on a gel, and '
+      + 'reporting the first would be reporting half the truth (docs/PCR-MULTITEMPLATE-SPEC.md).');
+  }
+  return dsDNA(products[0]);
+}
+
 function PCR(forwardOligo, reverseOligo, template) {
   // Validate that forward and reverse are single-stranded
   if (forwardOligo.isDoubleStranded) {
@@ -478,6 +582,15 @@ function PCR(forwardOligo, reverseOligo, template) {
   }
   if (reverseOligo.isDoubleStranded) {
     throw new Error('Reverse oligo must be single-stranded');
+  }
+
+  // A LIST OF TEMPLATES IS THE WHOLE OF WHAT MAKES THIS AN SOE, A PCA OR A KLENOW.
+  // docs/PCR-MULTITEMPLATE-SPEC.md. A single template stays on the path below, which rotates a
+  // circle into a linear window and carries library slots through; a list (including the empty
+  // list, which is Klenow) goes to the strand pool.
+  if (Array.isArray(template)) {
+    if (template.length === 1) return PCR(forwardOligo, reverseOligo, template[0]);
+    return pcrOverPool(forwardOligo.sequence, reverseOligo.sequence, template);
   }
 
   // Pull sequences from Polynucleotides
@@ -1670,12 +1783,20 @@ function simCF(cfData) {
         const step = steps[i];
 
         switch (step.operation) {
-            case 'PCR': {
+            // ONE CASE FOR FOUR VERBS. SOE, PCA and Klenow are PCR with a different template
+            // list and nothing else (docs/PCR-MULTITEMPLATE-SPEC.md), so writing them as three
+            // more cases here would be three more places to keep in step.
+            case 'PCR':
+            case 'SOE':
+            case 'PCA':
+            case 'Klenow': {
                 const forwardOligoSeq = lookupSequence(step.forward_oligo);
                 const reverseOligoSeq = lookupSequence(step.reverse_oligo);
-                const templateSeq = lookupSequence(step.template);
+                const templates = step.operation === 'PCR'
+                    ? lookupSequence(step.template)
+                    : (step.templates || []).map((k) => lookupSequence(k));
 
-                const productPoly = PCR(forwardOligoSeq, reverseOligoSeq, templateSeq);
+                const productPoly = PCR(forwardOligoSeq, reverseOligoSeq, templates);
                 products.push({
                     name: step.output,
                     sequence: productPoly
