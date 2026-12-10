@@ -11,6 +11,11 @@ const PARSERS = {
   '.gb':    (text, name) => parseGenbank(text, name),
   '.gbk':   (text, name) => parseGenbank(text, name),
   '.genbank': (text, name) => parseGenbank(text, name),
+  // ApE's own extension, holding GenBank. docs/LABPLANNER-API.md (§ `--file`) already lists
+  // `.ape` among the GenBank extensions and projectSequences.js has always scanned it; this
+  // table was the one place that did not, so parseFile returned null for it. That showed up as
+  // 40 of the 194 historic PCR templates reading as missing maps (test/pcr-historic.test.js).
+  '.ape':   (text, name) => parseGenbank(text, name),
   '.seq':   (text, name) => parseSequence(text, name),
   '.fasta': (text, name) => parseSequence(text, name),
   '.fa':    (text, name) => parseSequence(text, name),
