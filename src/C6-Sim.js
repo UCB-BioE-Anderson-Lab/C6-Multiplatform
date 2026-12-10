@@ -1,7 +1,9 @@
 import { revcomp, resolveToSeq, isPalindromic, Polynucleotide, polynucleotide, resolveToPoly, plasmid, oligo, dsDNA } from './C6-Seq.js';
 import { LINES } from './C6-Utils.js';
 // Where an oligo anneals, and how hot it is there: docs/PCR-ANNEAL-SPEC.md.
-import { findAnnealSite, TM_FLOOR } from './C6-Anneal.js';
+import { findAnnealSite, TM_FLOOR, TM_AMBIGUOUS } from './C6-Anneal.js';
+// The operation vocabulary, once, for every reader of it: docs/OPERATIONS-VOCABULARY.md.
+import { NORMALIZE_OPERATION } from './C6-Operations.js';
 // See docs/OLIGOPOOL-SPEC.md §6-§7. `hasSlots` is the zero-cost check on an ordinary DNA.
 import { hasSlots, slotsOverlapping, assertNoSlotInFootprint, screenBinsForSite,
          describeSiteFindings, sliceSlots, carry, concatSlots, slotsAfterRevcomp,
@@ -187,24 +189,12 @@ function displaySeq(seq) {
  * @returns {Object} An object containing 'steps' (an array of steps) and 'sequences' (an object of DNA sequences).
  */
 function parseCF(...blobs) {
-    const normalizeOperation = {
-        "pcr": "PCR",
-        "digest": "Digest",
-        "ligate": "Ligate",
-        "gibson": "Gibson",
-        "goldengate": "GoldenGate",
-        "transform": "Transform",
-        // KINASE AND PHOSPHATASE ARE STEPS, not conditions on a ligation. A KLD is written
-        // `pcr / phosphorylate / ligate`, and a vector is dephosphorylated to stop it closing on
-        // itself. The molecule comes out with different ends, which is what makes each a Step
-        // (docs/ONTOLOGY.md § 1). JCA, 2026-11-10: *"phosphorylate and de phosphorylate should
-        // be in there."*
-        //
-        // KEEP THIS TABLE IN STEP WITH `KNOWN_OPERATIONS` in validate/constructionFile.js —
-        // `test/labplanner/validate.test.js` reads this block's source and fails if they part.
-        "phosphorylate": "Phosphorylate",
-        "dephosphorylate": "Dephosphorylate"
-    };
+    // THE VOCABULARY IS NOT WRITTEN HERE any more. It is `src/C6-Operations.js`, which the
+    // validator, the planner, the server registry and `bin/c6-sim` read too. This was a literal
+    // table whose comment asked the next reader to keep it in step with the copy in
+    // validate/constructionFile.js, and its only enforcer was a test that scraped this block's
+    // source text with a regular expression. docs/OPERATIONS-VOCABULARY.md.
+    const normalizeOperation = NORMALIZE_OPERATION;
 
     const sequenceDataRegex = /^[ACGTRYSWKMBDHVNUacgtryswkmbdhvnu*]+$/;
     const knownTypes = ["oligo", "plasmid", "dsdna"];
@@ -260,6 +250,31 @@ function parseCF(...blobs) {
                         step.forward_oligo = tokens[1];
                         step.reverse_oligo = tokens[2];
                         step.template = tokens[3];
+                        break;
+
+                    // SOE, PCA AND KLENOW ARE PCR WITH A DIFFERENT TEMPLATE LIST.
+                    // docs/PCR-MULTITEMPLATE-SPEC.md. SOE's and PCA's templates fill every
+                    // field between the oligos and the product; Klenow has none at all, the
+                    // two oligos priming each other.
+                    case "SOE":
+                    case "PCA":
+                        if (tokens.length < 5) {
+                            throw new Error(`${normalizedOp} step requires at least 5 fields: ${normalizedOp} ForwardPrimer ReversePrimer Template1 [Template2 ...] Output`);
+                        }
+                        step.forward_oligo = tokens[1];
+                        step.reverse_oligo = tokens[2];
+                        step.templates = tokens.slice(3, tokens.length - 1);
+                        step.output = tokens[tokens.length - 1];
+                        break;
+
+                    case "Klenow":
+                        if (tokens.length < 4) {
+                            throw new Error("Klenow step requires 4 fields: Klenow ForwardOligo ReverseOligo Output");
+                        }
+                        step.forward_oligo = tokens[1];
+                        step.reverse_oligo = tokens[2];
+                        step.templates = [];
+                        step.output = tokens[tokens.length - 1];
                         break;
 
                     case "Gibson":

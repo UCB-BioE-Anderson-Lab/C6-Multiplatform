@@ -11,6 +11,7 @@ import {
   validateConstructionFile, unknownOperations, genericSteps, detectDialect,
   KNOWN_OPERATIONS,
 } from '../../src/labplanner/validate/constructionFile.js';
+import { CF_OPERATIONS, OPERATIONS, normalizeOperation } from '../../src/C6-Operations.js';
 
 const codes = (r) => r.findings.map((f) => f.code);
 
@@ -62,21 +63,23 @@ describe('UNKNOWN_OPERATION — a toolchain gap, reported as one', () => {
   });
 
   it('agrees with the parser about which operations exist', () => {
-    // KNOWN_OPERATIONS mirrors `normalizeOperation`, which is a local inside parseCF and not
-    // exported. If somebody teaches the parser a new verb and this copy is not updated, every
-    // file using it is reported as unknown — so the copy is asserted against the source text.
-    // Scoped to the normalizeOperation block. The first version of this matched every
-    // `"key": "value"` in C6-Sim.js and found sixteen, which is a test failing for a reason
-    // that has nothing to do with what it claims to check.
-    const src = readParserSource();
-    const start = src.indexOf('const normalizeOperation = {');
-    expect(start, 'normalizeOperation is gone or renamed — this check is now blind')
-      .toBeGreaterThan(-1);
-    const block = src.slice(start, src.indexOf('};', start));
-    const mapped = [...block.matchAll(/"([a-z]+)"\s*:/g)].map((m) => m[1]).sort();
+    // THERE IS NOTHING LEFT TO COMPARE, AND THAT IS THE FIX. This used to scrape the SOURCE TEXT
+    // of `parseCF` with a regular expression, because the parser's `normalizeOperation` was a
+    // local inside a function and the validator held a hand-written copy of it. A test that reads
+    // source text to compare two copies of a fact is the second copy admitting it should not
+    // exist. Both now read `src/C6-Operations.js` (docs/OPERATIONS-VOCABULARY.md), so what this
+    // asserts is that neither has quietly grown a copy again.
+    expect([...KNOWN_OPERATIONS].sort()).toEqual([...CF_OPERATIONS].sort());
+    for (const op of CF_OPERATIONS) {
+      expect(normalizeOperation(op), `${op} is in the vocabulary but the parser does not name it`)
+        .toBe(OPERATIONS[op].name);
+    }
+    // And the parser really uses it: a verb added to the table parses, with no edit to C6-Sim.js.
+    expect(unknownOperations('soe\tfwd\trev\tfragA\tfragB\tprod')).toEqual([]);
 
-    expect(mapped, 'KNOWN_OPERATIONS has drifted from the parser\'s normalizeOperation table')
-      .toEqual([...KNOWN_OPERATIONS].sort());
+    const src = readParserSource();
+    expect(src, 'parseCF has grown a literal operation table again')
+      .not.toMatch(/const normalizeOperation = \{/);
   });
 });
 
