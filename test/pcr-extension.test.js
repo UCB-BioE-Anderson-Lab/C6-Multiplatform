@@ -37,10 +37,12 @@ async function findAnnealSite(oligoSeq, templateSeq, opts) {
   return mod.findAnnealSite(oligoSeq, templateSeq, opts);
 }
 
-// expected-fail, all: src/C6-Anneal.js does not exist yet. Stage 3 of the port adds it.
+// Stage 3 added src/C6-Anneal.js; all five now pass against it. The Tm floor is
+// 45 C, not CFS's 40 C, re-derived against the nearest-neighbour model (see
+// docs/PCR-ANNEAL-SPEC.md), and the ambiguity threshold is the floor.
 describe('ExtensionSimulator index convention (stage 3 spec)', () => {
   // A clean single site: the oligo's 3' end sits at the end of its match.
-  it.fails('testPositiveAnneals: one good site returns its 3-prime index', async () => {
+  it('testPositiveAnneals: one good site returns its 3-prime index', async () => {
     const template = 'TTTTTTTTTTTTTCCCTATCAGTGATAGAGATTGACATCCCTATCAGTGATAGAGATACTGAGCAC';
     const oligo = 'GACTTGAATTCGCGGCCGCTTCTAGAGTCCCTATCAGTGATAGAG';
     const site = await findAnnealSite(oligo, template, {});
@@ -55,7 +57,7 @@ describe('ExtensionSimulator index convention (stage 3 spec)', () => {
   });
 
   // No site above the 40 C floor: CFS returns -1, C6 returns null.
-  it.fails('testNegativeAnneals: no site above the Tm floor returns null', async () => {
+  it('testNegativeAnneals: no site above the Tm floor returns null', async () => {
     const template = 'ACACACACACACACACACACACACACACACACACACACACACACACACACACACACACACACAC';
     const oligo = 'GGGGTTTTGGGGTTTTGGGGTTTTGGGG';
     const site = await findAnnealSite(oligo, template, {});
@@ -63,7 +65,7 @@ describe('ExtensionSimulator index convention (stage 3 spec)', () => {
   });
 
   // The 6 bp seed must be exact; a mismatch in the last 6 bp means no site.
-  it.fails('testNegativeAnneals: a mismatch inside the 6 bp 3-prime seed kills the site', async () => {
+  it('testNegativeAnneals: a mismatch inside the 6 bp 3-prime seed kills the site', async () => {
     const template = 'TTTTTTTTTTTTTCCCTATCAGTGATAGAGATTGACATCCCTATCAGTGATAGAGATACTGAGCAC';
     const oligo = 'GACTTGAATTCGCGGCCGCTTCTAGAGTCCCTATCAGTGATAGTG'; // last 6 bp mutated
     const site = await findAnnealSite(oligo, template, {});
@@ -71,7 +73,7 @@ describe('ExtensionSimulator index convention (stage 3 spec)', () => {
   });
 
   // Two sites above the 55 C ambiguity threshold: CFS returns -2, C6 throws.
-  it.fails('testExceptionCases: more than one site above the ambiguity threshold throws', async () => {
+  it('testExceptionCases: more than one site above the ambiguity threshold throws', async () => {
     const unit = 'TCCCTATCAGTGATAGAGATTGACAT';
     const template = unit + 'GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG' + unit;
     const oligo = 'GACTTGAATTCGCGGCCGCT' + unit;
@@ -80,14 +82,28 @@ describe('ExtensionSimulator index convention (stage 3 spec)', () => {
     );
   });
 
-  // The first site considered starts at index 11 (index + 6 = 17 in CFS).
-  it.fails('testExceptionCases: a site before the minimum start index is not reported', async () => {
+  // The first site considered has its seed at MIN_SEED_START, so the 3' end
+  // sits at index 17. CORRECTED AT STAGE 3: this case was written at stage 1
+  // from ExtensionSimulator's javadoc ("the first site it will consider starts
+  // at index 11") and asserted index > 17, i.e. that a 3' end at 17 is too
+  // early. The Java CODE says otherwise - its scan starts at 11 and searches
+  // from index + 1, so a seed at 12 is admitted - and so does C6's own
+  // long-standing PCR case in test/C6-Sim.test.js, whose intended site is
+  // exactly this one. A seed EARLIER than 12 is what is not reported.
+  it('testExceptionCases: the earliest site is a seed at MIN_SEED_START', async () => {
     const match = 'TCCCTATCAGTGATAGAG';
     const template = match + 'TTGACATCCCTATCAGTGATAGAGATACTGAGCAC';
     const oligo = 'GACTTGAATTCGCGGCCGCT' + match;
     const site = await findAnnealSite(oligo, template, {});
-    // The copy at index 0 is too close to the start; the later copy is the hit.
     expect(site).not.toBeNull();
-    expect(site.index).toBeGreaterThan(17);
+    expect(site.index).toBe(17);   // seed at 12, 3' end at 12 + 6 - 1
+  });
+
+  // A site whose seed falls before MIN_SEED_START is not reported at all.
+  it('testExceptionCases: a seed before the minimum start index is not reported', async () => {
+    const seedOnly = 'GAGCAC';
+    const template = 'TT' + seedOnly + 'TTTTTTTTTTTTTTTTTTTT';  // seed at index 2
+    const oligo = 'GACTTGAATTCGCGGCCGCTTCTAGAGT' + seedOnly;
+    expect(await findAnnealSite(oligo, template, {})).toBeNull();
   });
 });

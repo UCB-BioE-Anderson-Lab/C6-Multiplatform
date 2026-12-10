@@ -40,7 +40,11 @@ beforeAll(() => {
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
 
 describe('c6-sim --json through a pipe', () => {
-  it('delivers all of a result larger than the 64 KB pipe buffer', () => {
+  // 20 s, not vitest's 5 s: since stage 3 of the PCR port each of these 2000
+  // PCRs aligns its primers instead of calling indexOf, which is the point of
+  // the change but costs about a third again in wall clock. The exact-match
+  // fast path in C6-Anneal.js is what keeps it to that.
+  it('delivers all of a result larger than the 64 KB pipe buffer', { timeout: 20000 }, () => {
     const out = execFileSync(process.execPath,
       [BIN, path.join(root, 'cf.txt'), '--project', root, '--json', '--maps'],
       { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -52,7 +56,7 @@ describe('c6-sim --json through a pipe', () => {
 
   // --sequences is the only route to the molecule itself; without it the sequence stays out,
   // which is what every size-only caller relies on.
-  it('carries each product sequence with --sequences, and only then', () => {
+  it('carries each product sequence with --sequences, and only then', { timeout: 20000 }, () => {
     const run = (...extra) => JSON.parse(execFileSync(process.execPath,
       [BIN, path.join(root, 'cf.txt'), '--project', root, '--json', ...extra],
       { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));

@@ -1,5 +1,7 @@
 import { revcomp, resolveToSeq, isPalindromic, Polynucleotide, polynucleotide, resolveToPoly, plasmid, oligo, dsDNA } from './C6-Seq.js';
 import { LINES } from './C6-Utils.js';
+// Where an oligo anneals, and how hot it is there: docs/PCR-ANNEAL-SPEC.md.
+import { findAnnealSite, TM_FLOOR } from './C6-Anneal.js';
 // See docs/OLIGOPOOL-SPEC.md §6-§7. `hasSlots` is the zero-cost check on an ordinary DNA.
 import { hasSlots, slotsOverlapping, assertNoSlotInFootprint, screenBinsForSite,
          describeSiteFindings, sliceSlots, carry, concatSlots, slotsAfterRevcomp,
@@ -428,6 +430,15 @@ function parseCF(...blobs) {
 }
 
 /**
+ * The legacy exact 3' probe length. It is no longer how annealing is decided -
+ * that is findAnnealSite in C6-Anneal.js - but it is still the probe used to
+ * ask which subpool of a library a primer selects (refineTemplateFor), and the
+ * length quoted back in a no-anneal error so the message shows a readable piece
+ * of the oligo. It was a bare 18 in four places; CFS has no equivalent.
+ */
+const EXACT_PROBE_LENGTH = 18;
+
+/**
  * PCR function predicts the sequence of a PCR product by inputting forward oligo sequence, reverse oligo sequence, and template sequence.
  *
  * The algorithm assumes that the last 18 bp on the 3' end of the oligos exactly match the template, but the 5' end of the oligos may not match.
@@ -459,41 +470,78 @@ function PCR(forwardOligo, reverseOligo, template) {
   const reverseSeq = reverseOligo.sequence;
   let templateSeq = template.sequence;
 
-  // Find index of 18 bp match on 3' end of forward oligo and template
-  var foranneal = forwardSeq.slice(-18);
+  // WHERE THE OLIGOS ANNEAL, docs/PCR-ANNEAL-SPEC.md.
+  //
+  // This used to be `templateSeq.indexOf(forwardSeq.slice(-18))`: an exact
+  // 18 nt 3' match or nothing. A mutagenic primer, which is the whole point of
+  // QuickChange and most of SOE, has its mismatch inside those 18 nt and was
+  // reported as not annealing at all. findAnnealSite seeds on an exact 6 nt 3'
+  // match, realigns the last 40 nt with Smith-Waterman and scores the duplex by
+  // nearest-neighbour Tm, so a mismatched primer anneals exactly when it is hot
+  // enough to prime, and two hot sites throw instead of the first one winning.
+  const isCircular = !!template.isCircular;
+
+  // A CIRCULAR TEMPLATE HAS NO END. Its origin is an arbitrary index in a
+  // string, so a primer straddling it used to fail with "does not exactly
+  // anneal". Searching the doubled sequence puts every such site in one piece;
+  // the hit is mapped back into the real coordinates.
+  const findOn = (seq, oligoSeq) => {
+    const site = findAnnealSite(oligoSeq, isCircular ? seq + seq : seq,
+                                isCircular ? { period: seq.length } : {});
+    if (!site) return null;
+    return { ...site, index: isCircular ? site.index % seq.length : site.index };
+  };
+
   let usedRevcomp = false;
-  var forwardMatchIndex = templateSeq.indexOf(foranneal);
-  if (forwardMatchIndex === -1) {
+  let fsite = findOn(templateSeq, forwardSeq);
+  if (!fsite) {
     const rcTemplate = revcomp(templateSeq);
     usedRevcomp = true;
-    forwardMatchIndex = rcTemplate.indexOf(foranneal);
-    if (forwardMatchIndex === -1) {
+    fsite = findOn(rcTemplate, forwardSeq);
+    if (!fsite) {
       const refined = refineTemplateFor(template, forwardSeq, 'forward');
       if (refined) return PCR(forwardOligo, reverseOligo, refined);
-      throw new Error(slotNote(template, 'Forward') + "Forward oligo does not exactly anneal to the template.\nForward oligo (3' 18bp): " + displaySeq(foranneal) + "\nTemplate: " + displaySeq(templateSeq));
+      throw new Error(slotNote(template, 'Forward') + "Forward oligo does not anneal to the template above " + TM_FLOOR + " C.\nForward oligo (3' end): " + displaySeq(forwardSeq.slice(-EXACT_PROBE_LENGTH)) + "\nTemplate: " + displaySeq(templateSeq));
     }
     templateSeq = rcTemplate;
   }
 
-  // Rotate template sequence to begin with annealing region of forward oligo
-  var rotatedTemplate = templateSeq.slice(forwardMatchIndex) + templateSeq.slice(0, forwardMatchIndex);
+  // ROTATE ONLY A CIRCLE. The old code rotated unconditionally, so a LINEAR
+  // template whose reverse site lies 5' of the forward site wrapped around the
+  // end and returned a product for a reaction that cannot happen.
+  const templateLength = templateSeq.length;
+  const forwardStart = fsite.index - fsite.anneal.length + 1;
+  const rotation = isCircular ? ((forwardStart % templateLength) + templateLength) % templateLength : 0;
+  const rotatedTemplate = isCircular
+    ? templateSeq.slice(rotation) + templateSeq.slice(0, rotation)
+    : templateSeq;
+  const forwardEnd = fsite.index - rotation;   // last template base the forward oligo covers
 
   // Find reverse complement of reverse oligo
   var reverseComp = revcomp(reverseSeq);
 
-  // Find index of 18 bp match on 3' end of reverse complement and rotated template
-  var revanneal = reverseComp.slice(0,18);
-  var reverseMatchIndex = rotatedTemplate.indexOf(revanneal);
-  if (reverseMatchIndex === -1) {
+  // The reverse oligo anneals to the other strand, so it is searched on the
+  // reverse complement of the (rotated) template; its 3' end there is the
+  // LEFTMOST base of its footprint here.
+  const rcRotated = revcomp(rotatedTemplate);
+  const rsite = findOn(rcRotated, reverseSeq);
+  if (!rsite) {
     // The reverse primer may be selecting a subpool. Refining removes one slot, so this recursion
     // is bounded by the number of slots and cannot loop.
     const refined = refineTemplateFor(template, reverseSeq, 'reverse');
     if (refined) return PCR(forwardOligo, reverseOligo, refined);
-    throw new Error(slotNote(template, 'Reverse') + "Reverse oligo does not exactly anneal to the template.\nReverse oligo (3' 18bp): " + displaySeq(revanneal) + "\nRotated template: " + displaySeq(rotatedTemplate));
+    throw new Error(slotNote(template, 'Reverse') + "Reverse oligo does not anneal to the template above " + TM_FLOOR + " C.\nReverse oligo (3' end): " + displaySeq(reverseSeq.slice(-EXACT_PROBE_LENGTH)) + "\nRotated template: " + displaySeq(rotatedTemplate));
+  }
+  const reverseStart = rotatedTemplate.length - 1 - rsite.index;
+
+  if (reverseStart < forwardEnd + 1) {
+    throw new Error("The reverse oligo anneals 5' of the forward oligo on a linear template, " +
+      "so no product is amplified. Forward 3' end at " + forwardEnd + ", reverse site at " +
+      reverseStart + ".");
   }
 
   // Concatenate entire forward oligo, region between annealing regions on rotated template, and entire reverse complement of reverse oligo
-  var finalProduct = forwardSeq + rotatedTemplate.slice(18, reverseMatchIndex) + reverseComp;
+  var finalProduct = forwardSeq + rotatedTemplate.slice(forwardEnd + 1, reverseStart) + reverseComp;
 
   console.log("PCR returning product")
 
@@ -512,8 +560,8 @@ function PCR(forwardOligo, reverseOligo, template) {
   if (hasSlots(template)) {
     let sl = template.slots;
     if (usedRevcomp) sl = slotsAfterRevcomp(sl, template.sequence.length);
-    sl = slotsAfterRotate(sl, forwardMatchIndex, templateSeq.length);
-    const kept = sliceSlots({ slots: sl, sequence: rotatedTemplate }, 18, reverseMatchIndex);
+    if (rotation) sl = slotsAfterRotate(sl, rotation, templateLength);
+    const kept = sliceSlots({ slots: sl, sequence: rotatedTemplate }, forwardEnd + 1, reverseStart);
     carry(product, {
       slots: kept && kept.map((x) => ({ ...x, start: x.start + forwardSeq.length,
                                               end: x.end + forwardSeq.length })),
@@ -662,7 +710,7 @@ function slotNote(template, which) {
  */
 function refineTemplateFor(template, oligoSeq, which) {
   if (!hasSlots(template)) return null;
-  const anneal = oligoSeq.slice(-18).toUpperCase();
+  const anneal = oligoSeq.slice(-EXACT_PROBE_LENGTH).toUpperCase();
   const found = refineForPrimer(template, anneal);
   if (!found.length) return null;
 
