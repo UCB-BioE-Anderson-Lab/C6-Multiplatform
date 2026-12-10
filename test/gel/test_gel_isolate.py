@@ -66,6 +66,51 @@ def test_settings_record_the_range(tmp_path):
     assert "ISO_HUE_MIN" in s["stage_dials"]
 
 
+
+def shadowed(path):
+    """The trapezoid gel, its lower half in shadow (a third as bright), on a tray lit evenly, plus a
+    patch of the gel's colour bridging its right edge (a label of the same tint lying over it)."""
+    im = Image.new("RGB", (1000, 1200), (25, 18, 12))
+    d = ImageDraw.Draw(im)
+    d.polygon(GEL, fill=(230, 140, 30))
+    d.rectangle([650, 205, 770, 300], fill=(225, 135, 30))        # same-tint label over the top right corner
+    a = np.asarray(im, np.float32)
+    yy = np.arange(1200)[:, None]
+    shade = np.where(yy > 600, 0.33, 1.0)
+    a = a * shade[..., None]
+    Image.fromarray(a.astype(np.uint8)).save(path)
+
+
+def run_on(tmp, maker, *sets):
+    p = os.path.join(tmp, "photos"); os.makedirs(p, exist_ok=True)
+    ph = os.path.join(p, "shadowed.png"); maker(ph)
+    cmd = [sys.executable, TOOL, ph, "--out", os.path.join(tmp, "out"), "--json"]
+    for s in sets:
+        cmd += ["--set", s]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+def worst_corner(res):
+    got = [(x * 1000, y * 1200) for x, y in res["corners"]]
+    return max(min(np.hypot(c[0] - g[0], c[1] - g[1]) for g in got) for c in GEL)
+
+
+def test_shadow_loses_lower_half_unless_flattened(tmp_path):
+    plain = run_on(str(tmp_path / "a"), shadowed, "ISO_SIDES=hull")
+    assert plain["found"] and max(y for _, y in plain["corners"]) * 1200 < 700, plain["corners"]
+    flat = run_on(str(tmp_path / "b"), shadowed, "ISO_FLAT_PX=150", "ISO_VAL_MIN=60")
+    assert flat["found"] and worst_corner(flat) < 30, flat["corners"]
+
+
+def test_edges_drop_the_overhanging_label(tmp_path):
+    hull_only = run_on(str(tmp_path / "a"), shadowed, "ISO_FLAT_PX=150", "ISO_VAL_MIN=60", "ISO_SIDES=hull")
+    edges = run_on(str(tmp_path / "b"), shadowed, "ISO_FLAT_PX=150", "ISO_VAL_MIN=60")
+    assert worst_corner(hull_only) > 40, hull_only["corners"]            # the label pulls a corner out
+    assert worst_corner(edges) < 30 and all(edges["sides_fitted"]), (edges["corners"], edges["sides_fitted"])
+
+
 if __name__ == "__main__":
     import tempfile
     import pathlib

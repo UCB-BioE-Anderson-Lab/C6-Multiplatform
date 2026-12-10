@@ -10,11 +10,19 @@ until the gel alone is isolated; then the photo is cropped to the gel.
 
   1. histogram: hue of every coloured pixel (saturation at least 0.15), weighted by saturation, in 5 degree
      bins; its peaks are listed and drawn with the range in force.
+  1b. lighting (ISO_FLAT_PX, off at 0): each pixel divided by the mean brightness around it, so slow
+     changes of light (a shadow across half the gel, a hotspot) stop moving the gel in and out of range.
   2. range: a pixel is in range when its hue is in ISO_HUE_MIN..ISO_HUE_MAX, saturation at least
      ISO_SAT_MIN and brightness in ISO_VAL_MIN..ISO_VAL_MAX.
   3. region: in-range pixels closed (ISO_CLOSE_PX), opened (ISO_OPEN_PX), holes filled; the regions are
      cut apart where the range ends, which is the edge sought; ISO_PICK names which region is the gel.
-  4. four sides: the largest four-sided shape with corners on the region's convex outline.
+  4. four sides: the largest four-sided shape with corners on the region's convex outline; then, with
+     ISO_SIDES 'edges', each side is refitted to the real edge: at ISO_EDGE_SAMPLES points along it, the
+     strongest colour change along the side's normal within ISO_EDGE_SEARCH_FRAC; a line is fitted through
+     those points, dropping any further than ISO_EDGE_TOL_PX from it (a label overhanging one stretch of
+     the edge, a notch), and the corners are where the fitted lines meet. A side whose points do not agree
+     (fewer than ISO_EDGE_KEEP_MIN kept) stays where the outline put it. The overlay shows the outline's
+     sides thin, the fitted sides thick, kept edge points green and dropped ones red.
   5. crop: the four-sided shape warped to an upright rectangle, the long side vertical (no claim yet about
      which end holds the wells: that is the next tool's job).
 
@@ -174,6 +182,96 @@ def draw_hist(hist, P, path):
     im.save(path)
 
 
+def box_mean(a, r):
+    """Mean over a (2r+1) square, by summed-area table; edges use the part of the square inside."""
+    if r <= 0:
+        return a
+    H, W = a.shape
+    c = np.pad(a, ((1, 0), (1, 0))).cumsum(0).cumsum(1)
+    y0 = np.clip(np.arange(H) - r, 0, H); y1 = np.clip(np.arange(H) + r + 1, 0, H)
+    x0 = np.clip(np.arange(W) - r, 0, W); x1 = np.clip(np.arange(W) + r + 1, 0, W)
+    s = c[y1][:, x1] - c[y0][:, x1] - c[y1][:, x0] + c[y0][:, x0]
+    return s / ((y1 - y0)[:, None] * (x1 - x0)[None, :])
+
+
+def flatten(a, r):
+    """RGB divided by the local mean brightness, scaled so a pixel as bright as its surround has value 128."""
+    v = a.max(2)
+    m = box_mean(v, int(r))
+    return np.clip(a * (128.0 / np.maximum(m, 4.0))[..., None], 0, 255)
+
+
+def _line(pts):
+    """Total least squares line through points: (centre, unit direction), and each point's distance from it."""
+    c = pts.mean(0)
+    _, _, vt = np.linalg.svd(pts - c)
+    d = vt[0]
+    n = np.array([-d[1], d[0]])
+    return c, d, np.abs((pts - c) @ n)
+
+
+def _meet(c1, d1, c2, d2):
+    A = np.array([d1, -d2]).T
+    if abs(np.linalg.det(A)) < 1e-6:
+        return None
+    t = np.linalg.solve(A, c2 - c1)
+    return c1 + t[0] * d1
+
+
+def fit_sides(a, q, P):
+    """Refit each side of the four-sided shape q (work pixels) to the strongest colour edge near it.
+    Returns the new corners and, per side, the edge points kept and dropped and whether it was refitted."""
+    H, W = a.shape[:2]
+    sm = box_mean(a[..., 0], 1), box_mean(a[..., 1], 1), box_mean(a[..., 2], 1)
+    img = np.stack(sm, -1)
+    qa = np.array(q, float)
+    mean_side = np.mean([np.linalg.norm(qa[i] - qa[(i + 1) % 4]) for i in range(4)])
+    D = max(3, int(P["ISO_EDGE_SEARCH_FRAC"] * mean_side))
+    N = int(P["ISO_EDGE_SAMPLES"])
+    cen = qa.mean(0)
+    lines, sides = [], []
+    for i in range(4):
+        p0, p1 = qa[i], qa[(i + 1) % 4]
+        d = (p1 - p0) / max(1e-9, np.linalg.norm(p1 - p0))
+        n = np.array([-d[1], d[0]])
+        if np.dot(cen - p0, n) > 0:
+            n = -n                                              # normal points outward
+        s = np.linspace(0.1, 0.9, N)
+        base = p0[None] + s[:, None] * (p1 - p0)[None]          # N x 2
+        t = np.arange(-D, D + 1)
+        pts = base[:, None, :] + t[None, :, None] * n[None, None, :]
+        xi = np.clip(np.rint(pts[..., 0]).astype(int), 0, W - 1); yi = np.clip(np.rint(pts[..., 1]).astype(int), 0, H - 1)
+        prof = img[yi, xi]                                       # N x T x 3
+        g = np.linalg.norm(np.diff(prof, axis=1), axis=2)        # N x (T-1)
+        inside = (pts[..., 0] >= 0) & (pts[..., 0] < W) & (pts[..., 1] >= 0) & (pts[..., 1] < H)
+        g = np.where(inside[:, 1:] & inside[:, :-1], g, 0)
+        j = g.argmax(1)
+        strength = g[np.arange(N), j]
+        found = base + (t[j] + 0.5)[:, None] * n[None]
+        ok = strength >= 0.5 * np.median(strength[strength > 0]) if (strength > 0).any() else np.zeros(N, bool)
+        keep = ok.copy()
+        for _ in range(4):
+            if keep.sum() < 3:
+                break
+            c, dd, r = _line(found[keep])
+            tol = max(float(P["ISO_EDGE_TOL_PX"]), 0.5)
+            new = ok & (np.abs((found - c) @ np.array([-dd[1], dd[0]])) <= tol)
+            if (new == keep).all():
+                break
+            keep = new
+        if keep.sum() >= max(3, P["ISO_EDGE_KEEP_MIN"] * N):
+            c, dd, _ = _line(found[keep])
+            lines.append((c, dd)); fitted = True
+        else:
+            lines.append((p0, d)); fitted = False
+        sides.append({"fitted": fitted, "kept": found[keep].tolist(), "dropped": found[~keep].tolist(), "kept_frac": round(float(keep.mean()), 2)})
+    out = []
+    for i in range(4):
+        m = _meet(*lines[(i - 1) % 4], *lines[i])
+        out.append(qa[i] if m is None or np.linalg.norm(m - qa[i]) > 3 * D else m)
+    return [tuple(map(float, p)) for p in out], sides
+
+
 def crop(im, q, pad):
     c = np.mean(q, 0)
     q = [tuple(c + (np.array(p) - c) * (1 + 2 * pad)) for p in q]
@@ -199,10 +297,11 @@ def main(argv=None):
     W0, H0 = im.size
     k = P["ISO_WORK"] / max(W0, H0)
     _, arr, rng, reg, q, res = isolate_from(im, P)
+    q0, sides = res.pop("_hull_quad", None), res.pop("_sides", None)
     hp = os.path.join(a.out, "histogram_%s.png" % st)
     H, S, V = hsv(arr)
     draw_hist(histogram(H, S, P)[0], P, hp)
-    ov = Image.fromarray(arr.astype(np.uint8)).copy()
+    ov = im.resize((arr.shape[1], arr.shape[0]), Image.BILINEAR)     # drawn on the photo as taken, not flattened
     tint = np.asarray(ov, np.float32)
     tint[rng] = tint[rng] * 0.45 + np.array([0, 255, 255]) * 0.55
     ov = Image.fromarray(tint.astype(np.uint8))
@@ -211,6 +310,13 @@ def main(argv=None):
         e = reg & ~(_filt(reg.astype(np.uint8), 1, np.min).astype(bool))
         for y, x in zip(*np.nonzero(e)):
             d.point((x, y), fill=(255, 0, 255))
+    if q0 is not None:
+        d.line(q0 + [q0[0]], fill=(150, 150, 0), width=1)
+    for sd in sides or []:
+        for x, y in sd["kept"]:
+            d.ellipse([x - 1.5, y - 1.5, x + 1.5, y + 1.5], fill=(0, 255, 0))
+        for x, y in sd["dropped"]:
+            d.ellipse([x - 1.5, y - 1.5, x + 1.5, y + 1.5], fill=(255, 40, 40))
     if q is not None:
         pts = [(x * k, y * k) for x, y in q]
         d.line(pts + [pts[0]], fill=(255, 255, 0), width=3)
@@ -239,6 +345,8 @@ def isolate_from(im, P):
     W0, H0 = im.size
     k = P["ISO_WORK"] / max(W0, H0)
     a = np.asarray(im.resize((max(1, round(W0 * k)), max(1, round(H0 * k))), Image.BILINEAR), np.float32)
+    if P["ISO_FLAT_PX"] > 0:
+        a = flatten(a, P["ISO_FLAT_PX"])
     H, S, V = hsv(a)
     hist, peaks, coloured = histogram(H, S, P)
     rng = hue_in(H, P["ISO_HUE_MIN"], P["ISO_HUE_MAX"]) & (S >= P["ISO_SAT_MIN"]) & (V >= P["ISO_VAL_MIN"]) & (V <= P["ISO_VAL_MAX"])
@@ -276,6 +384,15 @@ def isolate_from(im, P):
     q = sorted(q, key=lambda p: math.atan2(p[1] - c[1], p[0] - c[0]))
     s0 = int(np.argmin([p[0] + p[1] for p in q]))
     q = q[s0:] + q[:s0]
+    out["_hull_quad"] = [tuple(map(float, p)) for p in q]
+    mode = str(P["ISO_SIDES"]).strip()
+    if mode not in ("edges", "hull"):
+        raise gk.Refused("%s: ISO_SIDES is 'edges' or 'hull', got %r" % (TOOL, mode))
+    if mode == "edges":
+        q, sides = fit_sides(a, q, P)
+        out["_sides"] = sides
+        out["sides_fitted"] = [sd["fitted"] for sd in sides]
+        out["sides_kept_frac"] = [sd["kept_frac"] for sd in sides]
     out.update(found=True, gel_frac=round(float(reg.mean()), 4), quad_fill=round(float(reg.sum()) / max(1.0, area(q)), 3),
                corners=[[round(p[0] / k / W0, 4), round(p[1] / k / H0, 4)] for p in q])
     return im, a, rng, reg, [(p[0] / k, p[1] / k) for p in q], out

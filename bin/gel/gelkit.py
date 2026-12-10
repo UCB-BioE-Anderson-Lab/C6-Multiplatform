@@ -85,6 +85,14 @@ PARAMS = {
     "ISO_MIN_FRAC": 0.01,         # a region smaller than this fraction of the photo is not the gel
     "ISO_PICK": "largest",        # which in-range region is the gel: 'largest', or 'x,y' (fractions of the photo) inside it
     "ISO_CROP_PAD_FRAC": 0.0,     # crop this fraction of the gel's size beyond its four sides (negative trims inward)
+    "ISO_FLAT_PX": 0,             # lighting flattened first: each pixel divided by the mean brightness within this radius
+                                  # (at ISO_WORK size); 0 is off. When on, ISO_VAL_* are brightness relative to the
+                                  # neighbourhood, 128 being equal to it, so a shadow or hotspot over part of the gel drops out
+    "ISO_SIDES": "edges",         # 'edges': each side refitted to the strongest colour edge near it; 'hull': the region's outline
+    "ISO_EDGE_SEARCH_FRAC": 0.08, # how far each side looks for its edge, either way, as a fraction of the gel's mean side
+    "ISO_EDGE_SAMPLES": 40,       # points sampled along each side
+    "ISO_EDGE_TOL_PX": 3.0,       # a sampled edge point further than this (work pixels) from the fitted line is dropped
+    "ISO_EDGE_KEEP_MIN": 0.35,    # a side keeps its outline position unless at least this fraction of its points agree on a line
 }
 CHOICES = {"ROTATE": ("0", "90", "180", "270"), "SIGNAL": ("gray", "green", "max"), "INVERT": ("auto", "yes", "no"),
            "BACKGROUND": ("opening", "linear", "none"), "FIT": ("linear", "quadratic", "piecewise")}
