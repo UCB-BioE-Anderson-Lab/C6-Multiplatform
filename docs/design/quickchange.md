@@ -10,6 +10,15 @@ recorded; this file is the proposal it points at.
 Today `simCF` throws `Unsupported operation: QuickChange`, and
 `test/C6-Sim.test.js:177` asserts it. That test stands until the conversation happens.
 
+**Question 1 below is DECIDED, by Chris, 2026-12-10, msg `1a261654d71da5d7`:** *"Klenow, SOE,
+PCA, PCR, QuickChange are all distinct operation terms. In terms of implementation they all can
+be executed with the same PCR function, but at the level of the construction file they are all
+separate things that can have their own separate rules about them."* (Transcribed from a
+dictated message; the first words arrived as "glenel so so PCR quick change".) So QuickChange
+gets its own row in `src/C6-Operations.js` and its own CF-level rules, and the KLD spelling is
+not a substitute for it. That is the shape stage 4 already built for SOE, PCA and Klenow:
+distinct operation terms over one shared `PCR` implementation. Questions 2 to 8 stand.
+
 ## The shape
 
 ```
@@ -57,9 +66,10 @@ for three steps that already simulate correctly.
 
 ## Open questions, for the session with Chris
 
-1. **One operation, or sugar for the KLD route?** If C6 can already express the result in three
-   steps that work, what does a fourth name buy — and is it worth a vocabulary row that every
-   parser, validator, planner and sheet caller then has to know?
+1. ~~**One operation, or sugar for the KLD route?**~~ **DECIDED: its own operation term**
+   (Chris, 2026-12-10, msg `1a261654d71da5d7`; see the head of this file). The CF vocabulary and
+   the implementation are separate questions: sharing the `PCR` function underneath does not make
+   two operations one name.
 2. **Which primer geometries are accepted?** Classic QuickChange is fully complementary primers.
    The common modern variants are partially overlapping, and KLD's are back-to-back. Does
    `QuickChange` accept all three and dispatch, or accept one geometry and refuse the others by
