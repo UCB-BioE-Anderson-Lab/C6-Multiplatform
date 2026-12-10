@@ -73,6 +73,18 @@ PARAMS = {
     "EXTRAPOLATE": 0,             # size bands outside the ladder's span (1) or report them unsized (0)
     "EXPECTED_BP": 0,             # call: the product's expected size (0 = refuse to call)
     "CALL_TOL_FRAC": 0.15,        # call: a band within this fraction of EXPECTED_BP is the product
+    # isolate (bin/gel/isolate.py): the gel as the region inside a colour range, cut out as one four-sided shape
+    "ISO_WORK": 600,              # long side, in pixels, isolate runs at
+    "ISO_HUE_MIN": 15.0,          # hue range, degrees (0 red, 30 orange, 60 yellow, 120 green, 240 blue); MIN > MAX wraps through 0
+    "ISO_HUE_MAX": 45.0,
+    "ISO_SAT_MIN": 0.40,          # saturation, 0 to 1: grey, white and black are out of range below this
+    "ISO_VAL_MIN": 80,            # brightness, 0 to 255
+    "ISO_VAL_MAX": 255,
+    "ISO_CLOSE_PX": 4,            # in-range pixels closed by this radius first (bands, wells, writing make holes and gaps)
+    "ISO_OPEN_PX": 3,             # then opened by this radius (cuts thin bridges to tape or glare of the same colour)
+    "ISO_MIN_FRAC": 0.01,         # a region smaller than this fraction of the photo is not the gel
+    "ISO_PICK": "largest",        # which in-range region is the gel: 'largest', or 'x,y' (fractions of the photo) inside it
+    "ISO_CROP_PAD_FRAC": 0.0,     # crop this fraction of the gel's size beyond its four sides (negative trims inward)
 }
 CHOICES = {"ROTATE": ("0", "90", "180", "270"), "SIGNAL": ("gray", "green", "max"), "INVERT": ("auto", "yes", "no"),
            "BACKGROUND": ("opening", "linear", "none"), "FIT": ("linear", "quadratic", "piecewise")}
@@ -86,6 +98,7 @@ _D = _B + ["LADDER", "LADDER_LANE", "LADDER_MIN_BANDS", "LADDER_MISS_PENALTY", "
 STAGE_DIALS = {"find": _F, "lanes": _L, "background": _G, "bands": _B, "ladder": _D, "size": _D + ["EXTRAPOLATE"],
                "call": _D + ["EXTRAPOLATE", "EXPECTED_BP", "CALL_TOL_FRAC"],
                "overlay": _D + ["EXTRAPOLATE", "EXPECTED_BP", "CALL_TOL_FRAC"]}
+STAGE_DIALS["isolate"] = [k for k in PARAMS if k.startswith("ISO_")]
 STAGES = ["find", "lanes", "background", "bands", "ladder", "size", "call"]
 
 

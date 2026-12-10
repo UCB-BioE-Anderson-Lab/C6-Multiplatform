@@ -31,6 +31,7 @@ import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 TOOL = os.path.join(HERE, "call.py")
+TOOLS = {"call": TOOL, "isolate": os.path.join(HERE, "isolate.py")}
 sys.path.insert(0, HERE)
 from gelkit import PARAMS, resolve  # noqa: E402
 
@@ -63,7 +64,7 @@ def save(d, t):
 def run_tool(t, d, n, params_file, sets):
     """One run of the call tool into DIR/iter_NN; returns the iteration record (counts from the tool)."""
     sub = "iter_%02d" % n
-    cmd = [sys.executable, TOOL, *t["photos"], "--out", os.path.join(d, sub), "--json"]
+    cmd = [sys.executable, TOOLS[t.get("stage_tool", "call")], *t["photos"], "--out", os.path.join(d, sub), "--json"]
     if params_file:
         cmd += ["--params", params_file]
     for s in sets:
@@ -72,6 +73,14 @@ def run_tool(t, d, n, params_file, sets):
     if r.returncode != 0:
         die("gel.call failed on iteration %d: %s" % (n, (r.stderr or r.stdout).strip()[-400:]))
     res = json.loads(r.stdout)
+    if t.get("stage_tool") == "isolate":
+        # what the loop reads: the overlay (range tinted, region outlined, four sides), the histogram, the crop
+        return {"n": n, "at": now(), "out": sub,
+                "counts": {"in_range_pct": round(100 * res["in_range_frac"]), "gel_pct": round(100 * res.get("gel_frac", 0)),
+                           "regions": res["regions"]},
+                "flags": [] if res.get("found") else ["not found: " + res.get("why", "")],
+                "isolate": {k: res.get(k) for k in ("found", "corners", "quad_fill", "hue_peaks")},
+                "overlays": [res[k] for k in ("overlay", "histogram", "gel") if k in res]}
     calls = res.get("call", [])
     counts = {"present": sum(1 for c in calls if c["present"]), "absent": sum(1 for c in calls if not c["present"])}
     return {"n": n, "at": now(), "out": sub, "counts": counts, "flags": [],
@@ -119,7 +128,7 @@ def cmd_start(a):
     if a.max < 1:
         die("--max must be at least 1")
     os.makedirs(d, exist_ok=True)
-    t = {"tool": "bin/gel/tune.py", "clause": "Cortex runtime.md 2.95.8.2 (as plate.tune)", "started": now(),
+    t = {"tool": "bin/gel/tune.py", "stage_tool": a.tool, "clause": "Cortex runtime.md 2.95.8.2 (as plate.tune)", "started": now(),
          "photos": [os.path.abspath(a.photo)],
          "start_params": os.path.abspath(a.params) if a.params else None, "name": a.name,
          "max_iterations": a.max, "status": "open", "iterations": []}
@@ -196,6 +205,8 @@ def main(argv=None):
     s.add_argument("--set", action="append", default=[], metavar="DIAL=VALUE", help="starting dial, e.g. EXPECTED_BP=3600")
     s.add_argument("--max", type=int, default=DEFAULT_MAX, help="iterations allowed, counting iteration 0 (default %d)" % DEFAULT_MAX)
     s.add_argument("--name", help="preset name for the result")
+    s.add_argument("--tool", choices=sorted(TOOLS), default="call",
+                   help="what is tuned: 'call' (lanes, bands, sizes; the default) or 'isolate' (the gel cut out by a colour range)")
     s.set_defaults(fn=cmd_start)
     s = sp.add_parser("next", help="one iteration: discrepancy notes and the dials they implicate")
     s.add_argument("dir")
