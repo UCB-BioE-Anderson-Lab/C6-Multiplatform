@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>C6 Multiplatform — design a DNA construction, simulate it, plan the bench work</title>
-<meta name="description" content="C6 is a synthetic biology toolkit of pure functions: specify a construct, design it, simulate the cloning before anybody touches a pipette, and plan the bench work. Runs in a web page, in an LLM chat, and on the command line.">
+<title>C6 Multiplatform: tools for the computational half of a wet lab</title>
+<meta name="description" content="An open source, growing collection of synthetic biology tools, with the instructions an LLM needs to use them: simulate a cloning plan, reduce it to bench work, track the freezer, annotate sequences, and check what came back. Runs in your browser or on the command line.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
 <link rel="stylesheet" href="docs/site/site.css">
 </head>
@@ -19,7 +19,7 @@
       <a href="#see">See</a>
       <a href="#design" class="optional">Design</a>
       <a href="#llm" class="optional">With an LLM</a>
-      <a href="#install" class="optional">Install</a>
+      <a href="#install" class="optional">Get it</a>
       <a href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">GitHub</a>
     </nav>
   </div>
@@ -30,15 +30,21 @@
     <img src="docs/brand/c6-badge-white.svg" alt="The C6 mark: a plasmid with one fragment cut out and lifted clear">
     <div>
       <h1>C6</h1>
-      <p class="sub">Design a DNA construction, <strong>simulate it before anybody touches a pipette</strong>, and plan the bench work that builds it.</p>
+      <p class="sub"><strong>Tools for the computational half of a wet lab</strong>, and the
+        instructions an LLM needs to run them.</p>
+      <p class="sub-2">Simulate a cloning plan before the bench carries it out. Reduce it to
+        labsheets. Track what is in the freezer, annotate what you have, and decide whether the
+        thing that came back is the thing you meant to build.</p>
       <div class="chips">
-        <span class="chip">in a web page</span>
-        <span class="chip">in an LLM chat</span>
-        <span class="chip">on the command line</span>
-        <span class="chip">in Google Sheets</span>
+        <span class="chip">simulation</span>
+        <span class="chip">bench plans</span>
+        <span class="chip">inventory</span>
+        <span class="chip">annotation</span>
+        <span class="chip">sequencing calls</span>
+        <span class="chip">gel and plate images</span>
       </div>
       <div class="cta">
-        <a class="btn btn-primary" href="#run">Run a construction below</a>
+        <a class="btn btn-primary" href="#run">Run a real construction below</a>
         <a class="btn btn-ghost" href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">Source on GitHub</a>
       </div>
     </div>
@@ -48,30 +54,68 @@
 <section>
   <div class="wrap">
     <p class="kicker">What it is</p>
-    <h2 class="measure">A bag of pure functions for the computational side of cloning.</h2>
-    <p class="lede measure">Nearly every function in C6 takes text or data and returns text or data, with
-      no hidden state, no database, and no configuration. That is the whole reason the same code runs
-      in Node, in this page, in Google Apps Script, and as tools an LLM calls.</p>
+    <h2 class="measure">A collection, not a product. It keeps growing.</h2>
+    <p class="lede measure">C6 is an open source toolkit for synthetic biology, maintained
+      alongside the experiments it gets used on. DNA design is one piece of it. The rest is
+      everything that has to be true around a design for it to become a result: what you own, what
+      you did, and what came back.</p>
 
     <div class="three">
       <div>
         <span class="num">1</span>
-        <h3>It tells you why, not just no</h3>
-        <p>A step that cannot work says which primer failed to anneal and to what, which site was
-          missing, which overhangs did not match. A failed simulation is a diagnosis.</p>
+        <h3>Validation, not just forward design</h3>
+        <p>Most tools help you draw what you want. C6 spends as much effort on the other
+          direction: does this construction file actually produce this plasmid, does this read
+          match this map, does the evidence behind this claim still hold.</p>
       </div>
       <div>
         <span class="num">2</span>
-        <h3>It stops at the valid designs</h3>
-        <p>Given constraints, C6 enumerates every design that satisfies them and reports why each
-          rejected one failed. It will not rank them for you, and it does not pretend to know which is best.</p>
+        <h3>It tells you why, not just no</h3>
+        <p>A step that cannot work says which primer failed to anneal and to what, which site was
+          missing, which overhangs did not match. A failed simulation is a diagnosis, and that is
+          the reason to run one.</p>
       </div>
       <div>
         <span class="num">3</span>
-        <h3>It goes all the way to the bench</h3>
-        <p>A construction file becomes labsheets and a lab packet: what to pull from which box, what
-          goes in each tube, what to label it, which controls to run.</p>
+        <h3>High tools and low tools</h3>
+        <p>Standard assemblies have one-call functions. Bespoke experiments get the primitives:
+          polynucleotides with real ends, enzymes, annealing, layout. Nothing is reachable only
+          through a wizard.</p>
       </div>
+    </div>
+
+    <div class="scope">
+      <h3>What is in it today</h3>
+      <dl>
+        <dt>Design and simulation</dt>
+        <dd>Construction files, oligo design for the common assembly standards, Golden Gate,
+          Gibson, PCR, digests and ligations, and an enumerator that returns every design meeting
+          your constraints together with a reason for each one it rejected.</dd>
+
+        <dt>From a plan to bench work</dt>
+        <dd>A construction file becomes sessions, labsheets and a lab packet: what to pull from
+          which box, what goes in each tube, what to label it, which controls to run, and the
+          media and buffers to make.</dd>
+
+        <dt>Inventory</dt>
+        <dd>Freezer boxes drawn as the grids they physically are, holds on the samples a planned
+          experiment will consume, and a browsable page of the whole freezer.</dd>
+
+        <dt>Annotation</dt>
+        <dd>A feature library mined from the lab's own annotated sequences, and annotation of a
+          new sequence against it.</dd>
+
+        <dt>Inference over the central dogma</dt>
+        <dd>Transcriptional units worked out from the features, which proteins that implies get
+          expressed, and which coding sequences are sitting in the construct doing nothing.</dd>
+
+        <dt>Did it work</dt>
+        <dd>Sequencing reads against the intended map, band sizes off a photo of a gel, colony
+          counts off a photo of a plate, and the evidence behind every claim the toolkit makes
+          about its own behaviour.</dd>
+      </dl>
+      <p class="small muted">Thirty commands as this is written, and the list is not finished.
+        Things get added when an experiment needs them.</p>
     </div>
   </div>
 </section>
@@ -79,10 +123,11 @@
 <section class="alt" id="run">
   <div class="wrap">
     <p class="kicker">Demo · runs in your browser</p>
-    <h2 class="measure">Simulate a construction.</h2>
-    <p class="lede measure">A <strong>construction file</strong> is the plan: one line per step, then the
-      sequences it refers to. C6 reads it, carries out each step on the actual sequences, and gives you
-      the product or the reason the step fails.</p>
+    <h2 class="measure">Simulate a real construction.</h2>
+    <p class="lede measure">A <strong>construction file</strong> is the plan: one line per step,
+      then the sequences it refers to. C6 reads it, carries out each step on the actual bases, and
+      gives you the product or the reason the step fails. The first example is a real one, taken
+      out of this lab's records unchanged.</p>
 
     <div class="demo">
       <div class="demo-bar">
@@ -100,8 +145,8 @@
       </div>
     </div>
     <p class="small muted measure" id="cf-note" style="margin-top:0.8rem"></p>
-    <p class="small muted measure">Edit anything above and press Simulate. The columns are separated by
-      tabs. The format is described in
+    <p class="small muted measure">Edit anything above and press Simulate. The columns are
+      separated by tabs. The format is described in
       <a href="https://pubmed.ncbi.nlm.nih.gov/37956196/">Anderson et al., 2023</a>.</p>
   </div>
 </section>
@@ -110,13 +155,14 @@
   <div class="wrap">
     <p class="kicker">Demo · the same view C6 draws everywhere</p>
     <h2 class="measure">See the molecule, at the level you need.</h2>
-    <p class="lede measure">Whole plasmid, a stretch of it, the letters of both strands, or the sugars,
-      phosphates and base pairs themselves. One molecule, four levels of detail; the controls ask for a
-      new drawing rather than scaling the old one.</p>
+    <p class="lede measure">The whole plasmid with its annotations, a stretch of it, the letters of
+      both strands, or the sugars, phosphates and base pairs themselves. One molecule, four levels
+      of detail; the controls ask for a new drawing rather than scaling the old one.</p>
 
     <div class="demo demo-wide">
       <div class="demo-bar">
-        <button type="button" class="btn-quiet" id="dna-load-puc19">Load pUC19</button>
+        <button type="button" class="btn-quiet" id="dna-load-plasmid">pT33Pcon</button>
+        <button type="button" class="btn-quiet" id="dna-load-puc19">pUC19</button>
         <button type="button" class="btn-quiet" id="dna-load-sticky">A cut end</button>
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" id="dna-paste">Draw what I pasted below</button>
@@ -129,9 +175,14 @@
           placeholder="Paste a GenBank file or a bare sequence here, then press the button above."></textarea>
       </div>
     </div>
-    <p class="small muted measure" style="margin-top:0.8rem">Every coordinate on that drawing is decided
-      once, in <code>src/views/dna-layout.js</code>, and the view only turns it into shapes. The same
-      payload is what the command line draws, so there is one answer to where a feature is, not two.</p>
+    <p class="small muted measure" style="margin-top:0.8rem">pT33Pcon is a real plasmid from the
+      KnockOne experiment: a constitutive promoter dropped into the BseRI stuffer of a promoter
+      library member, driving amilGFP. What you see is the annotated GenBank file as it sits in
+      the lab's records, with nothing added for the demo.</p>
+    <p class="small muted measure">Every coordinate on that drawing is decided once, in
+      <code>src/views/dna-layout.js</code>, and the view only turns it into shapes. The same
+      payload is what the command line draws, so there is one answer to where a feature is, not
+      two.</p>
   </div>
 </section>
 
@@ -139,8 +190,9 @@
   <div class="wrap">
     <p class="kicker">Demo · runs in your browser</p>
     <h2 class="measure">Design the oligos for a standard assembly.</h2>
-    <p class="lede measure">Give C6 a part and a scheme; it returns the primers that put that part into
-      that scheme, with the sites, scars and fusion sites the standard requires.</p>
+    <p class="lede measure">Give C6 a part and a scheme; it returns the primers that put that part
+      into that scheme, with the sites, scars and fusion sites the standard requires. This is the
+      high end of the toolkit: one call, because the standard has already made the decisions.</p>
 
     <div class="demo">
       <div class="demo-bar">
@@ -167,7 +219,7 @@
 <section id="bench">
   <div class="wrap">
     <p class="kicker">Demo · type and watch</p>
-    <h2 class="measure">The small things, on whatever you type.</h2>
+    <h2 class="measure">And the low tools, on whatever you type.</h2>
     <div class="demo">
       <div class="demo-body">
         <div class="demo-in">
@@ -176,9 +228,11 @@
         <div class="demo-out" id="bench-out"></div>
       </div>
     </div>
-    <p class="small muted measure" style="margin-top:0.8rem">C6 also models strandedness, topology,
-      overhangs and end chemistry as a <code>Polynucleotide</code>, so a blunt end and a phosphorylated
-      sticky end are different things to it, not the same string.</p>
+    <p class="small muted measure" style="margin-top:0.8rem">C6 models strandedness, topology,
+      overhangs and end chemistry as a <code>Polynucleotide</code>, so a blunt end and a
+      phosphorylated sticky end are different things to it, not the same string. That is what lets
+      a bespoke experiment be put together out of primitives instead of waiting for somebody to
+      add a function for it.</p>
   </div>
 </section>
 
@@ -186,10 +240,32 @@
   <div class="wrap">
     <p class="kicker">How it is mostly used</p>
     <h2 class="measure">Point an LLM at it and talk about your experiment.</h2>
-    <p class="lede measure">Clone C6 into the repository that holds your experiment and open it in Claude
-      Code, Codex or a similar tool. It reads <code>CLAUDE.md</code>, which sends it to a set of skills:
-      JSON files naming what to read first, what the records mean, and the rules that hold throughout. It
-      then runs the <code>bin/c6-*</code> commands itself. Try these.</p>
+    <p class="lede measure">C6 ships tools <em>and</em> the instructions for using them. Alongside
+      the code are skills: files naming what to read first, what the records mean, what order the
+      work goes in, and the rules that hold throughout. A model reads those and then runs the
+      <code>bin/c6-*</code> commands itself, which is how most of the technical work actually gets
+      automated.</p>
+
+    <div class="three llm-ways">
+      <div>
+        <h3>ChatGPT or Claude, in a browser</h3>
+        <p>Ask it to fetch C6-Multiplatform from GitHub and use it. It will pull the repository
+          down and run the tools in its own sandbox. Good for a one-off question.</p>
+      </div>
+      <div>
+        <h3>Claude Code, in a folder</h3>
+        <p>The best of the three. Clone C6 beside the repository that holds your experiment and
+          open it. Now the tools and your own records (sequences, inventory, reads, what you
+          decided and why) are in one place, and they stay there.</p>
+      </div>
+      <div>
+        <h3>No LLM at all</h3>
+        <p>Every command is an ordinary program and the library is ordinary JavaScript. Nothing
+          about C6 needs a model in the loop.</p>
+      </div>
+    </div>
+
+    <h3 class="prompts-head">Prompts to try</h3>
 
     <div class="prompt">
       <div class="prompt-head">
@@ -239,12 +315,26 @@ controls to run.</pre>
         <span class="spacer"></span>
         <button type="button" class="btn-quiet copy">Copy</button>
       </div>
-      <p class="why">Sequencing reads compared against the intended map, and a plain answer about which constructs are verified.</p>
+      <p class="why">This is the validation half: reads compared against the intended map, and a plain answer about which clones are right.</p>
       <pre>Read sharables/skills/characterization.json and follow it.
 
 Here are the sequencing reads that came back for my four clones. Compare
 them to the intended map and tell me which clones are correct, which are
 not, and what the wrong ones actually are.</pre>
+    </div>
+
+    <div class="prompt">
+      <div class="prompt-head">
+        <h3>Read the gel</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet copy">Copy</button>
+      </div>
+      <p class="why">A photo of an agarose gel, the ladder, and a call on whether the expected product is there.</p>
+      <pre>Read sharables/skills/gel-image-analysis.json and follow it.
+
+Here is a photo of today's gel and the construction file it came from.
+Size the bands and tell me, lane by lane, whether I got the product I
+was expecting.</pre>
     </div>
   </div>
 </section>
@@ -252,7 +342,7 @@ not, and what the wrong ones actually are.</pre>
 <section id="install">
   <div class="wrap">
     <p class="kicker">Get it</p>
-    <h2 class="measure">Four ways in.</h2>
+    <h2 class="measure">Open source, free, and it runs where you are.</h2>
 
     <div class="cards">
       <div class="card">
@@ -281,15 +371,43 @@ npm install --prefix C6-Multiplatform
 ./bin/c6-sim my-construction.cf
 
 <span class="c"># draw a molecule</span>
-./bin/c6-dna --file pUC19.gb --region 380..460
+./bin/c6-dna --file pT33Pcon.gb
 
 <span class="c"># or in a web page</span>
 &lt;script src="https://cdn.jsdelivr.net/npm/c6-sim/dist/c6-sim.min.js"&gt;&lt;/script&gt;</pre>
 
-    <p class="small muted measure" style="margin-top:1.5rem">C6 does not optimize: it will not pick the
-      promoter that expresses highest or choose among pathway variants. It does not generate robot
-      instructions, and it does not read gel images. Everything it does, it does on sequences you can
-      check.</p>
+    <div class="note-box">
+      <h3>Your sequences stay on your computer</h3>
+      <p>Everything on this page is JavaScript running in your browser. The page is static files:
+        there is no server behind it to send anything to, and nothing you paste into these demos
+        leaves the machine you are reading this on. Cloned locally and used without an LLM, C6
+        needs no network at all.</p>
+    </div>
+
+    <p class="small muted measure" style="margin-top:1.5rem">What it does not do: it will not
+      optimize for you. It will not pick the promoter that expresses highest, choose among pathway
+      variants, or tell you which of the valid designs is the good one. It does not drive liquid
+      handling robots. Everything it does, it does on sequences and records you can check by
+      hand.</p>
+  </div>
+</section>
+
+<section class="alt" id="who">
+  <div class="wrap">
+    <p class="kicker">Who makes it</p>
+    <h2 class="measure">Built in a working lab, and we would like to hear from you.</h2>
+    <p class="lede measure">C6 is maintained by <strong>J. Christopher Anderson</strong>, professor
+      of bioengineering at the University of California, Berkeley. It grows out of the lab's own
+      experiments, which is why it covers the unglamorous parts: freezer boxes, labsheets, what
+      came back from sequencing.</p>
+    <p class="lede measure">Contributions, bug reports, feature requests and plain confusion are
+      all welcome. If something is wrong, unclear or missing, that is worth an issue. And if you
+      are using C6 for something, we would genuinely like to know: that is the only way we find
+      out what to build next.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform/issues">Open an issue</a>
+      <a class="btn btn-ghost" href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">Browse the source</a>
+    </div>
   </div>
 </section>
 
@@ -297,8 +415,6 @@ npm install --prefix C6-Multiplatform
   <div class="wrap">
     <img src="docs/brand/c6-badge-blue.svg" alt="">
     <span>C6-Multiplatform · <a href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">source</a> · MIT · J. Christopher Anderson, UC Berkeley Bioengineering</span>
-    <span class="spacer"></span>
-    <span><a href="docs/site/legacy-demo.html">the older function-by-function demo</a></span>
   </div>
 </footer>
 

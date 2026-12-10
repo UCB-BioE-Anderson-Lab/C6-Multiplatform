@@ -1,0 +1,565 @@
+LOCUS       pT33Pcon             3910 bp    DNA     circular     03-DEC-2026
+DEFINITION  pT33Pcon: the constitutive P2A promoter from pP6-2A dropped into the
+DEFINITION  BseRI stuffer of 472-B5 (Mach1/pTlib3A-B5, Tlib3 member Tlib3-33).
+ACCESSION   .
+KEYWORDS    .
+SOURCE      synthetic DNA construct
+  ORGANISM  synthetic DNA construct
+COMMENT     Product of 'Construction of pT33Pcon.txt' (this folder):
+COMMENT       GoldenGate pTlib3A-B5 + pP6-2A, BseRI -> t33pcongg, 3910 bp
+COMMENT       Transform Mach1, Amp, 37 C -> pT33Pcon
+COMMENT     There are NO OLIGOS in this build: pP6-2A already carries both BseRI sites,
+COMMENT     pointing inward at the promoter, so the donor goes in as a plasmid digest.
+COMMENT     Authorized by JCA 2026-12-03, msg 1a23d831be7b699f ('each promoter system should
+COMMENT     get a different terminator'); the assignment that puts Tlib3-33 here is section 0
+COMMENT     of ../TP-PART-DESIGN.md and the build is its section 4.
+COMMENT
+COMMENT     THE LENGTH IS 3910 bp, and cf/LAYOUT.txt's 3918 bp for the superseded crH-con
+COMMENT     was 8 bp too long. C6's Golden Gate took both sticky-end boundaries at cut3,
+COMMENT     which is right only for a 5' overhang; BseRI's is 3', so each junction kept 4 bp
+COMMENT     of duplicated sequence. pT12Psal-SIMULATION.md section 4 has the line of code.
+COMMENT     That defect was FIXED in C6-Multiplatform on 2026-12-03 (commit 1c0543d, 'the
+COMMENT     outer cut is max(cut5,cut3), not cut3', guard test/C6-Sim-bseri.test.js), and
+COMMENT     cf.sim now returns 3910 bp for this construction file and matches this map. The
+COMMENT     map is still built here from the two parent maps and the enzyme's geometry rather
+COMMENT     than from the simulator's output, so the two are independent of each other.
+COMMENT
+COMMENT     This construct SUPERSEDES crH-con, which built the same promoter head on
+COMMENT     pTlib3B-A5 -- a host with no sequencing row, chosen as a placeholder. 472-B5 is
+COMMENT     one of the only two canonical, sequencing-confirmed Tlib3 clones in the
+COMMENT     collection (../TP-PART-DESIGN.md section 0).
+COMMENT
+COMMENT     Origin is the first base of spacer3 (the BseRI cut on the amilGFP side), so the
+COMMENT     inserted promoter runs contiguously to the end of the printed sequence:
+COMMENT       1..3864          472-B5 backbone (pTlib3A constant + Tlib3-33 slots)
+COMMENT       3865..3910       pP6-2A 197..242, the P2A fragment, 46 bp
+COMMENT
+COMMENT     --- annotation sources ---
+COMMENT     Features are from three places and each /note says which: pTlib3A's own features
+COMMENT     (transferred by exact sequence match, colours untouched); Tlib3-33's spacer1 /
+COMMENT     terminator / spacer2 / spacer3 in place of pTlib3A's two variable /pool_slot
+COMMENT     boxes; and the P2A promoter in pP6-2A coordinates shifted by +3668. Every P2A
+COMMENT     feature is checked against its curated row in feature_libs/Features/
+COMMENT     Default_Features.txt before it is written -- sequence AND colour -- so this half
+COMMENT     needed no research and claims no inference.
+COMMENT
+COMMENT     --- what is NOT annotated, said plainly rather than left out ---
+COMMENT
+COMMENT      * A TRANSCRIPTION START. The J23119-A pattern fixes an A 6 bp past the -10 and
+COMMENT        the library calls it part of the promoter pattern; no source here assigns P2A
+COMMENT        a mapped +1, so none is drawn. pT12Psal.gb draws a Psal +1 because Schell 1986
+COMMENT        measured one; nothing equivalent exists for this part.
+COMMENT
+COMMENT      * AN RBS. The 46 bp fragment is promoter only. Like pT12Psal, this TP part
+COMMENT        supplies no ribosome binding site of its own between the promoter and
+COMMENT        amilGFP: see the 3' junction feature.
+COMMENT
+COMMENT      * ANY REGULATOR. P2A is constitutive. There is no repressor, no activator and
+COMMENT        no inducer in this plasmid -- that is the whole point of the con head, and it
+COMMENT        is why pT33Pcon is the reference the two inducible heads are read against.
+COMMENT
+COMMENT     --- what the assembly consumed ---
+COMMENT      * pTlib3A feature 'cassette': pool_slot, variable -- re-annotated as the member's own bases.
+COMMENT      * pTlib3A feature 'tail': pool_slot, variable -- re-annotated as the member's own bases.
+COMMENT      * pTlib3A feature 'BseRI': consumed by the assembly.
+COMMENT      * pTlib3A feature 'BseRI(1)': consumed by the assembly.
+COMMENT     pP6-2A's own features outside 195..242 -- Bla, both origins, ROP, amilGFP, rnpB
+COMMENT     T1, Pbla, T4, the primer sites -- were all in the discarded backbone fragment and
+COMMENT     are not carried over; the product's copies of those parts are pTlib3A's, not
+COMMENT     pP6-2A's. The product has NO BseRI site. It keeps pTlib3A's 2 BsaI sites, which
+COMMENT     BseRI does not touch, and has NO BsmBI site -- counted on this molecule, not
+COMMENT     carried over from pT12Psal.gb, which has one.
+COMMENT
+COMMENT     Enforcer: cf/pt33pcon_bseri_check.py re-derives the molecule from the parent maps
+COMMENT     and the enzyme's geometry and checks this file against it, base for base.
+COMMENT
+COMMENT     ApEinfo:methylated:1
+FEATURES             Location/Qualifiers
+     source          1..3910
+                     /organism="synthetic DNA construct"
+                     /mol_type="other DNA"
+     primer_bind     complement(1089..1110)
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="CA998"
+                     /label="CA998"
+                     /ApEinfo_label="CA998"
+                     /ApEinfo_fwdcolor="#9bd1f9"
+                     /ApEinfo_revcolor="#9bd1f9"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     CDS             1290..2150
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="Bla"
+                     /label="Bla"
+                     /ApEinfo_label="Bla"
+                     /ApEinfo_fwdcolor="#ff9c93"
+                     /ApEinfo_revcolor="#ff9c93"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     misc_feature    complement(2375..2566)
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="ROP"
+                     /label="ROP"
+                     /ApEinfo_label="ROP"
+                     /ApEinfo_fwdcolor="#ff8040"
+                     /ApEinfo_revcolor="#ff8040"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     rep_origin      2684..3055
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="pMB1 ori"
+                     /label="pMB1 ori"
+                     /ApEinfo_label="pMB1 ori"
+                     /ApEinfo_fwdcolor="grey"
+                     /ApEinfo_revcolor="grey"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     primer_bind     complement(786..805)
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /PCR_conditions="primer sequence:ATTAACCCTCACTAAAGGGA"
+                     /locus_tag="T3"
+                     /label="T3"
+                     /ApEinfo_label="T3"
+                     /ApEinfo_fwdcolor="cyan"
+                     /ApEinfo_revcolor="cyan"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     primer_bind     complement(3580..3597)
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /PCR_conditions="primer sequence:TGTAAAACGACGGCCAGT"
+                     /locus_tag="M13-fwd"
+                     /label="M13-fwd"
+                     /ApEinfo_label="M13-fwd"
+                     /ApEinfo_fwdcolor="cyan"
+                     /ApEinfo_revcolor="cyan"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     primer_bind     3323..3342
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /PCR_conditions="primer sequence:ATTACCGCCTTTGAGTGAGC"
+                     /locus_tag="G00101"
+                     /label="G00101"
+                     /ApEinfo_label="G00101"
+                     /ApEinfo_fwdcolor="#99e4fb"
+                     /ApEinfo_revcolor="#99e4fb"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     primer_bind     3548..3568
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /PCR_conditions="primer sequence:CAGGAAACAGCTATGACCATG"
+                     /locus_tag="M13-rev"
+                     /label="M13-rev"
+                     /ApEinfo_label="M13-rev"
+                     /ApEinfo_fwdcolor="cyan"
+                     /ApEinfo_revcolor="cyan"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     primer_bind     complement(937..957)
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /PCR_conditions="primer sequence:CAGGAAACAGCTATGACCATG"
+                     /locus_tag="M13-rev(1)"
+                     /label="M13-rev(1)"
+                     /ApEinfo_label="M13-rev"
+                     /ApEinfo_fwdcolor="cyan"
+                     /ApEinfo_revcolor="cyan"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     primer_bind     complement(1089..1110)
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /PCR_conditions="primer sequence:gtatcacgaggcagaatttcag"
+                     /locus_tag="CA998(1)"
+                     /label="CA998(1)"
+                     /ApEinfo_label="CA998"
+                     /ApEinfo_fwdcolor="#9bd1f9"
+                     /ApEinfo_revcolor="#9bd1f9"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     promoter        join(3483..3502,3509..3525,3532..3537)
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="Pcon from family TP4"
+                     /label="Pcon from family TP4"
+                     /ApEinfo_label="Pcon from family TP4"
+                     /ApEinfo_fwdcolor="LightYellow"
+                     /ApEinfo_revcolor="LightYellow"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     protein_tag     3668..3736
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="LacZ alpha"
+                     /label="LacZ alpha"
+                     /ApEinfo_label="LacZ alpha"
+                     /ApEinfo_fwdcolor="cornflower blue"
+                     /ApEinfo_revcolor="cornflower blue"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     rep_origin      complement(2606..3288)
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="ColE1 origin"
+                     /label="ColE1 origin"
+                     /ApEinfo_label="ColE1 origin"
+                     /ApEinfo_fwdcolor="gray50"
+                     /ApEinfo_revcolor="gray50"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     misc_feature    complement(2375..2566)
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="ROP(1)"
+                     /label="ROP(1)"
+                     /ApEinfo_label="ROP"
+                     /ApEinfo_fwdcolor="#ff8040"
+                     /ApEinfo_revcolor="#ff8040"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     misc_feature    820..932
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="rnpB T1"
+                     /label="rnpB T1"
+                     /ApEinfo_label="rnpB T1"
+                     /ApEinfo_fwdcolor="#ff8040"
+                     /ApEinfo_revcolor="#ff8040"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     CDS             65..760
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="amilGFP"
+                     /label="amilGFP"
+                     /ApEinfo_label="amilGFP"
+                     /ApEinfo_fwdcolor="#ffef13"
+                     /ApEinfo_revcolor="#ffef13"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     CDS             1290..2150
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="Bla(1)"
+                     /label="Bla(1)"
+                     /ApEinfo_label="Bla"
+                     /ApEinfo_fwdcolor="#ff9c93"
+                     /ApEinfo_revcolor="#ff9c93"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     restriction_sitejoin(3772..3777,3779..3782)
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="BsaI"
+                     /label="BsaI"
+                     /ApEinfo_label="BsaI"
+                     /ApEinfo_fwdcolor="#c9cc9d"
+                     /ApEinfo_revcolor="#c9cc9d"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     restriction_sitecomplement(join(23..26,28..33))
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="BsaI(1)"
+                     /label="BsaI(1)"
+                     /ApEinfo_label="BsaI"
+                     /ApEinfo_fwdcolor="#c9cc9d"
+                     /ApEinfo_revcolor="#c9cc9d"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     terminator      3441..3482
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="T4"
+                     /label="T4"
+                     /ApEinfo_label="T4"
+                     /ApEinfo_fwdcolor="LightCoral"
+                     /ApEinfo_revcolor="LightCoral"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     promoter        1218..1272
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="Pbla from PMID: 6269053"
+                     /label="Pbla from PMID: 6269053"
+                     /ApEinfo_label="Pbla from PMID: 6269053"
+                     /ApEinfo_fwdcolor="#66ccfe"
+                     /ApEinfo_revcolor="#66ccfe"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     terminator      complement(1052..1095)
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="terminator"
+                     /label="terminator"
+                     /ApEinfo_label="terminator"
+                     /ApEinfo_fwdcolor="#D56B5B"
+                     /ApEinfo_revcolor="#D56B5B"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     promoter        join(3503..3508,3526..3531,3538..3538)
+                     /note="carried over from pTlib3A
+                     (TPcon6/Tlib3/Maps/pTlib3A.seq) by exact sequence match;
+                     colour unchanged"
+                     /locus_tag="MED Promoter pattern J23101 - A"
+                     /label="MED Promoter pattern J23101 - A"
+                     /ApEinfo_label="MED Promoter pattern J23101 - A"
+                     /ApEinfo_fwdcolor="DodgerBlue"
+                     /ApEinfo_revcolor="DodgerBlue"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     misc_feature    3783..3804
+                     /locus_tag="Tlib3-33 spacer1"
+                     /label="Tlib3-33 spacer1"
+                     /ApEinfo_label="Tlib3-33 spacer1"
+                     /note="Tlib3-33 spacer1, from
+                     TPcon6/Tlib3/data/tlib3_constructs.tsv. Replaces pTlib3A's
+                     variable /pool_slot box, which the pool map itself calls
+                     'right for almost no single member'. 472-B5 is member
+                     Tlib3-33, confirmed by Sanger read 91-pTlib3A-BF_C12_092
+                     (Sequencing/2026_11_09; spacer1, terminator, spacer2 and
+                     spacer3 all Tlib3-33 confirmed); TP-PART-DESIGN.md section
+                     0 has the row."
+                     /ApEinfo_fwdcolor="#ffd24d"
+                     /ApEinfo_revcolor="#ffd24d"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     terminator      3805..3841
+                     /locus_tag="Tlib3-33 terminator"
+                     /label="Tlib3-33 terminator"
+                     /ApEinfo_label="Tlib3-33 terminator"
+                     /note="Tlib3-33 terminator, from
+                     TPcon6/Tlib3/data/tlib3_constructs.tsv. Replaces pTlib3A's
+                     variable /pool_slot box, which the pool map itself calls
+                     'right for almost no single member'. 472-B5 is member
+                     Tlib3-33, confirmed by Sanger read 91-pTlib3A-BF_C12_092
+                     (Sequencing/2026_11_09; spacer1, terminator, spacer2 and
+                     spacer3 all Tlib3-33 confirmed); TP-PART-DESIGN.md section
+                     0 has the row."
+                     /ApEinfo_fwdcolor="#c3e6a0"
+                     /ApEinfo_revcolor="#c3e6a0"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     misc_feature    3842..3862
+                     /locus_tag="Tlib3-33 spacer2"
+                     /label="Tlib3-33 spacer2"
+                     /ApEinfo_label="Tlib3-33 spacer2"
+                     /note="Tlib3-33 spacer2, from
+                     TPcon6/Tlib3/data/tlib3_constructs.tsv. Replaces pTlib3A's
+                     variable /pool_slot box, which the pool map itself calls
+                     'right for almost no single member'. 472-B5 is member
+                     Tlib3-33, confirmed by Sanger read 91-pTlib3A-BF_C12_092
+                     (Sequencing/2026_11_09; spacer1, terminator, spacer2 and
+                     spacer3 all Tlib3-33 confirmed); TP-PART-DESIGN.md section
+                     0 has the row. Its last 2 bases abut the 5' Golden Gate
+                     junction."
+                     /ApEinfo_fwdcolor="#ffd24d"
+                     /ApEinfo_revcolor="#ffd24d"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     misc_feature    1..22
+                     /locus_tag="Tlib3-33 spacer3"
+                     /label="Tlib3-33 spacer3"
+                     /ApEinfo_label="Tlib3-33 spacer3"
+                     /note="Tlib3-33 spacer3, from
+                     TPcon6/Tlib3/data/tlib3_constructs.tsv. Replaces pTlib3A's
+                     variable /pool_slot box, which the pool map itself calls
+                     'right for almost no single member'. 472-B5 is member
+                     Tlib3-33, confirmed by Sanger read 91-pTlib3A-BF_C12_092
+                     (Sequencing/2026_11_09; spacer1, terminator, spacer2 and
+                     spacer3 all Tlib3-33 confirmed); TP-PART-DESIGN.md section
+                     0 has the row. First base of the map; amilGFP lies
+                     downstream of it."
+                     /ApEinfo_fwdcolor="#ffd24d"
+                     /ApEinfo_revcolor="#ffd24d"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     promoter        3863..3910
+                     /locus_tag="pP6-2A UBER promoter"
+                     /label="pP6-2A UBER promoter"
+                     /ApEinfo_label="pP6-2A UBER promoter"
+                     /note="pP6_2A UBER promoter, 48 bp. Curated library row
+                     'pP6-2A UBER promoter', exact match over its whole length.
+                     This is the complete part: unlike the Psal box in
+                     pT12Psal, nothing functional falls outside it. Its first 2
+                     bases are the Golden Gate overhang and come from the
+                     vector's side of the cut -- identical bases, so the box is
+                     contiguous here. pP6-2A 195..242."
+                     /ApEinfo_fwdcolor="LightGoldenrodYellow"
+                     /ApEinfo_revcolor="LightGoldenrodYellow"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     promoter        join(3869..3874,3892..3897,3904..3904)
+                     /locus_tag="UBER Promoter pattern J23119 - A"
+                     /label="UBER Promoter pattern J23119 - A"
+                     /ApEinfo_label="UBER Promoter pattern J23119 - A"
+                     /note="The three pattern positions of curated library row
+                     'UBER Promoter pattern J23119 - A' (TTGACAn17TATAATn6A):
+                     the -35 hexamer, the -10 hexamer and the A that ends the
+                     pattern. Exact match. Drawn as the library draws it, as
+                     one three-part feature rather than three boxes. pP6-2A
+                     join(201..206,224..229,236..236)."
+                     /ApEinfo_fwdcolor="DarkBlue"
+                     /ApEinfo_revcolor="DarkBlue"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     misc_feature    3869..3874
+                     /locus_tag="P2A -35"
+                     /label="P2A -35"
+                     /ApEinfo_label="P2A -35"
+                     /note="TTGACA, the sigma-70 -35 consensus exactly.
+                     Confirmed by the J23119-A pattern match above, not
+                     inferred. pP6-2A 201..206."
+                     /ApEinfo_fwdcolor="LightGoldenrodYellow"
+                     /ApEinfo_revcolor="LightGoldenrodYellow"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     misc_feature    3892..3897
+                     /locus_tag="P2A -10"
+                     /label="P2A -10"
+                     /ApEinfo_label="P2A -10"
+                     /note="TATAAT, the sigma-70 -10 consensus exactly, 17 bp
+                     after the -35. Confirmed by the J23119-A pattern match
+                     above. pP6-2A 224..229."
+                     /ApEinfo_fwdcolor="LightGoldenrodYellow"
+                     /ApEinfo_revcolor="LightGoldenrodYellow"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     misc_feature    3904..3904
+                     /locus_tag="P2A discriminator A"
+                     /label="P2A discriminator A"
+                     /ApEinfo_label="P2A discriminator A"
+                     /note="The single A the J23119-A pattern fixes 6 bp past
+                     the -10, which is what makes this the -A variant rather
+                     than -G. Its role is the library's assignment; this map
+                     does not claim a transcription start, because nothing in
+                     the sources establishes one for P2A -- see the COMMENT
+                     block. pP6-2A 236..236."
+                     /ApEinfo_fwdcolor="DarkBlue"
+                     /ApEinfo_revcolor="DarkBlue"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     misc_feature    3863..3866
+                     /locus_tag="GG junction 5'"
+                     /label="GG junction 5'"
+                     /ApEinfo_label="GG junction 5'"
+                     /note="BseRI Golden Gate junction, spacer2 side: Tlib3-33
+                     spacer2 | TC | first base of the P2A fragment (pP6-2A
+                     197). The TC is simultaneously pP6-2A 195-196 and the
+                     stuffer's own 2 bases, so the join is seamless from both
+                     sides and the curated 48 bp promoter box is whole. No
+                     BseRI site survives it."
+                     /ApEinfo_fwdcolor="#b0b0b0"
+                     /ApEinfo_revcolor="#b0b0b0"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+     misc_feature    join(3909..3910,1..2)
+                     /locus_tag="GG junction 3'"
+                     /label="GG junction 3'"
+                     /ApEinfo_label="GG junction 3'"
+                     /note="BseRI Golden Gate junction, spacer3 side: last base
+                     of P2A (pP6-2A 242) | Tlib3-33 spacer3. Circular, so this
+                     is the junction between the end and the start of the
+                     printed sequence: P2A fires straight into spacer3 and
+                     amilGFP."
+                     /ApEinfo_fwdcolor="#b0b0b0"
+                     /ApEinfo_revcolor="#b0b0b0"
+                     /ApEinfo_graphicformat="arrow_data {{0 0.5 0 1 2 0 0 -1 0
+                     -0.5} {0 .5 .1 .5 .1 -.5 0 -.5} 0} width 5 offset 0"
+ORIGIN
+        1 atcgacaaca atgtgtctgt tgtactagag acccagtgat actccctaat acaggagata
+       61 ctagatgtct tattcaaagc atggcatcgt acaagaaatg aagacgaaat accatatgga
+      121 aggcagtgtc aatggccatg aatttacgat cgaaggtgta ggaactgggt acccttacga
+      181 agggaaacag atgtccgaat tagtgatcat caagcctgcg ggaaaacccc ttccattctc
+      241 ctttgacata ctgtcatcag tctttcaata tggaaaccgt tgcttcacaa agtacccggc
+      301 agacatgcct gactatttca agcaagcatt cccagatgga atgtcatatg aaaggtcatt
+      361 tctatttgag gatggagcag ttgctacagc cagctggaac attcgactcg aaggaaattg
+      421 cttcatccac aaatccatct ttcatggcgt aaactttccc gctgatggac ccgtaatgaa
+      481 aaagaagacc attgactggg ataagtcctt cgaaaaaatg actgtgtcta aagaggtgct
+      541 aagaggtgac gtgactatgt ttcttatgct cgaaggaggt ggttctcaca gatgccaatt
+      601 tcactccact tacaaaacag agaagccggt cacactgccc ccgaatcatg tcgtagaaca
+      661 tcaaattgtg aggaccgacc ttggccaaag tgcaaaaggc tttacagtca agctggaagc
+      721 acatgccgcg gctcatgtta accctttgaa ggttaaataa gttccggtgg agctccagct
+      781 tttgttccct ttagtgaggg ttaattgcgc gcttggcggc cggcttatcg gtcagtttca
+      841 cctgatttac gtaaaaaccc gcttcggcgg gtttttgctt ttggaggggc agaaagatga
+      901 atgactgtcc acgacgctat acccaaaaga aatgttcatg gtcatagctg tttcctgtgt
+      961 ggtggtagat cctctacgcc ggacgcatcg tggccggcat caccggcgcc acaggtgcgg
+     1021 ttgctggcgc ctatatcgcc gacatcaccc agaaatcatc cttagcgaaa gctaaggatt
+     1081 ttttttatct gaaattctgc ctcgtgatac gcctattttt ataggttaat gtcatgataa
+     1141 taatggtttc ttagacgtca ggtggcactt ttcggggaaa tgtgcgcgga acccctattt
+     1201 gtttattttt ctaaatacat tcaaatatgt atccgctcat gagacaataa ccctgataaa
+     1261 tgcttcaata atattgaaaa aggaagagta tgagtattca acatttccgt gtcgccctta
+     1321 ttcccttttt tgcggcattt tgccttcctg tttttgctca cccagaaacg ctggtgaaag
+     1381 taaaagatgc tgaagatcag ttgggtgcac gagtgggtta catcgaactg gatctcaaca
+     1441 gcggtaagat ccttgagagt tttcgccccg aagaacgttt tccaatgatg agcactttta
+     1501 aagttctgct atgtggcgcg gtattatccc gtattgacgc cgggcaagag caactcggtc
+     1561 gccgcataca ctattctcag aatgacttgg ttgagtactc accagtcaca gaaaagcatc
+     1621 ttacggatgg catgacagta agagaattat gcagtgctgc cataaccatg agtgataaca
+     1681 ctgcggccaa cttacttctg acaacgatcg gaggaccgaa ggagctaacc gcttttttgc
+     1741 acaacatggg ggatcatgta actcgccttg atcgttggga accggagctg aatgaagcca
+     1801 taccaaacga cgagcgtgac accacgatgc ctgtagcaat ggcaacaacg ttgcgcaaac
+     1861 tattaactgg cgaactactt actctagctt cccggcaaca attaatagac tggatggagg
+     1921 cggataaagt tgcaggacca cttctgcgct cggcccttcc ggctggctgg tttattgctg
+     1981 ataaatctgg agccggtgag cgtggctctc gcggtatcat tgcagcactg gggccagatg
+     2041 gtaagccctc ccgtatcgta gttatctaca cgacggggag tcaggcaact atggatgaac
+     2101 gaaatagaca gatcgctgag ataggtgcct cactgattaa gcattggtaa tttttttaag
+     2161 gcagttattg gtgcctacta tggaactgcc tcggtgagtt ttctccttca ttacagaaac
+     2221 ggctttttca aaaatatggt attgataatc ctgatatgaa taaattgcag tttcatttga
+     2281 tgctcgatga gtttttctaa ctgaactctt tacaaatcta aaatgtttgt gactgtatta
+     2341 taagaacaga aatccccctt acacggaggc atcagtgacc aaacaggaaa aaaccgccct
+     2401 taacatggcc cgctttatca gaagccagac attaacgctt ctggagaaac tcaacgagct
+     2461 ggacgcggat gaacaggcag acatctgtga atcgcttcac gaccacgctg atgagcttta
+     2521 ccgcagctgc ctcgcgcgtt tcggtgatga cggtgaaaac ctctgacaca tgcagctccc
+     2581 agcaaaaggc caggaaccgt aaaaaggccg cgttgctggc gtttttccat aggctccgcc
+     2641 cccctgacga gcatcacaaa aatcgacgct caagtcagag gtggcgaaac ccgacaggac
+     2701 tataaagata ccaggcgttt ccccctggaa gctccctcgt gcgctctcct gttccgaccc
+     2761 tgccgcttac cggatacctg tccgcctttc tcccttcggg aagcgtggcg ctttctcata
+     2821 gctcacgctg taggtatctc agttcggtgt aggtcgttcg ctccaagctg ggctgtgtgc
+     2881 acgaaccccc cgttcagccc gaccgctgcg ccttatccgg taactatcgt cttgagtcca
+     2941 acccggtaag acacgactta tcgccactgg cagcagccac tggtaacagg attagcagag
+     3001 cgaggtatgt aggcggtgct acagagttct tgaagtggtg gcctaactac ggctacacta
+     3061 gaaggacagt atttggtatc tgcgctctgc tgaagccagt taccttcgga aaaagagttg
+     3121 gtagctcttg atccggcaaa caaaccaccg ctggtagcgg tggttttttt gtttgcaagc
+     3181 agcagattac gcgcagaaaa aaaggatctc aagaagatcc tttgatcttt tctacggggt
+     3241 ctgacgctca gtggaacgaa aactcacgtt aagggatttt ggtcatgaga ttatcaaaaa
+     3301 ggatcttcac ctagatcctt cgattaccgc ctttgagtga gctgataccg ctcgccgcag
+     3361 ccgaacgacc gagcgcagcg agtcagtgag cgaggaagcc tgcaatgtct gccacgtatc
+     3421 gccagatgtt ccagactaga ataaagaaaa agggagccca tgggctccct taatttaaaa
+     3481 tggttgtctt aagaacgact tctttacatt tttgcttccg tgtggtatta tgggagcagc
+     3541 cctcacacag gaaacagcta tgaccatgat tacggattca ctggccgtcg ttttacaacg
+     3601 tcgtgactgg gaaaaccctg gcgttaccca acttaatcgc cttgcagcac atcccccttt
+     3661 cgccagctgg cgtaatagcg aagaggcccg caccgatcgc ccttcccaac agttgcgcag
+     3721 cctgaatggc gaatggcgct aagttccagt aggtctacgg ttaactgtat cggtctcagc
+     3781 ttatcatgag gacatcacta tggcgaacct ctgggcacac cttcatgtgt aatcttatga
+     3841 aatccacaag ctcgttctcg attcgtgatt gacatctggc cgatcccagc ctataatctg
+     3901 tccatgaggt
+//

@@ -1026,10 +1026,21 @@ function goldengate(polynucleotides, enzyme) {
   const mod_ext5 = digestionFragments[0].mod_ext5;
   const mod_ext3 = digestionFragments[digestionFragments.length - 1].mod_ext3;
 
-  // Determine isCircular based on sticky ends matching
+  // Determine isCircular based on sticky ends matching.
+  //
+  // A SINGLE fragment whose two overhangs match closes on itself. That is the ordinary
+  // inverse-PCR Golden Gate: one PCR product with the enzyme's sites facing outward, cut at
+  // both ends, re-closed into a plasmid. Pimar's Construction of pCSC3 is one of these, and
+  // requiring more than one fragment returned its product as a LINEAR 2,924 bp molecule.
+  // The fragment count was never the question; whether the ends meet is.
+  //
+  // A blunt fragment is still not circular: '' === '' is not two ends meeting. For more than
+  // one fragment the test is unchanged, blunt case included, so nothing that assembled before
+  // assembles differently now.
+  const firstEnd = digestionFragments[0].stickyEnd5;
   const isCircular = (
-    digestionFragments.length > 1 &&
-    digestionFragments[0].stickyEnd5 === digestionFragments[digestionFragments.length - 1].stickyEnd3
+    firstEnd === digestionFragments[digestionFragments.length - 1].stickyEnd3 &&
+    (digestionFragments.length > 1 || firstEnd !== '')
   );
 
   // §5.3 — a library assembled into a plasmid is still a library. Each fragment contributes its

@@ -253,3 +253,49 @@ footer img { width: 28px; height: 28px; }
   padding: 0.9rem; font-size: 0.85rem; color: var(--red);
   background: #fbeae5; border-radius: 3px; margin: 0.9rem;
 }
+
+/* ------------------------------------------------- added with the 2026-12 rewrite */
+
+/* A second, quieter line under the hero claim: the claim says what C6 is, this says what
+   that covers. Wider than .sub, because it is a list and wants to breathe. */
+.hero .sub-2 {
+  font-size: 1.05rem;
+  color: #a9bed4;
+  max-width: 34rem;
+  margin: -0.8rem 0 1.6rem;
+  line-height: 1.6;
+}
+
+/* The scope list: what is actually in the toolkit. A definition list, because that is what
+   it is, and the term carries the weight. */
+.scope { margin-top: 3rem; border-top: 1px solid var(--rule); padding-top: 2rem; }
+.scope h3 { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--grey); margin: 0 0 1.2rem; }
+.scope dl { margin: 0; display: grid; grid-template-columns: 14rem 1fr; gap: 0.9rem 2rem; }
+.scope dt { font-weight: 600; color: var(--ink); }
+.scope dd { margin: 0; color: #41413e; }
+.scope .small { margin-top: 1.6rem; }
+@media (max-width: 46rem) {
+  .scope dl { grid-template-columns: 1fr; gap: 0.2rem 0; }
+  .scope dd { margin-bottom: 1rem; }
+}
+
+/* The three ways to point a model at C6. Same grid as .three, without the numerals: these
+   are alternatives, not steps, and numbering them would imply an order. */
+.llm-ways { margin-bottom: 3rem; }
+.prompts-head { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--grey); margin: 2.5rem 0 1.2rem; }
+
+/* The privacy note. Boxed because it is a claim about the software rather than a description
+   of it, and a reader skimming for it should be able to find it. */
+.note-box {
+  margin-top: 2rem; padding: 1.3rem 1.5rem;
+  border: 1px solid var(--rule); border-left: 3px solid var(--blue);
+  background: #fff; border-radius: 3px;
+}
+.note-box h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.note-box p { margin: 0; font-size: 0.95rem; color: #41413e; max-width: 44rem; }
+
+/* The mono face ligates `--` into a dash, so `--file` reads as an em dash on screen even
+   though the text is right. Nothing here is prose; turn ligatures off everywhere code shows. */
+pre, code, .seq, textarea { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }

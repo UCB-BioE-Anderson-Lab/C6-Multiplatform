@@ -24,9 +24,21 @@ const T = '\t';
 /* =========================================================== 1. simulate a construction */
 
 const CF_EXAMPLES = {
+  // The real one, straight out of the lab's records: Pimar, experiment P_csc1, the construction
+  // of pCSC3. Loaded from the file rather than retyped here, so the page cannot drift from it.
+  'pcsc3': {
+    label: 'pCSC3 (real): a sucrose promoter driving amilGFP',
+    note: 'An inverse-PCR Golden Gate, from the P_csc1 experiment. The primers carry BsmBI sites '
+      + 'facing outward, so the whole plasmid is amplified, cut at both ends, and closed again on '
+      + 'the new overhangs. The file records the PCR product as 2,952 bp, written down at the '
+      + 'bench years before C6 existed; that is the number C6 gets.',
+    file: 'docs/site/examples/pCSC3.cf',
+  },
   'golden-gate': {
     label: 'Golden Gate: two fragments into a plasmid',
-    note: 'Two pieces, each carrying BsaI sites that cut outside themselves. C6 cuts them, finds the overhangs that match, joins them, and closes the circle.',
+    note: 'A made-up minimal one, small enough to edit and watch. Two pieces, each carrying BsaI '
+      + 'sites that cut outside themselves. C6 cuts them, finds the overhangs that match, joins '
+      + 'them, and closes the circle.',
     text: [
       ['GoldenGate', 'frag1', 'frag2', 'BsaI', 'assembly'],
       ['Transform', 'assembly', 'amp', '37', 'pDemo'],
@@ -134,10 +146,28 @@ function initCF() {
     o.textContent = ex.label;
     sel.appendChild(o);
   }
-  const load = () => {
+  const load = async () => {
     const ex = CF_EXAMPLES[sel.value];
-    $('#cf-in').value = asText(ex.text);
     $('#cf-note').textContent = ex.note;
+    if (ex.file) {
+      // Kept as a file so the page shows the lab's record, not a copy of it that can rot.
+      if (ex.text === undefined) {
+        $('#cf-in').value = 'Loading…';
+        try {
+          const res = await fetch(ex.file);
+          if (!res.ok) throw new Error(`the server answered ${res.status}`);
+          ex.text = await res.text();
+        } catch (err) {
+          ex.text = null;
+          $('#cf-in').value = `Could not fetch ${ex.file}: ${err.message}`;
+          return;
+        }
+      }
+      if (ex.text === null) return;
+      $('#cf-in').value = ex.text;
+    } else {
+      $('#cf-in').value = asText(ex.text);
+    }
     runCF();
   };
   sel.addEventListener('change', load);
@@ -203,7 +233,11 @@ async function loadExampleDna(path, name) {
   drawOrSay(readText(text, path, 'this file'), name);
 }
 
+// A real annotated plasmid out of the lab's records: KnockOne, pT33Pcon. 3,910 bp, 33 features.
+const PLASMID = 'docs/site/examples/pT33Pcon.gb';
+
 function initDna() {
+  $('#dna-load-plasmid').addEventListener('click', () => loadExampleDna(PLASMID, 'pT33Pcon'));
   $('#dna-load-puc19').addEventListener('click', () => loadExampleDna('test/fixtures/dna/pUC19.annotated.gb', 'pUC19'));
   $('#dna-load-sticky').addEventListener('click', () => {
     // What a Golden Gate cut leaves behind: a 4-base 5' overhang carrying a phosphate. At this
@@ -216,7 +250,7 @@ function initDna() {
     if (!text) return;
     drawOrSay(readText(text, 'pasted text', 'pasted text'), 'pasted sequence');
   });
-  loadExampleDna('test/fixtures/dna/pUC19.annotated.gb', 'pUC19');
+  loadExampleDna(PLASMID, 'pT33Pcon');
 }
 
 /* ================================================================= 3. design oligos */
