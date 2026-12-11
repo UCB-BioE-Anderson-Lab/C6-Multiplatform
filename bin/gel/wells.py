@@ -27,6 +27,17 @@ from gel.edges (gel_<photo>.png), where black outside the outline is ignored.
      gel. For each row, how far the gel (not black, not off the photo) runs out from its shapes on each side;
      the longer side is downstream, sure when it is at least 1.5 times the shorter (a gel cut off by the
      photo's edge can fool it: WEL_DOWN flip).
+  3b. with WEL_COUNT = N (the wells counted by eye, Chris 2026-12-10: "first look at the gel and count how
+     many there are, then your algorithm can be looking for a pattern of that many shapes that are equally
+     spaced on a line"), steps 1 to 3 are replaced: along every line near the gel's two axes (within
+     WEL_ANGLE_TOL_DEG), for every step that puts the N within WEL_SPAN of the gel's length, the N patches
+     (3/4 of a step wide, 1/2 tall, shading removed) are compared with each other and with the patches halfway
+     between them; where they are most alike each other and least like what lies between, whatever they look
+     like (a dark slot, glints, speckle), is a row. (A straight edge is alike all along, gaps included, so it
+     scores nothing.) The strongest distinct rows are drawn,
+     scored by how alike (contrast_z is ten times the likeness, 0 to 10). Each row is then slid (by up to
+     about half a step) so its patches sit on the middle of the detail round its wells, added up: the search
+     itself tends to line up on a well's edge, where glints meet plain gel.
   5. with WEL_PICK naming a row (or rows joined with '+', where one row of wells is drawn as two), the wells
      are its shapes, numbered along it; the turn is the clockwise angle that puts the row level with the DNA
      side down (WEL_DOWN flip: the other side), and the photo is written turned.
@@ -274,6 +285,117 @@ def describe(members, sh, look, valid):
             "z": round(float(np.mean([sh[k]["z"] for k in members])), 1), "gel_reach": side}
 
 
+def _sample(a, xs, ys):
+    """Bilinear samples of a at float coordinates (arrays of one shape); outside: edge values."""
+    H, W = a.shape
+    xs = np.clip(xs, 0, W - 1.001); ys = np.clip(ys, 0, H - 1.001)
+    x0 = xs.astype(int); y0 = ys.astype(int); fx = xs - x0; fy = ys - y0
+    return (a[y0, x0] * (1 - fx) * (1 - fy) + a[y0, x0 + 1] * fx * (1 - fy)
+            + a[y0 + 1, x0] * (1 - fx) * fy + a[y0 + 1, x0 + 1] * fx * fy)
+
+
+def combs(L, valid, P):
+    """With WEL_COUNT = N (the wells counted by eye): every straight line, step and start where N patches at an
+    even step look alike, whatever they look like. Returns the strongest distinct combs, each a dict with the N
+    centres (work pixels), the step, the angle and the score (mean likeness of the N patches, 0 to 1)."""
+    N = int(P["WEL_COUNT"])
+    D = 16                                                          # the step, in pixels of the resampled strip
+    H, W = L.shape
+    lo, hi = [float(v) for v in str(P["WEL_SPAN"]).split(",")]
+    tol = float(P["WEL_ANGLE_TOL_DEG"])
+    angles = sorted(set(round(b + o, 2) for b in (0.0, 90.0) for o in np.arange(-tol, tol + 0.01, 1.5)))
+    found = []
+    for th in angles:
+        t = math.radians(th)
+        u = np.array([math.cos(t), math.sin(t)]); v = np.array([-math.sin(t), math.cos(t)])
+        corners = np.array([[0, 0], [W, 0], [0, H], [W, H]], float)
+        cu, cv = corners @ u, corners @ v
+        extent = cu.max() - cu.min()
+        d = lo * extent / max(1, N - 1)
+        while d <= hi * extent / max(1, N - 1):
+            s0 = d / D                                              # original pixels per resampled pixel
+            sm = box_mean(L, int(s0 // 2)) if s0 >= 2 else L
+            nj = int((cu.max() - cu.min()) / s0) + 1; ni = int((cv.max() - cv.min()) / s0) + 1
+            jj, ii = np.meshgrid(np.arange(nj), np.arange(ni))
+            px = cu.min() * u[0] + cv.min() * v[0] + jj * s0 * u[0] + ii * s0 * v[0]
+            py = cu.min() * u[1] + cv.min() * v[1] + jj * s0 * u[1] + ii * s0 * v[1]
+            inside = (px >= 0) & (px <= W - 1) & (py >= 0) & (py <= H - 1)
+            Ls = _sample(sm, px, py)
+            ok = inside & (_sample(valid.astype(np.float32), px, py) > 0.99)
+            hp = Ls - box_mean(Ls, D)                               # high-passed: the pattern, not the shading
+            hp = np.where(ok, hp, 0)
+            h2 = hp[: ni // 2 * 2, : nj // 2 * 2].reshape(ni // 2, 2, nj // 2, 2).mean((1, 3))
+            ok2 = ok[: ni // 2 * 2: 2, : nj // 2 * 2: 2]
+            pw, ph = 6, 4                                           # a patch: 3/4 of the step wide, 1/2 tall
+            if h2.shape[0] < ph or h2.shape[1] < pw + 8 * (N - 1):
+                d *= 1.04
+                continue
+            win = sliding_window_view(h2, (ph, pw)).reshape(h2.shape[0] - ph + 1, h2.shape[1] - pw + 1, ph * pw)
+            win = win - win.mean(-1, keepdims=True)
+            nrm = np.linalg.norm(win, axis=-1)
+            okw = ok2[ph // 2: ph // 2 + win.shape[0], pw // 2: pw // 2 + win.shape[1]]
+            floor = float(np.median(nrm[okw])) if okw.any() else 1.0
+            vec = win / np.maximum(nrm, max(floor, 1e-6))[..., None]
+            span = 8 * (N - 1)
+            Wc = vec.shape[1] - span
+            S = np.zeros(vec.shape[:1] + (Wc, ph * pw)); sq = np.zeros((vec.shape[0], Wc)); allok = np.ones((vec.shape[0], Wc), bool)
+            for k in range(N):
+                part = vec[:, 8 * k: 8 * k + Wc]
+                S += part; sq += (part ** 2).sum(-1); allok &= okw[:, 8 * k: 8 * k + Wc]
+            Bt = np.zeros_like(S)                                    # the patches halfway between
+            for k in range(N - 1):
+                Bt += vec[:, 8 * k + 4: 8 * k + 4 + Wc]
+            pair = ((S ** 2).sum(-1) - sq) / (N * (N - 1))
+            cross = (S * Bt).sum(-1) / (N * (N - 1))
+            # alike with each other, unlike what lies between: a straight edge or an even texture looks the same
+            # everywhere along it, so its in-between patches are as alike as its wells and it scores nothing
+            score = np.where(allok, pair - np.maximum(cross, 0), -1)
+            peak = (score >= _max_filter2(score, 3, 4)) & (score > 0.05)
+            for a_, b_ in zip(*np.nonzero(peak)):
+                ci = (a_ + ph / 2) * 2; cj0 = (b_ + pw / 2) * 2          # resampled pixel of the first patch's centre
+                pts = []
+                for k in range(N):
+                    cj = cj0 + 16 * k
+                    pts.append([cu.min() * u[0] + cv.min() * v[0] + cj * s0 * u[0] + ci * s0 * v[0],
+                                cu.min() * u[1] + cv.min() * v[1] + cj * s0 * u[1] + ci * s0 * v[1]])
+                found.append({"score": float(score[a_, b_]), "angle": th, "step": d, "pts": np.array(pts),
+                              "dark": bool(np.mean([h2[min(h2.shape[0] - 1, int(a_ + ph / 2)), min(h2.shape[1] - 1, int(b_ + pw / 2 + 8 * k))]
+                                                    for k in range(N)]) < 0)})
+            d *= 1.04
+    found.sort(key=lambda c: -c["score"])
+    out = []
+    for c in found:                                                 # distinct: not half or more on the places of a stronger one
+        if any(sum(np.min(np.hypot(*(o["pts"] - p).T)) < 0.5 * min(c["step"], o["step"]) for p in c["pts"]) >= 0.5 * len(c["pts"])
+               for o in out):
+            continue
+        out.append(c)
+        if len(out) >= P["WEL_MAX_ROWS"]:
+            break
+    for c in out:
+        _centre(L, c)
+    return out
+
+
+def _centre(L, c):
+    """Slide a comb so its patches sit on the middle of what they share. The search lines patches up on the
+    sharpest thing the wells have in common, often a well's edge (glints on one side, plain gel on the other);
+    here the detail round all N, added up, is centred within a step each way."""
+    d = c["step"]; pts = c["pts"]
+    u = (pts[-1] - pts[0]) / max(1e-9, np.hypot(*(pts[-1] - pts[0]))); v = np.array([-u[1], u[0]])
+    E = np.abs(L - box_mean(L, max(2, int(d / 2))))
+    tu, tv = np.meshgrid(np.linspace(-0.45 * d, 0.45 * d, 25), np.linspace(-0.6 * d, 0.6 * d, 25))
+    for _ in range(3):                                              # along the row, half a step either way stops short of the next well
+        acc = np.zeros_like(tu)
+        for p in pts:
+            acc += _sample(E, p[0] + tu * u[0] + tv * v[0], p[1] + tu * u[1] + tv * v[1])
+        acc = np.maximum(acc - np.median(acc), 0)
+        if acc.sum() <= 0:
+            break
+        du, dv = (acc * tu).sum() / acc.sum(), (acc * tv).sum() / acc.sum()
+        pts = pts + du * u + dv * v
+    c["pts"] = pts
+
+
 def picked(spec, rws, sh, look, valid):
     names = [s.strip() for s in str(spec).split("+") if s.strip()]
     ids = {"R%d" % (i + 1): r for i, r in enumerate(rws)}
@@ -299,9 +421,21 @@ def main(argv=None):
     Hh, Ww = arr.shape[:2]
     L = box_mean(arr.mean(-1), 1)
     valid = arr.max(-1) > 6                                          # black outside a gel.edges outline is not gel
-    sh = shapes(L, valid, P)
-    look = looks(L, sh)
-    rws = rows(sh, look, P)
+    if int(P["WEL_COUNT"]) >= 2:
+        # the count known: the strongest combs of N alike patches, each drawn as a row of N shapes
+        sh, rws = [], []
+        for c in combs(L, valid, P):
+            idx = []
+            for p in c["pts"]:
+                idx.append(len(sh))
+                sh.append({"x": float(p[0]), "y": float(p[1]), "w": int(0.75 * c["step"]), "h": int(0.5 * c["step"]),
+                           "s": 0.6 * c["step"], "dark": c["dark"], "z": round(10 * c["score"], 2)})
+            rws.append(idx)
+        look = looks(L, sh) if sh else np.zeros((0, GRID * GRID), np.float32)
+    else:
+        sh = shapes(L, valid, P)
+        look = looks(L, sh)
+        rws = rows(sh, look, P)
     descs = [describe(r, sh, look, valid) for r in rws]
     fx = lambda p: [round(float(p[0]) / Ww, 4), round(float(p[1]) / Hh, 4)]
     res = {"size": [W0, H0], "n_shapes": len(sh), "rows": [

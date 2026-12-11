@@ -82,6 +82,41 @@ def test_draws_the_wells_and_the_pick_turns_the_gel_upright(tmp_path):
     assert abs(((res2["turn_cw_deg"] - res["turn_cw_deg"]) % 360) - 180) < 1, (res2["turn_cw_deg"], res["turn_cw_deg"])
 
 
+def glinting(path):
+    """Eight wells that are not dark slots but a jumble of light and dark diamonds (glints off the well's walls):
+    the same glints in each well, as the light falls the same on each, but jittered and a third of them missing;
+    a straight bright edge across the gel and six bands, a row that is not the wells."""
+    rng = np.random.default_rng(7)
+    im = Image.new("RGB", (620, 800), (190, 110, 40))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 60, 620, 66], fill=(240, 170, 90))                          # a straight bright edge
+    glints = [(rng.uniform(-16, 16), rng.uniform(-5, 5), rng.uniform(2, 5), rng.random() < 0.5) for _ in range(9)]
+    for x, y in WELLS:                                              # the same glints in each well, jittered, some missing
+        for gx, gy, r, light in glints:
+            if rng.random() < 0.3:
+                continue
+            cx, cy = x + gx + rng.uniform(-2, 2), y + gy + rng.uniform(-1.5, 1.5)
+            d.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=(250, 210, 150) if light else (90, 45, 15))
+    for x, _ in WELLS[1:7]:
+        d.rectangle([x - 18, 300, x + 18, 308], fill=(235, 215, 70))
+    a = np.asarray(im, np.float32) + rng.normal(0, 3, (800, 620, 3))
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(path)
+
+
+def test_counted_wells_found_however_they_glint(tmp_path):
+    ph = os.path.join(str(tmp_path), "gel_glint.png"); glinting(ph)
+    r = subprocess.run([sys.executable, TOOL, ph, "--out", os.path.join(str(tmp_path), "o"), "--set", "WEL_COUNT=8", "--json"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    rows = json.load(open(json.loads(r.stdout)["file"]))["rows"]
+    hits = [row["id"] for row in rows if all(any(math.hypot(x * 620 - wx, y * 800 - wy) < 12 for x, y in row["centres"])
+                                             for wx, wy in WELLS)]
+    assert hits and hits[0] in ("R1", "R2"), [(row["id"], row["centres"][0]) for row in rows]   # among the first two drawn
+    r = subprocess.run([sys.executable, TOOL, ph, "--out", os.path.join(str(tmp_path), "p"), "--set", "WEL_COUNT=8",
+                        "--set", "WEL_PICK=" + hits[0], "--json"], capture_output=True, text=True)
+    res = json.loads(r.stdout)
+    assert res["n_wells"] == 8 and abs(res["turn_cw_deg"]) < 2, res
+
+
 def test_a_row_not_drawn_is_refused(tmp_path):
     r, res, _ = run(str(tmp_path), "WEL_PICK=R99")
     assert r.returncode != 0 and "R99" in (r.stderr + r.stdout)
