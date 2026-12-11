@@ -84,7 +84,7 @@ const INIT_AT = [2.3, 4.1];
 // this run (publisher 403) and are owed a line-by-line check, with table numbers.
 // STILL UNCHECKED (2026-12-11 wake, plan 20261211T075003-529e P2): no copy
 // of any of the six papers could be read. ACS PDFs (bi9724873, bi962590c,
-// bi980270i, bi9825091): 403; Annual Reviews PDF: 403; Unpaywall: no open
+// bi9803729, bi9825091): 403; bi980270i, tried for A.C on 2026-12-11, was a wrong DOI (an antibody paper), so that 403 tested nothing; Annual Reviews PDF: 403; Unpaywall: no open
 // copy of any of them. The one open paper, Allawi & SantaLucia 1998 NAR
 // (PMC147606), is a page scan: PMC served only a "Preparing to download"
 // challenge, Europe PMC 403, OUP a Cloudflare "Just a moment..." 403.
