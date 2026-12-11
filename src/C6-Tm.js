@@ -25,7 +25,10 @@
 //   - two adjacent mismatches, a gap, or a non-ACGT base have no parameter:
 //     the duplex is split there and the best single segment is reported, with
 //     no credit for bridging the loop;
-//   - nothing pairs at all: -Infinity (never anneals).
+//   - a segment the two-state model cannot represent (dH >= 0, a non-negative
+//     denominator, or a 1 M Tm past the GG/CC polymer limit) is refused, not
+//     clamped, and skipped like one with no parameter;
+//   - nothing pairs at all, or nothing scoreable remains: -Infinity (never anneals).
 //
 // seqA: the oligo, 5'->3'. seqB: the target aligned position-for-position in
 // the SAME sense as seqA (so a perfect match is seqA === seqB, as in CFS's
@@ -163,8 +166,19 @@ function segmentThermo(top, bot, lo, hi) {
     return { dH, dS };
 }
 
+// The hottest 1 M Tm the model can describe, in K: the Watson-Crick stack with
+// the largest dH/dS (SantaLucia 1998 Table 2, GG/CC, 402.0 K), the limit of an
+// infinite polymer of it. docs/PCR-ANNEAL-SPEC.md "What tm() refuses to score".
+const TM_CEILING_K = Math.max(...Object.values(NN).map(([h, s]) => 1000.0 * h / s));
+
+// null when the segment is not a duplex the two-state model can represent:
+// dH >= 0, dS + R ln(Ct/4) >= 0, or a 1 M Tm past TM_CEILING_K. Several
+// mismatch stacks (positive dH and dS) summed give 402921 C or 4595 C there.
 function tmFromThermo(dH, dS, fGC, na, ct) {
-    const tm1M = 1000.0 * dH / (dS + R * Math.log(ct / 4.0));
+    const denom = dS + R * Math.log(ct / 4.0);
+    if (!(dH < 0 && denom < 0)) return null;
+    const tm1M = 1000.0 * dH / denom;
+    if (tm1M > TM_CEILING_K) return null;
     const lnNa = Math.log(na);
     const inv = 1.0 / tm1M + (OWCZARZY_A * fGC - OWCZARZY_B) * lnNa + OWCZARZY_C * lnNa * lnNa;
     return 1.0 / inv - KELVIN;
@@ -205,6 +219,7 @@ function tm(seqA, seqB, opts = {}) {
         let gc = 0;
         for (let i = lo; i <= hi; i++) if (top[i] === 'G' || top[i] === 'C') gc++;
         const t = tmFromThermo(th.dH, th.dS, gc / (hi - lo + 1), na, ct);
+        if (t === null) continue;  // refused, like a stack with no parameter
         if (t > best) best = t;
     }
     return best;

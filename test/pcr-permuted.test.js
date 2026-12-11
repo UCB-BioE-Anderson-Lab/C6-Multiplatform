@@ -62,6 +62,12 @@ function where(c) {
 const KNOWN_TIE_DEFECT = new Set([
   21409465, 21425303, 21504493, 21520331, 21536169, 21552007, 21647035,
   21662873, 21678711, 21773739, 21884605, 21900443, 22011309, 22027147, 22153851,
+  // 21757901 joined 2026-12-11 (plan 20261211T085126-76ab P2). It passed only
+  // because tm() scored a reverse-primer decoy at 3337 C; with the nonsense
+  // refused (docs/PCR-ANNEAL-SPEC.md "What tm() refuses to score") the reverse
+  // primer takes its designed exact site and the forward primer's planted
+  // copy, identical to the designed one, wins the tie by search order.
+  21757901,
 ]);
 
 describe('permuted PCR cases (seeded; base seed ' + BASE_SEED + ')', () => {

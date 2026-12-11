@@ -87,8 +87,10 @@ function centralBlockIn(amp, map, circular) {
  *     AT-rich primers: a decision about the threshold, not a code fault.
  *     pLys20#1 was the seventh: its exact 21 nt run is above 40 C, but the alignment pulled in
  *     four tail bases with two mismatches and scored 38.3 C. Fixed by spec step 4 (2026-12-11).
- *   AMBIGUOUS (2) - the annealer finds multiple sites at or above 50 C and throws. Loud, and
+ *   AMBIGUOUS (1) - the annealer finds multiple sites at or above 50 C and throws. Loud, and
  *     the same family as the S2 duplicate-site defect (D13); cause not pinned down here.
+ *     pTetL1#1 was the second: its extra "site" was a mismatched duplex tm() scored as a
+ *     temperature it is not, and passes since tm() refuses those (2026-12-11).
  *   LIBRARY TEMPLATE (6, pTlib3*) - the reverse primer's 3' end is genuinely NOT in the map the
  *     repo holds. Tlib3 is a 254 bp LIBRARY and the repo stores one member; the primer matches
  *     another. A sequence the repo does not hold, not a simulator fault.
@@ -130,7 +132,6 @@ const KNOWN = new Map([
   ["pLys27#2", "BELOW THE TM FLOOR: the reverse primer's exact 3' run is AT-rich, under 40 C at the NN defaults; a threshold question, not an annealer fault"],
   ["pLys40#2", "BELOW THE TM FLOOR: the reverse primer's exact 3' run is AT-rich, under 40 C at the NN defaults; a threshold question, not an annealer fault"],
   ["pTetG1#1", "amplicon has no central block in the verified final map; RBS-variant series or a later map"],
-  ["pTetL1#1", "multiple annealing sites at or above 50 C; the S2 D13 family"],
   ["pTlib3A#1", "library template: the reverse primer's 3' end is not in the one Tlib3 member the repo holds"],
   ["pTlib3B#1", "library template: the reverse primer's 3' end is not in the one Tlib3 member the repo holds"],
   ["pTlib3C#1", "library template: the reverse primer's 3' end is not in the one Tlib3 member the repo holds"],

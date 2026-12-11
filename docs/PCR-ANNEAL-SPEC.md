@@ -57,11 +57,39 @@ findAnnealSite(oligo, template, opts) -> { index, tm, tail, anneal } | null
    Only that run, not every 3'-anchored stretch: `tm()` returns nonsense on a fragment that is
    heavily mismatched or cut from inside a gapped region (decoys on T4 and pGhost4 scored 402921 °C
    and 1293 °C when every stretch was tried), so a mismatched stretch is scored only as part of the
-   whole alignment, as before. (Added 2026-12-11, historic case pLys20#1, test
+   whole alignment, as before; such a segment is now refused rather than scored (see "What
+   `tm()` refuses to score" below). (Added 2026-12-11, historic case pLys20#1, test
    `pcr-extension.test.js` "a tail the alignment pulls in…". CFS scores the whole alignment; this is
    a deliberate departure.)
 5. **Decide**: highest Tm wins; below the floor there is no site; two sites at or above the
    ambiguity threshold throw.
+
+### What `tm()` refuses to score
+
+The two-state nearest-neighbour model gives `Tm = ΔH / (ΔS + R ln(Ct/4))`, and that is a melting
+temperature only when duplex formation is exothermic (`ΔH < 0`) and the denominator is negative.
+Single-mismatch stacks (`IMM`) can carry positive ΔH and ΔS, so a segment holding several of them
+can sum to a positive ΔH, a denominator near zero, or both. The formula then returns a number
+that is not a temperature: 402921 °C, 4595 °C, −385527 °C (measured 2026-12-11; the first is
+`TGTAATAACCGACCGGTCATAC` over `TCTGAGTGCAGGGCGGTATTAC`).
+
+So each segment `tm()` scores (a run, split as in `C6-Tm.js`'s conservative rule) is **refused**,
+given no Tm at all, unless its 1 M duplex satisfies
+
+- `ΔH < 0` and `ΔS + R ln(Ct/4) < 0`, and
+- `Tm(1 M) ≤` the hottest Watson-Crick stack's own `ΔH/ΔS` (SantaLucia 1998 Table 2, GG/CC,
+  402.0 K = 128.9 °C): the limit of an infinite polymer of the most stable stack. No duplex the
+  model describes is more stable than that.
+
+A refused segment is treated like one with no parameter: it is skipped and the best remaining
+segment is reported. When nothing remains, `tm()` returns `-Infinity`, which already means
+"never anneals", so a duplex the model cannot represent fails closed instead of winning the
+annealer's highest-Tm comparison. It is not clamped: clamping would hand a garbage decoy the
+ceiling, the hottest Tm there is. Refusal is per segment, not per duplex, so an ordinary primer
+with one mismatch is scored as before. (A single mismatch can read up to ~1 °C above the matched
+duplex, through some G·T stacks; that is the published parameters, not a defect.)
+
+Enforced by `test/tm-nn.test.js` "(e) a duplex the model cannot represent is refused".
 
 **Mismatch tolerance is not an explicit budget.** It is a consequence of the alignment plus the Tm
 floor, in CFS and here.

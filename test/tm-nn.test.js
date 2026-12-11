@@ -105,3 +105,42 @@ describe('(d) conservative direction', () => {
     expect(tmCFS('NNNNNN', 'NNNNNN')).toBeCloseTo(-23.33, 2);
   });
 });
+
+// docs/PCR-ANNEAL-SPEC.md "What tm() refuses to score". Inputs found 2026-12-11
+// by a random probe of mismatched duplexes; the first is the 402921 C decoy.
+describe('(e) a duplex the model cannot represent is refused', () => {
+  it('the 402921 C decoy: the refused segment is skipped, the best real one reported', () => {
+    // its mismatched run is past the ceiling; a short exact stretch remains
+    const t = tm('TGTAATAACCGACCGGTCATAC', 'TCTGAGTGCAGGGCGGTATTAC');
+    expect(t).toBeGreaterThan(-273.15);
+    expect(t).toBeLessThan(0);
+  });
+  const nonsense = [
+    ['AAA', 'AGA'],                                         // 4595 C: dH > 0
+    ['ACA', 'ATA'],                                         // -385527 C: below absolute zero
+  ];
+  for (const [a, b] of nonsense) {
+    it(`${a} over ${b} gets no Tm`, () => {
+      expect(tm(a, b)).toBe(-Infinity);
+    });
+  }
+  it('no duplex reads hotter than the GG/CC polymer limit (128.9 C at 1 M)', () => {
+    let seed = 1;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const B = 'ACGT';
+    // 5000 seeded duplexes; before the fix 12 of these read above 128.9 C
+    let hottest = -Infinity;
+    for (let t = 0; t < 5000; t++) {
+      const L = 8 + Math.floor(rnd() * 30), pm = rnd() * 0.5;
+      let a = '', b = '';
+      for (let i = 0; i < L; i++) a += B[Math.floor(rnd() * 4)];
+      for (let i = 0; i < L; i++) b += rnd() < pm ? B[Math.floor(rnd() * 4)] : a[i];
+      hottest = Math.max(hottest, tm(a, b));
+    }
+    expect(hottest).toBeLessThanOrEqual(128.9);
+  });
+  it('a single internal mismatch is still scored', () => {
+    const p = 'GTAAAACGACGGCCAGTG';
+    expect(tm(p, p.slice(0, 9) + 'T' + p.slice(10))).toBeGreaterThan(30);
+  });
+});
