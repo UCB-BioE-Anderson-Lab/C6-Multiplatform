@@ -82,6 +82,13 @@ const INIT_AT = [2.3, 4.1];
 // Transcribed from Biopython 1.81 Bio.SeqUtils.MeltingTemp.DNA_IMM1, which cites
 // the same five papers; the paper tables themselves were not reachable from
 // this run (publisher 403) and are owed a line-by-line check, with table numbers.
+// STILL UNCHECKED (2026-12-11 wake, plan 20261211T075003-529e P2): no copy
+// of any of the six papers could be read. ACS PDFs (bi9724873, bi962590c,
+// bi980270i, bi9825091): 403; Annual Reviews PDF: 403; Unpaywall: no open
+// copy of any of them. The one open paper, Allawi & SantaLucia 1998 NAR
+// (PMC147606), is a page scan: PMC served only a "Preparing to download"
+// challenge, Europe PMC 403, OUP a Cloudflare "Just a moment..." 403.
+// These values are Biopython's transcription and nothing more.
 const IMM = {
     // G.T
     'AG/TT': [1.0, 0.9], 'AT/TG': [-2.5, -8.3], 'CG/GT': [-4.1, -11.7],
@@ -112,8 +119,15 @@ const IMM = {
 // Owczarzy et al. 2004, Biochemistry 43:3537-3554, recommended monovalent
 // correction: 1/Tm(Na) = 1/Tm(1 M) + (a*fGC - b) ln[Na+] + c (ln[Na+])^2,
 // Tm in K, [Na+] in mol/L, fGC the duplex G+C fraction. Coefficients in 1/K,
-// as transcribed in Biopython 1.81 salt_correction method 6 (paper 403 from
-// this run; equation number owed a check against the paper).
+// as transcribed in Biopython 1.81 salt_correction method 6.
+// Coefficients CHECKED 2026-12-11 against Owczarzy et al., US 6,889,143 B2
+// (IDT; the same authors and melting data), col. 29 Table II, row "6.8":
+// m = 4.29 x 10^-5, k0 = -3.95 x 10^-5, b = 9.40 x 10^-6, and col. 30
+// Equation 6.13: 1/Tm = 1/Tm0 + (4.29 fGC - 3.95) x 10^-5 ln([Na+]/[Na+]0)
+// + 9.40 x 10^-6 (ln^2[Na+] - ln^2[Na+]0), reference [Na+]0 = 1.02 M (col. 29).
+// Here the reference is the 1 M NN prediction, so the [Na+]0 terms vanish;
+// ln 1.02 = 0.02, under 0.01 C. The paper itself (ACS PDF 403, ISTEX behind
+// an institutional login) was NOT read, so its equation number is unverified.
 const OWCZARZY_A = 4.29e-5;
 const OWCZARZY_B = 3.95e-5;
 const OWCZARZY_C = 9.40e-6;

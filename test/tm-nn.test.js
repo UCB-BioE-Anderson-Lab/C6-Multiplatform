@@ -15,6 +15,15 @@
  * 2004 for a specific duplex. The PNAS text reached from this run (PMC19045)
  * prints no per-sequence Tm, its worked example (Fig. 1, CGTTGA) is an image,
  * and the Annual Reviews / ACS copies returned 403. Left as it.todo.
+ *
+ * Searched again 2026-12-11 (plan 20261211T075003-529e P2), still no printed Tm:
+ *   - SantaLucia 1998, PMC19045 full text re-read for every "T M" / "°C": the only
+ *     per-duplex Tm statement is that Breslauer's parameters mispredict
+ *     CACAG.CTGTG by 31 C, an error and not a Tm. No table of Tm values.
+ *   - SantaLucia & Hicks 2004 (10.1146/annurev.biophys.32.110601.141800):
+ *     annualreviews.org PDF HTTP 403; Unpaywall lists no open copy; web
+ *     search found no author or course copy.
+ * The it.todo stays until somebody with library access reads the 2004 review.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
