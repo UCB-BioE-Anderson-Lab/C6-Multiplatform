@@ -267,6 +267,19 @@ function parseCF(...blobs) {
                         step.output = tokens[tokens.length - 1];
                         break;
 
+                    // QUICKCHANGE READS LIKE A PCR AND IS NOT ONE (docs/QUICKCHANGE-SPEC.md):
+                    // same five fields, but one CIRCULAR template, both primers at one locus,
+                    // and a circular product.
+                    case "QuickChange":
+                        if (tokens.length < 5) {
+                            throw new Error("QuickChange step requires 5 fields: QuickChange ForwardPrimer ReversePrimer Template Output");
+                        }
+                        step.forward_oligo = tokens[1];
+                        step.reverse_oligo = tokens[2];
+                        step.template = tokens[3];
+                        step.output = tokens[4];
+                        break;
+
                     case "Klenow":
                         if (tokens.length < 4) {
                             throw new Error("Klenow step requires 4 fields: Klenow ForwardOligo ReverseOligo Output");
@@ -698,6 +711,166 @@ function PCR(forwardOligo, reverseOligo, template) {
   }
 
   return product;
+}
+
+// ---- QUICKCHANGE ------------------------------------------------------------------------
+// docs/QUICKCHANGE-SPEC.md. Site-directed mutagenesis on a circular template with two primers
+// that carry the mutation and sit at the SAME locus on opposite strands. It is not PCR: nothing
+// amplifies exponentially, no primer-binding site is ever created on a product strand, and the
+// product is a (nicked) circle the length of the template plus whatever the primers inserted or
+// deleted. So it does not go through PCR()'s rotate/extend path; it is a substitution on a
+// circle, and the two primers are two independent readings of the same answer.
+
+/** The longest insertion or deletion a QuickChange primer pair may write. */
+const QC_MAX_INDEL = 60;
+/** Bases of EXACT 5' homology needed to place an oligo's 5' end on the template. */
+const QC_MIN_ANCHOR = 8;
+
+/** Circular slice: `len` bases of `seq` starting at `start`, wrapping. */
+function circSlice(seq, start, len) {
+  const L = seq.length;
+  const s = ((start % L) + L) % L;
+  if (s + len <= L) return seq.slice(s, s + len);
+  return seq.slice(s) + seq.slice(0, len - (L - s));
+}
+
+/** Is circular index `x` inside the forward interval of `len` bases starting at `start`? */
+function circContains(start, len, x, L) {
+  const d = ((x - start) % L + L) % L;
+  return d < len;
+}
+
+/**
+ * WHICH TEMPLATE BASES AN OLIGO DISPLACES, when it may carry an indel.
+ *
+ * The 3' end is already located (`end3`, from findAnnealSite). The only unknown is where the
+ * oligo's 5' end sits, and that is exactly what an insertion or deletion changes. A mutagenic
+ * oligo is built as [5' homology arm][mutation][3' homology arm], so the right footprint length
+ * is the one under which the 5' arm matches the template EXACTLY for as long as possible: a
+ * footprint off by the size of the insertion puts the arm out of register and the match collapses
+ * to chance length. Ties are refused rather than guessed (a repeat at the locus).
+ *
+ * @returns {{length:number, start:number, anchor:number}|null}
+ */
+function qcFootprint(oligo, template, end3) {
+  const L = template.length;
+  let best = null;
+  for (let d = -QC_MAX_INDEL; d <= QC_MAX_INDEL; d++) {
+    const len = oligo.length + d;
+    if (len < 1 || len >= L) continue;
+    const start = ((end3 - len + 1) % L + L) % L;
+    let b = 0;
+    while (b < len && b < oligo.length && oligo[b] === template[(start + b) % L]) b++;
+    if (!best || b > best.anchor || (b === best.anchor && Math.abs(d) < Math.abs(best.d))) {
+      best = { length: len, start, anchor: b, d, tied: false };
+    } else if (b === best.anchor && Math.abs(d) === Math.abs(best.d)) {
+      best.tied = true;
+    }
+  }
+  if (!best || best.anchor < QC_MIN_ANCHOR) return null;
+  if (best.tied) return null;
+  return best;
+}
+
+/** The circle an extending primer makes: the oligo, then the template all the way round. */
+function qcCircle(oligo, template, fp) {
+  return oligo + circSlice(template, fp.start + fp.length, template.length - fp.length);
+}
+
+/**
+ * QuickChange(forward_oligo, reverse_oligo, template) -> circular product.
+ *
+ * Both primers are read, each gives a whole product circle on its own strand, and the two must
+ * agree. That agreement IS the enforcement of "the primers' bases win, and the primers must not
+ * disagree" (docs/QUICKCHANGE-SPEC.md § 4); there is no path where one primer is believed and
+ * the other ignored.
+ */
+function quickchange(forwardOligo, reverseOligo, template) {
+  if (forwardOligo.isDoubleStranded) throw new Error('Forward oligo must be single-stranded');
+  if (reverseOligo.isDoubleStranded) throw new Error('Reverse oligo must be single-stranded');
+  if (Array.isArray(template)) {
+    throw new Error('QuickChange takes one circular template, not a list.');
+  }
+  if (!template.isCircular) {
+    throw new Error('QuickChange needs a circular template: the primers extend around a plasmid '
+      + 'and the product is a circle. For a linear template, write the reaction as '
+      + 'pcr / phosphorylate / ligate.');
+  }
+  // A LIBRARY TEMPLATE IS REFUSED, NOT SILENTLY FLATTENED. PCR carries slots through because it
+  // knows how the amplicon maps onto them; a mutagenesis that may change the plasmid's length has
+  // no such mapping written yet, and dropping the slots would lose a library without saying so
+  // (docs/OLIGOPOOL-SPEC.md §5.3).
+  if (hasSlots(template)) {
+    throw new Error('QuickChange on a library template is not simulated: the product would lose '
+      + 'the slots that make it a library. Refine the template to one member first.');
+  }
+
+  const T = template.sequence.toUpperCase();
+  const L = T.length;
+  const Trc = revcomp(T);
+  const F = forwardOligo.sequence.toUpperCase();
+  const R = reverseOligo.sequence.toUpperCase();
+
+  // A circular template is searched doubled, as PCR does, so a primer straddling the origin is
+  // one site rather than none; `period` keeps it from being counted twice.
+  const findOn = (seq, oligoSeq) => {
+    const site = findAnnealSite(oligoSeq, seq + seq, { period: seq.length });
+    return site ? site.index % seq.length : null;
+  };
+
+  const fEnd = findOn(T, F);
+  if (fEnd === null) {
+    throw new Error("Forward oligo does not anneal to the template above " + TM_FLOOR + " C.");
+  }
+  const rEndRc = findOn(Trc, R);
+  if (rEndRc === null) {
+    throw new Error("Reverse oligo does not anneal to the template above " + TM_FLOOR + " C.");
+  }
+
+  const fFp = qcFootprint(F, T, fEnd);
+  if (!fFp) {
+    throw new Error("Cannot place the forward oligo's 5' end on the template: no footprint gives "
+      + QC_MIN_ANCHOR + " bases of exact 5' homology, or two give the same. A QuickChange primer "
+      + "is [5' arm][mutation][3' arm]; this one has no unambiguous 5' arm.");
+  }
+  const rFp = qcFootprint(R, Trc, rEndRc);
+  if (!rFp) {
+    throw new Error("Cannot place the reverse oligo's 5' end on the template: no footprint gives "
+      + QC_MIN_ANCHOR + " bases of exact 5' homology, or two give the same.");
+  }
+
+  // THE TWO PRIMERS MUST SIT AT THE SAME LOCUS. Back-to-back primers are a different reaction
+  // (KLD), which C6 already simulates with operations it has, so it is named rather than
+  // approximated (docs/QUICKCHANGE-SPEC.md § 2).
+  const rStartT = (((L - (rFp.start + rFp.length)) % L) + L) % L;
+  const overlaps = circContains(fFp.start, fFp.length, rStartT, L)
+                || circContains(fFp.start, fFp.length, (rStartT + rFp.length - 1) % L, L)
+                || circContains(rStartT, rFp.length, fFp.start, L)
+                || circContains(rStartT, rFp.length, (fFp.start + fFp.length - 1) % L, L);
+  if (!overlaps) {
+    throw new Error('These primers do not overlap on the template: the forward footprint is '
+      + `${fFp.start}..${(fFp.start + fFp.length - 1) % L} and the reverse footprint is `
+      + `${rStartT}..${(rStartT + rFp.length - 1) % L}. Back-to-back primers are a KLD, not a `
+      + 'QuickChange. Write it as pcr / phosphorylate / ligate.');
+  }
+
+  const circF = qcCircle(F, T, fFp);
+  const circRonT = revcomp(qcCircle(R, Trc, rFp));
+  if (circF.length !== circRonT.length || !(circF + circF).includes(circRonT)) {
+    throw new Error('The two QuickChange primers disagree about the product. The forward primer '
+      + `gives a ${circF.length} bp circle and the reverse primer gives a ${circRonT.length} bp `
+      + 'circle that is not the same molecule. Both primers carry the mutation, so they must '
+      + 'spell it the same way.');
+  }
+
+  // KEEP THE TEMPLATE'S ORIGIN where the footprint does not straddle it, so the product's
+  // coordinates still line up with the plasmid the user handed in. When it does straddle the
+  // origin there is no such index to keep and the product begins at the forward primer.
+  const noWrap = fFp.start + fFp.length <= L;
+  const sequence = noWrap
+    ? T.slice(0, fFp.start) + F + T.slice(fFp.start + fFp.length)
+    : circF;
+  return plasmid(sequence);
 }
 
 /**
@@ -1804,6 +1977,21 @@ function simCF(cfData) {
             }
             break;
 
+            // NOT FOLDED INTO THE PCR CASE ABOVE. QuickChange shares PCR's fields and its
+            // annealing engine, but not its reaction: linear amplification round a circle, with
+            // the product a circle (docs/QUICKCHANGE-SPEC.md).
+            case 'QuickChange': {
+                const productPoly = quickchange(
+                    lookupSequence(step.forward_oligo),
+                    lookupSequence(step.reverse_oligo),
+                    lookupSequence(step.template));
+                products.push({
+                    name: step.output,
+                    sequence: productPoly
+                });
+            }
+            break;
+
             case 'GoldenGate': {
                 const dnaSequences = step.dnas.map((dnaKey) => lookupSequence(dnaKey));
                 const productPoly = goldengate(dnaSequences, step.enzyme);
@@ -1892,6 +2080,7 @@ export {
   simRestrictionEnzymes,
   simCF,
   PCR,
+  quickchange,
   goldengate,
   gibson,
   selfClosureRepeat,

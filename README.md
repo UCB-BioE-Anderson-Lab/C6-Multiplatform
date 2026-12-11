@@ -153,6 +153,8 @@ spreadsheets call the simulator. See [`docs/INSTALLATION.md`](docs/INSTALLATION.
   where the Tm floor and the ambiguity threshold come from
 - [`docs/PCR-MULTITEMPLATE-SPEC.md`](docs/PCR-MULTITEMPLATE-SPEC.md): SOE, PCA and Klenow as PCR
   with a different template list, and the thermocycling loop that keeps its strand pool
+- [`docs/QUICKCHANGE-SPEC.md`](docs/QUICKCHANGE-SPEC.md): site-directed mutagenesis on a circle,
+  which geometries and mutations it accepts, and what it refuses rather than guess
 - [`docs/OLIGOPOOL-SPEC.md`](docs/OLIGOPOOL-SPEC.md) and [`docs/PACKAGING-SPEC.md`](docs/PACKAGING-SPEC.md): file formats
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): design decisions and their rationale; [`docs/TOOLKIT-PLAN.md`](docs/TOOLKIT-PLAN.md): planned work
 - [`docs/C11-CONNECTOR.md`](docs/C11-CONNECTOR.md): mounting C6 in a C11 installation; [`docs/INSTALLATION.md`](docs/INSTALLATION.md): installing C6

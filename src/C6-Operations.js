@@ -100,6 +100,22 @@ export const OPERATIONS = {
     enzymeField: null,
     verb: 'klenow',
   },
+  // QUICKCHANGE IS ITS OWN OPERATION TERM, not sugar over pcr / phosphorylate / ligate. JCA,
+  // 2026-12-10: *"Klenow, SOE, PCA, PCR, QuickChange are all distinct operation terms. In terms
+  // of implementation they all can be executed with the same PCR function, but at the level of
+  // the construction file they are all separate things that can have their own separate rules
+  // about them."* Its CF-level rules are in docs/QUICKCHANGE-SPEC.md: one CIRCULAR template, two
+  // primers overlapping at one locus, a circular product. The KLD spelling stays a KLD.
+  quickchange: {
+    name: 'QuickChange',
+    inCF: true,
+    inputFields: ['forward_oligo', 'reverse_oligo', 'template'],
+    dnaInputs: ['template'],
+    oligoInputs: ['forward_oligo', 'reverse_oligo'],
+    nonDna: [],
+    enzymeField: null,
+    verb: 'quickchange',
+  },
   digest: {
     name: 'Digest',
     inCF: true,
