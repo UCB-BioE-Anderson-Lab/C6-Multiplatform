@@ -35,9 +35,8 @@ from gel.edges (gel_<photo>.png), where black outside the outline is ignored.
      between them; where they are most alike each other and least like what lies between, whatever they look
      like (a dark slot, glints, speckle), is a row. (A straight edge is alike all along, gaps included, so it
      scores nothing.) The strongest distinct rows are drawn,
-     scored by how alike (contrast_z is ten times the likeness, 0 to 10). Each row is then slid (by up to
-     about half a step) so its patches sit on the middle of the detail round its wells, added up: the search
-     itself tends to line up on a well's edge, where glints meet plain gel.
+     scored by how alike (contrast_z is ten times the likeness, 0 to 10). Each row is then slid along itself onto
+     the middle of its wells, but not across: the lanes repeat at the wells' spacing and would pull it down.
   5. with WEL_PICK naming a row (or rows joined with '+', where one row of wells is drawn as two), the wells
      are its shapes, numbered along it; the turn is the clockwise angle that puts the row level with the DNA
      side down (WEL_DOWN flip: the other side), and the photo is written turned.
@@ -372,27 +371,28 @@ def combs(L, valid, P):
         if len(out) >= P["WEL_MAX_ROWS"]:
             break
     for c in out:
-        _centre(L, c)
+        _centre(L, valid, c)
     return out
 
 
-def _centre(L, c):
-    """Slide a comb so its patches sit on the middle of what they share. The search lines patches up on the
-    sharpest thing the wells have in common, often a well's edge (glints on one side, plain gel on the other);
-    here the detail round all N, added up, is centred within a step each way."""
+def _centre(L, valid, c):
+    """Slide a comb along its row so each patch sits on the middle of its well: the detail round all N wells,
+    added up, is centred within half a step each way. It is not moved across the row: the lanes below the
+    wells repeat at the same spacing and carry the most detail, so any centre of detail across the row sinks
+    onto the wells' lower lip or the lanes. Against Chris's 99 clicked wells the search's own height is
+    unbiased (mean 0.03 of a step off); sliding across by detail made it 0.26 off."""
     d = c["step"]; pts = c["pts"]
     u = (pts[-1] - pts[0]) / max(1e-9, np.hypot(*(pts[-1] - pts[0]))); v = np.array([-u[1], u[0]])
     E = np.abs(L - box_mean(L, max(2, int(d / 2))))
-    tu, tv = np.meshgrid(np.linspace(-0.45 * d, 0.45 * d, 25), np.linspace(-0.6 * d, 0.6 * d, 25))
-    for _ in range(3):                                              # along the row, half a step either way stops short of the next well
+    tu, tv = np.meshgrid(np.linspace(-0.45 * d, 0.45 * d, 25), np.linspace(-0.3 * d, 0.3 * d, 13))
+    for _ in range(3):
         acc = np.zeros_like(tu)
         for p in pts:
             acc += _sample(E, p[0] + tu * u[0] + tv * v[0], p[1] + tu * u[1] + tv * v[1])
         acc = np.maximum(acc - np.median(acc), 0)
         if acc.sum() <= 0:
             break
-        du, dv = (acc * tu).sum() / acc.sum(), (acc * tv).sum() / acc.sum()
-        pts = pts + du * u + dv * v
+        pts = pts + (acc * tu).sum() / acc.sum() * u
     c["pts"] = pts
 
 

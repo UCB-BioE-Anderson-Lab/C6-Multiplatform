@@ -108,7 +108,9 @@ def test_counted_wells_found_however_they_glint(tmp_path):
     r = subprocess.run([sys.executable, TOOL, ph, "--out", os.path.join(str(tmp_path), "o"), "--set", "WEL_COUNT=8", "--json"], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     rows = json.load(open(json.loads(r.stdout)["file"]))["rows"]
-    hits = [row["id"] for row in rows if all(any(math.hypot(x * 620 - wx, y * 800 - wy) < 12 for x, y in row["centres"])
+    # along the row each centre within 12 px of its well; across it within 0.35 of the 60 px step (the search's
+    # own height, never slid across; on Chris's 99 clicked wells it is typically 0.12 of a step off, at worst 0.3)
+    hits = [row["id"] for row in rows if all(any(abs(x * 620 - wx) < 12 and abs(y * 800 - wy) < 21 for x, y in row["centres"])
                                              for wx, wy in WELLS)]
     assert hits and hits[0] in ("R1", "R2"), [(row["id"], row["centres"][0]) for row in rows]   # among the first two drawn
     r = subprocess.run([sys.executable, TOOL, ph, "--out", os.path.join(str(tmp_path), "p"), "--set", "WEL_COUNT=8",
