@@ -9,21 +9,13 @@
  *     1.81 Tm_NN (DNA_NN3 = the same unified set, DNA_IMM1, saltcorr=6
  *     Owczarzy 2004, Na=50 mM, dnac1=dnac2=125 nM i.e. Ct/4 with Ct=0.25 uM),
  *     an independent implementation of the same published equations;
+ *     and tm() reproduces the per-duplex Tm the four mismatch papers PRINT as
+ *     their own predictions (read 2026-12-11 from the PDFs Chris supplied);
  * (d) a 3'-terminal mismatch lowers Tm.
  *
- * Not met here: a Tm value PRINTED in SantaLucia 1998 or SantaLucia & Hicks
- * 2004 for a specific duplex. The PNAS text reached from this run (PMC19045)
- * prints no per-sequence Tm, its worked example (Fig. 1, CGTTGA) is an image,
- * and the Annual Reviews / ACS copies returned 403. Left as it.todo.
- *
- * Searched again 2026-12-11 (plan 20261211T075003-529e P2), still no printed Tm:
- *   - SantaLucia 1998, PMC19045 full text re-read for every "T M" / "°C": the only
- *     per-duplex Tm statement is that Breslauer's parameters mispredict
- *     CACAG.CTGTG by 31 C, an error and not a Tm. No table of Tm values.
- *   - SantaLucia & Hicks 2004 (10.1146/annurev.biophys.32.110601.141800):
- *     annualreviews.org PDF HTTP 403; Unpaywall lists no open copy; web
- *     search found no author or course copy.
- * The it.todo stays until somebody with library access reads the 2004 review.
+ * SantaLucia 1998 prints no per-duplex Tm (PMC19045 re-read 2026-12-11), and
+ * SantaLucia & Hicks 2004 was not among the papers supplied; the mismatch
+ * papers' printed predictions stand in for both.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -84,7 +76,45 @@ describe('(b) published values', () => {
     });
   }
 
-  it.todo('a duplex Tm printed in SantaLucia 1998 or SantaLucia & Hicks 2004, within 2 C');
+  // Tm PREDICTED and printed by the mismatch papers themselves (each one's
+  // Table 1 or 2, "pred" column): 1 M NaCl, 4 x 10^-4 M total strand for
+  // non-self-complementary duplexes (each table's footnote). Read from the PDFs
+  // Chris supplied 2026-12-11 (msg 1a266187ac296c41). The mismatch is the
+  // centre base (index 5) of each 11-mer, as the papers underline it; the third
+  // field is the bottom-strand base opposite it. G.A and C.T reproduce to 0.1 C.
+  // A.C and Peyret run 0.1 to 1.0 C under ours: their dH agrees to 0.1 kcal/mol
+  // and their dS is 0.1-0.3 e.u. more negative, i.e. the Watson-Crick and
+  // initiation set those two later papers used, not the mismatch table.
+  const C = { A: 'T', C: 'G', G: 'C', T: 'A' };
+  const printed = [
+    // Allawi & SantaLucia 1998 Biochemistry 37:2170, Table 2
+    ['G.A', 'CATGAAGCTAC', 'G', 50.2], ['G.A', 'CATGAGGCTAC', 'A', 51.8],
+    ['G.A', 'CATGTAACTAC', 'G', 43.4], ['G.A', 'GATCAATGTAC', 'G', 47.6],
+    ['G.A', 'GATCTATGTAC', 'G', 45.2], ['G.A', 'GATCTGTGTAC', 'A', 43.8],
+    ['G.A', 'CCATCGCTACC', 'A', 52.5], ['G.A', 'CCATTGCTACC', 'A', 49.3],
+    // Allawi & SantaLucia 1998 Nucleic Acids Res 26:2694, Table 2
+    ['C.T', 'CACAGCAGGTC', 'T', 50.1], ['C.T', 'CATGACGCTAC', 'T', 46.8],
+    ['C.T', 'CATGATGCTAC', 'C', 45.2], ['C.T', 'CATGTCACTAC', 'T', 40.3],
+    ['C.T', 'CATGTTACTAC', 'C', 40.3], ['C.T', 'GAACGCTGTCC', 'T', 51.8],
+    ['C.T', 'GACCTCCTGTG', 'T', 47.5],
+    // Allawi & SantaLucia 1998 Biochemistry 37:9435, Table 2, pH 7.0
+    ['A.C', 'CATGAAGCTAC', 'C', 43.9], ['A.C', 'GATCAATGTAC', 'C', 40.3],
+    ['A.C', 'GATCTATGTAC', 'C', 38.8],
+    // Peyret et al. 1999 Biochemistry 38:3468, Table 1
+    ['A.A', 'CATGAAGCTAC', 'A', 46.5], ['A.A', 'CATGTAACTAC', 'A', 42.4],
+    ['A.A', 'GATCTATGTAC', 'A', 41.0], ['C.C', 'CATGTCACTAC', 'C', 38.3],
+    ['C.C', 'GATCTCTGTAC', 'C', 35.2], ['G.G', 'CATGAGGCTAC', 'G', 51.3],
+    ['G.G', 'CATGTGACTAC', 'G', 43.8], ['G.G', 'CCATCGCTACC', 'G', 55.6],
+    ['G.G', 'GATCTGTGTAC', 'G', 45.0], ['T.T', 'CATGATGCTAC', 'T', 47.6],
+    ['T.T', 'CATGTTACTAC', 'T', 41.7], ['T.T', 'GATCTTTGTAC', 'T', 40.1],
+  ];
+  for (const [mm, s, opposite, want] of printed) {
+    const tol = (mm === 'G.A' || mm === 'C.T') ? 0.06 : 1.05;
+    it(`${mm} ${s}: the paper's printed predicted Tm ${want} C, within ${tol < 1 ? 0.1 : 1} C`, () => {
+      const target = s.slice(0, 5) + C[opposite] + s.slice(6);
+      expect(Math.abs(tm(s, target, { na: 1.0, ct: 4e-4 }) - want)).toBeLessThan(tol);
+    });
+  }
 });
 
 describe('(d) conservative direction', () => {

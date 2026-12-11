@@ -83,15 +83,16 @@ const INIT_AT = [2.3, 4.1];
 // A.A, C.C, G.G, T.T: Peyret et al. 1999, Biochemistry 38:3468-3477.
 // Compiled in SantaLucia & Hicks 2004, Annu Rev Biophys Biomol Struct 33:415-440.
 // Transcribed from Biopython 1.81 Bio.SeqUtils.MeltingTemp.DNA_IMM1, which cites
-// the same five papers; the paper tables themselves were not reachable from
-// this run (publisher 403) and are owed a line-by-line check, with table numbers.
-// STILL UNCHECKED (2026-12-11 wake, plan 20261211T075003-529e P2): no copy
-// of any of the six papers could be read. ACS PDFs (bi9724873, bi962590c,
-// bi9803729, bi9825091): 403; bi980270i, tried for A.C on 2026-12-11, was a wrong DOI (an antibody paper), so that 403 tested nothing; Annual Reviews PDF: 403; Unpaywall: no open
-// copy of any of them. The one open paper, Allawi & SantaLucia 1998 NAR
-// (PMC147606), is a page scan: PMC served only a "Preparing to download"
-// challenge, Europe PMC 403, OUP a Cloudflare "Just a moment..." 403.
-// These values are Biopython's transcription and nothing more.
+// the same five papers. CHECKED line by line 2026-12-11 against the PDFs Chris
+// supplied (msg 1a266187ac296c41), every value equal:
+//   G.A  Biochemistry 37:2170 Table 4, 8 of 8;
+//   C.T  Nucleic Acids Res 26:2694 Table 4, 8 of 8;
+//   A.C  Biochemistry 37:9435 Table 4, pH 7.0 columns, 8 of 8;
+//   A.A, C.C, G.G, T.T  Biochemistry 38:3468 Table 2, 16 of 16.
+// G.T is NOT checked: only the 1997 paper's supporting information (Table S1,
+// duplex data) was supplied, not the paper with its NN table.
+// Every one of these papers says its parameters do not apply to a terminal OR
+// PENULTIMATE mismatch; tm() below trims only terminal ones.
 const IMM = {
     // G.T
     'AG/TT': [1.0, 0.9], 'AT/TG': [-2.5, -8.3], 'CG/GT': [-4.1, -11.7],
@@ -129,8 +130,8 @@ const IMM = {
 // Equation 6.13: 1/Tm = 1/Tm0 + (4.29 fGC - 3.95) x 10^-5 ln([Na+]/[Na+]0)
 // + 9.40 x 10^-6 (ln^2[Na+] - ln^2[Na+]0), reference [Na+]0 = 1.02 M (col. 29).
 // Here the reference is the 1 M NN prediction, so the [Na+]0 terms vanish;
-// ln 1.02 = 0.02, under 0.01 C. The paper itself (ACS PDF 403, ISTEX behind
-// an institutional login) was NOT read, so its equation number is unverified.
+// ln 1.02 = 0.02, under 0.01 C. The paper itself, read 2026-12-11 from the PDF
+// Chris supplied, prints the same three coefficients as its eq 22.
 const OWCZARZY_A = 4.29e-5;
 const OWCZARZY_B = 3.95e-5;
 const OWCZARZY_C = 9.40e-6;
