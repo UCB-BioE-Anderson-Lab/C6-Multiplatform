@@ -91,6 +91,19 @@ duplex, through some G·T stacks; that is the published parameters, not a defect
 
 Enforced by `test/tm-nn.test.js` "(e) a duplex the model cannot represent is refused".
 
+### A mismatch one pair from the end
+
+Every single-mismatch paper behind `IMM` measured internal mismatches only, and excludes
+terminal and penultimate ones; Allawi & SantaLucia 1997 (Biochemistry 36:10581, "Effects of
+Terminal and Penultimate G·T Mismatches") says caution is required at the penultimate position,
+particularly next to a terminal A-T. So a segment whose second or second-to-last pair is a
+mismatch is scored two ways, with the `IMM` stack and with the end pair and the mismatch frayed
+off, and the **lower** Tm is kept (repeated while the new end is again penultimate). A reading
+that cannot be scored counts as `-Infinity`. (Added 2026-12-11, Chris msg 1a266475516b126c:
+"consistent with the publications' measurements".)
+
+Enforced by `test/tm-nn.test.js` "(f) penultimate mismatch", seen red with the rule disabled.
+
 **Mismatch tolerance is not an explicit budget.** It is a consequence of the alignment plus the Tm
 floor, in CFS and here.
 
