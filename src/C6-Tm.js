@@ -22,6 +22,14 @@
 //     the last Watson-Crick pair inward (terminal-mismatch parameters exist
 //     only as SantaLucia & Peyret 2001 patent application WO 01/94611, not a
 //     peer-reviewed table, and they are stabilizing, so omitting them lowers Tm);
+//   - a mismatch one pair in from either end (penultimate) is outside every
+//     IMM paper's data: Allawi & SantaLucia 1997 Biochemistry 36:10581,
+//     "Effects of Terminal and Penultimate G.T Mismatches" ("caution is
+//     required ... at the penultimate position, particularly when the
+//     terminal base pair is A-T"), and the same exclusion in the G.A, C.T,
+//     A.C and Peyret papers. So the segment is scored both ways, with the
+//     IMM stack and with the end pair and mismatch frayed off, and the LOWER
+//     Tm is kept (repeated while the new end is again penultimate);
 //   - two adjacent mismatches, a gap, or a non-ACGT base have no parameter:
 //     the duplex is split there and the best single segment is reported, with
 //     no credit for bridging the loop;
@@ -89,10 +97,13 @@ const INIT_AT = [2.3, 4.1];
 //   C.T  Nucleic Acids Res 26:2694 Table 4, 8 of 8;
 //   A.C  Biochemistry 37:9435 Table 4, pH 7.0 columns, 8 of 8;
 //   A.A, C.C, G.G, T.T  Biochemistry 38:3468 Table 2, 16 of 16.
-// G.T is NOT checked: only the 1997 paper's supporting information (Table S1,
-// duplex data) was supplied, not the paper with its NN table.
+// G.T CHECKED 2026-12-11 against Biochemistry 36:10581 (bi962590c.pdf, Chris
+// msg 1a266475516b126c) Table 5, 11 of 11 equal. GG/TT, GT/TG and TG/GT are
+// tandem G.T stacks; tm() splits at two adjacent mismatches, so they are
+// carried for completeness and never read.
 // Every one of these papers says its parameters do not apply to a terminal OR
-// PENULTIMATE mismatch; tm() below trims only terminal ones.
+// PENULTIMATE mismatch; tm() trims terminal ones and takes the lower of the
+// two readings for a penultimate one (header, conservative rule).
 const IMM = {
     // G.T
     'AG/TT': [1.0, 0.9], 'AT/TG': [-2.5, -8.3], 'CG/GT': [-4.1, -11.7],
@@ -215,15 +226,33 @@ function tm(seqA, seqB, opts = {}) {
         while (lo <= hi && !isWC(lo)) lo++;
         while (hi >= lo && !isWC(hi)) hi--;
         if (hi - lo < 1) continue;
-        const th = segmentThermo(top, bot, lo, hi);
-        if (!th) continue;
-        let gc = 0;
-        for (let i = lo; i <= hi; i++) if (top[i] === 'G' || top[i] === 'C') gc++;
-        const t = tmFromThermo(th.dH, th.dS, gc / (hi - lo + 1), na, ct);
-        if (t === null) continue;  // refused, like a stack with no parameter
-        if (t > best) best = t;
+        // penultimate mismatch: also read the segment with the end pair and
+        // the mismatch frayed off, and keep the lower Tm (header)
+        const los = [lo], his = [hi];
+        for (let a = lo; a + 2 <= hi && isMM(a + 1); a += 2) los.push(a + 2);
+        for (let b = hi; b - 2 >= lo && isMM(b - 1); b -= 2) his.push(b - 2);
+        if (los.length === 1 && his.length === 1) {
+            const t = segmentTm(top, bot, lo, hi, na, ct);
+            if (t !== null && t > best) best = t;  // null: refused, skipped
+            continue;
+        }
+        let low = Infinity;
+        for (const a of los) for (const b of his) {
+            const t = b - a < 1 ? null : segmentTm(top, bot, a, b, na, ct);
+            low = Math.min(low, t === null ? -Infinity : t);
+        }
+        if (low > best) best = low;
     }
     return best;
+}
+
+// Tm of top[lo..hi] over bot[lo..hi], or null when refused (see header).
+function segmentTm(top, bot, lo, hi, na, ct) {
+    const th = segmentThermo(top, bot, lo, hi);
+    if (!th) return null;
+    let gc = 0;
+    for (let i = lo; i <= hi; i++) if (top[i] === 'G' || top[i] === 'C') gc++;
+    return tmFromThermo(th.dH, th.dS, gc / (hi - lo + 1), na, ct);
 }
 
 // ---------------------------------------------------------------------------

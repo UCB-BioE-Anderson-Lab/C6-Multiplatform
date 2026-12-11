@@ -11,7 +11,10 @@
  *     an independent implementation of the same published equations;
  *     and tm() reproduces the per-duplex Tm the four mismatch papers PRINT as
  *     their own predictions (read 2026-12-11 from the PDFs Chris supplied);
- * (d) a 3'-terminal mismatch lowers Tm.
+ * (d) a 3'-terminal mismatch lowers Tm;
+ * (f) a penultimate mismatch, outside every IMM paper's data, is read both
+ *     ways and the lower Tm kept (Chris msg 1a266475516b126c: consistent with
+ *     the publications; Allawi & SantaLucia 1997 Biochemistry 36:10581).
  *
  * SantaLucia 1998 prints no per-duplex Tm (PMC19045 re-read 2026-12-11), and
  * SantaLucia & Hicks 2004 was not among the papers supplied; the mismatch
@@ -20,7 +23,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-import { tm, tmCFS, NN, INIT_GC, INIT_AT } from 'src/C6-Tm.js';
+import { tm, tmCFS, NN, INIT_GC, INIT_AT, IMM } from 'src/C6-Tm.js';
 
 describe('(a) every constant cites a paper', () => {
   it('each numeric const in the NN model has a sourced comment above it', () => {
@@ -173,4 +176,40 @@ describe('(e) a duplex the model cannot represent is refused', () => {
     const p = 'GTAAAACGACGGCCAGTG';
     expect(tm(p, p.slice(0, 9) + 'T' + p.slice(10))).toBeGreaterThan(30);
   });
+});
+
+describe('(f) penultimate mismatch: the papers do not cover it, the lower Tm is kept', () => {
+  const p = 'GTAAAACGACGGCCAGTG';
+  const sub = (s, i, x) => s.slice(0, i) + x + s.slice(i + 1);
+  // every position-1 and position-(n-2) substitution of a real primer
+  for (const i of [1, p.length - 2]) {
+    for (const x of 'ACGT'.replace(p[i], '')) {
+      it(`${p} with ${x} at ${i}: no hotter than the frayed reading or the IMM reading`, () => {
+        const t = tm(p, sub(p, i, x));
+        const frayed = i === 1 ? tm(p.slice(2), p.slice(2)) : tm(p.slice(0, -2), p.slice(0, -2));
+        expect(t).toBeLessThanOrEqual(frayed + 1e-9);
+        expect(t).toBeLessThan(tm(p, p));
+      });
+    }
+  }
+  it('a stabilizing G.T stack at the penultimate position is not credited above fraying', () => {
+    const a = 'AGCGTACGATCGAATCG', b = sub(a, 1, 'A');  // G over T at 1
+    expect(tm(a, b)).toBeLessThanOrEqual(tm(a.slice(2), a.slice(2)) + 1e-9);
+  });
+  it('an interior mismatch two or more in is unchanged by the rule', () => {
+    expect(tm(p, sub(p, 9, 'T'))).toBeGreaterThan(30);
+  });
+});
+
+describe('(g) G.T values equal Allawi & SantaLucia 1997 Table 5', () => {
+  // Biochemistry 36:10581, Table 5, read 2026-12-11 (Chris msg 1a266475516b126c)
+  const table5 = {
+    'AG/TT': [1.0, 0.9], 'AT/TG': [-2.5, -8.3], 'CG/GT': [-4.1, -11.7],
+    'CT/GG': [-2.8, -8.0], 'GG/CT': [3.3, 10.4], 'GG/TT': [5.8, 16.3],
+    'GT/CG': [-4.4, -12.3], 'GT/TG': [4.1, 9.5], 'TG/AT': [-0.1, -1.7],
+    'TG/GT': [-1.4, -6.2], 'TT/AG': [-1.3, -5.3],
+  };
+  for (const [k, v] of Object.entries(table5)) {
+    it(`${k} = ${v.join(', ')}`, () => expect(IMM[k]).toEqual(v));
+  }
 });
