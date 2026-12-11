@@ -51,8 +51,14 @@ describe('CFS PCRSimulatorTest2 corpus', () => {
     expect(comparePolynucleotides(product, dsDNA('gaattcgcggccgcttctagagtcccttcttgatcagtgatagagattgtagacatcctagctatcagttctactgatagagatactgagcactaccatagagaaagaggagaaatactgggagatggcttcctccgaagacgttatcaaagagttcatgcgtttcaaagttcgtatggaaggttccgttaacggtcacgagttcgaaatcgaaggtgaaggtgaaggtcgtccgtacgaaggtacccagaccgctaaactgaaagttaccaaaggtggtccgctgccgttcgcttgggacatcctgtccccgcagttcccccagtacggttccaaagcttacgttaaacacccggctgacatcccggactacctgaaactgtccttcccggaaggtttcaaatgggaacgtgttatgaacttcgaagacggtggtgttgttaccgttacccaggactcctccctgcaagacggtgagttcatctacaaagttaaactgcgtggtaccaacttcccgtccgacggtccggttatgcagaaaaaaaccatgggttgggaagcttccaccgaacgtatgtacccggaagacggtgctctgaaaggtgaaatcaaaatgcgtctgaaactgaaagacggtggtcactacgacgctgaagttaaaaccacctacatggctaaaaaaccggttcagctgccgggtgcttacaaaaccgacatcaaactggacatcacctcccacaacgaagactacaccatcgttgaacagtacgaacgtgctgaaggtcgtcactccaccggtgcttaataacgctgatagtaagctagtgtagatcgctactcggagagccaggcatcaaataaaacgaaaggctcagtcgaaagactgggcctttcgttttatctgttgtttgtcggtgaacgctctctactttagagtcacactggctcaccttcgggtgggcctttctgcgtttatatac'))).toBe(true);
   });
 
-  // expected-fail: a mismatch bubble inside the oligo; C6 demands an exact 18nt 3' match.
-  // Stage 3 (Smith-Waterman anneal) is what makes this one pass.
+  // expected-fail: the oligo carries a 3 nt INSERTION, so the duplex has a bulge loop.
+  // Stage 3's Smith-Waterman anneal did NOT fix this one (the earlier note here said it
+  // would, and that was wrong; checked 2026-12-11 by running it as a plain `it`). A point
+  // mismatch anneals fine - an internal-mismatch primer on this same template scores
+  // 50.3 C against the 40 C floor - but the nearest-neighbour model has no bulge-loop
+  // parameters, so tm() refuses the duplex and findAnnealSite returns null. Closing it
+  // needs bulge parameters plus a gapped alignment, or a decision that C6 does not
+  // simulate bulged primers: dev queue W247.
   it.fails('testBubble', () => {
     const fwd = 'gaattcgcgatagccgcttctag';
     const rev = 'gtatataaacgcagaaaggcc';
