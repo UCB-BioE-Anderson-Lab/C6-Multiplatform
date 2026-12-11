@@ -31,7 +31,7 @@ import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 TOOL = os.path.join(HERE, "call.py")
-TOOLS = {"call": TOOL, "isolate": os.path.join(HERE, "isolate.py")}
+TOOLS = {"call": TOOL, "isolate": os.path.join(HERE, "isolate.py"), "edges": os.path.join(HERE, "edges.py")}
 sys.path.insert(0, HERE)
 from gelkit import PARAMS, resolve  # noqa: E402
 
@@ -73,6 +73,13 @@ def run_tool(t, d, n, params_file, sets):
     if r.returncode != 0:
         die("gel.call failed on iteration %d: %s" % (n, (r.stderr or r.stdout).strip()[-400:]))
     res = json.loads(r.stdout)
+    if t.get("stage_tool") == "edges":
+        # what the loop reads: every straight edge numbered on the photo; once four are picked, the sides and the crop
+        return {"n": n, "at": now(), "out": sub,
+                "counts": {"edges": res["n_edges"], "picked": len(res.get("sides", []))},
+                "flags": [] if res.get("found") else [res.get("why", "")],
+                "edges": {k: res.get(k) for k in ("found", "sides", "corners", "corner_angles_deg")},
+                "overlays": [res[k] for k in ("overlay", "gel") if k in res]}
     if t.get("stage_tool") == "isolate":
         # what the loop reads: the overlay (range tinted, region outlined, four sides), the histogram, the crop
         return {"n": n, "at": now(), "out": sub,
@@ -206,7 +213,8 @@ def main(argv=None):
     s.add_argument("--max", type=int, default=DEFAULT_MAX, help="iterations allowed, counting iteration 0 (default %d)" % DEFAULT_MAX)
     s.add_argument("--name", help="preset name for the result")
     s.add_argument("--tool", choices=sorted(TOOLS), default="call",
-                   help="what is tuned: 'call' (lanes, bands, sizes; the default) or 'isolate' (the gel cut out by a colour range)")
+                   help="what is tuned: 'call' (lanes, bands, sizes; the default), 'isolate' (the gel cut out by a colour range) "
+                   "or 'edges' (every straight edge numbered; the gel cut along the four picked)")
     s.set_defaults(fn=cmd_start)
     s = sp.add_parser("next", help="one iteration: discrepancy notes and the dials they implicate")
     s.add_argument("dir")

@@ -106,6 +106,17 @@ _D = _B + ["LADDER", "LADDER_LANE", "LADDER_MIN_BANDS", "LADDER_MISS_PENALTY", "
 STAGE_DIALS = {"find": _F, "lanes": _L, "background": _G, "bands": _B, "ladder": _D, "size": _D + ["EXTRAPOLATE"],
                "call": _D + ["EXTRAPOLATE", "EXPECTED_BP", "CALL_TOL_FRAC"],
                "overlay": _D + ["EXTRAPOLATE", "EXPECTED_BP", "CALL_TOL_FRAC"]}
+PARAMS.update({
+    "EDG_WORK": 800,              # long side, in pixels, gel.edges runs at
+    "EDG_SMOOTH_PX": 2,           # colour smoothed over this radius before edges are measured (grain, scratches)
+    "EDG_STRENGTH_PCT": 88,       # an edge pixel is among the strongest colour changes: above this percentile
+    "EDG_MIN_LEN_FRAC": 0.12,     # a straight edge is drawn only if at least this fraction of the photo's long side
+    "EDG_GAP_PX": 6,              # gaps up to this long (work pixels) along a line are bridged (a well, a band, a speck)
+    "EDG_ANGLE_TOL_DEG": 20,      # an edge pixel supports a line only if its colour change runs across the line, within this
+    "EDG_MAX_LINES": 30,          # at most this many edges are numbered and drawn, longest first
+    "EDG_PICK": "",               # the gel's four sides, by the numbers drawn ('3,7,12,15'); empty: draw the edges only
+})
+STAGE_DIALS["edges"] = [k for k in PARAMS if k.startswith("EDG_")]
 STAGE_DIALS["isolate"] = [k for k in PARAMS if k.startswith("ISO_")]
 STAGES = ["find", "lanes", "background", "bands", "ladder", "size", "call"]
 
