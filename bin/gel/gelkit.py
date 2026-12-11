@@ -127,6 +127,23 @@ PARAMS.update({
     "EDG_CORNER_MIN_DEG": 30,     # two straight edges meeting at less than this angle are joined end to end, not at a crossing
     "EDG_JOIN_REACH_FRAC": 0.2,   # a crossing further than this fraction of the photo's long side from both ends is not used
 })
+PARAMS.update({                   # gel.wells: rows of repeated shapes, the wells picked by eye (wells.py)
+    "WEL_WORK": 800,              # the photo's long side, in pixels, while shapes are measured
+    "WEL_SIZES": "6,9,13,19,27,40,58",  # shape widths tried, in pixels at WEL_WORK
+    "WEL_ASPECTS": "1,2.5,4",     # and width to height ratios (each also turned on end): wells are slots
+    "WEL_MIN_Z": 2.5,             # a shape is at least this many typical differences darker (or brighter) than round it
+    "WEL_MAX_SHAPES": 150,        # at most this many shapes of each size and kind, strongest first
+    "WEL_SHAPE_MIN": 0.5,         # shapes in one row look at least this alike (1: the same pattern)
+    "WEL_SPACING": "1.2,6",       # a row's step, as least and most, in shape sizes (the square root of width x height)
+    "WEL_STEP_TOL": 0.25,         # a shape joins a row within this fraction of the step of where the next is due
+    "WEL_MAX_GAP": 1,             # this many empty places in a row may be crossed (a missing or unloaded well)
+    "WEL_MIN_WELLS": 4,           # a row has at least this many shapes
+    "WEL_MAX_ROWS": 20,           # at most this many rows are drawn, strongest first
+    "WEL_PICK": "",               # the wells: a row by the name drawn ('R3'), or rows joined ('R3+R7'); empty: draw rows only
+    "WEL_DOWN": "auto",           # which side of the wells the DNA runs to: auto (the side with more gel) or flip (the other)
+})
+CHOICES["WEL_DOWN"] = ["auto", "flip"]
+STAGE_DIALS["wells"] = [k for k in PARAMS if k.startswith("WEL_")]
 STAGE_DIALS["edges"] = [k for k in PARAMS if k.startswith("EDG_")]
 STAGE_DIALS["isolate"] = [k for k in PARAMS if k.startswith("ISO_")]
 STAGES = ["find", "lanes", "background", "bands", "ladder", "size", "call"]
