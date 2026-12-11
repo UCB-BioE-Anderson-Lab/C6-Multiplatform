@@ -302,7 +302,7 @@ def combs(L, valid, P):
     H, W = L.shape
     lo, hi = [float(v) for v in str(P["WEL_SPAN"]).split(",")]
     tol = float(P["WEL_ANGLE_TOL_DEG"])
-    angles = sorted(set(round(b + o, 2) for b in (0.0, 90.0) for o in np.arange(-tol, tol + 0.01, 1.5)))
+    angles = sorted(set(round(b + o, 2) for b in (0.0, 90.0) for o in np.arange(-tol, tol + 0.01, 0.5)))
     found = []
     for th in angles:
         t = math.radians(th)
@@ -349,6 +349,10 @@ def combs(L, valid, P):
             # alike with each other, unlike what lies between: a straight edge or an even texture looks the same
             # everywhere along it, so its in-between patches are as alike as its wells and it scores nothing
             score = np.where(allok, pair - np.maximum(cross, 0), -1)
+            # every one of the N patches must hold something: a row one place off the wells, with a patch on
+            # plain gel, otherwise loses little (an empty patch adds nothing, but takes nothing away)
+            ek = np.stack([nrm[:, 8 * k: 8 * k + Wc] for k in range(N)])
+            score = np.where(score > 0, score * np.clip(ek.min(0) / np.maximum(0.5 * ek.mean(0), 1e-6), 0, 1), score)
             peak = (score >= _max_filter2(score, 3, 4)) & (score > 0.05)
             for a_, b_ in zip(*np.nonzero(peak)):
                 ci = (a_ + ph / 2) * 2; cj0 = (b_ + pw / 2) * 2          # resampled pixel of the first patch's centre
@@ -372,7 +376,48 @@ def combs(L, valid, P):
             break
     for c in out:
         _centre(L, valid, c)
+        _align(L, c)
     return out
+
+
+def _align(L, c, rounds=4):
+    """Align and average: the N patches of a row, a step square each, are averaged into this gel's own well;
+    each well is then slid (a quarter step at most each round, 0.4 in all) to where its patch best matches
+    the average of the others, and an evenly spaced straight row is fitted through where they went. The
+    search's angle and step are on a coarse grid and its place along the row on the sharpest edge the wells
+    share; this sets angle and step from every well's own place."""
+    N = len(c["pts"])
+    if N < 3:
+        return
+    d = c["step"]; pts0 = c["pts"].astype(float); pts = pts0.copy()
+    u = (pts[-1] - pts[0]) / max(1e-9, np.hypot(*(pts[-1] - pts[0]))); v = np.array([-u[1], u[0]])
+    Hp = L - box_mean(L, max(2, int(d)))
+    g = np.linspace(-0.5 * d, 0.5 * d, 13); gu, gv = np.meshgrid(g, g)
+    off = np.linspace(-0.25 * d, 0.25 * d, 11); ou, ov = np.meshgrid(off, off)
+    def patch(q):
+        x = _sample(Hp, q[0] + gu * u[0] + gv * v[0], q[1] + gu * u[1] + gv * v[1]).ravel()
+        x = x - x.mean(); return x / max(np.linalg.norm(x), 1e-6)
+    for _ in range(rounds):
+        P_ = np.array([patch(q) for q in pts]); tot = P_.sum(0)
+        new = []
+        for i, q in enumerate(pts):
+            T = tot - P_[i]; T = T / max(np.linalg.norm(T), 1e-6)
+            best, bq = -2.0, q
+            for du, dv in zip(ou.ravel(), ov.ravel()):
+                cand = q + du * u + dv * v
+                if np.hypot(*(cand - pts0[i])) > 0.4 * d:
+                    continue
+                r = patch(cand) @ T
+                if r > best:
+                    best, bq = r, cand
+            new.append(bq)
+        pts = np.array(new)
+    k = np.arange(N)
+    A = np.vstack([k, np.ones(N)]).T                                # evenly spaced, straight: centre = a + k * s
+    sx, ax = np.linalg.lstsq(A, pts[:, 0], rcond=None)[0]; sy, ay = np.linalg.lstsq(A, pts[:, 1], rcond=None)[0]
+    c["pts"] = np.stack([ax + k * sx, ay + k * sy], 1)
+    c["step"] = float(np.hypot(sx, sy))
+    c["angle"] = float(np.degrees(np.arctan2(sy, sx)) % 180)
 
 
 def _centre(L, valid, c):

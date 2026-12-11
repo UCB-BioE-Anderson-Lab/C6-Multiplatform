@@ -141,7 +141,7 @@ PARAMS.update({                   # gel.wells: rows of repeated shapes, the well
     "WEL_MAX_ROWS": 20,           # at most this many rows are drawn, strongest first
     "WEL_COUNT": 0,               # the wells, counted by eye; 2 or more: rows are N alike patches at an even step
     "WEL_SPAN": "0.5,0.98",       # with WEL_COUNT: the N wells span, first to last, this fraction of the gel's length, least and most
-    "WEL_ANGLE_TOL_DEG": 6,       # with WEL_COUNT: rows tried within this of the crop's two axes
+    "WEL_ANGLE_TOL_DEG": 3.5,     # with WEL_COUNT: rows tried within this of the crop's two axes, every half degree (the crop is squared by the gel's edges, and wells run along an edge; at 6 rows tilted across the wells won)
     "WEL_PICK": "",               # the wells: a row by the name drawn ('R3'), or rows joined ('R3+R7'); empty: draw rows only
     "WEL_DOWN": "auto",           # which side of the wells the DNA runs to: auto (the side with more gel) or flip (the other)
 })
