@@ -1,6 +1,12 @@
 # QuickChange in C6: the proposed shape
 
-**NOT BUILT, AND NOT TO BE BUILT FROM THIS NOTE.** This is stage 5 of the PCR port
+**SUPERSEDED 2026-12-11 by `docs/QUICKCHANGE-SPEC.md`.** Chris, msg `1a267598286e3a20`: *"so, we
+should have quickchange in there. Make it"*. It is built. Questions 2 to 8 below were answered in
+that spec, each taking the conservative reading, and each is a sentence the Dec 16 session can
+overturn. This file is kept for the audit it records and for what the questions were before they
+were answered.
+
+**NOT BUILT, AND NOT TO BE BUILT FROM THIS NOTE** (true until 2026-12-11).** This is stage 5 of the PCR port
 (plan `20261210T101833-4c0b`, from Chris's message `1a2612aa84e0258e`), and the stage-4 audit
 put it behind a design conversation rather than behind code: QuickChange is **not in CFS**
 either (zero hits in its `src/` and `test/`), so there is nothing to port and every decision
