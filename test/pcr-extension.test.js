@@ -106,4 +106,20 @@ describe('ExtensionSimulator index convention (stage 3 spec)', () => {
     const oligo = 'GACTTGAATTCGCGGCCGCTTCTAGAGT' + seedOnly;
     expect(await findAnnealSite(oligo, template, {})).toBeNull();
   });
+
+  // docs/PCR-ANNEAL-SPEC.md step 4: the scored duplex is the hottest 3'-anchored stretch.
+  // The tail TCTC shares alternate bases with the template's TATT, so Smith-Waterman pulls it
+  // into the alignment, and scoring the whole alignment put this exact 18-mer (44.7 C) at
+  // 36.4 C, under the floor. The historic case it reproduces is pLys20#1.
+  it('a tail the alignment pulls in does not cool an exact 3-prime duplex', async () => {
+    const match = 'TCCCTATCAGTGATAGAG';
+    const template = 'GGGGGGGGGGGGGGGG' + 'AAAAATAGTATT' + match + 'ACTGAGCAC';
+    const oligo = 'CCCCCAGCTCTC' + match;
+    const site = await findAnnealSite(oligo, template, {});
+    expect(site).not.toBeNull();
+    expect(site.tm).toBeGreaterThanOrEqual(44.7);
+    expect(oligo.endsWith(site.anneal)).toBe(true);
+    expect(site.anneal.length).toBeGreaterThanOrEqual(match.length);
+    expect(site.tail + site.anneal).toBe(oligo);
+  });
 });

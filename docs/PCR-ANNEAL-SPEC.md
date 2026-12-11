@@ -46,6 +46,20 @@ findAnnealSite(oligo, template, opts) -> { index, tm, tail, anneal } | null
    it is computed directly. Without that fast path 2000 PCRs take half again as long.
 4. **Score** the aligned duplex with `tm()` from `C6-Tm.js` (SantaLucia 1998 nearest-neighbour;
    stage 2 of this port replaced CFS's empirical formula).
+   **The duplex scored is the hotter of two: the whole alignment, and its exactly-matching 3'
+   run.** When the exact run wins, it is the site's `tm` and its `anneal`, and everything 5' of it
+   is `tail`. The alignment's extent is set by EDNAFULL scores, not by stability: a tail that
+   happens to share alternate bases with the template (`TCTC` over `TATT`) scores positive and is
+   pulled into the alignment, and scoring that whole stretch made an exact 18-mer at 44.7 °C read
+   36.4 °C and fall under the floor. A 5' tail that pairs badly does not destabilise the 3' duplex;
+   it simply does not pair, which is what `tail` already means. The exact run is the same perfect
+   duplex the fast path in step 3 already scores, so the two paths now agree.
+   Only that run, not every 3'-anchored stretch: `tm()` returns nonsense on a fragment that is
+   heavily mismatched or cut from inside a gapped region (decoys on T4 and pGhost4 scored 402921 °C
+   and 1293 °C when every stretch was tried), so a mismatched stretch is scored only as part of the
+   whole alignment, as before. (Added 2026-12-11, historic case pLys20#1, test
+   `pcr-extension.test.js` "a tail the alignment pulls in…". CFS scores the whole alignment; this is
+   a deliberate departure.)
 5. **Decide**: highest Tm wins; below the floor there is no site; two sites at or above the
    ambiguity threshold throw.
 

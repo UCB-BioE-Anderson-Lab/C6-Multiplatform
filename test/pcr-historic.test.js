@@ -77,11 +77,16 @@ function centralBlockIn(amp, map, circular) {
  * KNOWN FAILURES, each with its cause. `it.fails` keeps them red-when-fixed rather than
  * silently green: when the simulator stops failing one, vitest goes red and the line comes off.
  *
- *   SIMULATOR DEFECT (7) - both primers' 3' 18 nt occur EXACTLY in the recorded template, and
- *     the annealer still reports "does not anneal above 40 C". An exact 18-mer duplex is well
- *     above 40 C by the nearest-neighbour model stage 2 installed, so this is C6's defect and
- *     it is the most valuable finding in the historic corpus. Not chased here: it needs
- *     src/C6-Anneal.js opened against docs/PCR-ANNEAL-SPEC.md, which is its own step.
+ *   BELOW THE TM FLOOR (6) - the reverse primer's 3' end occurs exactly in the template, but the
+ *     exact run is AT-rich: 22 nt at 38.0 C (the pLYC61/82 cases on p20N66/p20N104) and 20 nt
+ *     at 35.7 C (pLys27#2, pLys40#2), by the nearest-neighbour model at its defaults (50 mM Na+,
+ *     0.25 uM, no Mg2+). Under the 40 C floor, so the annealer is doing what
+ *     docs/PCR-ANNEAL-SPEC.md says. Labelled a simulator defect until 2026-12-11 on the belief
+ *     that an exact 18-mer is always well above 40 C; these 18-mers are 30.7 and 33.0 C. The
+ *     reactions worked at the bench, so the floor, or the conditions it assumes, is wrong for
+ *     AT-rich primers: a decision about the threshold, not a code fault.
+ *     pLys20#1 was the seventh: its exact 21 nt run is above 40 C, but the alignment pulled in
+ *     four tail bases with two mismatches and scored 38.3 C. Fixed by spec step 4 (2026-12-11).
  *   AMBIGUOUS (2) - the annealer finds multiple sites at or above 50 C and throws. Loud, and
  *     the same family as the S2 duplicate-site defect (D13); cause not pinned down here.
  *   LIBRARY TEMPLATE (6, pTlib3*) - the reverse primer's 3' end is genuinely NOT in the map the
@@ -114,17 +119,16 @@ const KNOWN = new Map([
   ["pLYC53U#2", "amplicon has no central block in the verified final map; RBS-variant series or a later map"],
   ["pLYC61H#2", "amplicon has no central block in the verified final map; RBS-variant series or a later map"],
   ["pLYC61L#2", "amplicon has no central block in the verified final map; RBS-variant series or a later map"],
-  ["pLYC61M#2", "SIMULATOR DEFECT: exact 18 nt 3' match in the template, annealer still says no anneal above 40 C"],
+  ["pLYC61M#2", "BELOW THE TM FLOOR: the reverse primer's exact 3' run is AT-rich, under 40 C at the NN defaults; a threshold question, not an annealer fault"],
   ["pLYC61O#2", "amplicon has no central block in the verified final map; RBS-variant series or a later map"],
   ["pLYC61S#2", "amplicon has no central block in the verified final map; RBS-variant series or a later map"],
-  ["pLYC61U#2", "SIMULATOR DEFECT: exact 18 nt 3' match in the template, annealer still says no anneal above 40 C"],
+  ["pLYC61U#2", "BELOW THE TM FLOOR: the reverse primer's exact 3' run is AT-rich, under 40 C at the NN defaults; a threshold question, not an annealer fault"],
   ["pLYC76U#1", "amplicon has no central block in the verified final map; RBS-variant series or a later map"],
   ["pLYC81Bca#1", "multiple annealing sites at or above 50 C; the S2 D13 family"],
-  ["pLYC82UHLSOM#12", "SIMULATOR DEFECT: exact 18 nt 3' match in the template, annealer still says no anneal above 40 C"],
-  ["pLYC82UHLSOM#2", "SIMULATOR DEFECT: exact 18 nt 3' match in the template, annealer still says no anneal above 40 C"],
-  ["pLys20#1", "SIMULATOR DEFECT: exact 18 nt 3' match in the template, annealer still says no anneal above 40 C"],
-  ["pLys27#2", "SIMULATOR DEFECT: exact 18 nt 3' match in the template, annealer still says no anneal above 40 C"],
-  ["pLys40#2", "SIMULATOR DEFECT: exact 18 nt 3' match in the template, annealer still says no anneal above 40 C"],
+  ["pLYC82UHLSOM#12", "BELOW THE TM FLOOR: the reverse primer's exact 3' run is AT-rich, under 40 C at the NN defaults; a threshold question, not an annealer fault"],
+  ["pLYC82UHLSOM#2", "BELOW THE TM FLOOR: the reverse primer's exact 3' run is AT-rich, under 40 C at the NN defaults; a threshold question, not an annealer fault"],
+  ["pLys27#2", "BELOW THE TM FLOOR: the reverse primer's exact 3' run is AT-rich, under 40 C at the NN defaults; a threshold question, not an annealer fault"],
+  ["pLys40#2", "BELOW THE TM FLOOR: the reverse primer's exact 3' run is AT-rich, under 40 C at the NN defaults; a threshold question, not an annealer fault"],
   ["pTetG1#1", "amplicon has no central block in the verified final map; RBS-variant series or a later map"],
   ["pTetL1#1", "multiple annealing sites at or above 50 C; the S2 D13 family"],
   ["pTlib3A#1", "library template: the reverse primer's 3' end is not in the one Tlib3 member the repo holds"],

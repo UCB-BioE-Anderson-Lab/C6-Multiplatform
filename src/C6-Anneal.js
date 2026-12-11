@@ -305,12 +305,31 @@ export function findAnnealSite(oligoSeq, templateSeq, opts = {}) {
           s1[s1.length - SEED_LENGTH + k] = seed[k];
           s2[s2.length - SEED_LENGTH + k] = seed[k];
         }
-        const siteTm = tm(s1.join(''), s2.join(''), opts);
+        // The duplex scored is the hotter of the whole alignment (CFS's duplex)
+        // and its exactly-matching 3' run (docs/PCR-ANNEAL-SPEC.md step 4). The
+        // alignment's extent is set by EDNAFULL, so a tail sharing alternate
+        // bases with the template is pulled in, and its mismatches cooled an
+        // exact 18-mer from 44.7 C to 36.4 C (historic case pLys20#1). Only the
+        // exact run, not every 3' stretch: tm() returns nonsense on heavily
+        // mismatched or gapped fragments (decoys scored 1293 C and 402921 C).
+        // `from` is the number of oligo bases 5' of the scored stretch.
+        let siteTm = tm(s1.join(''), s2.join(''), opts), from = 0;
+        let run = 0;
+        while (run < s1.length && s1[s1.length - 1 - run] === s2[s2.length - 1 - run]) run++;
+        if (run < s1.length) {
+          const exact = s1.slice(s1.length - run).join('');
+          const exactTm = tm(exact, exact, opts);
+          if (exactTm > siteTm) {
+            siteTm = exactTm;
+            from = s1.slice(0, s1.length - run).filter(ch => ch !== '-').length;
+          }
+        }
         if (siteTm >= ambiguous) hot.push(p);
         if (siteTm > bestTm) {
-          // Where the alignment starts in the WHOLE oligo: the window trim plus
-          // the alignment's own offset. Everything 5' of it is the tail.
-          const annealFrom = oligoTrim + aln.startA;
+          // Where the scored stretch starts in the WHOLE oligo: the window trim,
+          // the alignment's own offset and the bases trimmed off its 5' end.
+          // Everything 5' of it is the tail.
+          const annealFrom = oligoTrim + aln.startA + from;
           bestTm = siteTm;
           best = {
             index: p + SEED_LENGTH - 1,
