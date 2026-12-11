@@ -109,12 +109,23 @@ STAGE_DIALS = {"find": _F, "lanes": _L, "background": _G, "bands": _B, "ladder":
 PARAMS.update({
     "EDG_WORK": 800,              # long side, in pixels, gel.edges runs at
     "EDG_SMOOTH_PX": 2,           # colour smoothed over this radius before edges are measured (grain, scratches)
+    "EDG_MIN_CHANGE": 3.0,        # a colour change smaller than this (0 to 255 units) is never an edge, whatever the percentiles
     "EDG_STRENGTH_PCT": 88,       # an edge pixel is among the strongest colour changes: above this percentile
     "EDG_MIN_LEN_FRAC": 0.12,     # a straight edge is drawn only if at least this fraction of the photo's long side
     "EDG_GAP_PX": 6,              # gaps up to this long (work pixels) along a line are bridged (a well, a band, a speck)
     "EDG_ANGLE_TOL_DEG": 20,      # an edge pixel supports a line only if its colour change runs across the line, within this
+    "EDG_STRAIGHT_TOL_PX": 2.0,   # a straight edge's pixels lie within this of its line (90th percentile); bent ones are curves
     "EDG_MAX_LINES": 30,          # at most this many edges are numbered and drawn, longest first
     "EDG_PICK": "",               # the gel's four sides, by the numbers drawn ('3,7,12,15'); empty: draw the edges only
+    "EDG_WEAK_PCT": 75,           # curves: traced through pixels above this percentile, if connected to one above EDG_STRENGTH_PCT
+    "EDG_CURVE_MIN_LEN_FRAC": 0.06,  # a traced curve is drawn only if at least this fraction of the photo's long side
+    "EDG_TURN_MAX_DEG": 35,       # a traced curve is split where it turns more sharply than this within EDG_TURN_SPAN_PX
+    "EDG_TURN_SPAN_PX": 10,
+    "EDG_MAX_CURVES": 25,         # at most this many curves are drawn (labelled c1, c2, ...), longest first
+    "EDG_OUTLINE": "",            # the gel's outline, edges in order round it ('4,c2,3,5,R'); consecutive straight edges meet
+                                  # at their crossing, anything else is joined end to end with a straight piece
+    "EDG_CORNER_MIN_DEG": 30,     # two straight edges meeting at less than this angle are joined end to end, not at a crossing
+    "EDG_JOIN_REACH_FRAC": 0.2,   # a crossing further than this fraction of the photo's long side from both ends is not used
 })
 STAGE_DIALS["edges"] = [k for k in PARAMS if k.startswith("EDG_")]
 STAGE_DIALS["isolate"] = [k for k in PARAMS if k.startswith("ISO_")]
