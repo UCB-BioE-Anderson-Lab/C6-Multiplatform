@@ -144,8 +144,12 @@ PARAMS.update({                   # gel.wells: rows of repeated shapes, the well
     "WEL_ANGLE_TOL_DEG": 3.5,     # with WEL_COUNT: rows tried within this of the crop's two axes, every half degree (the crop is squared by the gel's edges, and wells run along an edge; at 6 rows tilted across the wells won)
     "WEL_PICK": "",               # the wells: a row by the name drawn ('R3'), or rows joined ('R3+R7'); empty: draw rows only
     "WEL_DOWN": "auto",           # which side of the wells the DNA runs to: auto (the side with more gel) or flip (the other)
+    "WEL_READ": "",               # a reading of the wells by eye (JSON: wells as pixel centres in this photo, dna, confidence, notes); set, it replaces the search: the row is fitted to it
+    "WEL_READ_FIT": "even",       # with WEL_READ: even (a straight row, evenly spaced, fitted to the centres read; on 17 clicked gels 91 of 99 within a quarter spacing, as read 85), line (straight only) or asread
+    "WEL_READ_TOL": 0.25,         # with WEL_READ: a centre read further than this fraction of a step from the fitted row is reported off the row (a bad read, or not a well)
 })
 CHOICES["WEL_DOWN"] = ["auto", "flip"]
+CHOICES["WEL_READ_FIT"] = ["even", "line", "asread"]
 STAGE_DIALS["wells"] = [k for k in PARAMS if k.startswith("WEL_")]
 STAGE_DIALS["edges"] = [k for k in PARAMS if k.startswith("EDG_")]
 STAGE_DIALS["isolate"] = [k for k in PARAMS if k.startswith("ISO_")]

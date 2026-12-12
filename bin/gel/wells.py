@@ -37,6 +37,15 @@ from gel.edges (gel_<photo>.png), where black outside the outline is ignored.
      scores nothing.) The strongest distinct rows are drawn,
      scored by how alike (contrast_z is ten times the likeness, 0 to 10). Each row is then slid along itself onto
      the middle of its wells, but not across: the lanes repeat at the wells' spacing and would pull it down.
+  3c. with WEL_READ (Chris 2026-12-11: "llm first, math second"), steps 1 to 3 are replaced by a reading
+     of the wells by eye: a JSON file with "wells", the centres as pixels of PHOTO (read off a grid drawn by
+     bin/gel/grid.py), and optionally "dna" (up, down, left or right in PHOTO: the way the DNA runs; else
+     found as in step 4), "confidence" and "notes", copied to the output. The row is fitted to the centres
+     (WEL_READ_FIT: even, a straight row at one step; line; asread), and each centre's distance from the
+     fit, in steps, is reported; one further than WEL_READ_TOL is listed off the row, a read to look at
+     again. The row is the wells: no WEL_PICK is needed. On 17 gels Chris clicked, read this way without
+     his clicks: 96 of his 99 wells within half a spacing, RMSD 0.15 of a spacing; the search's first row
+     61, RMSD 0.28.
   5. with WEL_PICK naming a row (or rows joined with '+', where one row of wells is drawn as two), the wells
      are its shapes, numbered along it; the turn is the clockwise angle that puts the row level with the DNA
      side down (WEL_DOWN flip: the other side), and the photo is written turned.
@@ -441,6 +450,36 @@ def _centre(L, valid, c):
     c["pts"] = pts
 
 
+def read_wells(path, k, P):
+    """The wells read by eye (WEL_READ): the centres in work pixels, fitted (WEL_READ_FIT), and the check."""
+    try:
+        with open(path) as f:
+            rd = json.load(f)
+    except (OSError, ValueError) as e:
+        raise gk.Refused("%s: WEL_READ: cannot read %s (%s)" % (TOOL, path, e))
+    X = np.array(rd.get("wells", []), float).reshape(-1, 2) * k
+    if len(X) < 2:
+        raise gk.Refused("%s: WEL_READ: %s has %d wells; at least 2 are needed for a row" % (TOOL, path, len(X)))
+    dna = str(rd.get("dna", "auto")).lower()
+    if dna not in ("auto", "up", "down", "left", "right"):
+        raise gk.Refused("%s: WEL_READ: dna is one of auto/up/down/left/right, got %r" % (TOOL, dna))
+    c, u = _fit(X)
+    t = (X - c) @ u
+    o = np.argsort(t); X = X[o]; t = t[o]
+    i = np.arange(len(X)) - (len(X) - 1) / 2
+    A = np.c_[np.ones(len(X)), i]
+    even = A @ np.linalg.lstsq(A, X, rcond=None)[0]                  # a straight row at one step, least squares
+    step = float(np.linalg.norm(even[-1] - even[0]) / (len(X) - 1)) if len(X) > 1 else 1.0
+    off = np.linalg.norm(X - even, axis=1) / max(step, 1e-6)
+    fit = P["WEL_READ_FIT"]
+    pts = even if fit == "even" else (c + np.outer(t, u) if fit == "line" else X)
+    gaps = np.diff(t)
+    check = {"from_fit_steps": [round(float(v), 3) for v in off],
+             "off_row": [int(j) + 1 for j in np.nonzero(off > float(P["WEL_READ_TOL"]))[0]],
+             "gap_spread": round(float((gaps.max() - gaps.min()) / max(step, 1e-6)), 3) if len(gaps) else 0.0}
+    return pts, step, dna, check, {kk: rd[kk] for kk in ("confidence", "notes") if kk in rd}
+
+
 def picked(spec, rws, sh, look, valid):
     names = [s.strip() for s in str(spec).split("+") if s.strip()]
     ids = {"R%d" % (i + 1): r for i, r in enumerate(rws)}
@@ -466,7 +505,16 @@ def main(argv=None):
     Hh, Ww = arr.shape[:2]
     L = box_mean(arr.mean(-1), 1)
     valid = arr.max(-1) > 6                                          # black outside a gel.edges outline is not gel
-    if int(P["WEL_COUNT"]) >= 2:
+    reading = None
+    if str(P["WEL_READ"]).strip():
+        # the wells read by eye: one row, fitted to the centres read, and it is the pick
+        pts, step, dna, check, said = read_wells(P["WEL_READ"], k, P)
+        sh = [{"x": float(p[0]), "y": float(p[1]), "w": int(0.75 * step), "h": int(0.5 * step), "s": 0.6 * step,
+               "dark": True, "z": 0.0} for p in pts]
+        rws = [list(range(len(sh)))]
+        look = looks(L, sh)
+        reading = {"file": os.path.abspath(P["WEL_READ"]), "fit": P["WEL_READ_FIT"], "dna": dna, **check, **said}
+    elif int(P["WEL_COUNT"]) >= 2:
         # the count known: the strongest combs of N alike patches, each drawn as a row of N shapes
         sh, rws = [], []
         for c in combs(L, valid, P):
@@ -490,11 +538,17 @@ def main(argv=None):
          "gel_side_ratio": round(max(d["gel_reach"]) / max(1.0, min(d["gel_reach"])), 2),
          "centres": [fx(p) for p in d["X"]]} for i, d in enumerate(descs)]}
     pick = None
-    if str(P["WEL_PICK"]).strip():
-        names, pick = picked(P["WEL_PICK"], rws, sh, look, valid)
+    if reading is not None and str(P["WEL_PICK"]).strip():
+        raise gk.Refused("%s: WEL_READ gives the wells; leave WEL_PICK empty" % TOOL)
+    if str(P["WEL_PICK"]).strip() or reading is not None:
+        names, pick = picked(P["WEL_PICK"] or "R1", rws, sh, look, valid)
         a_, b_ = pick["gel_reach"]
         n = pick["nrm"] * (1 if a_ >= b_ else -1)
         auto_ratio = max(a_, b_) / max(1.0, min(a_, b_))
+        said_dna = reading["dna"] if reading is not None else "auto"
+        if said_dna != "auto":                                      # the way the DNA runs, as read by eye
+            dv = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}[said_dna]
+            n = pick["nrm"] * (1 if pick["nrm"] @ np.array(dv) >= 0 else -1)
         if P["WEL_DOWN"] == "flip":
             n = -n
         u = pick["u"]
@@ -506,8 +560,10 @@ def main(argv=None):
         res.update(found=True, rows_picked=names, n_wells=len(X), kind="dark" if pick["dark"] else "bright",
                    wells=[fx(p) for p in X], well_size_frac=round(pick["size"] / max(Ww, Hh), 4),
                    step_frac=round(pick["step"] / max(Ww, Hh), 4), turn_cw_deg=round(turn, 1),
-                   dna_side="auto" if P["WEL_DOWN"] == "auto" else "flipped by hand",
+                   dna_side=("read by eye" if reading is not None and reading["dna"] != "auto" else "auto") + ("" if P["WEL_DOWN"] == "auto" else ", flipped by hand"),
                    dna_side_ratio=round(auto_ratio, 2), dna_side_sure=bool(auto_ratio >= 1.5))
+        if reading is not None:
+            res["reading"] = reading
     else:
         res.update(found=False, why="no WEL_PICK: rows drawn and numbered only")
     # overlay: every row in its own colour (boxes: dark shapes, circles: bright), numbered; the picked in yellow

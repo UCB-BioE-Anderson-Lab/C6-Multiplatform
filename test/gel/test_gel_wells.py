@@ -119,6 +119,76 @@ def test_counted_wells_found_however_they_glint(tmp_path):
     assert res["n_wells"] == 8 and abs(res["turn_cw_deg"]) < 2, res
 
 
+def turned_wells(size):
+    """Where the eight wells are in the turned photo."""
+    W, H = size
+    t = math.radians(100)
+    return [(W / 2 + (x - 310) * math.cos(t) + (y - 400) * math.sin(t), H / 2 - (x - 310) * math.sin(t) + (y - 400) * math.cos(t))
+            for x, y in WELLS]
+
+
+def read_run(tmp, reading, *sets):
+    p = os.path.join(tmp, "photos"); os.makedirs(p, exist_ok=True)
+    ph = os.path.join(p, "gel_synthetic.png"); size = photo(ph)
+    rf = os.path.join(tmp, "reading%d.json" % len(os.listdir(tmp)))
+    with open(rf, "w") as f:
+        json.dump(reading(size) if callable(reading) else reading, f)
+    return run(tmp, "WEL_READ=" + rf, *sets)
+
+
+def test_wells_read_by_eye_are_fitted_checked_and_turn_the_gel(tmp_path):
+    """A reading by eye (Chris 2026-12-11, "llm first, math second"): eight centres, each a few pixels out, one
+    read 25 px off the row. The tool fits a straight even row (the off one barely moves it), says which read is
+    off, turns the gel by about 100 degrees, and a dna side read by eye overrides the gel-reach guess."""
+    rng = np.random.default_rng(3)
+    def reading(size):
+        w = [(x + rng.uniform(-4, 4), y + rng.uniform(-4, 4)) for x, y in turned_wells(size)]
+        u = np.subtract(turned_wells(size)[-1], turned_wells(size)[0]); u = u / np.linalg.norm(u)
+        w[3] = (w[3][0] - 25 * u[1], w[3][1] + 25 * u[0])                       # one read 25 px across the row
+        return {"wells": [list(map(float, p)) for p in w], "confidence": "high", "notes": "synthetic"}
+    r, res, size = read_run(str(tmp_path), reading)
+    assert r.returncode == 0, r.stderr
+    assert res["found"] and res["n_wells"] == 8, res
+    assert abs(res["turn_cw_deg"] - 100) < 3, res["turn_cw_deg"]
+    rd = res["reading"]
+    assert rd["off_row"] == [4] and rd["notes"] == "synthetic", rd                # the fourth along, the one read off
+    W, H = size
+    got = [(x * W, y * H) for x, y in res["wells"]]
+    true = turned_wells(size)
+    assert all(min(math.hypot(gx - tx, gy - ty) for gx, gy in got) < 9 for tx, ty in true), (got, true)
+    # the DNA runs right in the turned photo; read as left, the turn is the other way round
+    r, res2, _ = read_run(str(tmp_path), lambda sz: {"wells": [list(p) for p in turned_wells(sz)], "dna": "left"})
+    assert r.returncode == 0, r.stderr
+    assert abs(((res2["turn_cw_deg"] - res["turn_cw_deg"]) % 360) - 180) < 3, (res2["turn_cw_deg"], res["turn_cw_deg"])
+    assert res2["dna_side"].startswith("read by eye"), res2
+
+
+def test_a_reading_with_a_pick_or_a_bad_side_is_refused(tmp_path):
+    r, _, _ = read_run(str(tmp_path), lambda sz: {"wells": [list(p) for p in turned_wells(sz)]}, "WEL_PICK=R1")
+    assert r.returncode != 0 and "WEL_PICK" in (r.stderr + r.stdout)
+    r, _, _ = read_run(str(tmp_path), lambda sz: {"wells": [list(p) for p in turned_wells(sz)], "dna": "sideways"})
+    assert r.returncode != 0 and "dna" in (r.stderr + r.stdout)
+    r, _, _ = read_run(str(tmp_path), {"wells": [[10, 10]]})
+    assert r.returncode != 0 and "at least 2" in (r.stderr + r.stdout)
+
+
+def test_grid_draws_a_region_and_refuses_one_off_the_photo(tmp_path):
+    grid = os.path.join(HERE, "..", "..", "bin", "gel", "grid.py")
+    ph = os.path.join(str(tmp_path), "g.png"); photo(ph)
+    rf = os.path.join(str(tmp_path), "rd.json")
+    with open(rf, "w") as f:
+        json.dump({"wells": [[100, 100], [200, 100]]}, f)
+    r = subprocess.run([sys.executable, grid, ph, "--out", os.path.join(str(tmp_path), "o"), "--region", "50,50,450,250",
+                        "--step", "10", "--stretch", "--read", rf, "--json"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    res = json.loads(r.stdout)
+    im = Image.open(res["file"])
+    assert im.size == (1100 + 2 * 46, 550 + 2 * 46) and res["region"] == [50, 50, 450, 250], (im.size, res)
+    r = subprocess.run([sys.executable, grid, ph, "--out", os.path.join(str(tmp_path), "p"), "--region", "5000,5000,6000,6000"],
+                       capture_output=True, text=True)
+    assert r.returncode != 0 and "outside" in (r.stderr + r.stdout)
+
+
 def test_a_row_not_drawn_is_refused(tmp_path):
     r, res, _ = run(str(tmp_path), "WEL_PICK=R99")
     assert r.returncode != 0 and "R99" in (r.stderr + r.stdout)
