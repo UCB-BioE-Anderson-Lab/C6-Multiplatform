@@ -6,7 +6,7 @@
 <title>C6-Multiplatform: design, simulate and manage recombinant DNA experiments</title>
 <meta name="description" content="Design, simulate and manage recombinant DNA experiments. An open source toolkit for the computational work around a wetlab synthetic biology experiment: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and sequencing verification. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="docs/site/site.css?v=202612112021">
+<link rel="stylesheet" href="docs/site/site.css?v=202612112029">
 </head>
 <body>
 
@@ -60,33 +60,36 @@
 <section>
   <div class="wrap">
     <p class="kicker">What it is</p>
-    <h2 class="measure">A library, not a product. It keeps growing.</h2>
-    <p class="lede measure">C6 is open source, and it is maintained alongside the experiments it
-      is used on. The functions are almost all pure: text or data in, text or data out. DNA design
-      is one area of it. The rest covers the work around a design: the bench plan, the materials,
-      and the data that comes back.</p>
+    <h2 class="measure">A library, maintained alongside the experiments it is used on.</h2>
+    <p class="lede measure">C6 is open source and it keeps growing. Almost every function in it is
+      pure: text or data in, text or data out, with no hidden state and nothing to configure. DNA
+      design is one of its eight areas. The other seven are the work around a design: the bench
+      plan, the materials, the freezer, and the data that comes back.</p>
 
     <div class="three">
       <div>
         <span class="num">1</span>
-        <h3>It checks designs, it does not only draw them</h3>
-        <p>Most tools help you draw what you want. Half of C6 runs the other direction: does this
-          construction file actually produce this plasmid, does this sequencing read match this
-          map, is the construct in the box the one the plan called for.</p>
+        <h3>It checks designs as well as drawing them</h3>
+        <p>Given a construction file, C6 works out what the steps actually produce and compares
+          that to the plasmid you said you were building. Given a sequencing read, it says whether
+          the read matches the intended map. Given a plan and a freezer, it says whether the tube
+          in the box is the one the plan called for.</p>
       </div>
       <div>
         <span class="num">2</span>
-        <h3>Failures say what went wrong</h3>
-        <p>A step that cannot work reports which primer failed to anneal and to what, which site
-          was missing, which overhangs did not match. That diagnosis is the point of simulating
-          a construction before building it.</p>
+        <h3>A failed step names the cause</h3>
+        <p>When a step cannot work, the message says which primer failed to anneal and to what,
+          which site was missing, or which overhangs did not match. In one of the runs recorded on
+          this site, a PCR that gave nothing at the bench came back as the wrong template, with
+          the 18 bases that were looked for and not found.</p>
       </div>
       <div>
         <span class="num">3</span>
         <h3>High level and low level functions</h3>
-        <p>Standard assemblies have one call each. Anything bespoke gets the primitives:
-          polynucleotides with real ends and topology, enzymes, annealing, layout. Nothing is
-          reachable only through a wizard.</p>
+        <p>Each assembly standard has one call. Underneath are the primitives: polynucleotides
+          carrying their own ends, topology and modifications, enzymes, annealing, layout. All 429
+          exported functions can be called on their own, and 341 of them run in a box on the
+          function page.</p>
       </div>
     </div>
 
@@ -129,8 +132,8 @@
         <dd>Reverse complement, GC content, translation, repeats, and the polynucleotide model with
           real ends that the rest is built on.</dd>
       </dl>
-      <p class="small muted">Thirty commands as this is written, and the list is not finished.
-        Things get added when an experiment needs them.</p>
+      <p class="small muted">Twenty nine commands today. Things get added when an experiment
+        needs them.</p>
     </div>
   </div>
 </section>
@@ -938,9 +941,8 @@ console.log(&#x27;translation        &#x27; + translate(seq));</textarea>
     <p class="lede measure">C6 ships tools <em>and</em> the instructions for using them. Alongside
       the code are skills: files naming what to read first, what the records mean, what order the
       work goes in, and the rules that hold throughout. A model reads those and then runs the
-      <code>bin/c6-*</code> commands itself, which is how most of the technical work actually gets
-      automated. Every demo above hides a prompt behind its own button; these are the parts of the
-      toolkit that have no browser demo.</p>
+      <code>bin/c6-*</code> commands itself. Every demo above hides a prompt behind its own
+      button; the four below are the parts of the toolkit that have no browser demo.</p>
 
     <div class="three llm-ways">
       <div>
@@ -950,9 +952,9 @@ console.log(&#x27;translation        &#x27; + translate(seq));</textarea>
       </div>
       <div>
         <h3>Claude Code, in a folder</h3>
-        <p>The best of the three. Clone C6 beside the repository that holds your experiment and
-          open it. Now the tools and your own records (sequences, inventory, reads, what you
-          decided and why) are in one place, and they stay there.</p>
+        <p>Clone C6 beside the repository that holds your experiment and open the folder. The
+          tools and your own records (sequences, inventory, reads, what you decided and why) are
+          then in one place and they stay there. This is how the lab uses it.</p>
       </div>
       <div>
         <h3>No LLM at all</h3>
@@ -967,7 +969,8 @@ console.log(&#x27;translation        &#x27; + translate(seq));</textarea>
         went to a coding agent whose working directory was a clone of this repository, with no
         instruction beyond the prompt. The gallery has, for every one: the strategy it took, every
         tool call it made in order, the answer it gave, and what went wrong. Every one of the
-        seven turned up something wrong in C6, and they are published with it in.</p>
+        seven turned up something wrong in C6, and the record is published with those faults in
+        it.</p>
       <p style="margin:0"><a class="btn btn-primary" href="prompts.html">Read the seven runs</a></p>
     </div>
 
@@ -1120,6 +1123,6 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=202612112021"></script>
+<script type="module" src="docs/site/app.js?v=202612112029"></script>
 </body>
 </html>
