@@ -843,6 +843,26 @@ READ_COLOURS = {"green": (0, 230, 0), "weak": (255, 150, 0), "white": (255, 0, 2
                 "contamination": (255, 0, 0)}
 
 
+# What the reader notes about the plate as a whole, beyond its colonies (Chris 2026-12-12: "comments to also
+# include when examining the plate"). kind -> (what it is, whether colonies in its zone can be counted).
+# A condition's zone is a box [x0, y0, x1, y1] in the photo's pixels, or "whole" for the whole plate; a
+# zone that cannot be counted is left out of the finder's count and the picture says so.
+CONDITIONS = {
+    "fog": ("fog or condensation on the lid (plates are photographed face up with the lid on)", False),
+    "blur": ("the photo is out of focus or shaken", True),
+    "streak": ("smeared colonies: evidence the cells were streaked or dragged, the zone of streakiness", False),
+    "contamination": ("growth that is not the expected E. coli: mold, odd colour or morphology", False),
+    "satellites": ("satellite colonies: small colonies clustered round larger ones (antibiotic used up)", True),
+    "overgrown": ("too much growth: a lawn, or colonies grown into one another", False),
+    "dried_out": ("dried out agar: shrunk from the rim, cracked or wrinkled", True),
+    "bubbles": ("bubbles in the agar", False),
+    "other": ("anything else worth saying about the plate", True),
+}
+COND_COLOURS = {"fog": (200, 200, 255), "blur": (180, 180, 180), "streak": (255, 120, 200), "contamination": (255, 50, 50),
+                "satellites": (120, 185, 255), "overgrown": (255, 150, 0), "dried_out": (210, 170, 110),
+                "bubbles": (140, 255, 255), "other": (255, 255, 255)}
+
+
 def read_reading(path, tool="plate.read"):
     """A reading as written by the reader, checked: every colony has x, y and a class from READ_CLASSES."""
     with open(path) as f:
@@ -854,8 +874,16 @@ def read_reading(path, tool="plate.read"):
             raise Refused("%s: colony %d of %s needs x, y and c" % (tool, i, path))
         if c["c"] not in READ_CLASSES:
             raise Refused("%s: colony %d is '%s'; a class is one of %s" % (tool, i, c["c"], ", ".join(READ_CLASSES)))
-    for k in ("exclude", "ignore", "boxes", "text"):
+    for k in ("exclude", "ignore", "boxes", "text", "conditions"):
         d.setdefault(k, [])
+    for i, c in enumerate(d["conditions"], 1):
+        if c.get("kind") not in CONDITIONS:
+            raise Refused("%s: condition %d is '%s'; a condition is one of %s" % (tool, i, c.get("kind"), ", ".join(CONDITIONS)))
+        z = c.get("zone", "whole")
+        if z != "whole" and not (isinstance(z, list) and len(z) == 4):
+            raise Refused("%s: condition %d's zone is \"whole\" or a box [x0, y0, x1, y1]" % (tool, i))
+        c["zone"] = z
+        c.setdefault("count", CONDITIONS[c["kind"]][1])
     for i, t in enumerate(d["text"], 1):
         if not isinstance(t, dict) or "text" not in t or len(t.get("box", [])) != 4:
             raise Refused("%s: text %d of %s needs a box [x0, y0, x1, y1] and what it says" % (tool, i, path))
@@ -1177,7 +1205,7 @@ def read_plate(rgb, reading, light, P):
     r = float(np.median(radii))
     yy, xx = np.mgrid[0:h, 0:w]
     ok = np.hypot(xx - dish[0], yy - dish[1]) < P["READ_RIM"] * dish[2]
-    for g in reading["ignore"]:
+    for g in reading["ignore"] + [c["zone"] for c in reading["conditions"] if c["zone"] != "whole" and not c["count"]]:
         ok[int(g[1]):int(g[3]), int(g[0]):int(g[2])] = False
     for e in reading["exclude"]:
         ok &= np.hypot(xx - e["x"], yy - e["y"]) > e.get("r", 2 * r)
@@ -1265,6 +1293,7 @@ def draw_read(im, cols, reading, rec, with_key=True):
         ring(d, e["x"], e["y"], e.get("r", 10), (255, 210, 0), lw, dashed=True)
     for t in reading.get("text", []):
         d.rectangle(t["box"][:4], outline=(0, 220, 255), width=max(1, lw // 2))
+    _draw_conditions(d, reading, lambda x: x, lambda y: y, lw, max(12, im.size[0] // 70))
     if rec.get("calibration"):
         cx, cy, R = rec["calibration"]["dish"]
         ring(d, cx, cy, R * rec["calibration"]["rim"], (150, 150, 150), 1, dashed=True)
@@ -1283,7 +1312,9 @@ def draw_read(im, cols, reading, rec, with_key=True):
           ([((255, 210, 0), "not a colony (reader's note)")] if reading.get("exclude") else []) + \
           ([((255, 255, 255), "box read in full: every colony in it read by eye")] if reading.get("boxes") else []) + \
           ([((150, 150, 150), "edge of the area the finder counts")] if rec.get("calibration") else []) + \
-          ([((0, 220, 255), "writing on the plate, read by eye")] if reading.get("text") else [])
+          ([((0, 220, 255), "writing on the plate, read by eye")] if reading.get("text") else []) + \
+          [(COND_COLOURS[k], "zone: " + k.replace("_", " ") + ("" if CONDITIONS[k][1] else ", not counted"))
+           for k in CONDITIONS if any(c["kind"] == k and c["zone"] != "whole" for c in reading.get("conditions", []))]
     if not with_key:
         return im, key
     fs = max(12, im.size[0] // 60)
@@ -1297,6 +1328,44 @@ def draw_read(im, cols, reading, rec, with_key=True):
         ring(d, fs, fs // 2 + line * i + line // 2, fs // 2, rgb_, 3)
         d.text((2 * fs, fs // 2 + line * i + line // 2), t, fill=(255, 255, 255), font=font, anchor="lm")
     return im
+
+
+def _draw_conditions(d, reading, X, Y, lw, fs):
+    """Each condition with a zone: its box dashed in the condition's colour, its kind written at its corner."""
+    try:
+        fnt = ImageFont.load_default(size=fs)
+    except TypeError:
+        fnt = ImageFont.load_default()
+    for c in reading.get("conditions", []):
+        if c["zone"] == "whole":
+            continue
+        x0, y0, x1, y1 = X(c["zone"][0]), Y(c["zone"][1]), X(c["zone"][2]), Y(c["zone"][3])
+        col = COND_COLOURS[c["kind"]]
+        step = 14
+        for a_, b_ in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
+            n = max(1, int(math.hypot(b_[0] - a_[0], b_[1] - a_[1]) // step))
+            for i in range(0, n, 2):
+                p = (a_[0] + (b_[0] - a_[0]) * i / n, a_[1] + (b_[1] - a_[1]) * i / n)
+                q = (a_[0] + (b_[0] - a_[0]) * min(n, i + 1) / n, a_[1] + (b_[1] - a_[1]) * min(n, i + 1) / n)
+                d.line([p, q], fill=col, width=lw)
+        d.text((x0 + 4, y0 + 3), c["kind"].replace("_", " "), fill=col, font=fnt, stroke_width=2, stroke_fill=(0, 0, 0))
+
+
+def condition_lines(reading):
+    """The reader's comments on the plate, one line each: kind, where, and the note."""
+    out = []
+    for c in reading.get("conditions", []):
+        where = "whole plate" if c["zone"] == "whole" else "zone outlined"
+        line = "%s (%s%s)" % (c["kind"].replace("_", " "), where, "" if c["count"] else ", not counted")
+        if c.get("note"):
+            line += ": " + c["note"]
+        out.append(line)
+    if reading.get("examined"):
+        seen = {c["kind"] for c in reading.get("conditions", [])}
+        none = [k.replace("_", " ") for k in CONDITIONS if k not in seen and k != "other"]
+        if none:
+            out.append("looked for and not seen: " + ", ".join(none))
+    return out
 
 
 IDEAL_FILL = {"green": (60, 235, 60), "weak": (255, 170, 40), "white": (240, 232, 205), "satellite": (120, 185, 255),
@@ -1335,6 +1404,11 @@ def draw_ideal_plate(cols, reading, dish, side=900):
         fnt = ImageFont.load_default(size=max(14, side // 34))
     except TypeError:
         fnt = ImageFont.load_default()
+    for c in reading.get("conditions", []):
+        if c["zone"] != "whole":
+            col = COND_COLOURS[c["kind"]]
+            d.rectangle([X(c["zone"][0]), Y(c["zone"][1]), X(c["zone"][2]), Y(c["zone"][3])], fill=col + (45,))
+    _draw_conditions(d, reading, X, Y, 2, max(13, side // 50))
     for t in reading.get("text", []):
         x0, y0, x1, y1 = t["box"][:4]
         d.text(((X(x0) + X(x1)) / 2, (Y(y0) + Y(y1)) / 2), t["text"], fill=(0, 220, 255), font=fnt, anchor="mm",
@@ -1366,7 +1440,8 @@ def draw_plate_pair(im, cols, reading, rec, dish, counts, title=None, side=900):
         f1 = f2 = ImageFont.load_default()
     head = 92
     rows = (len(key) + 1) // 2
-    foot = 30 * rows + 20
+    comments = condition_lines(reading) or ["no conditions noted"]
+    foot = 30 * rows + 20 + 40 + 26 * len(comments)
     KW = 330                                               # the idealized plate's key: one example of each phenotype
     out = Image.new("RGB", (2 * side + 30 + KW, side + head + foot), (18, 18, 20))
     out.paste(left, (0, head))
@@ -1414,5 +1489,9 @@ def draw_plate_pair(im, cols, reading, rec, dish, counts, title=None, side=900):
         y = head + side + 18 + 30 * (i // 2)
         ring(d, x + 8, y + 10, 8, rgb_, 3)
         d.text((x + 26, y + 10), t, fill=(235, 235, 235), font=f2, anchor="lm")
+    y = head + side + 18 + 30 * rows + 12
+    d.text((20, y), "the plate, as examined:", fill=(255, 255, 255), font=f2)
+    for i, line in enumerate(comments):
+        d.text((40, y + 28 + 26 * i), line, fill=(220, 220, 220), font=f2)
     return out
 

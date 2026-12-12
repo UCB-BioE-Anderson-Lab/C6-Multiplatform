@@ -330,3 +330,11 @@ there (Cortex log/plate-golden/2026-12-12-demo/calibration):
   (the dish a circle, each colony a disc of its measured size in its phenotype's colour, the finder's
   paler, the plate's writing in place), with one example disc of each phenotype beside its count. The
   reading's "text" entries are the plate's writing, read by eye with their boxes; they title the picture.
+- The plate as examined (Chris 2026-12-12): the reading's "conditions" are the reader's comments, each a
+  kind from a fixed list with a zone (a box, or the whole plate) and a note: fog (lid condensation; plates
+  are photographed face up with the lid on), blur, streak (smeared colonies, the zone of streakiness),
+  contamination, satellites, overgrown, dried_out, bubbles, other. The finder does not count in a fog,
+  streak, contamination, overgrown or bubbles zone unless the condition says so. With "examined": true
+  the picture also lists what was looked for and not seen. Zones are outlined on both panels and the
+  comments listed under the key. First used on 125: fog from 3 to 6 o'clock and the streak at 11 o'clock,
+  both from Chris's own note on that plate.

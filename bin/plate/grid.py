@@ -17,14 +17,21 @@ a colony's size (10 to 25 px), writing a reading for plate.read:
      "ignore":   [[380, 860, 860, 985, "ink"]],
      "boxes":    [[180, 280, 330, 430]],
      "dish":     [567, 552, 452],
-     "text":     [{"box": [390, 860, 810, 960], "text": "Pst (w/ lig)"}]}
+     "text":     [{"box": [390, 860, 810, 960], "text": "Pst (w/ lig)"}],
+     "conditions": [{"kind": "fog", "zone": [700, 800, 1050, 1200], "note": "condensation, 3 to 6 o'clock"},
+                    {"kind": "blur", "zone": "whole", "note": "slightly soft"}]}
 
 c is one of green, weak, white, satellite, contamination. Each "exclude" entry is also an example of what
 is not a colony (lid reflection, glint, ink, droplet): plate.read drops spots that look more like those
 than like any colony read. Five well chosen ones do the work of drawing ignore boxes (plate 238). "boxes" are regions in which EVERY colony was
 read: on a crowded plate read a few boxes and plate.read counts the rest. "dish" is the agar's centre
 and radius as read off the grid (to the rim's inner edge); plate.read needs it whenever there are boxes.
-"text" is what is written on the plate, each with its box: read it, it names the plate. --read draws a reading back on
+"text" is what is written on the plate, each with its box: read it, it names the plate. "conditions" are
+the reader's comments on the plate as examined, each a kind with a zone (a box, or "whole") and a note:
+fog (lid condensation), blur, streak (smeared colonies: outline the zone of streakiness), contamination,
+satellites, overgrown, dried_out, bubbles, other. Colonies in a fog, streak, contamination, overgrown or
+bubbles zone are not counted by the finder unless the condition says "count": true. Note every one you
+see, and set "examined": true once you have looked for all of them: the picture then lists those not seen. --read draws a reading back on
 the picture to check it: rings by class, exclusions dashed, boxes outlined. The drawing is the gel
 grid's (bin/gel/grid.py draw), so plates and gels are read the same way.
 

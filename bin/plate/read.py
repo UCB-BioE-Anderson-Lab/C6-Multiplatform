@@ -75,11 +75,12 @@ def main(argv=None):
     pair = os.path.join(a.out, "plate_%s.png" % _cli.stem(a.photo))
     pk.draw_plate_pair(im, cols, reading, rec, dish, cnt).save(pair)
     rec["text"] = reading["text"]
+    rec["conditions"] = reading["conditions"]
     cal = rec["calibration"]
     result = {"counts": cnt, "by_source": rec["by_source"], "green_cut": rec["green_cut"], "weak_cut": rec["weak_cut"],
               "calibration": None if cal is None else {k: cal[k] for k in ("boxes_read", "found", "extra", "missed",
                                                                           "spot_threshold_z", "scales_px")},
-              "text": [x["text"] for x in reading["text"]], "flags": len(rec["flags"]), "overlay": ov, "plate": pair}
+              "text": [x["text"] for x in reading["text"]], "conditions": pk.condition_lines(reading), "flags": len(rec["flags"]), "overlay": ov, "plate": pair}
     s = pk.settings("read.py", "read", P, preset, [a.photo], a.params)
     s["reading"] = {"path": os.path.abspath(a.reading), "sha256": pk.sha256(a.reading)}
     pk.write_settings(a.out, s)
