@@ -82,10 +82,19 @@ const label = (x, y, t, cls = 'lb') => `<text x="${x}" y="${y}" class="${cls}">$
 // shows the name it starts with; demo 4 further down prints the row it came from, in full.
 const short = (n) => String(n || '').split(/\s+from\s+|\s*\(/)[0].trim().slice(0, 18);
 
-/** One frame: a group the page shows on its own, with the caption it is read with. */
-function frame(id, caption, body) {
+/**
+ * One frame: a group the page shows on its own, carrying what is said about it.
+ *
+ * `title` and `sub` are the caption. `source` says where the drawing came from, because a reader
+ * has no way to tell a generated drawing from an illustrated one by looking at it, and that it is
+ * generated is the whole point. `demo` is the section of the page where the same thing can be run.
+ * `hold` is how long this frame stays up: a map with 32 features needs longer than four glyphs.
+ */
+function frame(id, { title, sub, source, demo, hold }, body) {
   order = 0;
-  return `<g class="fr" id="fr-${id}" data-caption="${esc(caption)}">${body()}</g>`;
+  return `<g class="fr" id="fr-${id}" data-title="${esc(title)}" data-sub="${esc(sub)}"`
+       + ` data-source="${esc(source)}"${demo ? ` data-demo="${esc(demo)}"` : ''}`
+       + ` data-hold="${hold}">${body()}</g>`;
 }
 
 /* ------------------------------------------------------------------------------- the material */
@@ -107,12 +116,22 @@ const plate = JSON.parse(read('docs/site/examples/plate-tlib3u.json'));
 // It is 288 KB of somebody else's file, so it is not committed: `.gitignore` keeps it out, and a
 // check with no cache beside it skips rather than fails, which is what a fresh clone sees.
 const CACHE = path.join(ROOT, 'docs/site/examples/features.cache.txt');
-if (process.argv.includes('--check') && !fs.existsSync(CACHE)) {
-  console.log('  film.svg: not checked (no cached feature library; run `node bin/c6-sitefilm`)');
+if (process.argv.includes('--check')
+    && (!fs.existsSync(CACHE) || !fs.existsSync(path.join(ROOT, 'docs/site/examples/1btl.pdb')))) {
+  console.log('  film.svg: not checked (nothing cached to check it against; run `node bin/c6-sitefilm`)');
   process.exit(0);
 }
 
 const GB = read('docs/site/examples/pT33Pcon.gb');
+
+// The structure behind frame 1, cached beside the feature library and likewise not committed.
+const PDB = path.join(ROOT, 'docs/site/examples/1btl.pdb');
+async function structure() {
+  if (!fs.existsSync(PDB)) {
+    fs.writeFileSync(PDB, await (await fetch('https://files.rcsb.org/download/1BTL.pdb')).text());
+  }
+  return fs.readFileSync(PDB, 'utf8');
+}
 
 async function featureDb() {
   if (!fs.existsSync(CACHE)) {
@@ -127,40 +146,126 @@ async function featureDb() {
 
 /* ------------------------------------------------------------------------------- the frames */
 
-/** 1. A protein. The only drawn frame: a helix, a strand, a loop, in one stroke each. */
-function protein() {
-  const coil = [];
-  for (let t = 0; t <= 1.0001; t += 1 / 60) {
-    const x = 150 + t * 120, y = 150 + Math.sin(t * Math.PI * 5) * 26;
-    coil.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+/**
+ * 1. The protein. A real structure, not a drawing of one.
+ *
+ * `inferTranscriptionalUnits` says this plasmid transcribes `bla`, so the frame shows the
+ * backbone of TEM-1 beta-lactamase, 1BTL in the Protein Data Bank, which is that gene's product.
+ * The 263 alpha carbons are projected onto the two principal axes of their own coordinates, so
+ * nobody chose the camera angle: it is the view with the most spread in it, and it is the same
+ * view every build. Helices and sheets are stroked more heavily, from the structure's own HELIX
+ * and SHEET records. A reference structure is not evidence about anything this experiment made,
+ * and the caption says so.
+ */
+function protein(pdb) {
+  const cas = [];
+  const helix = [], sheet = [];
+  for (const row of pdb.split('\n')) {
+    if (row.startsWith('ATOM') && row.slice(12, 16).trim() === 'CA' && ' A'.includes(row[16])) {
+      cas.push({ n: Number(row.slice(22, 26)),
+        v: [Number(row.slice(30, 38)), Number(row.slice(38, 46)), Number(row.slice(46, 54))] });
+    } else if (row.startsWith('HELIX')) {
+      helix.push([Number(row.slice(21, 25)), Number(row.slice(33, 37))]);
+    } else if (row.startsWith('SHEET')) {
+      sheet.push([Number(row.slice(22, 26)), Number(row.slice(33, 37))]);
+    }
   }
-  return [
-    `<g class="big">`,
-    pathd(`M110,214 C96,170 118,126 160,120`),
-    pathd(`M${coil[0]} L${coil.slice(1).join(' L')}`),
-    pathd('M270,150 C300,150 318,176 310,206 C302,236 268,244 246,226'),
-    pathd('M246,226 C222,206 196,220 190,246 C186,266 198,286 220,292'),
-    // the barb: a 3 prime style half arrow, here the carboxy end
-    pathd('M220,292 L252,292 M252,292 L244,284'),
-    circle(110, 214, 5, 'dot'),
-    `</g>`,
-  ].join('');
+  // The two principal axes of the atom cloud, by power iteration on its covariance. No camera to
+  // pick by eye, and the same answer on every machine.
+  const mean = [0, 1, 2].map((i) => cas.reduce((t, c) => t + c.v[i], 0) / cas.length);
+  const cen = cas.map((c) => c.v.map((x, i) => x - mean[i]));
+  const cov = [0, 1, 2].map((i) => [0, 1, 2].map((j) =>
+    cen.reduce((t, v) => t + v[i] * v[j], 0) / cen.length));
+  const mul = (m, v) => m.map((r) => r.reduce((t, x, i) => t + x * v[i], 0));
+  const norm = (v) => { const n = Math.hypot(...v); return v.map((x) => x / n); };
+  const power = (m, seed) => { let v = norm(seed); for (let i = 0; i < 200; i += 1) v = norm(mul(m, v)); return v; };
+  const a1 = power(cov, [1, 0.3, 0.1]);
+  // the second axis: the same iteration with the first projected out
+  const sub = cov.map((r, i) => r.map((x, j) => x - a1[i] * a1[j]
+    * [0, 1, 2].reduce((t, k) => t + a1[k] * cov[k].reduce((u, y, l) => u + y * a1[l], 0), 0)));
+  const a2raw = power(sub, [0.2, 1, 0.4]);
+  const dot = a2raw.reduce((t, x, i) => t + x * a1[i], 0);
+  const a2 = norm(a2raw.map((x, i) => x - dot * a1[i]));
+
+  const flat = cen.map((v) => [v.reduce((t, x, i) => t + x * a1[i], 0),
+    v.reduce((t, x, i) => t + x * a2[i], 0)]);
+  const xs = flat.map((f) => f[0]), ys = flat.map((f) => f[1]);
+  const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const k = 300 / span;
+  const mid = [(Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2];
+  const pt = (i) => [W / 2 + (flat[i][0] - mid[0]) * k, 210 - (flat[i][1] - mid[1]) * k];
+
+  // One residue's run of backbone, as a smooth curve through the alpha carbons it passes.
+  const curve = (from, to) => {
+    const p = [];
+    for (let i = from; i <= to; i += 1) p.push(pt(i));
+    if (p.length < 2) return '';
+    let d = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+    for (let i = 0; i < p.length - 1; i += 1) {
+      const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p[i + 1];
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} `
+         + `${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    return d;
+  };
+
+  const kind = new Array(cas.length).fill('loop');
+  const mark = (ranges, what) => {
+    for (const [a, b] of ranges) {
+      cas.forEach((c, i) => { if (c.n >= a && c.n <= b) kind[i] = what; });
+    }
+  };
+  mark(sheet, 'sheet');
+  mark(helix, 'helix');
+
+  // Runs of one kind, drawn as one stroke each, in sequence order: the pen follows the chain.
+  const out = [];
+  let from = 0;
+  for (let i = 1; i <= cas.length; i += 1) {
+    if (i === cas.length || kind[i] !== kind[from]) {
+      const d = curve(Math.max(0, from - 1), i - 1);         // overlap by one, so runs join up
+      if (d) out.push(pathd(d, kind[from] === 'helix' ? 'ink bold' : kind[from] === 'sheet' ? 'ink' : 'ink thin'));
+      from = i;
+    }
+  }
+  return out.join('');
 }
 
-/** 2. The parts that would express it, named by the annotation of the real plasmid. */
-function parts(tus) {
+/** The four parts the first inferred transcript is made of, as the caption and the drawing say. */
+function partNames(tus) {
   const tu = tus[0] || {};
-  const names = [
-    tu.promoter ? tu.promoter.label : 'promoter',
+  return [
+    short(tu.promoter ? tu.promoter.label : 'promoter'),
     'RBS',
-    (tu.features || []).find((f) => /CDS|cds/.test(f.type || ''))?.label
-      || (tu.features || [])[0]?.label || 'CDS',
-    tu.terminator ? tu.terminator.label : 'terminator',
+    short((tu.features || []).find((f) => /CDS|cds/.test(f.type || ''))?.label
+      || (tu.features || [])[0]?.label || 'CDS'),
+    short(tu.terminator ? tu.terminator.label : 'terminator'),
   ];
+}
+
+/**
+ * 2. The parts that would express it, named by the annotation of the real plasmid.
+ *
+ * Each glyph carries `data-fly`: where that feature actually sits on the circular map, taken from
+ * the layout's own arc for it and put through the same transform the map frame uses. The player
+ * flies the glyph there when it moves to the plasmid, so the schematic lands on the feature it
+ * stands for rather than dissolving into an unrelated picture. A part the layout has no arc for
+ * does not fly: it fades, because there is nowhere true to send it.
+ */
+function parts(tus, seats) {
+  const names = partNames(tus);
   const y = 200, x0 = 70, w = 104;
   const out = [line(x0 - 14, y, x0 + w * 4 + 14, y, 'rail')];
   names.forEach((n, i) => {
     const x = x0 + i * w;
+    const seat = seats[n];
+    const cx = x + 40, cy = y;
+    out.push(seat
+      ? `<g class="part" data-fly="${[seat.x - cx, seat.y - cy, seat.rot, 0.34, cx, cy]
+          .map((v) => Number(v).toFixed(2)).join(' ')}">`
+      : '<g class="part">');
     if (i === 0) {                                   // promoter: the bent arrow
       out.push(pathd(`M${x + 8},${y} L${x + 8},${y - 38} L${x + 70},${y - 38}`));
       out.push(pathd(`M${x + 70},${y - 38} L${x + 58},${y - 46}`));
@@ -171,9 +276,33 @@ function parts(tus) {
     } else {                                         // terminator: the T
       out.push(pathd(`M${x + 36},${y} L${x + 36},${y - 34} M${x + 14},${y - 34} L${x + 58},${y - 34}`));
     }
-    out.push(label(x + 40, y + 44, short(n), 'lb sm'));
+    out.push(label(x + 40, y + 44, n, 'lb sm'));
+    out.push('</g>');
   });
   return out.join('');
+}
+
+const MAP_SCALE = 0.62;
+const mapAt = (x, y) => [(W - 760 * MAP_SCALE) / 2 + x * MAP_SCALE,
+  (H - 640 * MAP_SCALE) / 2 + y * MAP_SCALE];
+
+/**
+ * The middle of each named feature's arc, as the film draws it, with the angle of the ring there.
+ * The arc is the layout's own: this reads its points, it does not work out where a feature goes.
+ */
+function seatsFor(payload, names) {
+  const seats = {};
+  for (const f of payload.drawing.features || []) {
+    const name = short(f.name);
+    if (!names.includes(name) || seats[name]) continue;
+    const pts = f.points || [];
+    if (!pts.length) continue;
+    const [mx, my] = pts[Math.floor(pts.length / 2)];
+    const [x, y] = mapAt(mx, my);
+    const [ox, oy] = mapAt(380, 320);                 // the ring's centre, as the layout draws it
+    seats[name] = { x, y, rot: (Math.atan2(y - oy, x - ox) * 180) / Math.PI + 90 };
+  }
+  return seats;
 }
 
 /** 3. The plasmid, laid out and drawn by the library itself. */
@@ -183,8 +312,8 @@ function plasmid(mol) {
   const svg = find(host, 'svg');
   const inner = svg.kids.map(serialise).join('');
   // Laid out at 760x640; the film is 560x430, and the map keeps its own proportions.
-  const s = 0.62;
-  return `<g class="map" transform="translate(${(W - 760 * s) / 2},${(H - 640 * s) / 2}) scale(${s})">${inner}</g>`;
+  return `<g class="map" transform="translate(${(W - 760 * MAP_SCALE) / 2},`
+       + `${(H - 640 * MAP_SCALE) / 2}) scale(${MAP_SCALE})">${inner}</g>`;
 }
 
 /** 4. What the annotator says that plasmid transcribes. */
@@ -209,8 +338,32 @@ function transcripts(tus) {
       genes.join(', ') || 'nothing annotated'}`, 'lb sm start'));
   });
   if (!rows.length) out.push(label(280, 215, 'no transcript inferred'));
-  out.push(label(280, 372, `${tus.length} transcript${tus.length === 1 ? '' : 's'} inferred from the bare sequence`, 'lb sm'));
   return out.join('');
+}
+
+// The plate rim, and the outline of anything rectangular, sampled the same way: N points at equal
+// steps around the shape, starting at the same place and going the same way round.
+const RING_N = 96;
+const PLATE = { cx: W / 2, cy: 196, r: 152 };
+function ring(shape) {
+  const pts = [];
+  for (let i = 0; i < RING_N; i += 1) {
+    const t = i / RING_N;
+    if (shape.r !== undefined && shape.cx !== undefined) {
+      const a = t * Math.PI * 2 - Math.PI / 2;
+      pts.push([shape.cx + Math.cos(a) * shape.r, shape.cy + Math.sin(a) * shape.r]);
+    } else {
+      // round the rectangle by walking its perimeter: start at the top middle, clockwise
+      const per = 2 * (shape.w + shape.h);
+      let d = (t * per + shape.w / 2) % per;
+      const x0 = shape.x, y0 = shape.y, x1 = shape.x + shape.w, y1 = shape.y + shape.h;
+      if (d < shape.w) pts.push([x0 + d, y0]);
+      else if ((d -= shape.w) < shape.h) pts.push([x1, y0 + d]);
+      else if ((d -= shape.h) < shape.w) pts.push([x1 - d, y1]);
+      else pts.push([x0, y1 - (d - shape.w)]);
+    }
+  }
+  return `M${pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' L')} Z`;
 }
 
 /** 5. The colonies the plate tool found, where it found them. */
@@ -218,8 +371,9 @@ function colonies() {
   const R = plate.plate_radius_px[Object.keys(plate.plate_radius_px)[0]];
   const size = plate.work_size[Object.keys(plate.work_size)[0]];
   const s = 300 / (R * 2);
-  const cx = W / 2, cy = 196;
-  const out = [circle(cx, cy, 152, 'rail'), circle(cx, cy, 146, 'rail')];
+  const { cx, cy } = PLATE;
+  const out = [`<path d="${ring(PLATE)}" class="rail" pathLength="1"${nextI()}/>`,
+    circle(cx, cy, 146, 'rail')];
   for (const c of plate.colonies) {
     const x = cx + (c.blue_x - size[0] / 2) * s;
     const y = cy + (c.blue_y - size[1] / 2) * s;
@@ -227,8 +381,6 @@ function colonies() {
     out.push(circle(x.toFixed(1), y.toFixed(1), r.toFixed(1),
       `col ${c.phenotype === 'green' ? 'is-green' : c.phenotype === 'white' ? 'is-white' : 'is-open'}`));
   }
-  const n = plate.counts;
-  out.push(label(280, 384, `${plate.colonies.length} counted, ${n.green} green, ${n.unresolved} unresolved`, 'lb sm'));
   return out.join('');
 }
 
@@ -236,7 +388,12 @@ function colonies() {
 function box() {
   const rows = 9, cols = 9, held = 30;             // Characterization of pTlib3A: Pick n=30 -> TPcon6B
   const cell = 30, x0 = (W - cols * cell) / 2, y0 = 76;
-  const out = [rect(x0 - 10, y0 - 10, cols * cell + 20, rows * cell + 20, 'rail', 6)];
+  // The boundary is sampled at the same count as the plate's rim, point for point, so the player
+  // can walk one into the other. A plate does not become a box; its outline does, which is a cut
+  // between two pictures and not a claim about either.
+  const box2 = { x: x0 - 12, y: y0 - 12, w: cols * cell + 24, h: rows * cell + 24, r: 8 };
+  const out = [`<path d="${ring(box2)}" class="rail" data-morph-from="${ring(PLATE)}"`
+             + ` pathLength="1"${nextI()}/>`];
   for (let r = 0; r < rows; r += 1) {
     for (let c = 0; c < cols; c += 1) {
       const i = r * cols + c;
@@ -244,7 +401,6 @@ function box() {
         i < held ? 'col is-green' : 'col is-open'));
     }
   }
-  out.push(label(280, y0 + rows * cell + 46, '30 wells held in TPcon6B, a 9 by 9 box', 'lb sm'));
   return out.join('');
 }
 
@@ -253,17 +409,54 @@ function box() {
 const parsed = parseGenbank(GB);
 const mol = { ...moleculeFrom(parsed, { genbank: true, origin: 'file' }), name: 'pT33Pcon' };
 const tus = inferTranscriptionalUnits(annotateSequence(parsed.data.sequence, await featureDb()));
+const pdb = await structure();
+const seats = seatsFor(layout(mol, { level: 'circular' }), partNames(tus));
 
 const svg = [
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="film" role="img"`,
   ` aria-label="one experiment in six frames: a protein, the parts that express it, the plasmid,`,
   ` what it transcribes, the colonies it gives, and the box they are kept in">`,
-  frame('protein', 'a protein you want made', protein),
-  frame('parts', 'the parts that express it', () => parts(tus)),
-  frame('plasmid', 'built as a plasmid, simulated before it is made', () => plasmid(mol)),
-  frame('transcripts', 'what the annotator says it transcribes', () => transcripts(tus)),
-  frame('colonies', 'the colonies it gave, counted off the photograph', colonies),
-  frame('box', 'the clones, held in a freezer box', box),
+  frame('protein', {
+    title: 'Protein target',
+    sub: 'TEM-1 beta-lactamase, the product of bla',
+    source: 'Backbone of PDB 1BTL, projected on its own principal axes',
+    hold: 2800,
+  }, () => protein(pdb)),
+  frame('parts', {
+    title: 'Genetic design',
+    sub: partNames(tus).join(' \u00b7 '),
+    source: 'Named by the features the annotator found',
+    demo: '#design',
+    hold: 3000,
+  }, () => parts(tus, seats)),
+  frame('plasmid', {
+    title: 'Plasmid map',
+    sub: `pT33Pcon \u00b7 ${parsed.data.sequence.length.toLocaleString('en-US')} bp \u00b7 circular`,
+    source: 'Laid out by src/views/dna-layout.js, drawn by the page\u2019s own renderer',
+    demo: '#see',
+    hold: 4200,
+  }, () => plasmid(mol)),
+  frame('transcripts', {
+    title: 'Sequence annotation',
+    sub: `${tus.length} transcript${tus.length === 1 ? '' : 's'} inferred from the bare sequence`,
+    source: 'inferTranscriptionalUnits, on the same plasmid with its annotation thrown away',
+    demo: '#annotate',
+    hold: 2800,
+  }, () => transcripts(tus)),
+  frame('colonies', {
+    title: 'Colony detection',
+    sub: `${plate.colonies.length} counted \u00b7 ${plate.counts.green} green \u00b7 ${plate.counts.unresolved} unresolved`,
+    source: 'Detected from two photographs of one pTlib3U plate by bin/plate',
+    demo: '#plate',
+    hold: 3600,
+  }, colonies),
+  frame('box', {
+    title: 'Freezer reservation',
+    sub: 'TPcon6B \u00b7 30 of 81 wells reserved',
+    source: 'The wells the Tlib3 characterization file asks for, before the bench starts',
+    demo: '#freezer',
+    hold: 3200,
+  }, box),
   '</svg>',
   '',
 ].join('\n');
