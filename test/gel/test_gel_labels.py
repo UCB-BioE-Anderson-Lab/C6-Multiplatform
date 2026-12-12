@@ -1,0 +1,102 @@
+#!/opt/homebrew/opt/python@3.12/bin/python3.12
+"""gel.labels (bin/gel/labels.py): a labels file checked against the vocabulary, drawn, and idealized.
+
+A plain photo and a labels file for a gel turned 10 degrees: five wells 60 pixels apart, the last one
+partial; lane 2 a marker with three bands; lane 3 bent (its path turns), with a band 200 pixels along it;
+a smear in lane 4; a broken corner and a tear. The idealized gel must put the wells at u = n on v = 0,
+the bent lane's band at v = 200 (measured along the lane, not straight down), the smear's span in order,
+and the outline at the right side of the row; a file with a label or kind outside the vocabulary is
+refused by name.
+"""
+import json
+import math
+import os
+import subprocess
+import sys
+
+from PIL import Image
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+TOOL = os.path.join(HERE, "..", "..", "bin", "gel", "labels.py")
+A = math.radians(10)
+E, D = (math.cos(A), math.sin(A)), (-math.sin(A), math.cos(A))       # along the row, down the gel
+O = (100.0, 120.0)
+
+
+def at(u, v):
+    """Photo pixel at u wells along the row and v pixels down from it (step 60)."""
+    return [round(O[0] + 60 * u * E[0] + v * D[0], 2), round(O[1] + 60 * u * E[1] + v * D[1], 2)]
+
+
+def labels():
+    it = [{"label": "well", "xy": at(n, 0), "n": n} for n in range(1, 5)]
+    it.append({"label": "well", "xy": at(5, 0), "n": 5, "partial": True})
+    it += [{"label": "lane", "n": 2, "kind": "marker", "points": [at(2, 0), at(2, 400)]},
+           {"label": "band", "n": 2, "kind": "tight", "ends": [at(1.7, 100), at(2.3, 100)]},
+           {"label": "band", "n": 2, "kind": "tight", "ends": [at(1.7, 150), at(2.3, 150)]},
+           {"label": "band", "n": 2, "kind": "faint", "ends": [at(1.7, 300), at(2.3, 300)]},
+           # lane 3 runs straight down 100 px, then slants 0.6 wells across over the next 150 px of v
+           {"label": "lane", "n": 3, "kind": "single_product", "points": [at(3, 0), at(3, 100), at(3.6, 250)]}]
+    seg = math.hypot(0.6 * 60, 150)                                 # length of the slanted part
+    t = 100 / seg                                                   # 100 px further along it
+    mid = (3 + 0.6 * t, 100 + 150 * t)
+    it += [{"label": "band", "n": 3, "kind": "tight", "ends": [at(mid[0] - 0.3, mid[1]), at(mid[0] + 0.3, mid[1])]},
+           {"label": "band", "n": 4, "kind": "smear", "ends": [at(3.7, 120), at(4.3, 120)], "span": [at(4, 260), at(4, 90)]},
+           {"label": "gel_edge", "points": [at(0, -40), at(6, -40), at(6, 500), at(0, 500)]},
+           {"label": "gel_corner", "xy": at(6, -40), "state": "broken"},
+           {"label": "tear", "points": [at(5.5, -40), at(6, 20)]},
+           {"label": "artifact", "box": [400, 400, 450, 450], "kind": "glare"},
+           {"label": "paper_label", "box": [100, 10, 300, 60], "text": "M 1 2 3"}]
+    return {"dna": "down", "items": it}
+
+
+def run(tmp, L, *extra):
+    p = os.path.join(str(tmp), "g.png")
+    Image.new("RGB", (700, 700), (60, 50, 40)).save(p)
+    lf = os.path.join(str(tmp), "labels.json")
+    json.dump(L, open(lf, "w"))
+    out = os.path.join(str(tmp), "out")
+    os.makedirs(out, exist_ok=True)
+    return subprocess.run([sys.executable, TOOL, p, "--labels", lf, "--out", out, "--json", *extra],
+                          capture_output=True, text=True), out
+
+
+def test_labels_are_idealized_with_bent_lanes_straightened(tmp_path):
+    r, out = run(tmp_path, labels())
+    assert r.returncode == 0, r.stderr
+    res = json.loads(r.stdout)
+    for f in res["files"].values():
+        assert os.path.isfile(f)
+    assert abs(res["step_px"] - 60) < 0.01 and abs(res["row_angle_deg"] - 10) < 0.01
+    I = json.load(open(res["files"]["ideal_json"]))
+    for w in I["wells"]:
+        assert abs(w["u"] - w["n"]) < 1e-3 and abs(w["v"]) < 0.1
+    assert I["wells"][-1]["partial"]
+    b2 = [b["v"] for b in I["bands"] if b["n"] == 2]
+    assert [round(v) for v in b2] == [100, 150, 300]
+    b3 = [b for b in I["bands"] if b["n"] == 3][0]
+    assert abs(b3["v"] - 200) < 0.5 and b3["traced"]               # straight down would give less
+    sm = [b for b in I["bands"] if b["kind"] == "smear"][0]
+    assert [round(v) for v in sm["span"]] == [90, 260] and not sm["traced"]
+    assert I["corners"][0]["state"] == "broken" and abs(I["corners"][0]["uv"][0] - 6) < 1e-3
+    assert {l["n"]: l["kind"] for l in I["lanes"]} == {2: "marker", 3: "single_product"}
+
+
+def test_a_label_outside_the_vocabulary_is_refused_by_name(tmp_path):
+    L = labels()
+    L["items"].append({"label": "blob", "xy": [1, 2]})
+    L["items"].append({"label": "band", "n": 2, "kind": "wobbly", "ends": [[0, 0], [1, 1]]})
+    L["items"].append({"label": "lane", "n": 9, "kind": "empty", "points": [[0, 0], [0, 9]]})
+    r, _ = run(tmp_path, L)
+    assert r.returncode != 0
+    assert "'blob' is not in the vocabulary" in r.stderr
+    assert "kind is one of" in r.stderr and "'wobbly'" in r.stderr
+    assert "n 9 names no well" in r.stderr
+
+
+def test_vocab_prints_every_label():
+    r = subprocess.run([sys.executable, TOOL, "--vocab"], capture_output=True, text=True)
+    assert r.returncode == 0
+    for k in ("gel_edge", "gel_corner", "tear", "well", "lane", "band", "dye_front", "paper_label", "artifact",
+              "primer_dimer", "single_product", "marker"):
+        assert k in r.stdout
