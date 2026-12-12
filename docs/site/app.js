@@ -15,6 +15,7 @@
  * no key. The page hands text to a function and prints what comes back.
  */
 import { track } from './analytics.js';
+import { wireCode } from './runner.js';
 
 // Every asset the page pulls carries the same ?v= as the page's own script tag, so a deploy
 // never serves a new index.html against a ten minute old cached module. Set by index.html.
@@ -115,7 +116,8 @@ function wireDisclosures() {
       if (!target) return;
       const opening = target.hidden;
       target.hidden = !opening;
-      btn.textContent = opening ? 'Hide the prompt' : btn.dataset.show || 'A prompt for your LLM';
+      btn.textContent = opening ? (btn.dataset.hide || 'Hide the prompt')
+        : (btn.dataset.show || 'A prompt for your LLM');
       if (opening) track('prompt_opened', { prompt: target.dataset.prompt || target.id });
     });
   }
@@ -124,3 +126,4 @@ function wireDisclosures() {
 wireDemos();
 wireCopy();
 wireDisclosures();
+wireCode();

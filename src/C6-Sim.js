@@ -423,7 +423,6 @@ function parseCF(...blobs) {
             throw new Error(`Error parsing line ${i + 1}: "${preprocessedData[i].join(' ')}"\nReason: ${err.message}`);
         }
     }
-    console.log("parseCF returning CF")
     return { steps, sequences };
 }
 

@@ -351,3 +351,44 @@ ul.key li { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.
 
 /* The prompt that belongs to a demo sits under it, folded away until asked for. */
 .demo + .prompt { margin-top: 1.1rem; }
+
+/* ------------------------------------------------- the script editors beside each demo */
+
+/* Every demo also carries its own work written as a Node script. The reader can edit it and run
+   it; the output below is what the script printed, so it reads as a terminal and not as a result
+   the page arranged. */
+.codepanel .why { margin-bottom: 0.7rem; }
+.codepanel textarea.code {
+  display: block;
+  width: 100%;
+  min-height: 16rem;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+.codepanel textarea.code:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+.codepanel .term {
+  margin: 0.7rem 0 0;
+  padding: 0.9rem 1rem;
+  min-height: 5rem;
+  max-height: 22rem;
+  overflow: auto;
+  border-radius: 6px;
+  background: #10243b;
+  color: #d7e3f0;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.codepanel .term-err { color: #ff9c93; }
+.codepanel.is-running .term { opacity: 0.75; }

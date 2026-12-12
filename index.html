@@ -6,7 +6,7 @@
 <title>C6-Multiplatform: a JavaScript library for recombinant DNA experiments</title>
 <meta name="description" content="C6-Multiplatform is an open source JavaScript library for designing, simulating and managing recombinant DNA experiments: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and sequencing verification. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="docs/site/site.css?v=202612111851">
+<link rel="stylesheet" href="docs/site/site.css?v=202612111910">
 </head>
 <body>
 
@@ -153,6 +153,7 @@
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" data-shows="prompt-cf" data-show="A prompt for your LLM">A prompt for your LLM</button>
         <button type="button" class="btn-quiet" id="cf-draw" disabled>Draw the product</button>
+        <button type="button" class="btn-quiet" data-shows="code-cf" data-show="Code" data-hide="Hide the script">Code</button>
         <button type="button" class="btn-run" data-run>Simulate</button>
       </div>
       <div class="demo-body">
@@ -184,6 +185,36 @@ construction file, and simulate it with ./bin/c6-sim. If a step fails,
 tell me what failed and why before you change anything.</pre>
     </div>
 
+    <div class="prompt codepanel" id="code-cf" data-code="cf" hidden>
+      <div class="prompt-head">
+        <h3>The same simulation as a script</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet" data-code-copy>Copy</button>
+        <button type="button" class="btn-quiet" data-code-reset>Reset</button>
+        <button type="button" class="btn-run" data-code-run>Run</button>
+      </div>
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
+        site&rsquo;s copy of <code>src/</code>. Saved as <code>cf.mjs</code> at the root of a
+        clone of the repository, the same text runs under <code>node</code>.</p>
+      <textarea class="code" spellcheck="false" aria-label="Script">// Simulate a construction file.
+// Save this at the root of a clone of C6-Multiplatform and run: node cf.mjs
+import { parseCF, simCF } from &#x27;./src/C6-Sim.js&#x27;;
+
+const cf = [
+  &#x27;GoldenGate\tfrag1\tfrag2\tBsaI\tassembly&#x27;,
+  &#x27;Transform\tassembly\tamp\t37\tpDemo&#x27;,
+  &#x27;&#x27;,
+  &#x27;dsdna\tfrag1\tccaaaGGTCTCAGCTTTGATCGATTCAACCTACTTCCCCTTCATAATCGGTACTAGAGACCacgac&#x27;,
+  &#x27;dsdna\tfrag2\tGGTCTCATACTCAAAATTTACTGACTGGACATGGTCACCACTTAAGTAAGCTTTGAGACC&#x27;,
+].join(&#x27;\n&#x27;);
+
+for (const [name, product] of simCF(parseCF(cf))) {
+  console.log(name, product.sequence.length + &#x27; bp&#x27;, product.isCircular ? &#x27;circular&#x27; : &#x27;linear&#x27;);
+  console.log(&#x27;  &#x27; + product.sequence);
+}</textarea>
+      <pre class="term" data-term>Press Run.</pre>
+    </div>
+
     <p class="small muted measure" id="cf-note" style="margin-top:0.8rem">A made-up minimal Golden
       Gate, small enough to edit and watch. The menu has the real one, and one that fails.</p>
     <p class="small muted measure">Edit anything above and press Simulate. The columns are
@@ -212,6 +243,7 @@ tell me what failed and why before you change anything.</pre>
         </select>
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" data-shows="prompt-oligos" data-show="A prompt for your LLM">A prompt for your LLM</button>
+        <button type="button" class="btn-quiet" data-shows="code-oligos" data-show="Code" data-hide="Hide the script">Code</button>
         <button type="button" class="btn-run" data-run>Design</button>
       </div>
       <div class="demo-body">
@@ -243,6 +275,36 @@ with ./bin/c6-oligos. Then simulate the assembly they imply and show me
 the product, so I can see the scar.</pre>
     </div>
 
+    <div class="prompt codepanel" id="code-oligos" data-code="oligos" hidden>
+      <div class="prompt-head">
+        <h3>The same design as a script</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet" data-code-copy>Copy</button>
+        <button type="button" class="btn-quiet" data-code-reset>Reset</button>
+        <button type="button" class="btn-run" data-code-run>Run</button>
+      </div>
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
+        site&rsquo;s copy of <code>src/</code>. Saved as <code>oligos.mjs</code> at the root of a
+        clone of the repository, the same text runs under <code>node</code>.</p>
+      <textarea class="code" spellcheck="false" aria-label="Script">// Design the oligos that put a part into the BglBrick standard.
+// Save this at the root of a clone and run: node oligos.mjs
+import { bglbrick, biobrick, moclo } from &#x27;./src/C6-Oligos.js&#x27;;
+
+const part = &#x27;TCCCTATCAGTGATAGAGATTGACATCCCTATCAGTGATAGAGATACTGAGCAC&#x27;;
+
+for (const [standard, design] of [
+  [&#x27;BglBrick&#x27;, (s) =&gt; [bglbrick(s, &#x27;F&#x27;), bglbrick(s, &#x27;R&#x27;)]],
+  [&#x27;BioBrick&#x27;, (s) =&gt; [biobrick(s, true, &#x27;F&#x27;), biobrick(s, true, &#x27;R&#x27;)]],
+  [&#x27;MoClo promoter&#x27;, (s) =&gt; [moclo(s, &#x27;P&#x27;, &#x27;F&#x27;), moclo(s, &#x27;P&#x27;, &#x27;R&#x27;)]],
+]) {
+  const [fwd, rev] = design(part);
+  console.log(standard);
+  console.log(&#x27;  forward  &#x27; + fwd.length + &#x27; nt  &#x27; + fwd);
+  console.log(&#x27;  reverse  &#x27; + rev.length + &#x27; nt  &#x27; + rev);
+}</textarea>
+      <pre class="term" data-term>Press Run.</pre>
+    </div>
+
     <p class="small muted measure" id="oligo-note" style="margin-top:0.8rem"></p>
   </div>
 </section>
@@ -263,6 +325,7 @@ the product, so I can see the scar.</pre>
         <button type="button" class="btn-quiet" id="dna-paste">Draw what I pasted below</button>
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" data-shows="prompt-dna" data-show="A prompt for your LLM">A prompt for your LLM</button>
+        <button type="button" class="btn-quiet" data-shows="code-dna" data-show="Code" data-hide="Hide the script">Code</button>
         <button type="button" class="btn-run" data-run>Draw pT33Pcon</button>
       </div>
       <div id="dna-host" data-out>
@@ -292,6 +355,43 @@ both strands over the operator. Tell me where each feature starts and
 ends, and say which ones C6 could not place.</pre>
     </div>
 
+    <div class="prompt codepanel" id="code-dna" data-code="dna" hidden>
+      <div class="prompt-head">
+        <h3>The same layout as a script</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet" data-code-copy>Copy</button>
+        <button type="button" class="btn-quiet" data-code-reset>Reset</button>
+        <button type="button" class="btn-run" data-code-run>Run</button>
+      </div>
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
+        site&rsquo;s copy of <code>src/</code>. Saved as <code>dna.mjs</code> at the root of a
+        clone of the repository, the same text runs under <code>node</code>.</p>
+      <textarea class="code" spellcheck="false" aria-label="Script">// Lay out a real plasmid: the coordinates the page draws, printed instead.
+// Save this at the root of a clone and run: node dna.mjs
+import { readFileSync } from &#x27;node:fs&#x27;;
+import { parseGenbank } from &#x27;./src/c6-server/parsers/genbank.js&#x27;;
+import { moleculeFrom } from &#x27;./src/views/dna-input.js&#x27;;
+import { layout } from &#x27;./src/views/dna-layout.js&#x27;;
+
+const text = readFileSync(&#x27;docs/site/examples/pT33Pcon.gb&#x27;, &#x27;utf8&#x27;);
+const mol = moleculeFrom(parseGenbank(text), { genbank: true, origin: &#x27;this file&#x27; });
+console.log(mol.sequence.length + &#x27; bp&#x27;, mol.isCircular ? &#x27;circular&#x27; : &#x27;linear&#x27;,
+  mol.rawFeatures.length + &#x27; features in the file&#x27;);
+
+const view = layout(mol, {});
+console.log(&#x27;level: &#x27; + view.level + &#x27;, showing &#x27; + view.region.label);
+console.log(&#x27;levels offered: &#x27; + view.levels.filter((l) =&gt; l.available).map((l) =&gt; l.level).join(&#x27;, &#x27;));
+console.log(&#x27;drawn: &#x27; + view.drawing.features.length + &#x27; feature arcs, &#x27;
+  + view.drawing.labels.length + &#x27; labels, &#x27; + view.drawing.ticks.length + &#x27; ticks&#x27;);
+for (const f of view.features.items.slice(0, 5)) {
+  console.log(&#x27;  &#x27; + f.name + &#x27;  &#x27; + f.type + &#x27;  &#x27; + f.location_label + &#x27;  &#x27; + f.strand_label);
+}
+
+const zoom = layout(mol, { region: &#x27;1..300&#x27; });
+console.log(&#x27;zoomed to 1..300: level &#x27; + zoom.level + &#x27;, &#x27; + zoom.features.items.length + &#x27; features in view&#x27;);</textarea>
+      <pre class="term" data-term>Press Run.</pre>
+    </div>
+
     <p class="small muted measure" style="margin-top:0.8rem">pT33Pcon is a real plasmid from the
       KnockOne experiment: a constitutive promoter dropped into the BseRI stuffer of a promoter
       library member, driving amilGFP. What you see is the annotated GenBank file as it sits in
@@ -319,6 +419,7 @@ ends, and say which ones C6 could not place.</pre>
         <span class="small muted">pT33Pcon, sequence only</span>
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" data-shows="prompt-annotate" data-show="A prompt for your LLM">A prompt for your LLM</button>
+        <button type="button" class="btn-quiet" data-shows="code-annotate" data-show="Code" data-hide="Hide the script">Code</button>
         <button type="button" class="btn-run" data-run>Annotate it</button>
       </div>
       <div class="demo-body">
@@ -348,6 +449,51 @@ proteins are expressed, and which coding sequences are present but
 silent. Say which features you are unsure about and why.</pre>
     </div>
 
+    <div class="prompt codepanel" id="code-annotate" data-code="annotate" hidden>
+      <div class="prompt-head">
+        <h3>The same annotation as a script</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet" data-code-copy>Copy</button>
+        <button type="button" class="btn-quiet" data-code-reset>Reset</button>
+        <button type="button" class="btn-run" data-code-run>Run</button>
+      </div>
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
+        site&rsquo;s copy of <code>src/</code>. Saved as <code>annotate.mjs</code> at the root of a
+        clone of the repository, the same text runs under <code>node</code>.</p>
+      <textarea class="code" spellcheck="false" aria-label="Script">// Annotate a bare sequence, then work out what it expresses.
+// Save this at the root of a clone and run: node annotate.mjs
+import { readFileSync } from &#x27;node:fs&#x27;;
+import { parseGenbank } from &#x27;./src/c6-server/parsers/genbank.js&#x27;;
+import { annotateSequence, inferTranscriptionalUnits, inferExpressedProteins, findNonExpressedCDS }
+  from &#x27;./src/C6-Annotator.js&#x27;;
+
+// The plasmid&#x27;s own annotation is thrown away: only the bases go in.
+const seq = parseGenbank(readFileSync(&#x27;docs/site/examples/pT33Pcon.gb&#x27;, &#x27;utf8&#x27;)).data.sequence;
+
+const library = await fetch(&#x27;https://raw.githubusercontent.com/UCB-BioE-Anderson-Lab/&#x27;
+  + &#x27;cloning-tutorials/main/sequences/Default_Features.txt&#x27;).then((r) =&gt; r.text());
+const db = library.split(&#x27;\n&#x27;).filter((line) =&gt; line.trim()).map((line) =&gt; {
+  const [Name, Sequence, Type, Color] = line.split(&#x27;\t&#x27;);
+  return { Name, Sequence, Type, Color };
+});
+
+const features = annotateSequence(seq, db);
+console.log(features.length + &#x27; features found in &#x27; + seq.length + &#x27; bp, against &#x27;
+  + db.length + &#x27; known parts&#x27;);
+for (const f of features.slice(0, 6)) {
+  console.log(&#x27;  &#x27; + f.label + &#x27;  &#x27; + (f.type || &#x27;feature&#x27;) + &#x27;  &#x27; + (f.start + 1) + &#x27;..&#x27; + f.end
+    + &#x27;  &#x27; + (f.strand === -1 ? &#x27;reverse&#x27; : &#x27;forward&#x27;));
+}
+
+const tus = inferTranscriptionalUnits(features);
+const proteins = inferExpressedProteins(tus);
+const silent = findNonExpressedCDS(features, proteins);
+console.log(tus.length + &#x27; transcriptional unit(s)&#x27;);
+for (const p of proteins) console.log(&#x27;  expressed: &#x27; + p.label);
+for (const s of silent) console.log(&#x27;  present but not expressed: &#x27; + s.label);</textarea>
+      <pre class="term" data-term>Press Run.</pre>
+    </div>
+
     <p class="small muted measure" style="margin-top:0.8rem">The feature library is fetched from
       the public cloning-tutorials repository, the same file <code>src/C6-Annotator.js</code> loads
       by default. It is the only thing this page fetches from outside itself, and nothing of yours
@@ -371,6 +517,7 @@ silent. Say which features you are unsure about and why.</pre>
         <span class="small muted">Tlib3: a 30-member subpool assembly, its characterization, and a small freezer</span>
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" data-shows="prompt-labsheets" data-show="A prompt for your LLM">A prompt for your LLM</button>
+        <button type="button" class="btn-quiet" data-shows="code-labsheets" data-show="Code" data-hide="Hide the script">Code</button>
         <button type="button" class="btn-run" data-run>Compile the plan</button>
       </div>
       <div class="demo-body">
@@ -402,6 +549,59 @@ need to pull from the freezer, what goes in each reaction, which
 controls to run, and what you could not decide without asking me.</pre>
     </div>
 
+    <div class="prompt codepanel" id="code-labsheets" data-code="labsheets" hidden>
+      <div class="prompt-head">
+        <h3>The same plan as a script</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet" data-code-copy>Copy</button>
+        <button type="button" class="btn-quiet" data-code-reset>Reset</button>
+        <button type="button" class="btn-run" data-code-run>Run</button>
+      </div>
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
+        site&rsquo;s copy of <code>src/</code>. Saved as <code>labsheets.mjs</code> at the root of a
+        clone of the repository, the same text runs under <code>node</code>.</p>
+      <textarea class="code" spellcheck="false" aria-label="Script">// Turn a construction file plus a characterization file into bench sessions.
+// Save this at the root of a clone and run: node labsheets.mjs
+import { readFileSync } from &#x27;node:fs&#x27;;
+import { planExperiment } from &#x27;./src/labplanner/planning/planExperiment.js&#x27;;
+import { parse, ensureInventory } from &#x27;./src/inventory/io.js&#x27;;
+import { readOligoFile } from &#x27;./src/oligos/read.js&#x27;;
+
+const DIR = &#x27;test/fixtures/tlib3/&#x27;;
+const read = (f) =&gt; readFileSync(DIR + f, &#x27;utf8&#x27;);
+
+const oligos = {};
+for (const r of readOligoFile(&#x27;oligos&#x27;, read(&#x27;Tlib3_oligos.txt&#x27;)).records) oligos[r.name] = r.sequence;
+const plasmids = {};
+for (const r of readOligoFile(&#x27;seqs&#x27;, read(&#x27;Tlib3_sequences.tsv&#x27;)).records) plasmids[r.name] = r.sequence;
+
+const plan = planExperiment({
+  cfs: [
+    { name: &#x27;pTlib3A&#x27;, text: read(&#x27;Construction of pTlib3A.txt&#x27;) },
+    { name: &#x27;pTlib3A&#x27;, characterization: true, text: read(&#x27;Characterization of pTlib3A.txt&#x27;) },
+  ],
+  inventory: ensureInventory(parse(read(&#x27;inventory.txt&#x27;))),
+  sequences: { oligos, plasmids },
+});
+
+console.log(plan.sheets.length + &#x27; bench sessions, in the order they must happen&#x27;);
+for (const [i, sheet] of plan.sheets.entries()) {
+  const fetched = [];
+  for (const s of sheet.samples || []) {
+    for (const src of s.sources || []) {
+      // Only what somebody has to go and find: anything made earlier in the plan is already here.
+      if (src.status === &#x27;made-here&#x27;) continue;
+      fetched.push(src.name + (src.where ? &#x27; (&#x27; + src.where.box + &#x27; &#x27; + src.where.well + &#x27;)&#x27;
+        : &#x27; (&#x27; + src.status + &#x27;)&#x27;));
+    }
+  }
+  console.log((i + 1) + &#x27;. &#x27; + sheet.operation
+    + (fetched.length ? &#x27;  fetch &#x27; + [...new Set(fetched)].join(&#x27;, &#x27;) : &#x27;&#x27;));
+}
+for (const p of plan.problems) console.log(&#x27;problem: &#x27; + p);</textarea>
+      <pre class="term" data-term>Press Run.</pre>
+    </div>
+
     <p class="small muted measure" style="margin-top:0.8rem">Deciding what the experiment does is a
       conversation, and its output is a file somebody can argue with. Compiling that file into
       sessions is deterministic and asks nobody anything: everything on a sheet traces to a line in
@@ -427,6 +627,7 @@ controls to run, and what you could not decide without asking me.</pre>
         <button type="button" class="btn-quiet" id="freezer-hold">Reserve wells for the 30 clones</button>
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" data-shows="prompt-freezer" data-show="A prompt for your LLM">A prompt for your LLM</button>
+        <button type="button" class="btn-quiet" data-shows="code-freezer" data-show="Code" data-hide="Hide the script">Code</button>
         <button type="button" class="btn-run" data-run>Open the freezer</button>
       </div>
       <div id="freezer-grid"></div>
@@ -448,6 +649,56 @@ src/inventory/README.md and docs/LABPLANNER-API.md.
 Here is my freezer as TSV. Draw the boxes with ./bin/c6-boxview, tell me
 which tube to use as the template for this PCR and why you picked it,
 and show me every hold that has been standing for more than 30 days.</pre>
+    </div>
+
+    <div class="prompt codepanel" id="code-freezer" data-code="freezer" hidden>
+      <div class="prompt-head">
+        <h3>The same two questions as a script</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet" data-code-copy>Copy</button>
+        <button type="button" class="btn-quiet" data-code-reset>Reset</button>
+        <button type="button" class="btn-run" data-code-run>Run</button>
+      </div>
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
+        site&rsquo;s copy of <code>src/</code>. Saved as <code>freezer.mjs</code> at the root of a
+        clone of the repository, the same text runs under <code>node</code>.</p>
+      <textarea class="code" spellcheck="false" aria-label="Script">// Ask the freezer the two questions an experiment asks of it.
+// Save this at the root of a clone and run: node freezer.mjs
+import { readFileSync } from &#x27;node:fs&#x27;;
+import { parse, ensureInventory } from &#x27;./src/inventory/io.js&#x27;;
+import { holds, wellNameIn } from &#x27;./src/inventory/inventory.js&#x27;;
+import { choosePCRInputs } from &#x27;./src/inventory/query.js&#x27;;
+import { issue } from &#x27;./src/labplanner/planning/issue.js&#x27;;
+
+let inv = ensureInventory(parse(readFileSync(&#x27;test/fixtures/tlib3/inventory.txt&#x27;, &#x27;utf8&#x27;)));
+for (const [name, box] of Object.entries(inv.boxes)) {
+  console.log(name + &#x27;  &#x27; + box.rows + &#x27;x&#x27; + box.cols);
+}
+
+// 1. Which tubes should this PCR be set up from?
+const chosen = choosePCRInputs(inv, { forwardName: &#x27;pTP2_F&#x27;, reverseName: &#x27;pTP2_R&#x27;, templateName: &#x27;pTP2&#x27; });
+for (const [role, pick] of [[&#x27;forward&#x27;, chosen.forward], [&#x27;reverse&#x27;, chosen.reverse], [&#x27;template&#x27;, chosen.template]]) {
+  const best = pick.best;
+  if (!best) { console.log(role + &#x27;: nothing in this freezer qualifies&#x27;); continue; }
+  const tube = best.sample || best;
+  const loc = tube.location || best.location;
+  console.log(role + &#x27;: &#x27; + tube.construct + &#x27; in &#x27; + loc.boxname + &#x27; &#x27;
+    + wellNameIn(inv.boxes[loc.boxname], loc.row, loc.col)
+    + (best.reason ? &#x27;  (&#x27; + best.reason + &#x27;)&#x27; : &#x27;&#x27;)
+    + (pick.ranked ? &#x27;  ranked first of &#x27; + pick.ranked.length : &#x27;&#x27;));
+}
+for (const p of chosen.problems || []) console.log(&#x27;problem: &#x27; + p);
+
+// 2. Where will the 30 clones this plan makes go?
+const needed = Array.from({ length: 30 }, (_, i) =&gt; ({
+  sheet: &#x27;miniprep&#x27;, construct: &#x27;pTlib3A-&#x27; + String(i + 1).padStart(2, &#x27;0&#x27;), box: &#x27;TPcon6B&#x27;,
+}));
+const result = issue(inv, needed, { by: &#x27;a script&#x27;, since: new Date().toISOString().slice(0, 10) });
+inv = result.inventory;
+console.log(holds(inv).length + &#x27; wells in TPcon6B are now held&#x27;);
+for (const a of result.assignments.slice(0, 5)) console.log(&#x27;  &#x27; + a.construct + &#x27; -&gt; &#x27; + a.box + &#x27; &#x27; + a.well);
+console.log(&#x27;  ...and &#x27; + (result.assignments.length - 5) + &#x27; more&#x27;);</textarea>
+      <pre class="term" data-term>Press Run.</pre>
     </div>
 
     <p class="small muted measure" style="margin-top:0.8rem">The grid is a view, not the truth. A
@@ -473,6 +724,7 @@ and show me every hold that has been standing for more than 30 days.</pre>
         <span class="small muted">pTlib3U transform, 2026-10-16 &middot; <strong id="plate-running">0</strong> counted</span>
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" data-shows="prompt-plate" data-show="A prompt for your LLM">A prompt for your LLM</button>
+        <button type="button" class="btn-quiet" data-shows="code-plate" data-show="Code" data-hide="Hide the script">Code</button>
         <button type="button" class="btn-run" data-run>Count the colonies</button>
       </div>
       <div id="plate-controls" class="demo-bar" hidden>
@@ -507,6 +759,53 @@ wrong. Then tune the parameters against my own count and save the
 preset, so the next plate is read the same way.</pre>
     </div>
 
+    <div class="prompt codepanel" id="code-plate" data-code="plate" hidden>
+      <div class="prompt-head">
+        <h3>The same call as a script</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet" data-code-copy>Copy</button>
+        <button type="button" class="btn-quiet" data-code-reset>Reset</button>
+        <button type="button" class="btn-run" data-code-run>Run</button>
+      </div>
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
+        site&rsquo;s copy of <code>src/</code>. Saved as <code>plate.mjs</code> at the root of a
+        clone of the repository, the same text runs under <code>node</code>.</p>
+      <textarea class="code" spellcheck="false" aria-label="Script">// Re-apply the colony call to a recorded plate run.
+//
+// The counting itself is Python, because it needs numpy and PIL:
+//   ./bin/plate/colonies.py --preset tlib3-plate \
+//       test/plates/set/pTlib3U-491-blue.jpg test/plates/set/pTlib3U-491-white.jpg
+// That run wrote the JSON this script reads: one record per colony, with its position, its
+// size, and its fluorescence as a z score against the plate&#x27;s own background.
+import { readFileSync } from &#x27;node:fs&#x27;;
+
+const data = JSON.parse(readFileSync(&#x27;docs/site/examples/plate-tlib3u.json&#x27;, &#x27;utf8&#x27;));
+
+/** The rule in platekit.classify. Move HI and LO and the plate is counted again. */
+function phenotype(colony, HI, LO) {
+  if (colony.phenotype === &#x27;unresolved&#x27;) return &#x27;unresolved&#x27;;   // shape, not fluorescence
+  if (colony.fluorescence_z &gt;= HI) return &#x27;green&#x27;;
+  return colony.fluorescence_z &lt; LO ? &#x27;white&#x27; : &#x27;intermediate&#x27;;
+}
+
+function count(HI, LO) {
+  const c = { green: 0, intermediate: 0, white: 0, unresolved: 0 };
+  for (const colony of data.colonies) c[phenotype(colony, HI, LO)] += 1;
+  return c;
+}
+
+console.log(data.colonies.length + &#x27; objects detected, preset &#x27; + data.preset
+  + &#x27;, toolkit at commit &#x27; + data.commit);
+for (const [HI, LO] of [[data.thresholds.HI, data.thresholds.LO], [4, 2], [12, 6]]) {
+  const c = count(HI, LO);
+  console.log(&#x27;HI &#x27; + HI + &#x27;, LO &#x27; + LO + &#x27;: &#x27;
+    + c.green + &#x27; green, &#x27; + c.intermediate + &#x27; intermediate, &#x27;
+    + c.white + &#x27; white, &#x27; + c.unresolved + &#x27; unresolved&#x27;);
+}
+console.log(data.quality_line.trim());</textarea>
+      <pre class="term" data-term>Press Run.</pre>
+    </div>
+
     <p class="small muted measure" style="margin-top:0.8rem"><strong>This is the one demo that does
       not run in your browser.</strong> The plate tools are Python working on pixels, and a
       JavaScript reimplementation would be a second answer to how many colonies are on this plate.
@@ -535,6 +834,7 @@ preset, so the next plate is read the same way.</pre>
       <div class="demo-bar">
         <label for="bench-in">Sequence</label>
         <span class="spacer"></span>
+        <button type="button" class="btn-quiet" data-shows="code-bench" data-show="Code" data-hide="Hide the script">Code</button>
         <button type="button" class="btn-run" data-run>Read it</button>
       </div>
       <div class="demo-body">
@@ -545,6 +845,34 @@ preset, so the next plate is read the same way.</pre>
           <p class="out out-pending">Press Read it.</p>
         </div>
       </div>
+    </div>
+
+    <div class="prompt codepanel" id="code-bench" data-code="bench" hidden>
+      <div class="prompt-head">
+        <h3>The same functions as a script</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet" data-code-copy>Copy</button>
+        <button type="button" class="btn-quiet" data-code-reset>Reset</button>
+        <button type="button" class="btn-run" data-code-run>Run</button>
+      </div>
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
+        site&rsquo;s copy of <code>src/</code>. Saved as <code>seq.mjs</code> at the root of a
+        clone of the repository, the same text runs under <code>node</code>.</p>
+      <textarea class="code" spellcheck="false" aria-label="Script">// The low level functions, on whatever you hand them.
+// Save this at the root of a clone and run: node seq.mjs
+import { revcomp, gccontent, basebalance, maxrepeat, isPalindromic, translate }
+  from &#x27;./src/C6-Seq.js&#x27;;
+
+const seq = &#x27;ATGAGTAAAGGAGAAGAACTTTTCACTGGAGTTGTCCCAATT&#x27;;
+
+console.log(&#x27;sequence           &#x27; + seq);
+console.log(&#x27;reverse complement &#x27; + revcomp(seq));
+console.log(&#x27;GC content         &#x27; + (gccontent(seq) * 100).toFixed(1) + &#x27;%&#x27;);
+console.log(&#x27;base balance       &#x27; + basebalance(seq).toFixed(3) + &#x27; (1.000 is all four equally)&#x27;);
+console.log(&#x27;longest repeat     &#x27; + maxrepeat(seq));
+console.log(&#x27;palindromic?       &#x27; + (isPalindromic(seq) ? &#x27;yes&#x27; : &#x27;no&#x27;));
+console.log(&#x27;translation        &#x27; + translate(seq));</textarea>
+      <pre class="term" data-term>Press Run.</pre>
     </div>
     <p class="small muted measure" style="margin-top:0.8rem">C6 models strandedness, topology,
       overhangs and end chemistry as a <code>Polynucleotide</code>, so a blunt end and a
@@ -734,6 +1062,6 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=202612111851"></script>
+<script type="module" src="docs/site/app.js?v=202612111910"></script>
 </body>
 </html>
