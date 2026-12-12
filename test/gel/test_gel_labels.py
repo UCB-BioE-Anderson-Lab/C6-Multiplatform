@@ -145,6 +145,28 @@ def test_ladder_sizes_named_by_eye_are_used(tmp_path):
     assert r.returncode == 0, r.stderr
     I = json.load(open(json.loads(r.stdout)["files"]["ideal_json"]))
     mk = I["markers"][0]
-    assert mk["read"] == "by eye" and sorted(b["bp"] for b in mk["bands"]) == [2000, 3000, 4000, 5000, 8000]
+    assert mk["read"] == "named by eye" and sorted(b["bp"] for b in mk["bands"]) == [2000, 3000, 4000, 5000, 8000]
     b3 = [b for b in I["bands"] if b["n"] == 3][0]
     assert 3000 < b3["bp"] < 4000, b3["bp"]
+
+
+def test_ladder_anchored_on_its_bright_pair_counts_out(tmp_path):
+    """Chris's way: the ladder's bright band, quenched into a pair, labelled anchor on both halves; the
+    others named by counting out from it. With neb-1kb (bright 3 kb): three bands above are 4, 5, 6 kb and
+    two below are 2 and 1.5 kb; lane 3's band, between the 4 kb band and the pair, reads between 3 and 4 kb."""
+    L = labels()
+    it = [i for i in L["items"] if not (i["label"] == "band" and i["n"] == 2)]
+    for v in (80, 120, 165, 290, 330):
+        it.append({"label": "band", "n": 2, "kind": "tight", "ends": [at(1.7, v), at(2.3, v)]})
+    for v in (232, 248):
+        it.append({"label": "band", "n": 2, "kind": "tight", "ends": [at(1.7, v), at(2.3, v)], "anchor": True})
+    L["items"] = it
+    r, out = run(tmp_path, L, "--ladder", "neb-1kb")
+    assert r.returncode == 0, r.stderr
+    I = json.load(open(json.loads(r.stdout)["files"]["ideal_json"]))
+    mk = I["markers"][0]
+    assert mk["read"] == "anchored on its bright band"
+    assert [(round(b["v"]), b.get("bp")) for b in I["bands"] if b["n"] == 2] == \
+        [(80, 6001), (120, 5001), (165, 4001), (232, 3001), (248, None), (290, 2000), (330, 1500)]
+    b3 = [b for b in I["bands"] if b["n"] == 3][0]
+    assert 3001 < b3["bp"] < 4001, b3["bp"]

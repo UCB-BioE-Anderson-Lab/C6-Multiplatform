@@ -57,7 +57,7 @@ VOCAB = {
     "band": ("a band: its two ends across the lane, along its brightest line",
              {"ends": "segment"},
              {"n": "int", "row": "int", "kind": ["tight", "smeary", "smear", "primer_dimer", "in_well", "faint"],
-              "span": "segment", "bp": "int"}),
+              "span": "segment", "bp": "int", "anchor": "bool"}),
     "dye_front": ("the loading dye's front, points along it", {"points": "polyline"}, {}),
     "paper_label": ("a written label on or by the gel: its box and what it says", {"box": "box"}, {"text": "str"}),
     "artifact": ("something that is not DNA: its box", {"box": "box"},
@@ -333,7 +333,27 @@ def quantify(I, Ld, ug):
         if len(bs) < 3:
             continue
         eye = [b for b in bs if b.get("bp_read")]
-        if len(eye) >= 3:
+        anc = [b for b in bs if b.get("anchor")]
+        if anc and len(eye) < 3 and Ld.get("bright"):
+            # Chris's way (2026-12-12): find the ladder's bright band first (a thick one often reads as a pair,
+            # its middle quenched dark: label both halves anchor), name it the vendor's heavy band, then count
+            # the bands out from it, up the sizes above and down the sizes below
+            order = sorted(sizes, key=lambda z: -z[1])
+            j = next(k for k, z in enumerate(order) if str(Ld["bright"]) in z[0].split("+"))
+            va = float(np.mean([b.get("v_cube", b["v"]) for b in anc]))
+            rest = sorted((b for b in bs if not b.get("anchor") and b["kind"] != "in_well"), key=lambda b: b["v"])
+            above = [b for b in rest if b["v"] < va][::-1]
+            below = [b for b in rest if b["v"] > va]
+            for b in anc:
+                b["v_anchor"] = va
+            pairs = [(anc[0], order[j])]
+            pairs += [(b, order[j - 1 - k]) for k, b in enumerate(above) if j - 1 - k >= 0]
+            pairs += [(b, order[j + 1 + k]) for k, b in enumerate(below) if j + 1 + k < len(order)]
+            v = np.array([va if b.get("anchor") else b.get("v_cube", b["v"]) for b, _ in pairs]); y = np.log10([z[1] for _, z in pairs])
+            c = np.polyfit(v, y, 2 if len(pairs) >= 5 else 1)
+            got = (0.0, pairs, c, float(np.sqrt(np.mean((np.polyval(c, v) - y) ** 2))))
+            mode = "anchored on its bright band"
+        elif len(eye) >= 3:
             # the ladder read by eye (llm first): each marker band named with its size; the fit is through them
             byname = {}
             for name, bp, ng in sizes:
@@ -343,7 +363,9 @@ def quantify(I, Ld, ug):
             v = np.array([b.get("v_cube", b["v"]) for b, _ in pairs]); y = np.log10([sz[1] for _, sz in pairs])
             c = np.polyfit(v, y, 2 if len(pairs) >= 5 else 1)
             got = (0.0, pairs, c, float(np.sqrt(np.mean((np.polyval(c, v) - y) ** 2))))
+            mode = "named by eye"
         else:
+            mode = "matched"
             got = assign([dict(b, v=b.get("v_cube", b["v"])) for b in bs], sizes, Ld.get("bright"))
             if got:                                               # back to the bands themselves
                 got = (got[0], [(next(o for o in bs if o["v"] == b["v"] or o.get("v_cube") == b["v"]), sz) for b, sz in got[1]], got[2], got[3])
@@ -354,7 +376,7 @@ def quantify(I, Ld, ug):
         for b, (name, bp, ng) in pairs:
             b["bp"] = round(bp)
             b["ladder"] = name
-            row = {"v": b.get("v_cube", b["v"]), "band": name, "bp": round(bp)}
+            row = {"v": b.get("v_anchor", b.get("v_cube", b["v"])), "band": name, "bp": round(bp)}
             if scale and ng is not None and "intensity" in b:
                 row.update(ng=round(ng * scale, 1), volume=b["intensity"]["volume"], saturated=b["intensity"]["saturated"],
                            aura_px=b.get("aura", {}).get("aura_px"))
@@ -363,7 +385,7 @@ def quantify(I, Ld, ug):
         cal = [r_ for r_ in rows if "ng" in r_ and r_["saturated"] <= 0.02 and r_["volume"] > 0]
         m = {"lane": ln["n"], "bands": rows, "fit": [float(x) for x in c], "rms_log10": round(rms, 4),
              "size_error_pct": round(100 * (10 ** rms - 1), 1), "v_range": [min(r_["v"] for r_ in rows), max(r_["v"] for r_ in rows)],
-             "unassigned": len(bs) - len(pairs), "read": "by eye" if len(eye) >= 3 else "matched"}
+             "unassigned": len(bs) - len(pairs) - (len(anc) - 1 if mode.startswith("anchored") else 0), "read": mode}
         if len(cal) >= 2:
             ngs = np.array([r_["ng"] for r_ in cal]); vol = np.array([r_["volume"] for r_ in cal])
             k = float((vol * ngs).sum() / (ngs ** 2).sum())
@@ -574,7 +596,7 @@ def findings(L, I, F):
     for mk in I.get("markers", []):
         top = max(mk["bands"], key=lambda r_: r_["bp"]); bot = min(mk["bands"], key=lambda r_: r_["bp"])
         txt = "Marker lane %d read as the ladder's %s to %s bands (%d %s%s); sizes read off it to about %.0f%%." % (
-            mk["lane"], _kb(top["bp"]), _kb(bot["bp"]), len(mk["bands"]), "named by eye" if mk.get("read") == "by eye" else "matched",
+            mk["lane"], _kb(top["bp"]), _kb(bot["bp"]), len(mk["bands"]), mk.get("read", "matched"),
             ", %d labelled band%s not matched" % (mk["unassigned"], "s" if mk["unassigned"] > 1 else "") if mk["unassigned"] else "",
             max(1.0, mk["size_error_pct"]))
         if "volume_per_ng" in mk:
@@ -642,6 +664,8 @@ def ideal(L, im=None, ladder=None, ug=None, expected_bp=None):
         b = {"n": it["n"], "kind": it["kind"]}
         if "bp" in it:
             b["bp_read"] = it["bp"]
+        if it.get("anchor"):
+            b["anchor"] = True
         lane = lanes.get(it["n"])
         well = wells[it["n"]]
         def v_of(p):
