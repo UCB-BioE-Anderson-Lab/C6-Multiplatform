@@ -6,7 +6,7 @@
 <title>C6-Multiplatform: design, simulate and manage recombinant DNA experiments</title>
 <meta name="description" content="Design, simulate and manage recombinant DNA experiments. An open source toolkit for the computational work around a wetlab synthetic biology experiment: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and sequencing verification. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="docs/site/site.css?v=202612112041">
+<link rel="stylesheet" href="docs/site/site.css?v=202612112055">
 </head>
 <body>
 
@@ -44,11 +44,11 @@
         as GenBank files, labsheets, one folder per experiment. Nine skills ship beside the code,
         so the model gets the order the work goes in and the rules that hold throughout, not just
         the functions.</p>
-      <p class="sub-2">The rigour is in the algorithms rather than in the model. Every claim about
-        a sequence comes out of a function with tests behind it, so a plan is checked on the
-        actual bases before anybody touches a pipette. The same functions run in a browser, in
-        Node.js and in Google Apps Script with no model involved, which is what the demos on this
-        page are.</p>
+      <p class="sub-2">The analysis is deterministic. Sequences are simulated by tested
+        algorithms rather than predicted by the model, so a plan is checked base by base before it
+        is built, and the same input gives the same answer every time. Those functions also run in
+        a browser, in Node.js and in Google Apps Script with no model involved, which is what the
+        demos on this page are.</p>
       <div class="chips">
         <span class="chip">simulation</span>
         <span class="chip">bench plans</span>
@@ -134,14 +134,13 @@
         <dt><a href="#plate">Image analysis and verification</a></dt>
         <dd>Colony counts off a photo of a plate, band sizes off a photo of a gel, sequencing reads
           against the intended map, and the evidence behind every claim the toolkit makes about
-          its own behaviour.</dd>
+          its own behavior.</dd>
 
         <dt><a href="#low">Sequence utilities</a></dt>
         <dd>Reverse complement, GC content, translation, repeats, and the polynucleotide model with
           real ends that the rest is built on.</dd>
       </dl>
-      <p class="small muted">Twenty nine commands today. Things get added when an experiment
-        needs them.</p>
+      <p class="small muted">Twenty nine commands today.</p>
     </div>
   </div>
 </section>
@@ -160,10 +159,10 @@
     <p class="lede measure">C6 ships tools <em>and</em> the instructions for using them. Nine
       skills sit beside the code: what to read first, what the records mean, what order the work
       goes in, and the rules that hold throughout, from writing a goal to reading what came back
-      from sequencing. That is the part a model cannot infer from a function list, and it is why
-      the design it produces is held to a standard most of us do not keep by hand. The demos
-      further down are the same library running in a page, and each one hides the prompt that
-      does it instead.</p>
+      from sequencing. A function list alone does not tell a model which checks are required
+      before a design is finished, or when to stop and ask rather than invent a sequence; the
+      skills do. The demos further down are the same library running in a page, and each one
+      hides the prompt that does it instead.</p>
 
     <div class="three llm-ways">
       <div>
@@ -174,19 +173,19 @@
       </div>
       <div>
         <h3>ChatGPT or Claude, in a browser</h3>
-        <p>Ask it to fetch C6-Multiplatform from GitHub and use it. It will pull the repository
-          down and run the tools in its own sandbox. Good for a one-off question, with nothing
-          kept afterwards.</p>
+        <p>Where the chat has a sandbox that can fetch a repository and run code, ask it to pull
+          C6-Multiplatform from GitHub and use it. What it can reach varies by product and by
+          setting. Good for a one-off question, with nothing kept afterwards.</p>
       </div>
       <div>
-        <h3>No LLM at all</h3>
+        <h3>Without an LLM</h3>
         <p>Every command is an ordinary program and the library is ordinary JavaScript. Nothing
           about C6 needs a model in the loop.</p>
       </div>
     </div>
 
     <div class="prompt-shown" style="margin:1.6rem 0 1.2rem">
-      <h3 style="margin:0 0 0.4rem">We ran seven of these and wrote down what happened</h3>
+      <h3 style="margin:0 0 0.4rem">Seven documented agent runs</h3>
       <p style="margin:0 0 0.6rem;font-size:0.92rem;line-height:1.6;max-width:46rem">Each prompt
         went to a coding agent whose working directory was a clone of this repository, with no
         instruction beyond the prompt. The gallery has, for every one: the strategy it took, every
@@ -353,8 +352,8 @@ for (const [name, product] of simCF(parseCF(cf))) {
         <span class="label">Learn more</span>
         <a href="tools.html#simulation">All 13 functions in design and simulation</a>
         <a href="tools.html#simulation">The 4 commands</a>
-        <a href="prompts.html#simulate">An LLM doing this for real: simulate a plan</a>
-        <a href="prompts.html#fails">An LLM doing this for real: diagnose a failure</a>
+        <a href="prompts.html#simulate">Agent run: simulate a plan</a>
+        <a href="prompts.html#fails">Agent run: diagnose a failure</a>
       </div>
   </div>
 </section>
@@ -446,7 +445,7 @@ for (const [standard, design] of [
         <span class="label">Learn more</span>
         <a href="tools.html#design">All 47 functions in genetic design</a>
         <a href="tools.html#design">The 3 commands</a>
-        <a href="prompts.html#design">An LLM doing this for real: design oligos</a>
+        <a href="prompts.html#design">Agent run: design oligos</a>
       </div>
   </div>
 </section>
@@ -545,7 +544,7 @@ console.log(&#x27;zoomed to 1..300: level &#x27; + zoom.level + &#x27;, &#x27; +
       <div class="learn-more">
         <span class="label">Learn more</span>
         <a href="tools.html#views">All 10 functions in views</a>
-        <a href="tools.html#views">The 1 commands</a>
+        <a href="tools.html#views">The one command that draws them</a>
       </div>
   </div>
 </section>
@@ -648,7 +647,7 @@ for (const s of silent) console.log(&#x27;  present but not expressed: &#x27; + 
       <div class="learn-more">
         <span class="label">Learn more</span>
         <a href="tools.html#annotation">All 61 functions in annotation and the central dogma</a>
-        <a href="prompts.html#annotate">An LLM doing this for real: read a sequence</a>
+        <a href="prompts.html#annotate">Agent run: read a sequence</a>
       </div>
   </div>
 </section>
@@ -755,16 +754,15 @@ for (const p of plan.problems) console.log(&#x27;problem: &#x27; + p);</textarea
     </div>
 
     <p class="small muted measure" style="margin-top:0.8rem">Deciding what the experiment does is a
-      conversation, and its output is a file somebody can argue with. Compiling that file into
-      sessions is deterministic and asks nobody anything: everything on a sheet traces to a line in
-      a file, and nothing to a choice made while printing. That is what makes the sheet
-      trustworthy, and it is why a missing characterization file stops the compile instead of
-      producing half an experiment.</p>
+      conversation, and its output is a file that can be reviewed and corrected. Compiling that
+      file into sessions is deterministic: everything on a sheet traces to a line in a file, and
+      nothing to a choice made while printing, which is why a missing characterization file stops
+      the compile instead of producing half an experiment.</p>
       <div class="learn-more">
         <span class="label">Learn more</span>
         <a href="tools.html#planning">All 209 functions in bench planning</a>
         <a href="tools.html#planning">The 7 commands</a>
-        <a href="prompts.html#plan">An LLM doing this for real: plan the bench work</a>
+        <a href="prompts.html#plan">Agent run: plan the bench work</a>
       </div>
   </div>
 </section>
@@ -777,7 +775,7 @@ for (const p of plan.problems) console.log(&#x27;problem: &#x27; + p);</textarea
     <p class="lede measure">Hover any well to see what is in it. The two buttons answer the two
       questions an experiment asks of a freezer: which tube a given reaction should be set up from,
       and where the tubes it produces will go. The second places <strong>holds</strong>, so those
-      wells are spoken for before anybody opens the freezer door.</p>
+      wells are reserved before the experiment is run.</p>
 
     <div class="demo demo-wide">
       <div class="demo-bar">
@@ -859,14 +857,15 @@ console.log(&#x27;  ...and &#x27; + (result.assignments.length - 5) + &#x27; mor
       <pre class="term" data-term>Press Run.</pre>
     </div>
 
-    <p class="small muted measure" style="margin-top:0.8rem">The grid is a view, not the truth. A
-      tube recorded in a box with no well gets a line of its own rather than an invented cell, and
+    <p class="small muted measure" style="margin-top:0.8rem">The grid shows the recorded location
+      of each sample, and nothing more. A tube recorded in a box with no well gets a line of its
+      own rather than an invented cell, and
       a box where nothing has a well gets no grid at all: drawing one would be drawing a guess.
       This is the fixture freezer the test suite uses, which is why it is nearly empty.</p>
       <div class="learn-more">
         <span class="label">Learn more</span>
         <a href="tools.html#inventory">All 60 functions in inventory</a>
-        <a href="prompts.html#freezer">An LLM doing this for real: ask the freezer</a>
+        <a href="prompts.html#freezer">Agent run: ask the freezer</a>
       </div>
   </div>
 </section>
@@ -985,9 +984,8 @@ console.log(data.quality_line.trim());</textarea>
       this plate's counts were checked against a person counting by eye, over four rounds.</p>
       <div class="learn-more">
         <span class="label">Learn more</span>
-        <a href="tools.html#evidence">All 0 functions in images and verification</a>
-        <a href="tools.html#evidence">The 21 commands</a>
-        <a href="prompts.html#plate">An LLM doing this for real: count a plate</a>
+        <a href="tools.html#evidence">The 21 commands, including the Python image tools</a>
+        <a href="prompts.html#plate">Agent run: count a plate</a>
       </div>
   </div>
 </section>
@@ -1118,11 +1116,11 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
 <section id="who">
   <div class="wrap">
     <p class="kicker">Who maintains it</p>
-    <h2 class="measure">Maintained in a working lab.</h2>
+    <h2 class="measure">Maintained by the Anderson lab at Berkeley.</h2>
     <p class="lede measure">C6 is maintained by <strong>J. Christopher Anderson</strong>, professor
       of bioengineering at the University of California, Berkeley. It is written for the lab's own
-      experiments, which is why it covers the unglamorous parts: freezer boxes, labsheets, and what
-      came back from sequencing.</p>
+      experiments, which is why its coverage extends to freezer boxes, labsheets and sequencing
+      results rather than stopping at the design.</p>
     <p class="lede measure">Contributions, bug reports, feature requests and plain confusion are
       all welcome. If something is wrong, unclear or missing, that is worth an issue. And if you
       are using C6 for something, please tell us: that is the only way we find
@@ -1141,6 +1139,6 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=202612112041"></script>
+<script type="module" src="docs/site/app.js?v=202612112055"></script>
 </body>
 </html>
