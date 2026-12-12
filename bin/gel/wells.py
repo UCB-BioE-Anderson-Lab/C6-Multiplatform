@@ -39,7 +39,10 @@ from gel.edges (gel_<photo>.png), where black outside the outline is ignored.
      the middle of its wells, but not across: the lanes repeat at the wells' spacing and would pull it down.
   3c. with WEL_READ (Chris 2026-12-11: "llm first, math second"), steps 1 to 3 are replaced by a reading
      of the wells by eye: a JSON file with "wells", the centres as pixels of PHOTO (read off a grid drawn by
-     bin/gel/grid.py), and optionally "dna" (up, down, left or right in PHOTO: the way the DNA runs; else
+     bin/gel/grid.py, --ruler or --tiles for a precise read). A well's centre is the middle of the
+     incision's opening at the gel's surface (Chris 2026-12-11: "the rectangle where the surface of the
+     incision exists"): the rim of the cut, not the walls or floor seen through the gel below it, and not
+     the glow of DNA in or below the well, which in a photo at an angle sit off the opening. And optionally "dna" (up, down, left or right in PHOTO: the way the DNA runs; else
      found as in step 4), "partial" (numbers of wells cut by the gel's edge, counted from 1 in "wells":
      the row is fitted to the whole wells and a partial well is put where the row says, since its middle
      is not seen), "confidence" and "notes", copied to the output. The row is fitted to the centres
