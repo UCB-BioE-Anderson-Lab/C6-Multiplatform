@@ -40,7 +40,9 @@ from gel.edges (gel_<photo>.png), where black outside the outline is ignored.
   3c. with WEL_READ (Chris 2026-12-11: "llm first, math second"), steps 1 to 3 are replaced by a reading
      of the wells by eye: a JSON file with "wells", the centres as pixels of PHOTO (read off a grid drawn by
      bin/gel/grid.py), and optionally "dna" (up, down, left or right in PHOTO: the way the DNA runs; else
-     found as in step 4), "confidence" and "notes", copied to the output. The row is fitted to the centres
+     found as in step 4), "partial" (numbers of wells cut by the gel's edge, counted from 1 in "wells":
+     the row is fitted to the whole wells and a partial well is put where the row says, since its middle
+     is not seen), "confidence" and "notes", copied to the output. The row is fitted to the centres
      (WEL_READ_FIT: even, a straight row at one step; line; asread), and each centre's distance from the
      fit, in steps, is reported; one further than WEL_READ_TOL is listed off the row, a read to look at
      again. The row is the wells: no WEL_PICK is needed. On 17 gels Chris clicked, read this way without
@@ -463,19 +465,31 @@ def read_wells(path, k, P):
     dna = str(rd.get("dna", "auto")).lower()
     if dna not in ("auto", "up", "down", "left", "right"):
         raise gk.Refused("%s: WEL_READ: dna is one of auto/up/down/left/right, got %r" % (TOOL, dna))
-    c, u = _fit(X)
+    part = rd.get("partial", [])                                    # wells cut by the gel's edge: their middle is not seen
+    try:
+        part = sorted(set(int(j) for j in part))
+    except (TypeError, ValueError):
+        raise gk.Refused("%s: WEL_READ: partial lists well numbers (1 is the first in wells), got %r" % (TOOL, part))
+    if any(j < 1 or j > len(X) for j in part):
+        raise gk.Refused("%s: WEL_READ: partial %s names wells outside 1 to %d" % (TOOL, part, len(X)))
+    whole = np.array([j + 1 not in part for j in range(len(X))])
+    if whole.sum() < 2:
+        raise gk.Refused("%s: WEL_READ: at least 2 wells must be whole (not partial) to fit a row" % TOOL)
+    c, u = _fit(X[whole])
     t = (X - c) @ u
-    o = np.argsort(t); X = X[o]; t = t[o]
+    o = np.argsort(t); X = X[o]; t = t[o]; whole = whole[o]
     i = np.arange(len(X)) - (len(X) - 1) / 2
     A = np.c_[np.ones(len(X)), i]
-    even = A @ np.linalg.lstsq(A, X, rcond=None)[0]                  # a straight row at one step, least squares
+    even = A @ np.linalg.lstsq(A[whole], X[whole], rcond=None)[0]   # a straight row at one step, fitted to the whole wells
     step = float(np.linalg.norm(even[-1] - even[0]) / (len(X) - 1)) if len(X) > 1 else 1.0
     off = np.linalg.norm(X - even, axis=1) / max(step, 1e-6)
     fit = P["WEL_READ_FIT"]
-    pts = even if fit == "even" else (c + np.outer(t, u) if fit == "line" else X)
-    gaps = np.diff(t)
+    pts = even if fit == "even" else (c + np.outer(t, u) if fit == "line" else X.copy())
+    pts[~whole] = even[~whole]                                      # a partial well sits where the row puts it
+    gaps = np.diff(t[whole])
     check = {"from_fit_steps": [round(float(v), 3) for v in off],
-             "off_row": [int(j) + 1 for j in np.nonzero(off > float(P["WEL_READ_TOL"]))[0]],
+             "off_row": [int(j) + 1 for j in np.nonzero((off > float(P["WEL_READ_TOL"])) & whole)[0]],
+             "partial": [int(j) + 1 for j in np.nonzero(~whole)[0]],
              "gap_spread": round(float((gaps.max() - gaps.min()) / max(step, 1e-6)), 3) if len(gaps) else 0.0}
     return pts, step, dna, check, {kk: rd[kk] for kk in ("confidence", "notes") if kk in rd}
 

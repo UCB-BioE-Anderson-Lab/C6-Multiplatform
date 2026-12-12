@@ -174,6 +174,43 @@ def test_a_reading_with_a_pick_or_a_bad_side_is_refused(tmp_path):
     assert r.returncode != 0 and "at least 2" in (r.stderr + r.stdout)
 
 
+def test_partial_wells_sit_where_the_whole_ones_put_them(tmp_path):
+    """Wells cut by the gel's edge (Chris 2026-12-11, demo m01: wells 5 and 6 off centre): a partial well's middle
+    is not seen, so its read is far off. Marked partial, it does not pull the row, and is placed where the row says."""
+    def reading(size):
+        w = [list(p) for p in turned_wells(size)]
+        u = np.subtract(w[-1], w[0]) / 7
+        w[0] = list(np.add(w[0], 0.35 * u)); w[-1] = list(np.subtract(w[-1], 0.35 * u))   # read at the visible half
+        return {"wells": w, "partial": [1, 8]}
+    r, res, _ = read_run(str(tmp_path), reading)
+    assert r.returncode == 0, r.stderr
+    W, H = res["size"] if "size" in res else Image.open(os.path.join(str(tmp_path), "photos", "gel_synthetic.png")).size
+    true = turned_wells((W, H)); got = [(x * W, y * H) for x, y in res["wells"]]
+    assert res["reading"]["partial"] == [1, 8] and res["reading"]["off_row"] == [], res["reading"]
+    assert max(min(math.hypot(gx - tx, gy - ty) for gx, gy in got) for tx, ty in true) < 6, (got, true)
+    r, res, _ = read_run(str(tmp_path), {"wells": [[1, 1], [2, 2], [3, 3]], "partial": [1, 9]})
+    assert r.returncode != 0 and "partial" in (r.stderr + r.stdout)
+
+
+def test_grid_rulers_and_tiles_round_each_well(tmp_path):
+    grid = os.path.join(HERE, "..", "..", "bin", "gel", "grid.py")
+    ph = os.path.join(str(tmp_path), "g.png"); photo(ph)
+    rf = os.path.join(str(tmp_path), "rd.json")
+    with open(rf, "w") as f:
+        json.dump({"wells": [[100, 100], [200, 100], [300, 100]]}, f)
+    r = subprocess.run([sys.executable, grid, ph, "--out", os.path.join(str(tmp_path), "o"), "--region", "50,50,250,150", "--ruler", "--json"],
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and json.loads(r.stdout)["step"] == 10, r.stderr
+    r = subprocess.run([sys.executable, grid, ph, "--out", os.path.join(str(tmp_path), "t"), "--read", rf, "--tiles", "--wells", "1,3", "--json"],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    res = json.loads(r.stdout)
+    assert res["wells"] == [1, 3] and abs(res["half"] - 60) < 1 and os.path.basename(res["file"]) == "tiles_g.png", res
+    r = subprocess.run([sys.executable, grid, ph, "--out", os.path.join(str(tmp_path), "u"), "--read", rf, "--tiles", "--wells", "4"],
+                       capture_output=True, text=True)
+    assert r.returncode != 0 and "1 to 3" in (r.stderr + r.stdout)
+
+
 def test_grid_draws_a_region_and_refuses_one_off_the_photo(tmp_path):
     grid = os.path.join(HERE, "..", "..", "bin", "gel", "grid.py")
     ph = os.path.join(str(tmp_path), "g.png"); photo(ph)
