@@ -268,7 +268,7 @@ footer img { width: 28px; height: 28px; }
 
 /* The scope list: what is actually in the toolkit. A definition list, because that is what
    it is, and the term carries the weight. */
-.scope { margin-top: 3rem; border-top: 1px solid var(--rule); padding-top: 2rem; }
+.scope { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 2rem; }
 .scope h3 { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--grey); margin: 0 0 1.2rem; }
 .scope dl { margin: 0; display: grid; grid-template-columns: 14rem 1fr; gap: 0.9rem 2rem; }
@@ -290,7 +290,7 @@ footer img { width: 28px; height: 28px; }
    of it, and a reader skimming for it should be able to find it. */
 .note-box {
   margin-top: 2rem; padding: 1.3rem 1.5rem;
-  border: 1px solid var(--rule); border-left: 3px solid var(--blue);
+  border: 1px solid var(--line); border-left: 3px solid var(--blue);
   background: #fff; border-radius: 3px;
 }
 .note-box h3 { margin: 0 0 0.5rem; font-size: 1rem; }
@@ -299,3 +299,54 @@ footer img { width: 28px; height: 28px; }
 /* The mono face ligates `--` into a dash, so `--file` reads as an em dash on screen even
    though the text is right. Nothing here is prose; turn ligatures off everywhere code shows. */
 pre, code, .seq, textarea { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+/* ------------------------------------------- added with the 2026-12-11 rewrite */
+
+/* Nothing runs until a button is pressed, so every demo opens with a line saying so. It is a
+   placeholder and must not read as a result: italic, grey, and never in a table. */
+.out-pending { display: block; }
+
+/* A heading inside a result panel, where one answer has two parts (the sheets and what the
+   planner refused to decide; the features and what they imply). */
+.demo-sub {
+  font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--grey); margin: 1.2rem 0 0; padding: 0 0.9rem;
+}
+
+/* Most result cells are short. These wrap, because a planner's reason for not deciding something
+   is a sentence and truncating it would hide the half that matters. */
+table.steps td.wrapped { white-space: pre-wrap; font-size: 0.78rem; line-height: 1.5; }
+
+/* -------------------------------------------------------------- the freezer */
+
+#freezer-grid { display: flex; flex-wrap: wrap; gap: 1.6rem; padding: 1rem 0.9rem; }
+.box { flex: 0 1 auto; }
+.box-name { font-family: var(--mono); font-size: 0.75rem; color: var(--grey); margin-bottom: 0.3rem; }
+.box-grid { display: grid; gap: 2px; }
+.well {
+  width: 1.7rem; height: 1.7rem; border: 1px solid var(--line); border-radius: 2px;
+  background: var(--paper); font-size: 0.5rem; line-height: 1.7rem; text-align: center;
+  color: var(--grey); overflow: hidden; cursor: default;
+}
+.well.is-full { background: var(--blue-wash); border-color: #c3d2e0; color: var(--blue); }
+.well.is-held { background: repeating-linear-gradient(45deg, #fff, #fff 3px, #f1ece2 3px, #f1ece2 6px); border-color: var(--yellow); }
+.well.is-lit { outline: 2px solid var(--red); outline-offset: -1px; }
+@media (max-width: 46rem) { .well { width: 1.3rem; height: 1.3rem; line-height: 1.3rem; } }
+
+/* ---------------------------------------------------------------- the plate */
+
+.plate-fig { padding: 0.5rem; }
+/* Tall photo, short panel beside it: cap the height so the counts stay on screen with it. */
+.plate-svg { width: 100%; height: auto; max-height: 34rem; display: block; }
+#plate-controls input[type="range"] { width: 9rem; accent-color: var(--blue); }
+#plate-controls label { display: flex; align-items: center; gap: 0.35rem; }
+ul.key { list-style: none; margin: 0.4rem 0 0.8rem; padding: 0 0.9rem; font-size: 0.85rem; }
+ul.key li { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.3rem; }
+.key-dot {
+  display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 50%;
+  border: 2px solid var(--grey); flex: 0 0 auto;
+}
+#plate-out p.small { padding: 0 0.9rem; }
+
+/* The prompt that belongs to a demo sits under it, folded away until asked for. */
+.demo + .prompt { margin-top: 1.1rem; }

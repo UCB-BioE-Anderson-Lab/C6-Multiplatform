@@ -20,7 +20,20 @@
 // The cost of comments over data fields is that a misspelt key is silent — `// whn:` would simply
 // vanish. `test/labplanner/rules.test.js` requires every rule to carry every field, which is what
 // turns that back into a loud failure.
-import fs from 'node:fs';
+// NODE'S FILE SYSTEM, LOADED ONLY WHERE THERE IS ONE.
+//
+// `read()` reads a rule file off disk and is only ever called by `c6-rules`; `apply` and `trace`,
+// which everything else uses, touch no file at all. A plain `import fs from 'node:fs'` at the top
+// made this whole module unloadable in a browser, and that took the pure half down with it: the
+// front page's freezer demo failed on a CORS error about `node:fs`, two imports away from
+// anything to do with files, because `inventory/io.js` imports a rule file which imports this.
+//
+// So the import is conditional, and `read()` called where there is no file system says what is
+// missing rather than failing on an undefined.
+let fs = null;
+if (typeof process !== 'undefined' && process.versions && process.versions.node) {
+  ({ default: fs } = await import('node:fs'));
+}
 
 // `source` is the field an external reviewer sorts on. A rule's WHY is either something the lab
 // stated or something the toolkit's author supplied, and those want very different scrutiny — the
@@ -42,6 +55,8 @@ const FIELDS = ['name', 'when', 'then', 'why', 'source', 'eg'];
  * paragraphs — a blank `//` line is a paragraph break.
  */
 export function read(path) {
+  if (!fs) throw new Error('rules read(): reading a rule file needs Node’s file system, and '
+                           + 'there is none here. `apply` and `trace` work anywhere.');
   const out = {};
   let block = [];
   for (const line of fs.readFileSync(path, 'utf8').split('\n')) {

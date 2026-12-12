@@ -24,9 +24,19 @@
 // data already exists as a table beside the experiment. `/pool_members` names that TSV, relative to
 // the .gb, and each slot's `/pool_bin` names the column — or several joined with `+`, since a slot
 // often spans columns that were designed separately.
-import fs from 'fs';
-import path from 'path';
 import { parseGenbank } from '../c6-server/parsers/genbank.js';
+
+// NODE'S FILE SYSTEM, LOADED ONLY WHERE THERE IS ONE. `readPool` opens a file; `isPoolFile` and
+// `attachPools` are pure and are the two this module is imported for along the planning path. An
+// unconditional `import fs from 'fs'` made the whole module unloadable in a browser and took them
+// with it: the front page's planner demo failed on a CORS error about `node:fs`, three imports
+// from anything that reads a file. Same shape as `labplanner/rules/lib.js`.
+let fs = null;
+let path = null;
+if (typeof process !== 'undefined' && process.versions && process.versions.node) {
+  ({ default: fs } = await import('node:fs'));
+  ({ default: path } = await import('node:path'));
+}
 
 /** `43..124` or `complement(43..124)` -> zero-based half-open [start, end). */
 function parseLocation(loc) {
@@ -62,6 +72,8 @@ export function isPoolFile(text) {
  * @param {string} file  path to the .gb
  */
 export function readPool(file) {
+  if (!fs) throw new Error('readPool: reading a pool file needs Node’s file system, and there '
+                           + 'is none here. `isPoolFile` and `attachPools` work anywhere.');
   const text = fs.readFileSync(file, 'utf8');
   if (!isPoolFile(text)) return null;
 

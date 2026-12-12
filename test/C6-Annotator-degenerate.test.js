@@ -78,3 +78,26 @@ describe('annotateSequence with IUPAC patterns', () => {
     expect(labelsOf(a)).not.toContain('too short');   // the <10 rule is unchanged
   });
 });
+
+/**
+ * A library row whose sequence is not DNA.
+ *
+ * The default feature library carries three (`SP6` with a stray `<`, `KanR` with a `#`, one row
+ * ending in a carriage return), and `cleanup` refusing them from inside the matcher map ended the
+ * whole annotation: `annotateSequence(seq)` with no explicit database threw in any browser that
+ * loaded the default library, with a message about valid letters and no hint of which row it was.
+ */
+describe('annotateSequence with a malformed library row', () => {
+  const GOOD = { Name: 'amilGFP bit', Sequence: 'ATGAGTAAAGGAGAAGAACTT', Type: 'CDS', Color: 'green' };
+  const BAD = { Name: 'SP6', Sequence: 'gccaagct<ATTTAGGTGACACTATAG', Type: 'primer_bind', Color: 'cyan' };
+
+  test('the bad row is skipped and every other row still matches', () => {
+    const a = annotateSequence('CCCATGAGTAAAGGAGAAGAACTTCCC', [BAD, GOOD]);
+    expect(a.map((x) => x.label)).toContain('amilGFP bit');
+    expect(a.map((x) => x.label)).not.toContain('SP6');
+  });
+
+  test('a library of nothing but bad rows annotates nothing rather than throwing', () => {
+    expect(annotateSequence('CCCATGAGTAAAGGAGAAGAACTTCCC', [BAD])).toEqual([]);
+  });
+});

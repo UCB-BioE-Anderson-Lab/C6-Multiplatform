@@ -127,8 +127,23 @@ function annotateSequence(sequence, featureDb = null) {
 
   // Patterns are compiled once, not once per strand: the cost of a degenerate pattern is in
   // building its regex, and there are two strands and one db.
+  //
+  // A ROW WHOSE SEQUENCE IS NOT DNA IS DROPPED, NOT THROWN ON. `cleanup` refuses anything that is
+  // not a biopolymer, and it used to refuse it from inside this map, so one mistyped character
+  // anywhere in the library ended the whole annotation with a message about valid letters and no
+  // hint of which row carried it. The default library has had three such rows since at least
+  // 2026-12 (`SP6` with a stray `<`, `KanR` with a `#`, and a row ending in a carriage return),
+  // which is enough to make `annotateSequence(seq)` with no explicit database throw in a browser.
+  //
+  // A pattern that is not DNA cannot match DNA, so skipping it changes no annotation that was ever
+  // produced; what it changes is that the other 631 rows still get their chance.
   const matchers = db.map(feature => {
-    const pattern = cleanup(feature.Sequence || '');
+    let pattern;
+    try {
+      pattern = cleanup(feature.Sequence || '');
+    } catch {
+      return null;                               // not a DNA pattern; it could never have matched
+    }
     if (pattern.length < 10) return null;        // Ignore very short patterns
     const next = patternMatcher(pattern);
     return next && { feature, length: pattern.length, next };

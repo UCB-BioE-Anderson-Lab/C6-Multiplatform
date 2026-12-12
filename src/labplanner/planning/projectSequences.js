@@ -20,13 +20,23 @@
 // `s101R` — the universal sequencing pair SynThera uses everywhere — exist in NO `_oligos.txt`
 // at all. A resolver reading only files on disk finds every other oligo, finds those two
 // missing, and reports a correct construction file as broken.
-import fs from 'fs';
-import path from 'path';
 import { isOligoFile } from '../../oligos/read.js';
 import { parseGenbank, looksLikeGenbank } from '../../c6-server/parsers/genbank.js';
 import { parseSequence } from '../../c6-server/parsers/sequence.js';
 import { isPoolFile, readPool } from '../../library/readPool.js';
 import { LINES } from '../../C6-Utils.js';
+
+// NODE'S FILE SYSTEM, LOADED ONLY WHERE THERE IS ONE. `projectSequences` walks a directory;
+// `preambleFor` and `addWorkbookSequences` are pure, and `preambleFor` is what the planning path
+// imports. An unconditional `import fs from 'fs'` made the whole module unloadable in a browser
+// and took them with it: the front page's planner demo failed on a CORS error about `node:fs`,
+// two imports from anything that reads a file. Same shape as `labplanner/rules/lib.js`.
+let fs = null;
+let path = null;
+if (typeof process !== 'undefined' && process.versions && process.versions.node) {
+  ({ default: fs } = await import('node:fs'));
+  ({ default: path } = await import('node:path'));
+}
 
 const MAPS = /\.(seq|gb|gbk|gcc|ape)$/i;
 const DNA = /^[ACGTRYSWKMBDHVN]+$/i;
@@ -48,6 +58,8 @@ function walk(dir, out = []) {
  * wherever they were made, so this is project-wide by necessity.
  */
 export function projectSequences(root) {
+  if (!fs) throw new Error('projectSequences: walking a project needs Node’s file system, and '
+                           + 'there is none here. `preambleFor` works anywhere.');
   const oligos = {}, plasmids = {}, sources = {};
   // **A STENCIL IS A PLASMID AS FAR AS THE SIMULATOR IS CONCERNED**, and that is the whole point.
   // JCA, 2026-09-13: *"the CF simulation code will need simple N's to work, and it would be a lot

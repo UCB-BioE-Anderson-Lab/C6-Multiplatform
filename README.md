@@ -5,6 +5,11 @@
 [![npm version](https://img.shields.io/npm/v/c6-sim.svg?style=flat)](https://www.npmjs.com/package/c6-sim)  
 [![jsDelivr hits](https://data.jsdelivr.com/v1/package/npm/c6-sim/badge)](https://www.jsdelivr.com/package/npm/c6-sim)
 
+**[ucb-bioe-anderson-lab.github.io/C6-Multiplatform](https://ucb-bioe-anderson-lab.github.io/C6-Multiplatform/)**
+is the project page. It has eight demos, one per area in the table below. Each runs this
+repository's own code in your browser when you press its button, and each comes with a prompt
+you can copy into an LLM to do the same thing on your own constructs.
+
 ---
 
 ## Overview
@@ -37,8 +42,8 @@ data. The command-line tools in `bin/c6-*` read and write files. The plate image
 C6 does not perform optimization. It will not select the promoter that gives the highest
 expression or choose among pathway variants. It enumerates the designs that satisfy a set of
 rules and reports why each rejected design failed; selecting among the valid designs is left to
-the user. C6 does not generate robotic instructions, and it does not analyze gel images. Gel
-electrophoresis is included as a bench step that C6 plans and prints.
+the user. C6 does not generate robotic instructions. Gel electrophoresis is both a bench step that C6
+plans and prints and, as of December 2026, an image it analyzes (`bin/gel/`).
 
 The Construction File format is described in
 [Anderson et al., 2023](https://pubmed.ncbi.nlm.nih.gov/37956196/). The constraint vocabulary is
@@ -126,9 +131,11 @@ Each of the 128 functions can be called on its own, for example `C6.revcomp`, `C
 <script src="https://cdn.jsdelivr.net/npm/c6-sim/dist/c6-sim.min.js"></script>
 ```
 
-This provides the same `C6` namespace as a global. A hosted demo with construction file
-simulation, annotation, and expression inference is available at
-[**the C6 Interactive Demo**](https://ucb-bioe-anderson-lab.github.io/C6-Multiplatform).
+This provides the same `C6` namespace as a global. The
+[**project page**](https://ucb-bioe-anderson-lab.github.io/C6-Multiplatform/) does it the other
+way, importing the ES modules in `src/` straight from this repository, so its demos run the same
+code the command line does and there is no bundle to fall out of date. Its own source is in
+[`docs/site/`](docs/site/).
 
 ## Using C6 in Google Apps Script
 
@@ -147,6 +154,7 @@ spreadsheets call the simulator. See [`docs/INSTALLATION.md`](docs/INSTALLATION.
 - [`docs/CHARACTERIZATION.md`](docs/CHARACTERIZATION.md): plasmid verification after construction
 - [`docs/OPERATIONS.md`](docs/OPERATIONS.md): the bench operations C6 supports; [`docs/ONTOLOGY.md`](docs/ONTOLOGY.md): the nouns and verbs used to index records
 - [`docs/PLATE-IMAGE-ANALYSIS.md`](docs/PLATE-IMAGE-ANALYSIS.md): colony counting from agar plate photos, based on a review of existing open-source colony counters. The tools are in `bin/plate/` (records `plate.*`, tests `test/plate/*.py`; Python 3.12 with numpy, PIL, scipy, and scikit-image)
+- [`docs/GEL-IMAGE-ANALYSIS.md`](docs/GEL-IMAGE-ANALYSIS.md): sizing bands from a photograph of an agarose gel, with the same shape as the plate tools: named dials, a preset per gel type, and settings recorded beside every run. The tools are in `bin/gel/`
 - [`docs/RBS-LIBRARIES.md`](docs/RBS-LIBRARIES.md): design of expression-level libraries, using either a degenerate RBS pattern or a RedLibs-based reduction against predicted or measured values
 - [`docs/OLIGOPOOL-SPEC.md`](docs/OLIGOPOOL-SPEC.md) and [`docs/PACKAGING-SPEC.md`](docs/PACKAGING-SPEC.md): file formats
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): design decisions and their rationale; [`docs/TOOLKIT-PLAN.md`](docs/TOOLKIT-PLAN.md): planned work

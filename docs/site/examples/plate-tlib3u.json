@@ -1,0 +1,383 @@
+{
+ "what": "One real plate, read by bin/plate/colonies.py. The front page draws this run; it does not re-detect in the browser, and says so.",
+ "plate": "pTlib3U transform, 2026-10-16, from a BioE 140L teaching lab. The ink on the lid is the student's own.",
+ "photos": {
+  "blue": "test/plates/set/02_tlib3-crowded-blue.jpg",
+  "white": "test/plates/set/03_tlib3-crowded-white.jpg"
+ },
+ "work_size": {
+  "test/plates/set/02_tlib3-crowded-blue.jpg": [
+   900,
+   1200
+  ],
+  "test/plates/set/03_tlib3-crowded-white.jpg": [
+   900,
+   1200
+  ]
+ },
+ "plate_radius_px": {
+  "02_tlib3-crowded-blue.jpg": 354.0,
+  "03_tlib3-crowded-white.jpg": 349.0
+ },
+ "preset": "tlib3-plate",
+ "preset_file": "bin/plate/presets/tlib3-plate.json",
+ "commit": "e07132bf64672a7b43fa08e0b604cef68129ea42",
+ "thresholds": {
+  "HI": 8.0,
+  "LO": 3.0
+ },
+ "quality_line": "- possible contamination: 18 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides",
+ "counts": {
+  "green": 23,
+  "intermediate": 1,
+  "white": 0,
+  "unresolved": 18
+ },
+ "colonies": [
+  {
+   "blue_x": 524.0,
+   "blue_y": 340.7,
+   "radius": 8.387281135541944,
+   "roundness": 0.04,
+   "fluorescence_z": 5.3,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 429.3,
+   "blue_y": 336.9,
+   "radius": 6.407961869245868,
+   "roundness": 0.64,
+   "fluorescence_z": 54.3,
+   "phenotype": "green"
+  },
+  {
+   "blue_x": 336.0,
+   "blue_y": 352.7,
+   "radius": 7.590394548326596,
+   "roundness": 0.23,
+   "fluorescence_z": 5.9,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 394.8,
+   "blue_y": 385.8,
+   "radius": 17.89468483938439,
+   "roundness": 0.34,
+   "fluorescence_z": 12.9,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 488.0,
+   "blue_y": 387.3,
+   "radius": 12.539740179716349,
+   "roundness": 0.23,
+   "fluorescence_z": 6.1,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 448.1,
+   "blue_y": 382.2,
+   "radius": 14.948362455500638,
+   "roundness": 0.44,
+   "fluorescence_z": 67.7,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 358.8,
+   "blue_y": 392.7,
+   "radius": 13.528790949515026,
+   "roundness": 0.19,
+   "fluorescence_z": 9.4,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 517.0,
+   "blue_y": 385.8,
+   "radius": 10.249012754438885,
+   "roundness": 0.5,
+   "fluorescence_z": 6.1,
+   "phenotype": "intermediate"
+  },
+  {
+   "blue_x": 324.1,
+   "blue_y": 398.4,
+   "radius": 18.29923496393627,
+   "roundness": 0.33,
+   "fluorescence_z": 8.6,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 545.8,
+   "blue_y": 400.6,
+   "radius": 5.890312181373172,
+   "roundness": 0.38,
+   "fluorescence_z": 2.6,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 636.0,
+   "blue_y": 455.2,
+   "radius": 18.480976918853813,
+   "roundness": 0.28,
+   "fluorescence_z": 70.6,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 287.6,
+   "blue_y": 409.5,
+   "radius": 9.27058084855655,
+   "roundness": 0.38,
+   "fluorescence_z": 8.6,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 592.0,
+   "blue_y": 454.5,
+   "radius": 5.753627391751592,
+   "roundness": 0.25,
+   "fluorescence_z": 5.0,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 669.4,
+   "blue_y": 467.9,
+   "radius": 8.272643200907131,
+   "roundness": 0.38,
+   "fluorescence_z": 2.9,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 651.6,
+   "blue_y": 498.3,
+   "radius": 8.175883811466258,
+   "roundness": 0.21,
+   "fluorescence_z": 4.5,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 486.6,
+   "blue_y": 507.4,
+   "radius": 7.091753098990329,
+   "roundness": 0.89,
+   "fluorescence_z": 73.1,
+   "phenotype": "green"
+  },
+  {
+   "blue_x": 237.7,
+   "blue_y": 502.7,
+   "radius": 7.837972188868215,
+   "roundness": 0.76,
+   "fluorescence_z": 71.1,
+   "phenotype": "green"
+  },
+  {
+   "blue_x": 607.0,
+   "blue_y": 550.8,
+   "radius": 5.4700209598571305,
+   "roundness": 0.83,
+   "fluorescence_z": 72.1,
+   "phenotype": "green"
+  },
+  {
+   "blue_x": 383.5,
+   "blue_y": 558.0,
+   "radius": 8.51907589177983,
+   "roundness": 0.8,
+   "fluorescence_z": 73.2,
+   "phenotype": "green"
+  },
+  {
+   "blue_x": 748.5,
+   "blue_y": 600.5,
+   "radius": 6.457444935117649,
+   "roundness": 0.13,
+   "fluorescence_z": 4.8,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 651.7,
+   "blue_y": 587.1,
+   "radius": 6.206085419025319,
+   "roundness": 0.79,
+   "fluorescence_z": 77.1,
+   "phenotype": "green"
+  },
+  {
+   "blue_x": 664.3,
+   "blue_y": 646.2,
+   "radius": 6.407961869245868,
+   "roundness": 0.97,
+   "fluorescence_z": 77.9,
+   "phenotype": "green"
+  },
+  {
+   "blue_x": 330.5,
+   "blue_y": 661.0,
+   "radius": 7.136496464611085,
+   "roundness": 0.56,
+   "fluorescence_z": 73.4,
+   "phenotype": "green"
+  },
+  {
+   "blue_x": 135.6,
+   "blue_y": 647.1,
+   "radius": 5.836022431559495,
+   "roundness": 0.81,
+   "fluorescence_z": 68.9,
+   "phenotype": "green"
+  },
+  {
+   "blue_x": 412.5,
+   "blue_y": 684.5,
+   "radius": 6.863662517577698,
+   "roundness": 0.74,
+   "fluorescence_z": 76.0,
+   "phenotype": "green"
+  },
+  {
+   "blue_x": 352.5,
+   "blue_y": 693.1,
+   "radius": 5.556622981616415,
+   "roundness": 1.02,
+   "fluorescence_z": 71.9,
+   "phenotype": "green"
+  },
+  {
+   "blue_x": 370.7,
+   "blue_y": 726.6,
+   "radius": 5.641895835477563,
+   "roundness": 0.88,
+   "fluorescence_z": 74.7,
+   "phenotype": "green"
+  },
+  {
+   "blue_x": 702.6,
+   "blue_y": 823.6,
+   "radius": 11.847981254502882,
+   "roundness": 0.21,
+   "fluorescence_z": 51.1,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 655.1,
+   "blue_y": 882.8,
+   "radius": 13.517021664164627,
+   "roundness": 0.18,
+   "fluorescence_z": 6.9,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 419.4,
+   "blue_y": 842.4,
+   "radius": 6.257165172872317,
+   "roundness": 0.8,
+   "fluorescence_z": 79.5,
+   "phenotype": "green"
+  },
+  {
+   "blue_x": 329.9,
+   "blue_y": 845.8,
+   "radius": 7.506054213402069,
+   "roundness": 0.62,
+   "fluorescence_z": 77.0,
+   "phenotype": "green"
+  },
+  {
+   "blue_x": 606.7,
+   "blue_y": 919.1,
+   "radius": 5.4700209598571305,
+   "roundness": 0.23,
+   "fluorescence_z": 4.3,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 417.0,
+   "blue_y": 950.3,
+   "radius": 6.180387232371033,
+   "roundness": 0.42,
+   "fluorescence_z": 32.8,
+   "phenotype": "unresolved"
+  },
+  {
+   "blue_x": 457.2,
+   "blue_y": 374.9,
+   "radius": 8.63044108762739,
+   "roundness": 1.03,
+   "fluorescence_z": 67.7,
+   "phenotype": "green",
+   "blue_only": true
+  },
+  {
+   "blue_x": 457.9,
+   "blue_y": 424.3,
+   "radius": 5.753627391751592,
+   "roundness": 0.59,
+   "fluorescence_z": 24.2,
+   "phenotype": "green",
+   "blue_only": true
+  },
+  {
+   "blue_x": 650.4,
+   "blue_y": 437.4,
+   "radius": 7.334464586120832,
+   "roundness": 0.84,
+   "fluorescence_z": 70.6,
+   "phenotype": "green",
+   "blue_only": true
+  },
+  {
+   "blue_x": 250.5,
+   "blue_y": 545.9,
+   "radius": 6.6755811781245455,
+   "roundness": 0.55,
+   "fluorescence_z": 34.5,
+   "phenotype": "green",
+   "blue_only": true
+  },
+  {
+   "blue_x": 655.8,
+   "blue_y": 683.1,
+   "radius": 5.556622981616415,
+   "roundness": 0.63,
+   "fluorescence_z": 35.7,
+   "phenotype": "green",
+   "blue_only": true
+  },
+  {
+   "blue_x": 705.4,
+   "blue_y": 805.5,
+   "radius": 8.812923024107548,
+   "roundness": 0.86,
+   "fluorescence_z": 56.8,
+   "phenotype": "green",
+   "blue_only": true
+  },
+  {
+   "blue_x": 422.7,
+   "blue_y": 869.7,
+   "radius": 6.432750982580687,
+   "roundness": 0.84,
+   "fluorescence_z": 35.2,
+   "phenotype": "green",
+   "blue_only": true
+  },
+  {
+   "blue_x": 339.1,
+   "blue_y": 873.0,
+   "radius": 6.432750982580687,
+   "roundness": 0.84,
+   "fluorescence_z": 38.0,
+   "phenotype": "green",
+   "blue_only": true
+  },
+  {
+   "blue_x": 411.6,
+   "blue_y": 957.5,
+   "radius": 8.991702346646203,
+   "roundness": 0.3,
+   "fluorescence_z": 38.2,
+   "phenotype": "green",
+   "blue_only": true
+  }
+ ]
+}
