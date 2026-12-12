@@ -288,3 +288,32 @@ slide). 11 green read by eye; 8 lid reflections excluded (blurred copies of gree
 centre; the tool's default dials had counted some as green, giving 14); 36 white read in two boxes;
 finder 30 found, 1 extra, 6 missed on them; 280 white on the dish. Cortex
 log/plate-golden/2026-12-12-demo/ella.
+
+### Scored against Chris's labels, and what changed (2026-12-12, later)
+
+On Chris's five fully labelled crowded pP6 plates, his rings inside two boxes (about 8% of each plate) as
+the reading, the dish and ink read off the grid, and the count outside the boxes paired with his rings
+there (Cortex log/plate-golden/2026-12-12-demo/calibration):
+
+| plate | his | one size | several sizes |
+|---|---|---|---|
+| 18 crowded pale | 392 | 367 found, 70 extra | 347 found, 76 extra |
+| 21 colonies of many sizes | 96 | 44 found, 2 extra | 87 found, 39 extra |
+| 238 | 56 | 50 found, 2 extra | 40 found, 1 extra |
+| 125 condensation | 64 | 46 found, 54 extra | 49 found, 95 extra |
+| 126 | 25 | 12 found, 4 extra | 17 found, 12 extra |
+
+- The finder now looks at several colony sizes, from the boxes' smallest to their largest
+  (READ_SCALE_STEP), keeping the strongest spot where sizes overlap. It fixed plate 21 and cost 238.
+- A weak band: with weak colonies in the reading, spots between the weak and green cuts are weak. On 125,
+  from ONE weak colony in the boxes, all 24 of his weak colonies outside them were called weak, and so
+  were 17 of his 25 whites: one example sets the band too wide.
+- Phenotype patterns (READ_PATTERNS, off by default). Chris: identify about 5 colonies per phenotype that
+  span the plate's diversity, sample their colour and diameter, and look for those patterns. Each
+  phenotype's range of size, green and brightness against the agar is taken from its examples, and a spot
+  outside every range is not counted. With "find": true and no boxes the examples alone drive the finder,
+  and the faintest example sets the threshold (READ_EXAMPLE_Z_FRAC). Tried with five of his rings per
+  phenotype, smallest to largest: 238 55 of 63 found with 1 extra; 126 17 of 31 with 9 (40 extra
+  without the patterns); but 18 and 125 hundreds extra, because the faintest example says nothing about
+  how many fainter spots are noise, and 125's condensation droplets match its white colonies in size,
+  colour and brightness.

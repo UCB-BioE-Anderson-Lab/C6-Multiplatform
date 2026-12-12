@@ -10,12 +10,14 @@ to leave alone (ignore), and boxes read in full. The steps:
 
   1. each read colony is measured: radius (where its brightness falls halfway to the agar) and green
      against the agar around it (relative colour; absolute colour moves with light and camera);
-  2. the green cut: the green-against-agar value that best separates the reader's greens from the rest;
-     a read colony on the wrong side of it is flagged for a second look, not changed;
-  3. with boxes: a spot finder (difference of blurs at the colony size, local maxima) is set to the
-     threshold that best matches the colonies read in the boxes, and counts the dish outside them,
-     inside READ_RIM of the dish, away from exclusions, ignored regions and read colonies; each spot it
-     finds is called white, or green (flagged) when it is past the green cut;
+  2. the colour cuts: the green-against-agar values that best separate the reader's greens, weaks (when
+     the reading has any) and whites; a read colony whose value falls in another class's band is
+     flagged for a second look, not changed;
+  3. with boxes: a spot finder (difference of blurs at each colony size from the boxes' smallest to
+     their largest, local maxima, the strongest kept where sizes overlap) is set to the threshold that
+     best matches the colonies read in the boxes, and counts the dish outside them, inside READ_RIM of
+     the dish, away from exclusions, ignored regions and read colonies; each spot it finds is called
+     white or weak by the cuts, or green (flagged: greens are read by eye);
   4. outputs.
 
 Output, all NEW files under --out:
@@ -67,9 +69,9 @@ def main(argv=None):
     ov = os.path.join(a.out, "overlay_%s.png" % _cli.stem(a.photo))
     pk.draw_read(im, cols, reading, rec).save(ov)
     cal = rec["calibration"]
-    result = {"counts": cnt, "by_source": rec["by_source"], "green_cut": rec["green_cut"],
+    result = {"counts": cnt, "by_source": rec["by_source"], "green_cut": rec["green_cut"], "weak_cut": rec["weak_cut"],
               "calibration": None if cal is None else {k: cal[k] for k in ("boxes_read", "found", "extra", "missed",
-                                                                          "spot_threshold", "colony_radius_px")},
+                                                                          "spot_threshold_z", "scales_px")},
               "flags": len(rec["flags"]), "overlay": ov}
     s = pk.settings("read.py", "read", P, preset, [a.photo], a.params)
     s["reading"] = {"path": os.path.abspath(a.reading), "sha256": pk.sha256(a.reading)}

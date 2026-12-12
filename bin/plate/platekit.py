@@ -96,6 +96,15 @@ PARAMS = {
     "READ_MATCH_RADII": 1.5,      # a spot and a read colony closer than this are one colony
     "READ_CLEAR_RADII": 1.4,      # no spot is counted within this many of its radii of a colony read outside the boxes
     "READ_RIM": 0.92,             # fraction of the dish radius the finder counts in; the rim glints
+    "READ_SCALE_STEP": 1.6,       # the finder looks at colony sizes from the boxes' small end to their large
+                                  # end, each this many times the last (plate 21: colonies of many sizes)
+    "READ_Z_FLOOR": 2.0,          # spots weaker than this, in each size's noise units, are never candidates
+    "READ_PATTERNS": 0,           # 1: a spot counts only when its size, green and brightness against the agar
+                                  # fall in the range of one phenotype's read examples; 0: every spot counts.
+                                  # Off by default: on five pP6 plates (2026-12-12) it helped only where the
+                                  # examples spanned the plate's sizes (126), and hurt where boxes did not (21)
+    "READ_PATTERN_MARGIN": 0.25,  # ... each range widened by this fraction of itself on both sides
+    "READ_EXAMPLE_Z_FRAC": 0.8,   # no boxes: spots down to this fraction of the faintest example's strength count
 }
 CHOICES = {"PLATE_FIT": ("bbox", "circle"), "FLATTEN": ("box", "gaussian", "median"),
            "EDGE_METHOD": ("sobel", "canny")}
@@ -118,7 +127,8 @@ STAGE_DIALS = {
                 "REG_MIN_MATCH_FRAC"],
     "overlay": [],
     "read": ["WORK", "PLATE_FIT", "READ_DOG_SMALL_RADII", "READ_DOG_LARGE_RADII", "READ_PEAK_RADII",
-             "READ_MATCH_RADII", "READ_CLEAR_RADII", "READ_RIM"],
+             "READ_MATCH_RADII", "READ_CLEAR_RADII", "READ_RIM", "READ_SCALE_STEP", "READ_Z_FLOOR",
+             "READ_PATTERNS", "READ_PATTERN_MARGIN", "READ_EXAMPLE_Z_FRAC"],
 }
 COLOURS = {"green": (0, 230, 0), "white": (255, 0, 255), "intermediate": (255, 150, 0),
            "other": (255, 255, 255), "unresolved": (255, 0, 0), "unclassified": (170, 170, 170)}
@@ -909,62 +919,182 @@ def green_vs_agar(rgb, x, y, r):
     return round(g(core) - g(ring), 4)
 
 
-def spot_map(lum, r, P):
-    """Difference of blurs at the colony size (a small spot is a peak in it) and its local maxima."""
-    dog = _blur(lum, P["READ_DOG_SMALL_RADII"] * r) - _blur(lum, P["READ_DOG_LARGE_RADII"] * r)
-    k = max(1, int(round(P["READ_PEAK_RADII"] * r)))
+def colony_features(rgb, x, y, r):
+    """(green against the agar, brightness against the agar) over a colony's middle and a ring of agar
+    2 to 3.5 radii out, or None: what an example colony teaches the finder about its phenotype."""
+    h, w, _ = rgb.shape
+    R = int(math.ceil(3.5 * r)) + 1
+    x0, x1, y0, y1 = max(0, int(x) - R), min(w, int(x) + R + 1), max(0, int(y) - R), min(h, int(y) + R + 1)
+    sub = rgb[y0:y1, x0:x1]
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    d = np.hypot(xx - x, yy - y)
+    core, ring_ = sub[d <= max(1.0, 0.7 * r)], sub[(d >= 2 * r) & (d <= 3.5 * r)]
+    if len(core) == 0 or len(ring_) < 4:
+        return None
+    g = lambda p: float(np.median(p[:, 1] / (p[:, 0] + p[:, 1] + 1e-3)))
+    lum = lambda p: float(np.median(p[:, 0] + p[:, 1])) + 1e-3
+    return round(g(core) - g(ring_), 4), round(lum(core) / lum(ring_) - 1, 4)
+
+
+def phenotype_patterns(cols, P):
+    """Each phenotype's pattern from the reader's colonies of it (Chris 2026-12-12: 'identify like 5
+    colonies of the same phenotype and characteristic of the diversity on the plate, sample the colors
+    and diameter, and then look algorithmically for the patterns'): its range of radius, of green against
+    the agar and of brightness against the agar, widened by READ_PATTERN_MARGIN of the range (and a floor).
+    Phenotypes with fewer than two examples have no pattern."""
+    pats = {}
+    for k in ("green", "weak", "white", "satellite"):
+        ex = [c for c in cols if c["class"] == k and c.get("features")]
+        if len(ex) < 2:
+            continue
+        r = [c["radius"] for c in ex]
+        g = [c["features"][0] for c in ex]
+        b = [c["features"][1] for c in ex]
+        m = P["READ_PATTERN_MARGIN"]
+        wid = lambda v, floor: (min(v) - max(m * (max(v) - min(v)), floor), max(v) + max(m * (max(v) - min(v)), floor))
+        pats[k] = {"examples": len(ex), "radius": [round(min(r) / (1 + m), 1), round(max(r) * (1 + m), 1)],
+                   "green": [round(v, 4) for v in wid(g, 0.01)], "bright": [round(v, 4) for v in wid(b, 0.03)],
+                   "centre": [float(np.median(r)), float(np.median(g)), float(np.median(b))]}
+    return pats
+
+
+def match_pattern(rr, f, pats):
+    """The phenotype whose pattern a spot (radius rr, features f) falls inside, nearest centre first; or None."""
+    if f is None:
+        return None
+    best = None
+    for k, p in pats.items():
+        if not (p["radius"][0] <= rr <= p["radius"][1] and p["green"][0] <= f[0] <= p["green"][1]
+                and p["bright"][0] <= f[1] <= p["bright"][1]):
+            continue
+        c = p["centre"]
+        sp = lambda lo_hi: max(1e-3, lo_hi[1] - lo_hi[0])
+        d = ((rr - c[0]) / sp(p["radius"])) ** 2 + ((f[0] - c[1]) / sp(p["green"])) ** 2 + ((f[1] - c[2]) / sp(p["bright"])) ** 2
+        if best is None or d < best[0]:
+            best = (d, k)
+    return None if best is None else best[1]
+
+
+def _maxfilter(a, k):
     from numpy.lib.stride_tricks import sliding_window_view
-    mx = sliding_window_view(np.pad(dog, k, mode="edge"), (2 * k + 1, 2 * k + 1)).max(axis=(2, 3))
-    return dog, (dog == mx)
+    return sliding_window_view(np.pad(a, k, mode="edge"), (2 * k + 1, 2 * k + 1)).max(axis=(2, 3))
+
+
+def read_scales(radii, P):
+    """The colony sizes the finder looks at: from the small end to the large end of the colonies read in
+    the boxes, in steps of READ_SCALE_STEP. One size when they are all alike."""
+    lo, hi = np.percentile(radii, 15), np.percentile(radii, 90)
+    out = [float(max(1.0, lo))]
+    while out[-1] * P["READ_SCALE_STEP"] <= hi * 1.05 and len(out) < 6:
+        out.append(out[-1] * P["READ_SCALE_STEP"])
+    return out
+
+
+def spots(lum, ok, scales, P):
+    """Candidate colonies at every scale: the difference of blurs at each size, in that size's own noise
+    units (median absolute deviation over the counted area), and its local maxima. Where spots of
+    different sizes overlap (a large colony also makes small peaks along its inside edge) the strongest
+    is kept and the others, closer than the two radii added, are dropped. Returns arrays x, y, z, radius."""
+    cand = []
+    for r in scales:
+        dog = _blur(lum, P["READ_DOG_SMALL_RADII"] * r) - _blur(lum, P["READ_DOG_LARGE_RADII"] * r)
+        v = dog[ok]
+        mad = float(np.median(np.abs(v - np.median(v)))) * 1.4826 or 1.0
+        z = (dog - np.median(v)) / mad
+        pk = (z == _maxfilter(z, max(1, int(round(P["READ_PEAK_RADII"] * r))))) & ok & (z > P["READ_Z_FLOOR"])
+        ys, xs = np.nonzero(pk)
+        cand += [(float(z[y, x]), float(x), float(y), r) for x, y in zip(xs.tolist(), ys.tolist())]
+    cand.sort(reverse=True)
+    kept = []
+    grid = {}
+    cell = max(scales) * 2 + 1
+    for z, x, y, r in cand:
+        gx, gy = int(x // cell), int(y // cell)
+        near = [k for dx in (-1, 0, 1) for dy in (-1, 0, 1) for k in grid.get((gx + dx, gy + dy), ())]
+        if any(math.hypot(x - kx, y - ky) < r + kr for kx, ky, kr in near):
+            continue
+        kept.append((x, y, z, r))
+        grid.setdefault((gx, gy), []).append((x, y, r))
+    a = np.array(kept, dtype=float).reshape(-1, 4)
+    return a[:, 0], a[:, 1], a[:, 2], a[:, 3]
 
 
 def _pair(pred, truth, tol):
+    """One to one pairs between found spots (x, y, radius) and read colonies (x, y), each within tol
+    of its own radius (READ_MATCH_RADII); (both, found only, read only)."""
     used, tp = set(), 0
     for x, y in truth:
-        best, bd = None, tol
-        for i, (u, v) in enumerate(pred):
-            if i not in used and math.hypot(u - x, v - y) <= bd:
-                best, bd = i, math.hypot(u - x, v - y)
+        best, bd = None, None
+        for i, (u, v, r) in enumerate(pred):
+            d = math.hypot(u - x, v - y)
+            if i not in used and d <= tol * r and (bd is None or d < bd):
+                best, bd = i, d
         if best is not None:
             used.add(best)
             tp += 1
     return tp, len(pred) - tp, len(truth) - tp
 
 
-def calibrate(dog, peaks, ok, boxes, box_truth, r, P):
-    """The spot threshold that best matches the colonies read in full inside the boxes (F1), and the
+def calibrate(S, boxes, box_truth, P):
+    """The spot threshold (z) that best matches the colonies read in full inside the boxes (F1), and the
     match at it: (threshold, found, extra, missed, table of every threshold tried)."""
-    vals = dog[peaks & ok]
+    xs, ys, zs, rs = S
+    if not len(zs):
+        return None
+    inb = [(xs >= x0) & (xs < x1) & (ys >= y0) & (ys < y1) for x0, y0, x1, y1 in boxes]
+    vals = zs[np.any(inb, axis=0)] if len(boxes) else zs
     if not len(vals):
         return None
-    cands = np.unique(np.quantile(vals, np.linspace(0.30, 0.995, 140)))
-    tol = P["READ_MATCH_RADII"] * r
+    cands = np.unique(np.concatenate([np.quantile(zs, np.linspace(0.0, 0.995, 120)), vals]))
     table = []
     for t in cands:
         tp = fp = fn = 0
-        for (x0, y0, x1, y1), T in zip(boxes, box_truth):
-            ys, xs = np.nonzero(peaks[y0:y1, x0:x1] & ok[y0:y1, x0:x1] & (dog[y0:y1, x0:x1] > t))
-            a, b, c = _pair(list(zip((xs + x0).tolist(), (ys + y0).tolist())), T, tol)
+        for m, T in zip(inb, box_truth):
+            sel = m & (zs > t - 1e-9)
+            a, b, c = _pair(list(zip(xs[sel].tolist(), ys[sel].tolist(), rs[sel].tolist())), T, P["READ_MATCH_RADII"])
             tp, fp, fn = tp + a, fp + b, fn + c
         table.append((2 * tp / max(1, 2 * tp + fp + fn), float(t), tp, fp, fn))
     best = max(table, key=lambda q: (q[0], q[1]))
     return best[1], best[2], best[3], best[4], [[round(a, 3), round(b, 3), c, d, e] for a, b, c, d, e in table]
 
 
-def green_cut(colonies):
-    """The green-vs-agar value that best separates the reader's green colonies from the rest, or None
-    when the reading has no green or no other class to separate it from."""
-    g = [c["green_vs_agar"] for c in colonies if c["class"] == "green" and c.get("green_vs_agar") is not None]
-    o = [c["green_vs_agar"] for c in colonies if c["class"] != "green" and c.get("green_vs_agar") is not None]
-    if not g or not o:
+def _cut(hi, lo):
+    """The value that best separates two lists (hi above, lo below), midway between neighbours."""
+    if not hi or not lo:
         return None
     best = None
-    for t in sorted(set(g + o)):
-        acc = sum(v >= t for v in g) + sum(v < t for v in o)
+    for t in sorted(set(hi + lo)):
+        acc = sum(v >= t for v in hi) + sum(v < t for v in lo)
         if best is None or acc > best[0]:
             best = (acc, t)
-    lo = max([v for v in o if v < best[1]], default=best[1])
-    return round((best[1] + lo) / 2, 4)
+    below = max([v for v in lo if v < best[1]], default=best[1])
+    return round((best[1] + below) / 2, 4)
+
+
+def colour_cuts(colonies):
+    """(green cut, weak cut) on green against the agar, from the reader's own classes: green above the
+    first; weak between the two, when the reader read weak colonies; white (and satellite) below. A weak
+    cut at or above the green cut is dropped (the reading does not separate them) and is None."""
+    v = lambda k: [c["green_vs_agar"] for c in colonies if c["class"] in k and c.get("green_vs_agar") is not None]
+    g, w, o = v(("green",)), v(("weak",)), v(("white", "satellite"))
+    if not w:
+        return _cut(g, o), None
+    gc, wc = _cut(g, w + o), _cut(g + w, o)
+    if gc is None:
+        return None, wc
+    if wc is not None and wc >= gc:
+        wc = None
+    return gc, wc
+
+
+def colour_class(v, gc, wc):
+    if v is None:
+        return "white"
+    if gc is not None and v >= gc:
+        return "green"
+    if wc is not None and v >= wc:
+        return "weak"
+    return "white"
 
 
 def read_plate(rgb, reading, light, P):
@@ -979,26 +1109,34 @@ def read_plate(rgb, reading, light, P):
         r = float(c["r"]) if c.get("r") else colony_radius(lum, c["x"], c["y"], rmax)
         cols.append({"x": float(c["x"]), "y": float(c["y"]), "radius": round(r, 1), "class": c["c"],
                      "phenotype": READ_PHENOTYPE[c["c"]], "source": "eye", "sure": c.get("sure", True),
-                     "note": c.get("note", ""), "green_vs_agar": green_vs_agar(rgb, c["x"], c["y"], r)})
-    cut = green_cut(cols)
+                     "note": c.get("note", ""), "green_vs_agar": green_vs_agar(rgb, c["x"], c["y"], r),
+                     "features": colony_features(rgb, c["x"], c["y"], r)})
+    gc, wc = colour_cuts(cols)
     for c in cols:
         v = c["green_vs_agar"]
-        if cut is not None and v is not None and ((c["class"] == "green") != (v >= cut)):
-            c["flag"] = "read %s, but its green against the agar (%.3f) is on the other side of the cut (%.3f)" % (c["class"], v, cut)
-    rec = {"read_by_eye": len(cols), "green_cut": cut, "boxes": reading["boxes"], "calibration": None}
-    if not reading["boxes"]:
+        if c["class"] in ("green", "weak", "white") and v is not None and gc is not None:
+            m = colour_class(v, gc, wc)
+            if wc is None and c["class"] == "weak":
+                continue
+            if m != c["class"]:
+                c["flag"] = "read %s, but its green against the agar (%.3f) reads %s (green from %.3f%s)" % (
+                    c["class"], v, m, gc, "" if wc is None else ", weak from %.3f" % wc)
+    rec = {"read_by_eye": len(cols), "green_cut": gc, "weak_cut": wc, "boxes": reading["boxes"], "calibration": None}
+    if not reading["boxes"] and not reading.get("find"):
         return cols, rec
     # the reader gives the dish: on five crowded pP6 plates (2026-12-12) the dish finder put it on the
     # bench or the lid rim on three, and the spot finder then counted glints by the hundred
     dish = reading.get("dish")
     if not dish or len(dish) != 3:
-        raise Refused("plate.read: a reading with boxes needs the dish as read off the grid: \"dish\": [cx, cy, r], "
+        raise Refused("plate.read: a reading with boxes or find needs the dish as read off the grid: \"dish\": [cx, cy, r], "
                       "r to the inner edge of the rim")
     boxes = [tuple(int(round(v)) for v in b[:4]) for b in reading["boxes"]]
     inbox = lambda x, y: any(x0 <= x < x1 and y0 <= y < y1 for x0, y0, x1, y1 in boxes)
-    small = [c for c in cols if inbox(c["x"], c["y"]) and c["class"] != "green"]
-    r = float(np.median([c["radius"] for c in small])) if small else float(np.median([c["radius"] for c in cols]))
-    dog, peaks = spot_map(lum, r, P)
+    small = [c for c in cols if (inbox(c["x"], c["y"]) or not boxes) and c["class"] not in ("green", "contamination")]
+    radii = [c["radius"] for c in small] or [c["radius"] for c in cols]
+    pats = phenotype_patterns(cols, P) if P["READ_PATTERNS"] else {}
+    scales = read_scales(radii, P)
+    r = float(np.median(radii))
     yy, xx = np.mgrid[0:h, 0:w]
     ok = np.hypot(xx - dish[0], yy - dish[1]) < P["READ_RIM"] * dish[2]
     for g in reading["ignore"]:
@@ -1012,26 +1150,52 @@ def read_plate(rgb, reading, light, P):
             ok &= np.hypot(xx - c["x"], yy - c["y"]) > P["READ_CLEAR_RADII"] * big
     truth = [[(c["x"], c["y"]) for c in cols if c["class"] != "green" and x0 <= c["x"] < x1 and y0 <= c["y"] < y1]
              for x0, y0, x1, y1 in boxes]
-    cal = calibrate(dog, peaks, ok, boxes, truth, r, P)
-    if cal is None:
-        return cols, rec
-    t, found, extra, missed, table = cal
-    for b in boxes:
-        ok[b[1]:b[3], b[0]:b[2]] = False                    # the boxes are counted from the reading
-    ys, xs = np.nonzero(peaks & ok & (dog > t))
-    for x, y in zip(xs.tolist(), ys.tolist()):
-        v = green_vs_agar(rgb, x, y, r)
-        cls = "green" if cut is not None and v is not None and v >= cut else "white"
-        c = {"x": float(x), "y": float(y), "radius": round(r, 1), "class": cls, "phenotype": READ_PHENOTYPE[cls],
-             "source": "finder", "green_vs_agar": v}
+    xs, ys, zs, rs = spots(lum, ok, scales, P)
+    feats = [colony_features(rgb, x, y, rr) for x, y, rr in zip(xs.tolist(), ys.tolist(), rs.tolist())]
+    match = [match_pattern(rr, f, pats) for rr, f in zip(rs.tolist(), feats)] if pats else [True] * len(xs)
+    keep = np.array([m is not None for m in match], dtype=bool)
+    unmatched = int((~keep).sum())
+    S = (xs[keep], ys[keep], zs[keep], rs[keep])
+    feats = [f for f, k in zip(feats, keep) if k]
+    match = [m for m, k in zip(match, keep) if k]
+    if boxes:
+        cal = calibrate(S, boxes, truth, P)
+        if cal is None:
+            return cols, rec
+        t, found, extra, missed, table = cal
+    else:
+        # no boxes: the examples set the threshold. Each example (not green) is paired to its spot; the
+        # faintest paired example, times READ_EXAMPLE_Z_FRAC, is the floor
+        ex = [(c["x"], c["y"]) for c in cols if c["class"] not in ("green", "contamination")]
+        sx, sy, sz, sr = spots(lum, np.ones_like(ok), scales, P)
+        zex = []
+        for x, y in ex:
+            d = np.hypot(sx - x, sy - y)
+            j = int(np.argmin(d)) if len(d) else -1
+            if j >= 0 and d[j] <= P["READ_MATCH_RADII"] * sr[j]:
+                zex.append(float(sz[j]))
+        if not zex:
+            return cols, rec
+        t = P["READ_EXAMPLE_Z_FRAC"] * min(zex)
+        found, extra, missed, table = len(zex), None, len(ex) - len(zex), []
+    xs, ys, zs, rs = S
+    out = (zs > t - 1e-9) & ~np.array([inbox(x, y) for x, y in zip(xs, ys)], dtype=bool)   # boxes: from the reading
+    for i in np.nonzero(out)[0].tolist():
+        x, y, rr, f = float(xs[i]), float(ys[i]), float(rs[i]), feats[i]
+        v = None if f is None else f[0]
+        cls = match[i] if isinstance(match[i], str) else colour_class(v, gc, wc)
+        c = {"x": x, "y": y, "radius": round(rr, 1), "class": cls, "phenotype": READ_PHENOTYPE[cls],
+             "source": "finder", "green_vs_agar": v, "features": f}
         if cls == "green":
             c["flag"] = "a spot the finder calls green: look at it; greens are read by eye"
         cols.append(c)
     n_box = sum(len(T) for T in truth)
-    rec["calibration"] = {"colony_radius_px": round(r, 1), "spot_threshold": round(t, 3),
+    rec["calibration"] = {"colony_radius_px": round(r, 1), "scales_px": [round(v, 1) for v in scales],
+                          "spot_threshold_z": round(t, 3),
                           "boxes_read": n_box, "found": found, "extra": extra, "missed": missed,
                           "dish": [round(v, 1) for v in dish], "rim": P["READ_RIM"],
-                          "finder_spots": len(xs), "tried": table}
+                          "finder_spots": int(out.sum()), "patterns": pats, "spots_matching_no_pattern": unmatched,
+                          "mode": "boxes" if boxes else "examples", "tried": table}
     return cols, rec
 
 
