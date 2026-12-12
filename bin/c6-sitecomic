@@ -307,7 +307,9 @@ function colonies(w, h) {
     out.push(ci(x, y, Math.max(1.8, c.radius * s * 1.5),
       `col ${c.phenotype === 'green' ? 'is-green' : c.phenotype === 'white' ? 'is-white' : 'is-open'}`));
   }
-  out.push(tx(cx, h * 0.97, `${plate.colonies.length} counted · ${plate.counts.green} green`, 'lb sm'));
+  // above the dish, not across its rim: the rim is the edge of the photograph's subject
+  out.push(tx(w * 0.04, h * 0.09, `${plate.colonies.length} counted · ${plate.counts.green} green`,
+    'lb sm start'));
   return out.join('');
 }
 
@@ -320,38 +322,51 @@ function colonies(w, h) {
  * and pTP2. A panel must not say one thing while the map beside it says another.
  */
 const PANELS = [
-  { id: '01', title: 'She has an experiment in mind.' },
+  { id: '01', title: 'She has an experiment in mind.',
+    stage: 'the question', hold: 2200 },
   { id: '02', title: 'She gives her agent a goal.',
-    note: '“Build a plasmid that expresses amilGFP, and help me characterize the clones.”',
+    stage: 'the request', hold: 3400,
+    note: '\u201cBuild a plasmid that expresses amilGFP, and help me characterize the clones.\u201d',
     text: [{ x: 0.345, y: 0.26, size: 21, lead: 25, cls: 'say',
       lines: ['Build a plasmid that', 'expresses amilGFP,', 'and help me', 'characterize', 'the clones.'] }] },
   { id: '03', title: 'C6 finds a plasmid that carries amilGFP.',
-    sub: 'pT33Pcon · 3,910 bp', source: 'Laid out by src/views/dna-layout.js',
+    sub: 'pT33Pcon \u00b7 3,910 bp', source: 'Laid out by src/views/dna-layout.js',
+    stage: 'the records', demo: '#see', hold: 3600,
     text: [{ x: 0.235, y: 0.705, size: 17, cls: 'say', lines: ['pT33Pcon'] }],
     fill: (w, h) => map({ ...moleculeFrom(pT33, { genbank: true, origin: 'file' }), name: 'pT33Pcon' }, w, h, 'amilGFP') },
   { id: '04', title: 'And the backbone it will go into.',
-    sub: 'pTP2 · 3,729 bp', source: 'Annotated from its bases, then laid out the same way',
+    sub: 'pTP2 \u00b7 3,729 bp', source: 'Annotated from its bases, then laid out the same way',
+    stage: 'the records', demo: '#annotate', hold: 3600,
     text: [{ x: 0.315, y: 0.70, size: 17, cls: 'say', lines: ['pTP2'] },
       { x: 0.055, y: 0.705, size: 11, cls: 'say', lines: ['pT33Pcon'] }],
     fill: (w, h) => map(molFromSequence('pTP2', SEQ.pTP2), w, h, 'ColE1') },
   { id: '05', title: 'C6 designs the oligos.',
     sub: 'Two primers, their tails and where they anneal',
-    source: 'Matched against the real template in test/fixtures/tlib3', fill: oligos },
+    source: 'Matched against the real template in test/fixtures/tlib3',
+    stage: 'the design', demo: '#design', hold: 4000, fill: oligos },
   { id: '06', title: 'It simulates the assembly.',
     sub: 'A Golden Gate of 231 bp into 3,762 bp',
-    source: 'simCF on Construction of pTlib3A.txt', fill: assembly },
+    source: 'simCF on Construction of pTlib3A.txt',
+    stage: 'the simulation', demo: '#simulate', hold: 3600, fill: assembly },
   { id: '07', title: 'It checks what the sequence says.',
     sub: '24 features recovered, including amilGFP',
-    source: 'annotateSequence, with the file’s own annotation thrown away', fill: annotation },
-  { id: '08', title: 'She takes the plan to the bench.' },
-  { id: '09', title: 'She builds the construct.' },
-  { id: '10', title: 'She photographs the colonies.' },
+    source: 'annotateSequence, with the file\u2019s own annotation thrown away',
+    stage: 'the check', demo: '#annotate', hold: 3800, fill: annotation },
+  // The bench is a hard cut: what happens there happens outside this software.
+  { id: '08', title: 'She takes the plan to the bench.',
+    stage: 'the bench', hold: 2400, cut: 'hard' },
+  { id: '09', title: 'She builds the construct.',
+    stage: 'the bench', hold: 2400 },
+  { id: '10', title: 'She photographs the colonies.',
+    stage: 'the bench', hold: 2400 },
   { id: '11', title: 'C6 counts the colonies and records what it saw.',
-    sub: '42 counted · 23 green · 18 unresolved',
-    source: 'bin/plate, on two photographs of one pTlib3U plate', fill: colonies },
-  { id: '12', title: 'C6 records each clone’s well and ID.',
-    sub: 'TPcon6B · 30 of 81 wells reserved',
-    source: 'The wells the Tlib3 characterization file asks for' },
+    sub: '42 counted \u00b7 23 green \u00b7 18 unresolved',
+    source: 'bin/plate, on two photographs of one pTlib3U plate',
+    stage: 'the count', demo: '#plate', hold: 4200, motion: 'observed', fill: colonies },
+  { id: '12', title: 'C6 records each clone\u2019s well and ID.',
+    sub: 'TPcon6B \u00b7 30 of 81 wells reserved',
+    source: 'The wells the Tlib3 characterization file asks for',
+    stage: 'the record', demo: '#freezer', hold: 4200 },
 ];
 
 const GAP = 16;
@@ -394,6 +409,9 @@ const groups = panels.map((p, i) => {
   // carries the box it was drawn in
   return `<g class="pn" id="pn-${p.id}" transform="translate(${x},${y})"`
     + ` data-w="${p.w}" data-h="${p.h}"`
+    + ` data-hold="${p.hold || 2600}"${p.stage ? ` data-stage="${esc(p.stage)}"` : ''}`
+    + `${p.demo ? ` data-demo="${esc(p.demo)}"` : ''}`
+    + `${p.motion ? ` data-motion="${esc(p.motion)}"` : ''}${p.cut ? ` data-cut="${p.cut}"` : ''}`
     + ` data-title="${esc(p.title)}"${p.sub ? ` data-sub="${esc(p.sub)}"` : ''}`
     + `${p.source ? ` data-source="${esc(p.source)}"` : ''}${p.note ? ` data-note="${esc(p.note)}"` : ''}>`
     + `<rect class="pn-bg" width="${p.w}" height="${p.h}"/>${filled}${p.body}${words}</g>`;

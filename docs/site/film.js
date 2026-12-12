@@ -1,40 +1,47 @@
 /**
- * The hero film: six stages of this lab's work, shown one at a time.
+ * The hero film: twelve panels of one experiment, shown one at a time.
  *
- * The drawings are in `film.svg`, built by `bin/c6-sitefilm` from the library's own output: the
- * protein is a real structure's backbone, the plasmid is the layout engine's drawing of a real
- * plasmid, the transcript is what the annotator infers from it, the colonies are the ones the
- * plate tool found on a photograph, the box is the wells a characterization file reserves. This
- * file decides which stage is showing and what is said about it.
+ * The panels are in `comic.svg`, built by `bin/c6-sitecomic`. Six of them are not drawings: the
+ * two maps are the layout engine's drawing of real plasmids, the oligos are matched against the
+ * real template, the assembly is what simCF produces, the annotation is what the annotator
+ * recovers from the bases alone, and the colonies are the ones the plate tool found on a
+ * photograph. The rest is artwork, because a person at a bench is not something this library
+ * computes. This file decides which panel is showing and what is said about it.
  *
  * NOTHING HERE DRAWS. A player that nudged a coordinate would be a second answer to "where is
  * this feature", which is the rule the views are built on (C11 § 7.7). It adds and removes
- * classes, and reads the captions off the frames.
+ * classes, and reads the captions off the panels.
  *
- * MOTION CARRIES THE MEANING. Three grammars, named on the frames by the builder. Before the
- * bench, geometry is BUILT: it constructs itself stroke by stroke, because a design is something
- * we are making. The bench is a hard cut, with no fade, because what happened there happened
- * outside this software. After it, geometry is OBSERVED: the colonies do not draw themselves into
- * existence, they already existed, so their outlines appear in place and the fluorescence call
- * lands as a second pass. The freezer is RECORDED: the grid is there from the first instant and
- * wells become reserved. Nothing on screen says "the bench". The way things move says it.
+ * THE CAPTION IS NOT IN THE PICTURE. Text baked into artwork cannot be selected, searched, read
+ * aloud or corrected, and two of these panels had to be corrected: the drawing names tubes this
+ * lab's records do not have. So the title, the figure and the line naming where the output came
+ * from are HTML under the frame, and the six that carry real output link to the demo further down
+ * the page that runs the same thing.
  *
- * IT ENDS. A loop says the work goes round for ever; the sequence is design, evidence, record,
- * and it should arrive somewhere, so the last stage holds and a replay control appears. The
- * stages are also buttons, because an animation a reader cannot stop is an animation that reads
- * for them. In a background tab it does not run, and a reader who has asked for less motion gets
- * the plasmid, the stage buttons, and no movement at all.
+ * MOTION STILL CARRIES THE MEANING. The panels dissolve into each other, except at the bench,
+ * which arrives as a hard cut, with no fade, because what happens there happens outside this
+ * software. The colonies are OBSERVED rather than built: the plate appears first and the
+ * fluorescence call lands as a second pass, because those colonies already existed and only the
+ * reading of them is ours.
+ *
+ * IT ENDS. A loop says the work goes round for ever; the sequence is question, design, evidence,
+ * record, and it should arrive somewhere, so the last panel holds and a replay control appears.
+ * The panels are also buttons, because an animation a reader cannot stop is an animation that
+ * reads for them. In a background tab it does not run, and a reader who has asked for less motion
+ * gets one panel, the buttons, and no movement at all.
  */
 const HOST = document.getElementById('film-host');
 const CAP = document.getElementById('film-cap');
 
-if (HOST) {
+if (HOST && CAP) {
   const version = new URL(import.meta.url).search;
   const quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let frames = [];
-  let dots = [];
+  const NS = 'http://www.w3.org/2000/svg';
+  const frames = [];
+  const dots = [];
   let at = 0;
   let timer = null;
+  let second = null;
   let done = false;
 
   const el = (name, attrs = {}, text) => {
@@ -44,136 +51,53 @@ if (HOST) {
     return n;
   };
 
-  /** Put a stage on screen: the drawing, its caption, and where the same thing can be run. */
-  function show(i, { draw = true } = {}) {
+  /** Put a panel on screen: the picture, its caption, and where the same thing can be run. */
+  function show(i, { still = false } = {}) {
     at = i;
-    frames.forEach((f, n) => {
-      f.classList.toggle('is-on', n === i);
-      if (n !== i) f.classList.remove('is-drawing');
-    });
+    frames.forEach((f, n) => f.classList.toggle('is-on', n === i));
     dots.forEach((d, n) => {
       d.classList.toggle('is-current', n === i);
       d.setAttribute('aria-current', n === i ? 'step' : 'false');
     });
     const f = frames[i];
-    const motion = f.dataset.motion || 'built';
-    frames.forEach((g) => g.classList.remove('is-classified'));
     clearTimeout(second);
-    if (draw) {
-      // Taking the class off and putting it back is what restarts the stroke animation: without
-      // the reflow between, the browser keeps the finished one and nothing draws a second time.
-      f.classList.remove('is-drawing');
-      void f.getBoundingClientRect();
-      f.classList.add('is-drawing');
-      // observed and recorded frames arrive in one pass, then say the second thing: which
-      // colonies fluoresced, which wells are spoken for. The first pass is only what is there.
-      if (motion !== 'built') second = setTimeout(() => f.classList.add('is-classified'), 760);
-    } else {
-      f.classList.add('is-drawn', 'is-classified');
-    }
+    frames.forEach((g) => g.classList.remove('is-classified'));
+    // An observed panel arrives in one pass, then says the second thing: which colonies
+    // fluoresced. The first pass is only what was there on the plate.
+    if (still || f.dataset.motion !== 'observed') f.classList.add('is-classified');
+    else second = setTimeout(() => f.classList.add('is-classified'), 700);
+
     CAP.innerHTML = '';
-    const step = el('p', { class: 'film-step' },
+    CAP.append(el('p', { class: 'film-step' },
       `${String(i + 1).padStart(2, '0')} / ${String(frames.length).padStart(2, '0')}`
-      + `${f.dataset.stage ? ` \u00b7 ${f.dataset.stage}` : ''}`);
-    CAP.append(step);
+      + `${f.dataset.stage ? ` · ${f.dataset.stage}` : ''}`));
     const line = el('p', { class: 'film-title' });
     line.append(el('strong', {}, f.dataset.title || ''));
     if (f.dataset.sub) line.append(document.createTextNode(` · ${f.dataset.sub}`));
     CAP.append(line);
     const src = el('p', { class: 'film-source' }, f.dataset.source || '');
     if (f.dataset.demo) {
-      src.append(document.createTextNode(' · '));
-      const a = el('a', { href: f.dataset.demo }, 'run it yourself');
-      src.append(a);
+      if (f.dataset.source) src.append(document.createTextNode(' · '));
+      src.append(el('a', { href: f.dataset.demo }, 'run it yourself'));
     }
     CAP.append(src);
   }
 
-  const hold = (i) => Number(frames[i].dataset.hold) || 3000;
-  let second = null;
+  const hold = (i) => Number(frames[i].dataset.hold) || 2600;
 
-  /* ------------------------------------------------------------------- the two real cuts */
-
-  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2);
-
-  /** Run `fn(progress)` for `ms`, on frames, and resolve when it is done. */
-  function over(ms, fn) {
-    return new Promise((resolve) => {
-      const t0 = performance.now();
-      const beat = (now) => {
-        const t = Math.min(1, (now - t0) / ms);
-        fn(ease(t));
-        if (t < 1) requestAnimationFrame(beat); else resolve();
-      };
-      requestAnimationFrame(beat);
-    });
-  }
-
-  /**
-   * Leaving the parts frame for the plasmid: each glyph flies to the place on the map where its
-   * feature actually is. The builder worked out where that is from the layout's own arc for that
-   * feature; this only walks the numbers it was given.
-   */
-  function flyParts(from) {
-    const parts = [...from.querySelectorAll('.part[data-fly]')];
-    if (!parts.length) return Promise.resolve();
-    const plan = parts.map((g) => ({ g, n: g.dataset.fly.split(' ').map(Number) }));
-    return over(620, (t) => {
-      for (const { g, n } of plan) {
-        const [dx, dy, rot, scale, cx, cy] = n;
-        const k = 1 + (scale - 1) * t;
-        g.setAttribute('transform', `translate(${dx * t} ${dy * t}) `
-          + `rotate(${rot * t} ${cx} ${cy}) `
-          + `translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})`);
-        g.style.opacity = String(1 - t * 0.85);
-      }
-    }).then(() => {
-      for (const { g } of plan) { g.removeAttribute('transform'); g.style.opacity = ''; }
-    });
-  }
-
-  /**
-   * Entering the freezer frame from the plate: the rim of the dish walks into the outline of the
-   * box, point for point. Both outlines were sampled at the same count, in the same direction,
-   * by the builder. The colonies do not move into wells: 30 reservations are not those 42
-   * colonies, and an animation that put them there would say they were.
-   */
-  function morphOutline(to) {
-    const path = to.querySelector('[data-morph-from]');
-    if (!path) return Promise.resolve();
-    const read = (d) => d.replace(/[MLZ]/g, ' ').trim().split(/\s+/)
-      .map((p) => p.split(',').map(Number));
-    const a = read(path.dataset.morphFrom);
-    const b = read(path.getAttribute('d'));
-    if (a.length !== b.length) return Promise.resolve();
-    return over(560, (t) => {
-      path.setAttribute('d', `M${a.map(([x, y], i) =>
-        `${(x + (b[i][0] - x) * t).toFixed(1)},${(y + (b[i][1] - y) * t).toFixed(1)}`)
-        .join(' L')} Z`);
-    });
-  }
-
-  /**
-   * The cut from one stage to the next. Two of the six are real cuts and the rest are dissolves,
-   * which is deliberate: a cut that carries something across has to have something true to carry.
-   */
-  async function go(next) {
-    const from = frames[at];
-    const to = frames[next];
-    if (from.id === 'fr-design' && to.id === 'fr-plasmid') await flyParts(from);
-    // the bench: no dissolve. What happened there did not happen in this software.
-    if (to.dataset.cut === 'hard') {
+  function go(next) {
+    // the bench: no dissolve. What happens there does not happen in this software.
+    if (frames[next].dataset.cut === 'hard') {
       HOST.classList.add('is-cut');
       requestAnimationFrame(() => requestAnimationFrame(() => HOST.classList.remove('is-cut')));
     }
     show(next);
-    if (from.id === 'fr-colonies' && to.id === 'fr-box') await morphOutline(to);
   }
 
   function tick() {
     if (at >= frames.length - 1) { stop(); done = true; replay.hidden = false; return; }
-    const next = at + 1;
-    go(next).then(() => { if (!done) timer = setTimeout(tick, hold(at)); });
+    go(at + 1);
+    timer = setTimeout(tick, hold(at));
   }
 
   const play = () => { if (!quiet && !done && !timer) timer = setTimeout(tick, hold(at)); };
@@ -183,27 +107,50 @@ if (HOST) {
     'Play it again');
   replay.addEventListener('click', () => { done = false; replay.hidden = true; show(0); play(); });
 
-  fetch(new URL(`film.svg${version}`, import.meta.url))
-    .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`film.svg: ${r.status}`))))
-    .then((svg) => {
-      HOST.innerHTML = svg;
-      frames = [...HOST.querySelectorAll('.fr')];
-      if (!frames.length) return;
+  fetch(new URL(`comic.svg${version}`, import.meta.url))
+    .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`comic.svg: ${r.status}`))))
+    .then((text) => {
+      const sheet = new DOMParser().parseFromString(text, 'image/svg+xml');
+      const panels = [...sheet.querySelectorAll('g.pn')];
+      if (!panels.length) throw new Error('comic.svg: no panels');
+      // Each panel carries its own clip path inside itself, so the clone brings it along. Copying
+      // the sheet's other clip paths in as well would put twelve elements with the same id in one
+      // document, and `url(#hole-05)` resolves to the first of them, which belongs to another
+      // frame: the data would be clipped away to nothing.
+
+      for (const p of panels) {
+        const w = Number(p.dataset.w), h = Number(p.dataset.h);
+        const fr = el('div', { class: 'fr' });
+        for (const k of ['title', 'sub', 'source', 'demo', 'stage', 'hold', 'motion', 'cut']) {
+          if (p.dataset[k]) fr.dataset[k] = p.dataset[k];
+        }
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        svg.setAttribute('class', 'comic');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', p.dataset.title || '');
+        const g = p.cloneNode(true);
+        g.removeAttribute('transform');            // it was placed on the sheet, and not here
+        svg.appendChild(g);
+        fr.append(svg);
+        HOST.append(fr);
+        frames.push(fr);
+      }
 
       const bar = el('div', { class: 'film-stages', role: 'tablist',
-        'aria-label': 'stages of the experiment' });
+        'aria-label': 'panels of the experiment' });
       frames.forEach((f, i) => {
         const d = el('button', { type: 'button', class: 'film-dot', role: 'tab',
-          title: f.dataset.title || `stage ${i + 1}` });
-        d.append(el('span', { class: 'sr-only' }, f.dataset.title || `stage ${i + 1}`));
-          d.addEventListener('click', () => { stop(); done = true; replay.hidden = false; show(i); });
+          title: f.dataset.title || `panel ${i + 1}` });
+        d.append(el('span', { class: 'sr-only' }, f.dataset.title || `panel ${i + 1}`));
+        d.addEventListener('click', () => { stop(); done = true; replay.hidden = false; show(i); });
         bar.append(d);
         dots.push(d);
       });
       CAP.after(bar);
       bar.after(replay);
 
-      if (quiet) { show(2, { draw: false }); done = true; replay.hidden = true; return; }
+      if (quiet) { show(2, { still: true }); done = true; return; }
       show(0);
       play();
       document.addEventListener('visibilitychange', () => (document.hidden ? stop() : play()));
