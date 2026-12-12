@@ -6,7 +6,7 @@
 <title>C6-Multiplatform: design, simulate and manage recombinant DNA experiments</title>
 <meta name="description" content="Design, simulate and manage recombinant DNA experiments. An open source toolkit for the computational work around a wetlab synthetic biology experiment: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and sequencing verification. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="docs/site/site.css?v=202612112029">
+<link rel="stylesheet" href="docs/site/site.css?v=202612112041">
 </head>
 <body>
 
@@ -15,13 +15,13 @@
     <img src="docs/brand/c6-badge-blue.svg" alt="">
     <span class="brandname">C6</span>
     <nav>
+      <a href="#llm">With an agent</a>
       <a href="#run">Simulate</a>
       <a href="#design" class="optional">Design</a>
-      <a href="#see">See</a>
+      <a href="#see" class="optional">See</a>
       <a href="#bench" class="optional">Plan</a>
       <a href="#freezer" class="optional">Freezer</a>
       <a href="#plate">Plates</a>
-      <a href="#llm" class="optional">With an LLM</a>
       <a href="tools.html">Every function</a>
       <a href="prompts.html" class="optional">Prompt runs</a>
       <a href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">GitHub</a>
@@ -37,10 +37,18 @@
         annotates sequences, tracks what is in the freezer, counts colonies on a photo of a plate,
         compares sequencing reads to the intended map, and does most of the other computational
         work a synthetic biology experiment needs around the bench.</p>
-      <p class="sub-2">At its core it is a library of JavaScript functions that run in a browser,
-        in Node.js and in Google Apps Script. On top of that it ships the hooks an LLM needs to
-        call them, so an experiment described in ordinary words can be compiled into a bench plan
-        whose every molecular step has been simulated on the actual bases first.</p>
+      <p class="sub-2">The main way to use it is to clone it beside your experiment and open the
+        folder in Claude Code, Codex or another agent that runs commands. You say what you want in
+        ordinary words; the agent does the design and keeps the records, and what it leaves on
+        disk is already in the form the next step needs: oligos in the IDT bulk order form, maps
+        as GenBank files, labsheets, one folder per experiment. Nine skills ship beside the code,
+        so the model gets the order the work goes in and the rules that hold throughout, not just
+        the functions.</p>
+      <p class="sub-2">The rigour is in the algorithms rather than in the model. Every claim about
+        a sequence comes out of a function with tests behind it, so a plan is checked on the
+        actual bases before anybody touches a pipette. The same functions run in a browser, in
+        Node.js and in Google Apps Script with no model involved, which is what the demos on this
+        page are.</p>
       <div class="chips">
         <span class="chip">simulation</span>
         <span class="chip">bench plans</span>
@@ -94,7 +102,7 @@
     </div>
 
     <div class="scope">
-      <h3>Eight demos below, one per area</h3>
+      <h3>Eight demos, one per area</h3>
       <dl>
         <dt><a href="#run">Design and simulation</a></dt>
         <dd>Construction files, oligo design for the common assembly standards, Golden Gate,
@@ -138,8 +146,122 @@
   </div>
 </section>
 
+<section class="alt" id="llm">
+  <div class="wrap">
+    <p class="kicker">The main way it is used</p>
+    <h2 class="measure">Open your experiment folder in a coding agent and talk to it.</h2>
+    <p class="lede measure">Clone C6 beside the repository that holds your experiment, open it in
+      Claude Code or a similar tool, and ask for the work in plain words. The model runs the
+      <code>bin/c6-*</code> commands and writes the results where the next step will look for
+      them: oligos in the IDT bulk order form, with the scale and purification filled in and every
+      guessed field declared; plasmid maps as GenBank, features rebuilt from a library rather than
+      inherited; labsheets, buffers and box files; and the whole of an experiment in its own
+      folder rather than in a chat log.</p>
+    <p class="lede measure">C6 ships tools <em>and</em> the instructions for using them. Nine
+      skills sit beside the code: what to read first, what the records mean, what order the work
+      goes in, and the rules that hold throughout, from writing a goal to reading what came back
+      from sequencing. That is the part a model cannot infer from a function list, and it is why
+      the design it produces is held to a standard most of us do not keep by hand. The demos
+      further down are the same library running in a page, and each one hides the prompt that
+      does it instead.</p>
+
+    <div class="three llm-ways">
+      <div>
+        <h3>An agent in the folder</h3>
+        <p>Claude Code, Codex, or anything else that can read files and run commands. The tools
+          and your own records (sequences, inventory, reads, what you decided and why) are in one
+          place and they stay there. This is how the lab uses it.</p>
+      </div>
+      <div>
+        <h3>ChatGPT or Claude, in a browser</h3>
+        <p>Ask it to fetch C6-Multiplatform from GitHub and use it. It will pull the repository
+          down and run the tools in its own sandbox. Good for a one-off question, with nothing
+          kept afterwards.</p>
+      </div>
+      <div>
+        <h3>No LLM at all</h3>
+        <p>Every command is an ordinary program and the library is ordinary JavaScript. Nothing
+          about C6 needs a model in the loop.</p>
+      </div>
+    </div>
+
+    <div class="prompt-shown" style="margin:1.6rem 0 1.2rem">
+      <h3 style="margin:0 0 0.4rem">We ran seven of these and wrote down what happened</h3>
+      <p style="margin:0 0 0.6rem;font-size:0.92rem;line-height:1.6;max-width:46rem">Each prompt
+        went to a coding agent whose working directory was a clone of this repository, with no
+        instruction beyond the prompt. The gallery has, for every one: the strategy it took, every
+        tool call it made in order, the answer it gave, and what went wrong. Every one of the
+        seven turned up something wrong in C6, and the record is published with those faults in
+        it.</p>
+      <p style="margin:0"><a class="btn btn-primary" href="prompts.html">Read the seven runs</a></p>
+    </div>
+
+    <h3 class="prompts-head">Prompts to try</h3>
+
+    <div class="prompt" data-prompt="goal">
+      <div class="prompt-head">
+        <h3>Start from the goal, not the plasmid</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet copy">Copy</button>
+      </div>
+      <p class="why">The usual failure is designing a construct before saying what it has to do. The goal skill makes that explicit first.</p>
+      <pre>Clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform and
+read sharables/skills/goal.json, then follow it.
+
+I want a plasmid that expresses GFP from an arabinose-inducible promoter
+in E. coli DH10B, with kanamycin selection. Write the goal, then tell me
+what I have not specified that you need.</pre>
+    </div>
+
+    <div class="prompt" data-prompt="characterization">
+      <div class="prompt-head">
+        <h3>Did it work?</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet copy">Copy</button>
+      </div>
+      <p class="why">This is the validation half: reads compared against the intended map, and a plain answer about which clones are right.</p>
+      <pre>Clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform and
+read sharables/skills/characterization.json, then follow it.
+
+Here are the sequencing reads that came back for my four clones. Compare
+them to the intended map and tell me which clones are correct, which are
+not, and what the wrong ones actually are.</pre>
+    </div>
+
+    <div class="prompt" data-prompt="gel">
+      <div class="prompt-head">
+        <h3>Read the gel</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet copy">Copy</button>
+      </div>
+      <p class="why">A photo of an agarose gel, the ladder, and a call on whether the expected product is there.</p>
+      <pre>Clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform and
+read sharables/skills/gel-image-analysis.json, then follow it.
+
+Here is a photo of today's gel and the construction file it came from.
+Size the bands and tell me, lane by lane, whether I got the product I
+was expecting.</pre>
+    </div>
+
+    <div class="prompt" data-prompt="planning">
+      <div class="prompt-head">
+        <h3>Plan a whole experiment, phase by phase</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet copy">Copy</button>
+      </div>
+      <p class="why">The arc from a goal to a result, with a gate between each phase and something that enforces each gate.</p>
+      <pre>Clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform and
+read sharables/skills/experimental-planning.json, then follow it.
+
+Walk me through my experiment one phase at a time. Do not move past a
+gate until what it asks for exists, and tell me plainly when I am the
+one holding it up.</pre>
+    </div>
+  </div>
+</section>
+
 <!-- ============================================================ 1. simulate -->
-<section class="alt" id="run" data-demo="cf">
+<section id="run" data-demo="cf">
   <div class="wrap">
     <p class="kicker">Demo 1 of 8 &middot; runs in your browser, when you press it</p>
     <h2 class="measure">Simulate a construction file.</h2>
@@ -238,7 +360,7 @@ for (const [name, product] of simCF(parseCF(cf))) {
 </section>
 
 <!-- ============================================================= 2. oligos -->
-<section id="design" data-demo="oligos">
+<section class="alt" id="design" data-demo="oligos">
   <div class="wrap">
     <p class="kicker">Demo 2 of 8 &middot; genetic design</p>
     <h2 class="measure">Design the oligos for a standard assembly.</h2>
@@ -330,7 +452,7 @@ for (const [standard, design] of [
 </section>
 
 <!-- ================================================================ 3. see -->
-<section class="alt" id="see" data-demo="dna">
+<section id="see" data-demo="dna">
   <div class="wrap">
     <p class="kicker">Demo 3 of 8 &middot; views</p>
     <h2 class="measure">Draw a molecule at four levels of detail.</h2>
@@ -429,7 +551,7 @@ console.log(&#x27;zoomed to 1..300: level &#x27; + zoom.level + &#x27;, &#x27; +
 </section>
 
 <!-- =========================================================== 3. annotate -->
-<section id="annotate" data-demo="annotate">
+<section class="alt" id="annotate" data-demo="annotate">
   <div class="wrap">
     <p class="kicker">Demo 4 of 8 &middot; annotation</p>
     <h2 class="measure">Annotate a bare sequence and infer what it expresses.</h2>
@@ -532,7 +654,7 @@ for (const s of silent) console.log(&#x27;  present but not expressed: &#x27; + 
 </section>
 
 <!-- =========================================================== 4. labsheets -->
-<section class="alt" id="bench" data-demo="labsheets">
+<section id="bench" data-demo="labsheets">
   <div class="wrap">
     <p class="kicker">Demo 5 of 8 &middot; bench planning</p>
     <h2 class="measure">Turn a construction file into labsheets.</h2>
@@ -648,7 +770,7 @@ for (const p of plan.problems) console.log(&#x27;problem: &#x27; + p);</textarea
 </section>
 
 <!-- ============================================================ 5. freezer -->
-<section id="freezer" data-demo="freezer">
+<section class="alt" id="freezer" data-demo="freezer">
   <div class="wrap">
     <p class="kicker">Demo 6 of 8 &middot; inventory</p>
     <h2 class="measure">Track the freezer, box by box and well by well.</h2>
@@ -750,7 +872,7 @@ console.log(&#x27;  ...and &#x27; + (result.assignments.length - 5) + &#x27; mor
 </section>
 
 <!-- ============================================================== 6. plate -->
-<section class="alt" id="plate" data-demo="plate">
+<section id="plate" data-demo="plate">
   <div class="wrap">
     <p class="kicker">Demo 7 of 8 &middot; plate image analysis</p>
     <h2 class="measure">Count colonies on a photo of a plate.</h2>
@@ -871,7 +993,7 @@ console.log(data.quality_line.trim());</textarea>
 </section>
 
 <!-- =========================================================== 7. low tools -->
-<section id="low" data-demo="bench">
+<section class="alt" id="low" data-demo="bench">
   <div class="wrap">
     <p class="kicker">Demo 8 of 8 &middot; sequence utilities</p>
     <h2 class="measure">Sequence utilities, on whatever you type.</h2>
@@ -934,114 +1056,10 @@ console.log(&#x27;translation        &#x27; + translate(seq));</textarea>
 </section>
 
 <!-- =============================================================== the LLM -->
-<section class="alt" id="llm">
-  <div class="wrap">
-    <p class="kicker">With an LLM</p>
-    <h2 class="measure">Using C6 with an LLM.</h2>
-    <p class="lede measure">C6 ships tools <em>and</em> the instructions for using them. Alongside
-      the code are skills: files naming what to read first, what the records mean, what order the
-      work goes in, and the rules that hold throughout. A model reads those and then runs the
-      <code>bin/c6-*</code> commands itself. Every demo above hides a prompt behind its own
-      button; the four below are the parts of the toolkit that have no browser demo.</p>
-
-    <div class="three llm-ways">
-      <div>
-        <h3>ChatGPT or Claude, in a browser</h3>
-        <p>Ask it to fetch C6-Multiplatform from GitHub and use it. It will pull the repository
-          down and run the tools in its own sandbox. Good for a one-off question.</p>
-      </div>
-      <div>
-        <h3>Claude Code, in a folder</h3>
-        <p>Clone C6 beside the repository that holds your experiment and open the folder. The
-          tools and your own records (sequences, inventory, reads, what you decided and why) are
-          then in one place and they stay there. This is how the lab uses it.</p>
-      </div>
-      <div>
-        <h3>No LLM at all</h3>
-        <p>Every command is an ordinary program and the library is ordinary JavaScript. Nothing
-          about C6 needs a model in the loop.</p>
-      </div>
-    </div>
-
-    <div class="prompt-shown" style="margin:1.6rem 0 1.2rem">
-      <h3 style="margin:0 0 0.4rem">We ran seven of these and wrote down what happened</h3>
-      <p style="margin:0 0 0.6rem;font-size:0.92rem;line-height:1.6;max-width:46rem">Each prompt
-        went to a coding agent whose working directory was a clone of this repository, with no
-        instruction beyond the prompt. The gallery has, for every one: the strategy it took, every
-        tool call it made in order, the answer it gave, and what went wrong. Every one of the
-        seven turned up something wrong in C6, and the record is published with those faults in
-        it.</p>
-      <p style="margin:0"><a class="btn btn-primary" href="prompts.html">Read the seven runs</a></p>
-    </div>
-
-    <h3 class="prompts-head">Prompts to try</h3>
-
-    <div class="prompt" data-prompt="goal">
-      <div class="prompt-head">
-        <h3>Start from the goal, not the plasmid</h3>
-        <span class="spacer"></span>
-        <button type="button" class="btn-quiet copy">Copy</button>
-      </div>
-      <p class="why">The usual failure is designing a construct before saying what it has to do. The goal skill makes that explicit first.</p>
-      <pre>Clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform and
-read sharables/skills/goal.json, then follow it.
-
-I want a plasmid that expresses GFP from an arabinose-inducible promoter
-in E. coli DH10B, with kanamycin selection. Write the goal, then tell me
-what I have not specified that you need.</pre>
-    </div>
-
-    <div class="prompt" data-prompt="characterization">
-      <div class="prompt-head">
-        <h3>Did it work?</h3>
-        <span class="spacer"></span>
-        <button type="button" class="btn-quiet copy">Copy</button>
-      </div>
-      <p class="why">This is the validation half: reads compared against the intended map, and a plain answer about which clones are right.</p>
-      <pre>Clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform and
-read sharables/skills/characterization.json, then follow it.
-
-Here are the sequencing reads that came back for my four clones. Compare
-them to the intended map and tell me which clones are correct, which are
-not, and what the wrong ones actually are.</pre>
-    </div>
-
-    <div class="prompt" data-prompt="gel">
-      <div class="prompt-head">
-        <h3>Read the gel</h3>
-        <span class="spacer"></span>
-        <button type="button" class="btn-quiet copy">Copy</button>
-      </div>
-      <p class="why">A photo of an agarose gel, the ladder, and a call on whether the expected product is there.</p>
-      <pre>Clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform and
-read sharables/skills/gel-image-analysis.json, then follow it.
-
-Here is a photo of today's gel and the construction file it came from.
-Size the bands and tell me, lane by lane, whether I got the product I
-was expecting.</pre>
-    </div>
-
-    <div class="prompt" data-prompt="planning">
-      <div class="prompt-head">
-        <h3>Plan a whole experiment, phase by phase</h3>
-        <span class="spacer"></span>
-        <button type="button" class="btn-quiet copy">Copy</button>
-      </div>
-      <p class="why">The arc from a goal to a result, with a gate between each phase and something that enforces each gate.</p>
-      <pre>Clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform and
-read sharables/skills/experimental-planning.json, then follow it.
-
-Walk me through my experiment one phase at a time. Do not move past a
-gate until what it asks for exists, and tell me plainly when I am the
-one holding it up.</pre>
-    </div>
-  </div>
-</section>
-
-<section id="install">
+<section class="alt" id="install">
   <div class="wrap">
     <p class="kicker">Get it</p>
-    <h2 class="measure">Open source, free, and it runs in four places.</h2>
+    <h2 class="measure">Open source and free. Clone it beside your experiment.</h2>
 
     <div class="cards">
       <div class="card">
@@ -1097,7 +1115,7 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
   </div>
 </section>
 
-<section class="alt" id="who">
+<section id="who">
   <div class="wrap">
     <p class="kicker">Who maintains it</p>
     <h2 class="measure">Maintained in a working lab.</h2>
@@ -1123,6 +1141,6 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=202612112029"></script>
+<script type="module" src="docs/site/app.js?v=202612112041"></script>
 </body>
 </html>
