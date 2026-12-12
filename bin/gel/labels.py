@@ -209,6 +209,13 @@ def _direction(path, p):
     return best[1]
 
 
+def linear(v):
+    """A photo's 0 to 255 values (sRGB encoded, as cameras write them) back to light, on the same 0 to 255
+    scale: brightness then adds up as the light does, so twice the DNA reads near twice the volume."""
+    c = np.asarray(v, float) / 255.0
+    return 255.0 * np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
 def intensity(rgb, ends, t, step, span=None, reach=None, ch=1):
     """A band's fluorescence, measured in the photo in one colour channel ch (0 red, 1 green, 2 blue; 0 to
     255). The middle 80% of the band's length is profiled along the lane direction t, over 0.4 of a step
@@ -219,7 +226,8 @@ def intensity(rgb, ends, t, step, span=None, reach=None, ch=1):
     background summed over the band (its length times the profile within one fwhm each side of the peak;
     a smear: over its span), the number proportional to the DNA in it while nothing is saturated;
     saturated: the fraction of pixels in the band's core at 250 or more in ch, where volume is only a
-    lower bound; peak_offset_px: how far along the lane the peak sits from the labelled line."""
+    lower bound; peak_offset_px: how far along the lane the peak sits from the labelled line. Values are
+    turned back to light first (linear), so they add as the DNA's fluorescence does."""
     e0, e1 = np.asarray(ends, float)
     m = (e0 + e1) / 2
     Lb = float(np.hypot(*(e1 - e0))) or 1.0
@@ -237,9 +245,10 @@ def intensity(rgb, ends, t, step, span=None, reach=None, ch=1):
         xi = np.clip(np.rint(X).astype(int), 0, W - 1)
         yi = np.clip(np.rint(Y).astype(int), 0, H - 1)
         return rgb[yi, xi, ch].astype(float)              # rows along the lane, columns across the band
-    px = grab(np.linspace(-0.4 * Lb, 0.4 * Lb, max(5, int(0.8 * Lb))))
+    raw = grab(np.linspace(-0.4 * Lb, 0.4 * Lb, max(5, int(0.8 * Lb))))
     side = np.linspace(0.55 * Lb, 0.7 * Lb, max(3, int(0.15 * Lb)))
-    bg = np.median(np.c_[grab(-side), grab(side)], axis=1)
+    px = linear(raw)
+    bg = np.median(np.c_[linear(grab(-side)), linear(grab(side))], axis=1)
     q = px.mean(1) - bg
     if span is not None:
         inside = (r >= rs[0]) & (r <= rs[1])
@@ -258,8 +267,119 @@ def intensity(rgb, ends, t, step, span=None, reach=None, ch=1):
         lo, hi = max(0, lo - fwhm // 2), min(len(q) - 1, hi + fwhm // 2)
     return {"channel": "RGB"[ch], "peak": round(float(q[i0]), 1), "background": round(float(np.median(bg)), 1),
             "fwhm_px": int(fwhm), "volume": round(float(np.clip(q[lo:hi + 1], 0, None).sum() * 0.8 * Lb), 0),
-            "saturated": round(float((px[lo:hi + 1] >= 250).mean()), 3),
+            "saturated": round(float((raw[lo:hi + 1] >= 250).mean()), 3),
             "peak_offset_px": round(float(r[i0]), 1)}
+
+
+def ladder_bands(Ld):
+    """The ladder's bands as they run on a gel, largest first: (name, bp, ng at Ld['ng_at_ug'])."""
+    out, ng = [], Ld.get("ng", {})
+    seen = set()
+    for bp in Ld["bp"]:
+        key = next((k for k in ng if str(bp) in k.split("+")), str(bp))
+        if key in seen:
+            continue
+        seen.add(key)
+        parts = [int(x) for x in key.split("+")]
+        out.append((key, sum(parts) / len(parts), ng.get(key)))
+    return out
+
+
+def assign(bands, sizes, bright=None):
+    """The marker lane's bands (sorted down the gel) matched to consecutive ladder sizes, dropping up to 3 of
+    the labelled bands: the match where log10(bp) is the smoothest curve of v (quadratic from 5 bands,
+    falling all the way), with the vendor's heavier reference band (bright) on a band at least 1.3 times
+    its neighbours' volume where volumes are known. Returns (score, [(band, size)], polyfit coefficients)."""
+    from itertools import combinations
+    n = len(bands)
+    best = None
+    for m in range(min(n, len(sizes)), max(3, n - 3) - 1, -1):
+        for w0 in range(len(sizes) - m + 1):
+            win = sizes[w0:w0 + m]
+            for keep in combinations(range(n), m):
+                v = np.array([bands[i]["v"] for i in keep], float)
+                y = np.log10([sz[1] for sz in win])
+                deg = 2 if m >= 5 else 1
+                c = np.polyfit(v, y, deg)
+                vv = np.linspace(v.min(), v.max(), 20)
+                if np.any(np.diff(np.polyval(c, vv)) >= 0):
+                    continue
+                rms = float(np.sqrt(np.mean((np.polyval(c, v) - y) ** 2)))
+                score = rms + 0.03 * (n - m) + 0.005 * (len(sizes) - m)
+                if bright is not None:
+                    vols = [bands[i].get("intensity", {}).get("volume") for i in keep]
+                    j = next((k for k, sz in enumerate(win) if str(bright) in sz[0].split("+")), None)
+                    if j is not None and all(x is not None for x in vols):
+                        nb = [vols[k] for k in (j - 1, j + 1) if 0 <= k < m]
+                        if nb and vols[j] < 1.3 * float(np.median(nb)):
+                            score += 0.05
+                if best is None or score < best[0]:
+                    best = (score, [(bands[i], win[k]) for k, i in enumerate(keep)], c, rms)
+    return best
+
+
+def quantify(I, Ld, ug):
+    """Sizes and amounts from the marker: each marker lane's bands matched to the ladder (assign), log10(bp)
+    fitted against v; the ladder's known ng per band (scaled to ug loaded) against their measured volume,
+    through zero, from the bands not saturated; then every product band read off the nearest marker lane:
+    bp, and ng where the band is not saturated (a lower bound where it is)."""
+    sizes = ladder_bands(Ld)
+    scale = ug / Ld["ng_at_ug"] if Ld.get("ng") else None
+    markers = {}
+    for ln in I["lanes"]:
+        if ln["kind"] != "marker":
+            continue
+        bs = sorted([b for b in I["bands"] if b["n"] == ln["n"] and b["kind"] in ("tight", "smeary", "faint")], key=lambda b: b["v"])
+        if len(bs) < 3:
+            continue
+        got = assign(bs, sizes, Ld.get("bright"))
+        if not got:
+            continue
+        score, pairs, c, rms = got
+        rows = []
+        for b, (name, bp, ng) in pairs:
+            b["bp"] = round(bp)
+            b["ladder"] = name
+            row = {"v": b["v"], "band": name, "bp": round(bp)}
+            if scale and ng is not None and "intensity" in b:
+                row.update(ng=round(ng * scale, 1), volume=b["intensity"]["volume"], saturated=b["intensity"]["saturated"])
+                b["ng"] = row["ng"]
+            rows.append(row)
+        cal = [r_ for r_ in rows if "ng" in r_ and r_["saturated"] <= 0.02 and r_["volume"] > 0]
+        m = {"lane": ln["n"], "bands": rows, "fit": [float(x) for x in c], "rms_log10": round(rms, 4),
+             "size_error_pct": round(100 * (10 ** rms - 1), 1), "v_range": [min(r_["v"] for r_ in rows), max(r_["v"] for r_ in rows)],
+             "unassigned": len(bs) - len(pairs)}
+        if len(cal) >= 2:
+            ngs = np.array([r_["ng"] for r_ in cal]); vol = np.array([r_["volume"] for r_ in cal])
+            k = float((vol * ngs).sum() / (ngs ** 2).sum())
+            m["volume_per_ng"] = round(k, 1)
+            m["calibration_cv"] = round(float(np.std(vol / ngs) / np.mean(vol / ngs)), 3)
+            m["calibration_bands"] = len(cal)
+            if ngs.max() / ngs.min() >= 2 and len(cal) >= 3:
+                m["power"] = round(float(np.polyfit(np.log(ngs), np.log(vol), 1)[0]), 2)
+        markers[ln["n"]] = m
+    I["markers"] = [markers[n] for n in sorted(markers)]
+    if not markers:
+        return
+    wells = {w["n"]: w["u"] for w in I["wells"]}
+    for b in I["bands"]:
+        if b["n"] in markers or b["kind"] == "in_well":
+            continue
+        mk = markers[min(markers, key=lambda n: abs(wells.get(n, n) - wells.get(b["n"], b["n"])))]
+        c = np.array(mk["fit"])
+        b["bp"] = int(round(10 ** float(np.polyval(c, b["v"]))))
+        b["size_from_lane"] = mk["lane"]
+        lo, hi = mk["v_range"]
+        b["extrapolated"] = not (lo - 0.05 * (hi - lo) <= b["v"] <= hi + 0.05 * (hi - lo))
+        if b.get("span"):
+            b["bp_span"] = [int(round(10 ** float(np.polyval(c, v)))) for v in b["span"]]
+        if mk.get("volume_per_ng") and "intensity" in b:
+            b["ng"] = round(b["intensity"]["volume"] / mk["volume_per_ng"], 1)
+            b["ng_lower_bound"] = b["intensity"]["saturated"] > 0.05
+
+
+def _kb(bp):
+    return "%.2f kb" % (bp / 1000) if bp < 10000 else "%.1f kb" % (bp / 1000)
 
 
 def findings(L, I, F):
@@ -332,6 +452,36 @@ def findings(L, I, F):
     if "primer_dimer" in bk:
         n = sorted(bk["primer_dimer"])
         say("primer_dimer", "Primer dimer in lane%s %s." % ("s" if len(n) > 1 else "", _list(n)), lanes=n)
+    for mk in I.get("markers", []):
+        top = max(mk["bands"], key=lambda r_: r_["bp"]); bot = min(mk["bands"], key=lambda r_: r_["bp"])
+        txt = "Marker lane %d read as the ladder's %s to %s bands (%d matched%s); sizes read off it to about %.0f%%." % (
+            mk["lane"], _kb(top["bp"]), _kb(bot["bp"]), len(mk["bands"]),
+            ", %d labelled band%s not matched" % (mk["unassigned"], "s" if mk["unassigned"] > 1 else "") if mk["unassigned"] else "",
+            max(1.0, mk["size_error_pct"]))
+        if "volume_per_ng" in mk:
+            txt += " Amounts from %d unsaturated ladder bands, scatter %.0f%%%s." % (
+                mk["calibration_bands"], 100 * mk["calibration_cv"],
+                "; brightness rises as DNA to the power %.2f, so amounts are rough" % mk["power"]
+                if "power" in mk and not 0.75 <= mk["power"] <= 1.33 else "")
+        else:
+            txt += " Too few ladder bands are unsaturated to turn brightness into ng."
+        say("marker_read", txt, lane=mk["lane"])
+    mlanes = {mk["lane"] for mk in I.get("markers", [])}
+    for n in sorted({b["n"] for b in I["bands"]} - mlanes):
+        bs = [b for b in I["bands"] if b["n"] == n and "bp" in b and b["kind"] in ("tight", "smeary", "faint")]
+        if not bs:
+            continue
+        main_ = max(bs, key=lambda b: b.get("intensity", {}).get("volume", 0))
+        amt = ""
+        if "ng" in main_:
+            amt = (", under 1 ng" if main_["ng"] < 1 and not main_["ng_lower_bound"] else
+                   ", %s%.0f ng" % ("at least " if main_["ng_lower_bound"] else "about ", main_["ng"]))
+        exp = ""
+        if I.get("expected_bp"):
+            dev = 100 * (main_["bp"] / I["expected_bp"] - 1)
+            exp = "; the expected product is %s, this is %.0f%% %s" % (_kb(I["expected_bp"]), abs(dev), "above" if dev > 0 else "below")
+        say("product", "Lane %d: main band about %s%s%s%s." % (n, _kb(main_["bp"]), amt,
+            " (beyond the ladder, so the size is a guess)" if main_["extrapolated"] else "", exp), lane=n, bp=main_["bp"], ng=main_.get("ng"))
     sat = sorted({b["n"] for b in I["bands"] if b.get("intensity", {}).get("saturated", 0) > 0.05})
     if sat:
         say("saturated", "The photo is saturated on bands in lane%s %s: their brightness cannot be measured, only bounded. "
@@ -346,7 +496,7 @@ def _list(ns):
     return ns[0] if len(ns) == 1 else ", ".join(ns[:-1]) + " and " + ns[-1]
 
 
-def ideal(L, im=None):
+def ideal(L, im=None, ladder=None, ug=None, expected_bp=None):
     """The idealized gel, in u (wells across) and v (pixels down from the row along the DNA); with the photo,
     each band's fluorescence is measured too; and the findings."""
     F = frame(L)
@@ -425,6 +575,10 @@ def ideal(L, im=None):
                 out["paper_labels"].append({"box": box, "text": it["text"]})
             else:
                 out["artifacts"].append({"box": box, "kind": it["kind"]})
+    if expected_bp:
+        out["expected_bp"] = expected_bp
+    if ladder is not None and rgb is not None:
+        quantify(out, ladder, ug)
     out["findings"] = findings(L, out, F)
     return out
 
@@ -610,6 +764,12 @@ def draw_ideal(I, px_per_u=110, side=1100):
             d.rectangle([x0, y - 7, x1, y + 7], fill=col + (140,))
         else:
             d.rectangle([x0, y - 3, x1, y + 3], fill=col + ((120,) if b["kind"] == "faint" else (255,)))
+        if "bp" in b and b["kind"] != "in_well":
+            if "ladder" in b:
+                d.text((x0 - 46, y - 8), "%.1f" % (b["bp"] / 1000), fill=COL["marker"], font=fs)
+            elif b["kind"] != "smear":
+                t_ = _kb(b["bp"]) + ("" if "ng" not in b else ", %s%.0f ng" % (">" if b["ng_lower_bound"] else "", b["ng"]))
+                d.text((x1 + 3, y - 8), t_, fill=(255, 255, 255), font=fs, stroke_width=2, stroke_fill=(30, 30, 34))
     for p in I["paper_labels"]:
         u0, v0, u1, v1 = p["box"]
         d.text((max(4, X(u0)), 6), p["text"][:60], fill="white", font=fs)
@@ -627,6 +787,10 @@ def main(argv=None):
     ap.add_argument("--labels")
     ap.add_argument("--out")
     ap.add_argument("--vocab", action="store_true", help="print the vocabulary and stop")
+    ap.add_argument("--ladder", default="neb-1kb", help="the marker, by name in presets/ladders.json (default neb-1kb)")
+    ap.add_argument("--ladder-ug", type=float, default=0.25,
+                    help="ug of ladder per lane (default 0.25: the pP6 gels load 3 ul of a 6x dilution, 0.5 ul of the 500 ug/ml stock)")
+    ap.add_argument("--expected-bp", type=int, help="the product's expected size, to compare each lane's main band with")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     if a.vocab:
@@ -646,7 +810,11 @@ def main(argv=None):
         raise gk.Refused("%s: %s:\n  %s" % (TOOL, a.labels, "\n  ".join(bad)))
     st = os.path.splitext(os.path.basename(a.photo))[0]
     im = ImageOps.exif_transpose(Image.open(a.photo))         # as grid.py shows it, whose pixels the labels are in
-    I = ideal(L, im)
+    LD = json.load(open(gk.LADDERS_FILE))["ladders"]
+    if a.ladder not in LD:
+        raise gk.Refused("%s: unknown ladder %r (known: %s)" % (TOOL, a.ladder, ", ".join(LD)))
+    I = ideal(L, im, LD[a.ladder], a.ladder_ug, a.expected_bp)
+    I["ladder"] = {"name": a.ladder, "ug_loaded": a.ladder_ug}
     I["photo"] = os.path.abspath(a.photo)
     I["labels"] = os.path.abspath(a.labels)
     files = {"labelled": os.path.join(a.out, "labelled_%s.png" % st),

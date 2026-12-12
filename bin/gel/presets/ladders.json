@@ -1,7 +1,10 @@
 {
  "about": "Ladder definitions gel.ladder assigns marker bands to, by name (LADDER=<name>). bp largest first as the vendor lists them; 'bright' is the reference band printed heavier on the vendor's gel picture. Add a ladder here, not in code.",
  "ladders": {
-  "neb-1kb": {"vendor": "NEB N3232 1 kb DNA Ladder", "bp": [10002, 8001, 6001, 5001, 4001, 3001, 2000, 1500, 1000, 517, 500], "bright": 3001},
+  "neb-1kb": {"vendor": "NEB N3232 1 kb DNA Ladder", "bp": [10002, 8001, 6001, 5001, 4001, 3001, 2000, 1500, 1000, 517, 500], "bright": 3001,
+              "stock_ug_per_ml": 500, "ng_at_ug": 0.5,
+              "ng": {"10002": 42, "8001": 42, "6001": 50, "5001": 42, "4001": 33, "3001": 125, "2000": 48, "1500": 36, "1000": 42, "517+500": 42},
+              "ng_source": "neb.com N3232 product page, the ladder picture: 'Mass values are for 0.5 ug/gel lane'; 517 and 500 run as one band there, 42 ng together (read 2026-12-12). Stock 500 ug/ml: NEB product specification PS-N3232S/L v1.0."},
   "neb-1kb-plus": {"vendor": "NEB N3200 1 kb Plus DNA Ladder", "bp": [10002, 8001, 6001, 5001, 4001, 3001, 2000, 1500, 1200, 1000, 900, 800, 700, 600, 517, 500, 400, 300, 200, 100], "bright": 3001},
   "neb-100bp": {"vendor": "NEB N3231 100 bp DNA Ladder", "bp": [1517, 1200, 1000, 900, 800, 700, 600, 517, 500, 400, 300, 200, 100], "bright": 500},
   "generuler-1kb": {"vendor": "Thermo SM0311 GeneRuler 1 kb DNA Ladder", "bp": [10000, 8000, 6000, 5000, 4000, 3500, 3000, 2500, 2000, 1500, 1000, 750, 500, 250], "bright": 3000}

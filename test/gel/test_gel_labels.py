@@ -103,14 +103,17 @@ def test_vocab_prints_every_label():
 
 
 def test_band_fluorescence_is_measured_and_the_run_is_described(tmp_path):
-    """Lane 2's bands drawn into the photo: the one at v 150 twice as bright above the gel as the one at
-    v 100, the one at v 300 at 255 (saturated). Their volumes must come out about 1 to 2, the third flagged
+    """Lane 2's bands drawn into the photo: the one at v 150 giving twice the light above the gel of the
+    one at v 100 (written as a camera writes light, sRGB encoded), the one at v 300 at 255 (saturated). Their volumes must come out about 1 to 2, the third flagged
     saturated, and the findings must say the gel ran at an angle (lane 3 slants) and name the marker."""
     from PIL import ImageDraw
     p = os.path.join(str(tmp_path), "g.png")
     im = Image.new("RGB", (700, 700), (60, 50, 40))
     d = ImageDraw.Draw(im)
-    for v, g in ((100, 100), (150, 140), (300, 255)):
+    def enc(light):                                   # light (0 to 1) to the 8-bit sRGB value a camera writes
+        return round(255 * (12.92 * light if light <= 0.0031308 else 1.055 * light ** (1 / 2.4) - 0.055))
+    bg = ((50 / 255 + 0.055) / 1.055) ** 2.4          # the gel's green, as light
+    for v, g in ((100, enc(bg + 0.10)), (150, enc(bg + 0.20)), (300, 255)):
         d.polygon([tuple(at(1.7, v - 3)), tuple(at(2.3, v - 3)), tuple(at(2.3, v + 3)), tuple(at(1.7, v + 3))], fill=(60, g, 40))
     im.save(p)
     lf = os.path.join(str(tmp_path), "labels.json")
