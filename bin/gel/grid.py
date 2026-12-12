@@ -117,7 +117,7 @@ def main(argv=None):
     if a.tiles:
         if not read:
             raise SystemExit("%s: --tiles needs --read (a reading with wells)" % TOOL)
-        sel = [int(v) for v in a.wells.split(",")] if a.wells else list(range(1, len(read) + 1))
+        sel = [int(v) for v in a.wells.split(",") if v.strip()] if a.wells else list(range(1, len(read) + 1))
         if any(j < 1 or j > len(read) for j in sel):
             raise SystemExit("%s: --wells %s: the reading has wells 1 to %d" % (TOOL, a.wells, len(read)))
         xs = sorted(read, key=lambda p: (p[0], p[1]))
