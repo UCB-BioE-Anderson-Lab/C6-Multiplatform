@@ -57,7 +57,7 @@ VOCAB = {
     "band": ("a band: its two ends across the lane, along its brightest line",
              {"ends": "segment"},
              {"n": "int", "row": "int", "kind": ["tight", "smeary", "smear", "primer_dimer", "in_well", "faint"],
-              "span": "segment"}),
+              "span": "segment", "bp": "int"}),
     "dye_front": ("the loading dye's front, points along it", {"points": "polyline"}, {}),
     "paper_label": ("a written label on or by the gel: its box and what it says", {"box": "box"}, {"text": "str"}),
     "artifact": ("something that is not DNA: its box", {"box": "box"},
@@ -332,9 +332,21 @@ def quantify(I, Ld, ug):
         bs = sorted([b for b in I["bands"] if b["n"] == ln["n"] and b["kind"] in ("tight", "smeary", "faint")], key=lambda b: b["v"])
         if len(bs) < 3:
             continue
-        got = assign([dict(b, v=b.get("v_cube", b["v"])) for b in bs], sizes, Ld.get("bright"))
-        if got:                                                   # back to the bands themselves
-            got = (got[0], [(next(o for o in bs if o["v"] == b["v"] or o.get("v_cube") == b["v"]), sz) for b, sz in got[1]], got[2], got[3])
+        eye = [b for b in bs if b.get("bp_read")]
+        if len(eye) >= 3:
+            # the ladder read by eye (llm first): each marker band named with its size; the fit is through them
+            byname = {}
+            for name, bp, ng in sizes:
+                for part in name.split("+"):
+                    byname[int(part)] = (name, bp, ng)
+            pairs = [(b, byname.get(b["bp_read"], (str(b["bp_read"]), b["bp_read"], None))) for b in eye]
+            v = np.array([b.get("v_cube", b["v"]) for b, _ in pairs]); y = np.log10([sz[1] for _, sz in pairs])
+            c = np.polyfit(v, y, 2 if len(pairs) >= 5 else 1)
+            got = (0.0, pairs, c, float(np.sqrt(np.mean((np.polyval(c, v) - y) ** 2))))
+        else:
+            got = assign([dict(b, v=b.get("v_cube", b["v"])) for b in bs], sizes, Ld.get("bright"))
+            if got:                                               # back to the bands themselves
+                got = (got[0], [(next(o for o in bs if o["v"] == b["v"] or o.get("v_cube") == b["v"]), sz) for b, sz in got[1]], got[2], got[3])
         if not got:
             continue
         score, pairs, c, rms = got
@@ -351,7 +363,7 @@ def quantify(I, Ld, ug):
         cal = [r_ for r_ in rows if "ng" in r_ and r_["saturated"] <= 0.02 and r_["volume"] > 0]
         m = {"lane": ln["n"], "bands": rows, "fit": [float(x) for x in c], "rms_log10": round(rms, 4),
              "size_error_pct": round(100 * (10 ** rms - 1), 1), "v_range": [min(r_["v"] for r_ in rows), max(r_["v"] for r_ in rows)],
-             "unassigned": len(bs) - len(pairs)}
+             "unassigned": len(bs) - len(pairs), "read": "by eye" if len(eye) >= 3 else "matched"}
         if len(cal) >= 2:
             ngs = np.array([r_["ng"] for r_ in cal]); vol = np.array([r_["volume"] for r_ in cal])
             k = float((vol * ngs).sum() / (ngs ** 2).sum())
@@ -561,8 +573,8 @@ def findings(L, I, F):
         say("primer_dimer", "Primer dimer in lane%s %s." % ("s" if len(n) > 1 else "", _list(n)), lanes=n)
     for mk in I.get("markers", []):
         top = max(mk["bands"], key=lambda r_: r_["bp"]); bot = min(mk["bands"], key=lambda r_: r_["bp"])
-        txt = "Marker lane %d read as the ladder's %s to %s bands (%d matched%s); sizes read off it to about %.0f%%." % (
-            mk["lane"], _kb(top["bp"]), _kb(bot["bp"]), len(mk["bands"]),
+        txt = "Marker lane %d read as the ladder's %s to %s bands (%d %s%s); sizes read off it to about %.0f%%." % (
+            mk["lane"], _kb(top["bp"]), _kb(bot["bp"]), len(mk["bands"]), "named by eye" if mk.get("read") == "by eye" else "matched",
             ", %d labelled band%s not matched" % (mk["unassigned"], "s" if mk["unassigned"] > 1 else "") if mk["unassigned"] else "",
             max(1.0, mk["size_error_pct"]))
         if "volume_per_ng" in mk:
@@ -628,6 +640,8 @@ def ideal(L, im=None, ladder=None, ug=None, expected_bp=None):
         ends = np.asarray(it["ends"], float)
         mid = ends.mean(0)
         b = {"n": it["n"], "kind": it["kind"]}
+        if "bp" in it:
+            b["bp_read"] = it["bp"]
         lane = lanes.get(it["n"])
         well = wells[it["n"]]
         def v_of(p):

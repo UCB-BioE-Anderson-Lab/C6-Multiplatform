@@ -131,3 +131,20 @@ def test_band_fluorescence_is_measured_and_the_run_is_described(tmp_path):
     what = {f["what"]: f for f in I["findings"]}
     assert "run_at_angle" in what and what["run_at_angle"]["slant_deg"] > 3
     assert what["marker"]["lanes"] == [2] and "saturated" in what and what["saturated"]["lanes"] == [2]
+
+
+def test_ladder_sizes_named_by_eye_are_used(tmp_path):
+    """Marker bands each labelled with their size (bp, read by eye): the fit must go through those sizes,
+    not a matching of its own; lane 3's band, between the 4 kb and 3 kb bands, must read between them."""
+    L = labels()
+    it = [i for i in L["items"] if not (i["label"] == "band" and i["n"] == 2)]
+    for v, bp in ((100, 8000), (140, 5000), (175, 4000), (240, 3000), (320, 2000)):
+        it.append({"label": "band", "n": 2, "kind": "tight", "ends": [at(1.7, v), at(2.3, v)], "bp": bp})
+    L["items"] = it
+    r, out = run(tmp_path, L, "--ladder", "neb-1kb")
+    assert r.returncode == 0, r.stderr
+    I = json.load(open(json.loads(r.stdout)["files"]["ideal_json"]))
+    mk = I["markers"][0]
+    assert mk["read"] == "by eye" and sorted(b["bp"] for b in mk["bands"]) == [2000, 3000, 4000, 5000, 8000]
+    b3 = [b for b in I["bands"] if b["n"] == 3][0]
+    assert 3000 < b3["bp"] < 4000, b3["bp"]
