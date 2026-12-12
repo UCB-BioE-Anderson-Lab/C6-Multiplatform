@@ -2,7 +2,7 @@
  * Parsed text -> the molecule `layout()` takes.
  *
  * `bin/c6-dna` reads a file and a web page reads a textarea, but what each one then has is the
- * same thing: a parser's output plus a name. Turning that into the shape `src/views/dna-layout.js`
+ * same thing: a parser's output plus a name. Turning that into the shape `src/views/dna/layout.js`
  * expects used to live inside the command, where a page could not reach it, so a second copy of
  * these field names was the only way to draw anything in a browser. Two copies of "which key holds
  * the topology" is two answers to it. This is the one.

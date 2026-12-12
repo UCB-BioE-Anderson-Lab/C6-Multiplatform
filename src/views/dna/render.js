@@ -1,8 +1,8 @@
 /**
  * Browser renderer for a `dna.view` payload. A VIEW: it draws and does nothing else.
  *
- * `src/views/dna-layout.js` decides every coordinate, exactly as it does for the Python view in
- * `views/dna_view.py`; this file turns those coordinates into SVG for a web page. Same rule as
+ * `src/views/dna/layout.js` decides every coordinate, exactly as it does for the Python view in
+ * `src/views/dna/dna_view.py`; this file turns those coordinates into SVG for a web page. Same rule as
  * the Python one (C11 § 7.7): no arithmetic on anything a reader will read off the page. The two
  * renderers draw the same payload in two places, so neither is a second answer to "where is this
  * feature" — the layout is the only answer.

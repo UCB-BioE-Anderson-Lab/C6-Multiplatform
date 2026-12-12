@@ -12,7 +12,7 @@
  *
  * ONE EXPERIMENT, FIVE WAYS. Panels 03 to 07 all come out of `docs/site/examples/pCSC3.cf`, which
  * builds a plasmid where a synthetic sucrose promoter drives amilGFP:
- *   03  p20N31, the PCR template, annotated from its bases and laid out by src/views/dna-layout.js
+ *   03  p20N31, the PCR template, annotated from its bases and laid out by src/views/dna/layout.js
  *   04  pCSC3, the product the simulator returns, annotated and laid out the same way
  *   05  csc7 and csc8 on p20N31: real tails, real annealing lengths, real positions
  *   06  simCF on that file: one 2,952 bp piece, two BsmBI cuts, a 2,924 bp circle
@@ -34,33 +34,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ART = path.join(ROOT, 'docs/site/art/traced');
 const OUT = path.join(ROOT, 'docs/site/comic.svg');
 
-/* ----------------------------------------------------------------- a DOM, just enough of one */
+/* ------------------------------------------------- the view's Node variant, from src/views/dna */
 
-// Same thirty lines as the film builder, and for the same reason: `docs/site/dna-view.js` is a
-// browser file that only ever builds nodes, so running the real renderer here beats writing a
-// second one that would drift from it.
-class Node {
-  constructor(name) { this.name = name; this.attrs = {}; this.kids = []; this.text = ''; }
-  setAttribute(k, v) { this.attrs[k] = v; }
-  appendChild(c) { this.kids.push(c); return c; }
-  addEventListener() {}
-  querySelector() { return new Node('span'); }
-  set textContent(t) { this.text = t; this.kids = []; }
-  get textContent() { return this.text; }
-  set innerHTML(_) {}
-  set className(c) { this.attrs.class = c; }
-}
-globalThis.document = { createElementNS: (_n, n) => new Node(n), createElement: (n) => new Node(n) };
-
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-  .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-function serialise(n) {
-  const a = Object.entries(n.attrs).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
-  if (n.kids.length) return `<${n.name}${a}>${n.kids.map(serialise).join('')}</${n.name}>`;
-  if (n.text) return `<${n.name}${a}>${esc(n.text)}</${n.name}>`;
-  return `<${n.name}${a}/>`;
-}
-const find = (n, name) => (n.name === name ? n : n.kids.reduce((h, k) => h || find(k, name), null));
+const { installDocument, serialise, findNode: find, escapeXml: esc, MiniNode } =
+  await import(path.join(ROOT, 'src/views/dna/dom.js'));
+installDocument();
 
 /* ------------------------------------------------------------------------- drawing primitives */
 
@@ -82,9 +60,9 @@ const barb = (x, y, dir, up = true) =>
 
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
-const { moleculeFrom } = await import(path.join(ROOT, 'src/views/dna-input.js'));
-const { layout } = await import(path.join(ROOT, 'src/views/dna-layout.js'));
-const { renderDna } = await import(path.join(ROOT, 'docs/site/dna-view.js'));
+const { moleculeFrom } = await import(path.join(ROOT, 'src/views/dna/input.js'));
+const { layout } = await import(path.join(ROOT, 'src/views/dna/layout.js'));
+const { renderDna } = await import(path.join(ROOT, 'src/views/dna/render.js'));
 const { annotateSequence } = await import(path.join(ROOT, 'src/C6-Annotator.js'));
 const { parseCF, simCF } = await import(path.join(ROOT, 'src/C6-Sim.js'));
 const { toGenbank } = await import(path.join(ROOT, 'src/models/genbank/write.js'));
@@ -146,7 +124,7 @@ const SIM = (() => {
  * which is the order the renderer drew them; no geometry is touched.
  */
 function map(mol, w, h, subject) {
-  const host = new Node('div');
+  const host = new MiniNode('div');
   const payload = layout(mol, { level: 'circular' });
   renderDna(payload, host);
   if (subject) {
@@ -390,7 +368,7 @@ const PANELS = [
       lines: ['Put amilGFP under', 'a sucrose promoter,', 'and help me', 'characterize', 'the clones.'] }] },
   { id: '03', title: 'C6 finds the plasmid that carries amilGFP.',
     sub: 'p20N31 \u00b7 2,911 bp \u00b7 the PCR template',
-    source: 'Annotated from its bases, laid out by src/views/dna-layout.js',
+    source: 'Annotated from its bases, laid out by src/views/dna/layout.js',
     stage: 'the records', demo: '#see', hold: 3600,
     text: [{ x: 0.235, y: 0.705, size: 17, cls: 'say', lines: ['p20N31'] }],
     fill: (w, h) => map(molFromSequence('p20N31', PART.p20N31), w, h, 'amilGFP') },

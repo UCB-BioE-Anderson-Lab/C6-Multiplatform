@@ -5,7 +5,7 @@
  * nothing is cached: pressing Simulate runs the simulator on whatever is in the box, here, now.
  */
 import { parseCF, simCF } from '../../../src/C6-Sim.js';
-import { moleculeFromPolynucleotide } from '../../../src/views/dna-input.js';
+import { moleculeFromPolynucleotide } from '../../../src/views/dna/input.js';
 import { $, el, badge, table, fail, fetchText } from './_ui.js';
 
 const T = '\t';

@@ -3,7 +3,7 @@
 Three things are checked, each against the failure it exists for:
 
 1. THE VIEW COMPUTES NOTHING (C11 § 7.7). The kernel says "Enforced by: NOTHING" for that rule,
-   so it is enforced here, for this view, by reading `views/dna_view.py`'s syntax tree: no
+   so it is enforced here, for this view, by reading `src/views/dna/dna_view.py`'s syntax tree: no
    arithmetic, no counting or rounding builtins, no imports beyond `html` and `urllib.parse`,
    and no file, process or network access. A coordinate nudged with `+ 4` in the view would be a
    second answer to where something is drawn, and this fails on it.

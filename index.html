@@ -104,8 +104,8 @@
         <span class="num">3</span>
         <h3>High level and low level functions</h3>
         <p>Each assembly standard has one call. Underneath are the primitives: polynucleotides
-          carrying their own ends, topology and modifications, enzymes, annealing, layout. All 429
-          exported functions can be called on their own, and 341 of them run in a box on the
+          carrying their own ends, topology and modifications, enzymes, annealing, layout. All 430
+          exported functions can be called on their own, and 342 of them run in a box on the
           function page.</p>
       </div>
     </div>
@@ -520,8 +520,8 @@ ends, and say which ones C6 could not place.</pre>
 // Save this at the root of a clone and run: node dna.mjs
 import { readFileSync } from &#x27;node:fs&#x27;;
 import { parseGenbank } from &#x27;./src/models/genbank/read.js&#x27;;
-import { moleculeFrom } from &#x27;./src/views/dna-input.js&#x27;;
-import { layout } from &#x27;./src/views/dna-layout.js&#x27;;
+import { moleculeFrom } from &#x27;./src/views/dna/input.js&#x27;;
+import { layout } from &#x27;./src/views/dna/layout.js&#x27;;
 
 const text = readFileSync(&#x27;docs/site/examples/pT33Pcon.gb&#x27;, &#x27;utf8&#x27;);
 const mol = moleculeFrom(parseGenbank(text), { genbank: true, origin: &#x27;this file&#x27; });
@@ -547,12 +547,12 @@ console.log(&#x27;zoomed to 1..300: level &#x27; + zoom.level + &#x27;, &#x27; +
       library member, driving amilGFP. What you see is the annotated GenBank file as it sits in
       the lab's records, with nothing added for the demo.</p>
     <p class="small muted measure">Every coordinate on that drawing is decided once, in
-      <code>src/views/dna-layout.js</code>, and the view only turns it into shapes. The same
+      <code>src/views/dna/layout.js</code>, and the view only turns it into shapes. The same
       payload is what the command line draws, so there is one answer to where a feature is, not
       two.</p>
       <div class="learn-more">
         <span class="label">Learn more</span>
-        <a href="tools.html#views">All 10 functions in views</a>
+        <a href="tools.html#views">All 11 functions in views</a>
         <a href="tools.html#views">The one command that draws them</a>
       </div>
   </div>

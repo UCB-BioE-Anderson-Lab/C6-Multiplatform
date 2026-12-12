@@ -26,7 +26,7 @@
       "note": "reads the input; arguments listed at the top of the file"
     },
     {
-      "path": "src/views/dna-layout.js",
+      "path": "src/views/dna/layout.js",
       "note": "the layout itself: every number the view shows is computed here"
     }
   ],

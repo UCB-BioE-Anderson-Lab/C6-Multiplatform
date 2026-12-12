@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
-import { layout, columnsOf, parseLocation, parseRegion } from '../src/views/dna-layout.js';
+import { layout, columnsOf, parseLocation, parseRegion } from '../src/views/dna/layout.js';
 import { annotate } from './fixtures/dna/annotate-pUC19.mjs';
 import { cutOnce } from '../src/C6-Sim.js';
 import { dsDNA, polyrevcomp } from '../src/C6-Seq.js';

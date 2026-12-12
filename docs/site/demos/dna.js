@@ -6,11 +6,11 @@
  * request, not a transform of the drawing already on screen.
  */
 import { dsDNA } from '../../../src/C6-Seq.js';
-import { layout } from '../../../src/views/dna-layout.js';
-import { moleculeFrom, moleculeFromPolynucleotide, sequenceProblem } from '../../../src/views/dna-input.js';
+import { layout } from '../../../src/views/dna/layout.js';
+import { moleculeFrom, moleculeFromPolynucleotide, sequenceProblem } from '../../../src/views/dna/input.js';
 import { parseGenbank, looksLikeGenbank } from '../../../src/models/genbank/read.js';
 import { parseSequence } from '../../../src/models/sequence.js';
-import { renderDna } from '../dna-view.js';
+import { renderDna } from '../../../src/views/dna/render.js';
 import { $, el, fetchText } from './_ui.js';
 
 // A real annotated plasmid out of the lab's records: KnockOne, pT33Pcon. 3,910 bp, 33 features.

@@ -15,16 +15,16 @@
 //     --level circular|linear|sequence|molecule   otherwise chosen from the span
 //     --mark "label=a..b;c..d"   stretches to point at, kept across zooms
 //
-// THIS FILE DOES THE READING; `src/views/dna-layout.js` DOES THE LAYING OUT. A file that cannot
+// THIS FILE DOES THE READING; `src/views/dna/layout.js` DOES THE LAYING OUT. A file that cannot
 // be read is NOT an error exit: it is a payload with `status: "unreadable"` and the reason, so the
 // page says "could not read X: why" instead of refusing to draw anything at all. A request that
 // makes no sense (no source, two sources) IS an error exit, because no page should be drawn.
 import fs from 'node:fs';
 import path from 'node:path';
-import { layout } from '../src/views/dna-layout.js';
+import { layout } from '../src/views/dna/layout.js';
 import { parseGenbank, looksLikeGenbank } from '../src/models/genbank/read.js';
 import { parseSequence } from '../src/models/sequence.js';
-import { moleculeFrom, sequenceProblem } from '../src/views/dna-input.js';
+import { moleculeFrom, sequenceProblem } from '../src/views/dna/input.js';
 
 // Written as the flags themselves, so `c6-commands` can list them in the API doc.
 const KNOWN = new Set(['--file', '--sequence', '--poly', '--name', '--ext5', '--ext3', '--mod5',
@@ -78,7 +78,7 @@ export function readFile(file) {
   } catch (e) {
     return unreadable(`it did not parse: ${e.message}`);
   }
-  // The shaping lives in `src/views/dna-input.js`, so that a web page drawing the same view does
+  // The shaping lives in `src/views/dna/input.js`, so that a web page drawing the same view does
   // not need a second copy of which key holds the topology.
   const mol = moleculeFrom(parsed, { genbank, origin: `${ext} files`, guessedFrom: 'the file name' });
   if (!mol) return unreadable(sequenceProblem(text, { genbank }));

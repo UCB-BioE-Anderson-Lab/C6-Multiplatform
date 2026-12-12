@@ -25,7 +25,7 @@
  * format could carry them and this file has none), or `not_carried` (FASTA, a bare sequence: the
  * input cannot say) — three different things a reader must not confuse.
  */
-import { colorOf } from '../features/colors.js';
+import { colorOf } from '../../features/colors.js';
 
 export const LEVELS = ['circular', 'linear', 'sequence', 'molecule'];
 const LEVEL_LABEL = {
