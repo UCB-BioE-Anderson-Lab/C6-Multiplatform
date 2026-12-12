@@ -16,6 +16,10 @@
  */
 import { track } from './analytics.js';
 
+// Every asset the page pulls carries the same ?v= as the page's own script tag, so a deploy
+// never serves a new index.html against a ten minute old cached module. Set by index.html.
+const VERSION = new URL(import.meta.url).search;
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -39,7 +43,7 @@ const ctx = {
 async function load(section) {
   const name = section.dataset.demo;
   if (!loaded.has(name)) {
-    loaded.set(name, import(`./demos/${name}.js`).then((m) => m.init(section, ctx)));
+    loaded.set(name, import(`./demos/${name}.js${VERSION}`).then((m) => m.init(section, ctx)));
   }
   return loaded.get(name);
 }
