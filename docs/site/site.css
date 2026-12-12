@@ -66,12 +66,15 @@ code, kbd, pre { font-family: var(--mono); }
 
 /* ------------------------------------------------------------------ hero */
 
-.hero { background: var(--blue); color: #fff; padding: 5rem 0 4.5rem; }
-.hero .wrap { display: grid; grid-template-columns: 170px 1fr; gap: 2.5rem; align-items: start; }
-.hero img { width: 170px; height: 170px; display: block; }
-.hero h1 { font-size: clamp(2.6rem, 6vw, 4rem); margin: 0 0 0.3em; letter-spacing: 0.02em; }
-.hero .sub { font-size: 1.3rem; color: #cfdcea; max-width: 30rem; margin-bottom: 1.6rem; }
-.hero .sub strong { color: #fff; font-weight: 500; }
+/* The mark and the name live in the topbar, once. The hero is the sentence itself. */
+.hero { background: var(--blue); color: #fff; padding: 4.5rem 0 4rem; }
+.hero h1 {
+  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  line-height: 1.22;
+  max-width: 38rem;
+  margin: 0 0 1.2rem;
+  letter-spacing: 0.01em;
+}
 .chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 2rem; }
 .chip {
   border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 100px;
@@ -89,8 +92,6 @@ code, kbd, pre { font-family: var(--mono); }
 .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
 @media (max-width: 46rem) {
   .hero { padding: 3rem 0; }
-  .hero .wrap { grid-template-columns: 1fr; gap: 1.5rem; }
-  .hero img { width: 110px; height: 110px; }
 }
 
 /* --------------------------------------------------------------- sections */
@@ -256,14 +257,14 @@ footer img { width: 28px; height: 28px; }
 
 /* ------------------------------------------------- added with the 2026-12 rewrite */
 
-/* A second, quieter line under the hero claim: the claim says what C6 is, this says what
-   that covers. Wider than .sub, because it is a list and wants to breathe. */
+/* The quieter line under the hero sentence: the sentence says what C6 is, this says what
+   that covers. Wider than the headline, because it is a list and wants to breathe. */
 .hero .sub-2 {
-  font-size: 1.05rem;
-  color: #a9bed4;
-  max-width: 34rem;
-  margin: -0.8rem 0 1.6rem;
-  line-height: 1.6;
+  font-size: 1.1rem;
+  color: #bdd0e3;
+  max-width: 40rem;
+  margin: 0 0 1.8rem;
+  line-height: 1.65;
 }
 
 /* The scope list: what is actually in the toolkit. A definition list, because that is what
