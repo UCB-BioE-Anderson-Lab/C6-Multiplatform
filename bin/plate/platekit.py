@@ -1263,20 +1263,28 @@ def draw_read(im, cols, reading, rec):
     if rec.get("calibration"):
         cx, cy, R = rec["calibration"]["dish"]
         ring(d, cx, cy, R * rec["calibration"]["rim"], (150, 150, 150), 1, dashed=True)
+    # Chris 2026-12-12: show the extrapolated colonies "in a light shade of purple than the ones you
+    # actually counted": a colony the finder found is drawn in a light tint of its class's colour
+    light = lambda rgb_: tuple(int(v + (255 - v) * 0.6) for v in rgb_)
     for c in cols:
         rr = max(5, c["radius"] * 1.6)
-        ring(d, c["x"], c["y"], rr, READ_COLOURS[c["class"]], lw if c["source"] == "eye" else max(1, lw // 2),
-             dashed=not c.get("sure", True))
-    key = [(READ_COLOURS[k], k) for k in READ_CLASSES] + [((255, 210, 0), "not a colony (reader's note)"),
-                                                          ((255, 255, 255), "box read in full: every colony in it read by eye"),
-                                                          ((150, 150, 150), "edge of the area the finder counts")]
+        eye = c["source"] == "eye"
+        ring(d, c["x"], c["y"], rr, READ_COLOURS[c["class"]] if eye else light(READ_COLOURS[c["class"]]),
+             lw if eye else max(1, lw // 2), dashed=not c.get("sure", True))
+    found = {c["class"] for c in cols if c["source"] == "finder"}
+    seen = {c["class"] for c in cols if c["source"] == "eye"}
+    key = [(READ_COLOURS[k], k + ", read by eye") for k in READ_CLASSES if k in seen] + \
+          [(light(READ_COLOURS[k]), k + ", found by the tool from the read ones") for k in READ_CLASSES if k in found] + \
+          ([((255, 210, 0), "not a colony (reader's note)")] if reading.get("exclude") else []) + \
+          ([((255, 255, 255), "box read in full: every colony in it read by eye")] if reading.get("boxes") else []) + \
+          ([((150, 150, 150), "edge of the area the finder counts")] if rec.get("calibration") else [])
     fs = max(12, im.size[0] // 60)
     try:
         font = ImageFont.load_default(size=fs)
     except TypeError:
         font = ImageFont.load_default()
     line = int(fs * 1.5)
-    d.rectangle([0, 0, fs * 18, line * len(key) + fs // 2], fill=(0, 0, 0))
+    d.rectangle([0, 0, fs * 24, line * len(key) + fs // 2], fill=(0, 0, 0))
     for i, (rgb_, t) in enumerate(key):
         ring(d, fs, fs // 2 + line * i + line // 2, fs // 2, rgb_, 3)
         d.text((2 * fs, fs // 2 + line * i + line // 2), t, fill=(255, 255, 255), font=font, anchor="lm")
