@@ -724,7 +724,7 @@ controls to run, and what you could not decide without asking me.</pre>
 // Save this at the root of a clone and run: node labsheets.mjs
 import { readFileSync } from &#x27;node:fs&#x27;;
 import { planExperiment } from &#x27;./src/labplanner/planning/planExperiment.js&#x27;;
-import { parse, ensureInventory } from &#x27;./src/inventory/io.js&#x27;;
+import { parse, ensureInventory } from &#x27;./src/models/inventory/io.js&#x27;;
 import { readOligoFile } from &#x27;./src/models/oligo.js&#x27;;
 
 const DIR = &#x27;test/fixtures/tlib3/&#x27;;
@@ -809,7 +809,7 @@ for (const p of plan.problems) console.log(&#x27;problem: &#x27; + p);</textarea
       </div>
       <p class="why">An inventory is a directory of tab-separated files, one per box, readable by eye and by the tools.</p>
       <pre>Clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform and read
-src/inventory/README.md and docs/LABPLANNER-API.md.
+src/models/inventory/README.md and docs/LABPLANNER-API.md.
 
 Here is my freezer as TSV. Draw the boxes with ./bin/c6-boxview, tell me
 which tube to use as the template for this PCR and why you picked it,
@@ -830,9 +830,9 @@ and show me every hold that has been standing for more than 30 days.</pre>
       <textarea class="code" spellcheck="false" aria-label="Script">// Ask the freezer the two questions an experiment asks of it.
 // Save this at the root of a clone and run: node freezer.mjs
 import { readFileSync } from &#x27;node:fs&#x27;;
-import { parse, ensureInventory } from &#x27;./src/inventory/io.js&#x27;;
-import { holds, wellNameIn } from &#x27;./src/inventory/inventory.js&#x27;;
-import { choosePCRInputs } from &#x27;./src/inventory/query.js&#x27;;
+import { parse, ensureInventory } from &#x27;./src/models/inventory/io.js&#x27;;
+import { holds, wellNameIn } from &#x27;./src/models/inventory/inventory.js&#x27;;
+import { choosePCRInputs } from &#x27;./src/models/inventory/query.js&#x27;;
 import { issue } from &#x27;./src/labplanner/planning/issue.js&#x27;;
 
 let inv = ensureInventory(parse(readFileSync(&#x27;test/fixtures/tlib3/inventory.txt&#x27;, &#x27;utf8&#x27;)));

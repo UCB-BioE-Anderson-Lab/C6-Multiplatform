@@ -7,8 +7,8 @@
  * — the same defect, one layer up, as a property name with a typo in it.
  */
 import { describe, it, expect } from 'vitest';
-import { compileRule, validateGoal, goalToSpec } from '../src/design/goal.js';
-import { checkDesign, enumerateDesigns } from '../src/design/eugene.js';
+import { compileRule, validateGoal, goalToSpec } from '../src/verbs/design/goal.js';
+import { checkDesign, enumerateDesigns } from '../src/verbs/design/eugene.js';
 
 const P = (id, type, props) => ({ id, type, props });
 const device = (...parts) => ({ name: 'd', parts });

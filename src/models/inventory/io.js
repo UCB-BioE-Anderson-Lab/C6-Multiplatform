@@ -5,7 +5,7 @@
  */
 
 import { createInventory, addBox, upsertSample, cloneInventory, hold , wellNameIn } from './inventory.js';
-import * as sampleKind from '../labplanner/rules/sampleKind.rules.js';
+import * as sampleKind from '../../labplanner/rules/sampleKind.rules.js';
 
 function normalizeHeaders(line) {
   const trimmed = line.trim();

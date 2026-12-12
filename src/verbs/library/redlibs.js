@@ -1,4 +1,4 @@
-// src/library/redlibs.js
+// src/verbs/library/redlibs.js
 //
 // DERIVED FROM REDLIBS. The method here — rank every partially degenerate sequence of a given
 // member count by how closely its value distribution matches a target distribution, using the
@@ -47,7 +47,7 @@
 // WHAT THIS DOES NOT DO: it does not predict translation initiation rates. The input is
 // sequence/value pairs from somewhere else — the RBS Calculator in the paper's case, or measured
 // values, which the Discussion explicitly allows. Nothing in C6 computes a TIR, and a function
-// here that appeared to would be the exact failure `src/design/audit.js` exists to catch.
+// here that appeared to would be the exact failure `src/verbs/design/audit.js` exists to catch.
 
 /** The IUPAC nucleotide codes, explicit and degenerate. 15 letters; no gap character. */
 export const IUPAC = {

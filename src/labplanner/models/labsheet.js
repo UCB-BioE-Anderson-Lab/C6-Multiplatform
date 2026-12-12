@@ -70,7 +70,7 @@ export function fitsOnACap(name) {
 
 /**
  * The inventory's vocabulary, which a labsheet shares so a returned sheet reads straight back in.
- * → `src/inventory/io.js`. Anything outside this set must be declared by the operation.
+ * → `src/models/inventory/io.js`. Anything outside this set must be declared by the operation.
  */
 export const ONTOLOGY = ['label', 'side-label', 'construct', 'concentration', 'clone', 'culture',
                          'host'];

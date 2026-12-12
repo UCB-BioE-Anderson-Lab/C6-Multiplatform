@@ -15,9 +15,9 @@
  * made.
  */
 import { describe, it, expect } from 'vitest';
-import { ensureInventory } from '../src/inventory/io.js';
-import { findByConstruct } from '../src/inventory/query.js';
-import { isUnplaced } from '../src/inventory/inventory.js';
+import { ensureInventory } from '../src/models/inventory/io.js';
+import { findByConstruct } from '../src/models/inventory/query.js';
+import { isUnplaced } from '../src/models/inventory/inventory.js';
 import { chooseTemplateSample } from '../src/labplanner/planning/chooseTemplateSample.js';
 
 const TSV = [

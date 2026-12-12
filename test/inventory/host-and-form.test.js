@@ -10,8 +10,8 @@
  * `host` is a stored column; `form` is derived from the sample kind and never stored.
  */
 import { describe, it, expect } from 'vitest';
-import { parse } from '../../src/inventory/io.js';
-import { findByHost } from '../../src/inventory/query.js';
+import { parse } from '../../src/models/inventory/io.js';
+import { findByHost } from '../../src/models/inventory/query.js';
 
 const TSV = [
   'box\twell\tconstruct\tlabel\tconcentration\tclone\thost\tculture',

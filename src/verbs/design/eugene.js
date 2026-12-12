@@ -1,4 +1,4 @@
-// src/design/eugene.js
+// src/verbs/design/eugene.js
 //
 // DERIVED FROM EUGENE. The vocabulary here — Part, Property, Device, Rule, and the enumerate-
 // then-prune model where `permute` generates a design space and `Assert` filters it — is taken
@@ -21,7 +21,7 @@
 // duals and counts the paper does not show; they are marked EXTENSION in RULES so that nobody
 // later cites this file as evidence that Eugene had them.
 
-import { revcomp } from '../C6-Seq.js';
+import { revcomp } from '../../C6-Seq.js';
 
 /** The property types a part type may declare, from Eugene: text, number, boolean, and arrays. */
 const PROPERTY_TYPES = {

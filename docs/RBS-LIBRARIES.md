@@ -59,7 +59,7 @@ Derived from **RedLibs**:
 > optimization minimizing experimental effort.* **Nature Communications 7:11163 (2016).**
 > DOI: 10.1038/ncomms11163 · <https://github.com/dgerngross/RedLibs>
 
-`src/library/redlibs.js` is a reimplementation of the algorithm in JavaScript, not a port — the
+`src/verbs/library/redlibs.js` is a reimplementation of the algorithm in JavaScript, not a port — the
 original is C++ with MPI and a precomputed sequence database. The authors are not involved in it.
 
 The algorithm, in one paragraph: take sequence/value pairs for a window, enumerate every

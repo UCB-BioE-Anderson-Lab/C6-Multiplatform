@@ -1,4 +1,4 @@
-// src/design/audit.js
+// src/verbs/design/audit.js
 //
 // WHETHER A DESIGN WAS DERIVED OR IMPROVISED. JCA, 2026-11-04, on the failure this answers:
 //
@@ -15,9 +15,9 @@
 // NEITHER OF THESE PROVES A DESIGN IS GOOD, and they are not meant to. They answer the narrower
 // question of whether the tools that exist were used, which is the one that was unanswerable.
 
-import { findanneal, scoreanneal } from '../C6-Oligos.js';
+import { findanneal, scoreanneal } from '../../C6-Oligos.js';
 import { isBuiltin } from 'node:module';
-import { revcomp } from '../C6-Seq.js';
+import { revcomp } from '../../C6-Seq.js';
 
 /** How far upstream of a chosen anneal's 3' end the tool is allowed to look when re-deriving. */
 export const ANNEAL_WINDOW = 40;
@@ -82,7 +82,7 @@ const IMPORT = /^\s*import\s[^;]*?from\s+['"]([^'"]+)['"]/gm;
  * calling this toolkit" and FAILED the run. `DESIGN.md` says imports are limited to C6 and the
  * standard library, and `fs` is the standard library — so the document and the code disagreed on
  * the one finding class that stops a design. C6's own `bin/c6-sim`, `bin/c6-check`, `bin/c6-plan`
- * and `src/features/library.js` all use the bare form, so the toolkit would have failed its own
+ * and `src/models/features/library.js` all use the bare form, so the toolkit would have failed its own
  * audit. Found 2026-11-04 by a session designing cold, which had to rename its imports to get
  * past a gate that was wrong.
  *

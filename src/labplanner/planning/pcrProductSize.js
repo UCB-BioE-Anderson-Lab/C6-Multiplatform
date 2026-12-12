@@ -15,7 +15,7 @@
 // from it rather than falling back to something plausible like 1 kb.
 import { parseCF, simCF } from '../../C6-Sim.js';
 import { preambleFor } from './projectSequences.js';
-import { attachPools } from '../../library/readPool.js';
+import { attachPools } from '../../verbs/library/readPool.js';
 
 const _log = console.log;
 const quietly = (fn) => { console.log = () => {}; try { return fn(); } finally { console.log = _log; } };

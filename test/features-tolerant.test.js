@@ -1,4 +1,4 @@
-import { annotateTolerant, validateFeatureDb, codingEffect } from 'src/features/tolerant.js';
+import { annotateTolerant, validateFeatureDb, codingEffect } from 'src/verbs/tolerant.js';
 import { revcomp } from 'src/C6-Seq.js';
 
 /**

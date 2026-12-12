@@ -7,7 +7,7 @@
  * it, and so does anything that wants a map's features without wanting a map.
  */
 import { annotateSequence } from '../C6-Annotator.js';
-import { annotateTolerant } from '../features/tolerant.js';
+import { annotateTolerant } from './tolerant.js';
 
 /**
  * Annotate a sequence against a feature library, including across the origin.

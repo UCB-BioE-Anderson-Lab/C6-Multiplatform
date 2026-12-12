@@ -14,8 +14,8 @@ import { locKey } from './inventory.js';
  * @param {Location} location
  * @returns {Sample|null}
  */
-import { choose as chooseStage, STAGES } from '../labplanner/rules/cultureStage.rules.js';
-import * as sampleKind from '../labplanner/rules/sampleKind.rules.js';
+import { choose as chooseStage, STAGES } from '../../labplanner/rules/cultureStage.rules.js';
+import * as sampleKind from '../../labplanner/rules/sampleKind.rules.js';
 
 export function getSample(inv, location) {
   return inv.samples[locKey(location)] || null;

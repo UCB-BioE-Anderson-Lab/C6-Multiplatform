@@ -37,7 +37,7 @@ import path from 'path';
 import { planExperiment } from '../src/labplanner/planning/planExperiment.js';
 import { describe } from '../src/labplanner/planning/binReactions.js';
 import { describe as describeDilutions } from '../src/labplanner/planning/planDilutions.js';
-import { ensureInventory, mergeInventories } from '../src/inventory/io.js';
+import { ensureInventory, mergeInventories } from '../src/models/inventory/io.js';
 import { projectSequences } from '../src/labplanner/planning/projectSequences.js';
 import { toRoadmap, moduleFor } from '../src/labplanner/planning/toRoadmap.js';
 

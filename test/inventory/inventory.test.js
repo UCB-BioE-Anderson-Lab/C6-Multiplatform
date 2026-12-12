@@ -10,7 +10,7 @@ import {
   moveSample,
   inBounds,
   isOccupied
-} from '../../src/inventory/inventory.js';
+} from '../../src/models/inventory/inventory.js';
 
 import {
   validateBox,
@@ -19,12 +19,12 @@ import {
   assignBatch,
   wellName,
   fromWellName
-} from '../../src/inventory/manage.js';
+} from '../../src/models/inventory/manage.js';
 
 import {
   findByConstruct,
   choosePCRInputs
-} from '../../src/inventory/query.js';
+} from '../../src/models/inventory/query.js';
 
 import {
   toJSON,
@@ -37,7 +37,7 @@ import {
   parseTabular,
   toTabular,
   inventoryFrom
-} from '../../src/inventory/io.js';
+} from '../../src/models/inventory/io.js';
 
 // ---------- helpers ----------
 function seedBasic() {

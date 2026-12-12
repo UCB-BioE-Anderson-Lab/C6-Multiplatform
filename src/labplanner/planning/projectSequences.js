@@ -23,7 +23,7 @@
 import { isOligoFile } from '../../models/oligo.js';
 import { parseGenbank, looksLikeGenbank } from '../../models/genbank/read.js';
 import { parseSequence } from '../../models/sequence.js';
-import { isPoolFile, readPool } from '../../library/readPool.js';
+import { isPoolFile, readPool } from '../../verbs/library/readPool.js';
 import { LINES } from '../../C6-Utils.js';
 
 // NODE'S FILE SYSTEM, LOADED ONLY WHERE THERE IS ONE. `projectSequences` walks a directory;

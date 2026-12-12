@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readPool, isPoolFile } from 'src/library/readPool.js';
+import { readPool, isPoolFile } from 'src/verbs/library/readPool.js';
 import { projectSequences } from 'src/labplanner/planning/projectSequences.js';
 import fs from 'fs';
 

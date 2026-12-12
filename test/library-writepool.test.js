@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { writePool } from 'src/library/writePool.js';
-import { readPool } from 'src/library/readPool.js';
+import { writePool } from 'src/verbs/library/writePool.js';
+import { readPool } from 'src/verbs/library/readPool.js';
 import { dsDNA } from 'src/C6-Seq.js';
 import fs from 'fs';
 import os from 'os';

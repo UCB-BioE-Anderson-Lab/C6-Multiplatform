@@ -21,7 +21,7 @@
   "tags": ["inventory", "labsheet", "labplanner", "freezer", "hold", "lifecycle"],
   "requires": [
     { "path": "bin/c6-holds", "note": "reads the inventory directory; writes nothing" },
-    { "path": "src/inventory/inventory.js", "note": "holds(inv) — oldest first where dates are given" }
+    { "path": "src/models/inventory/inventory.js", "note": "holds(inv) — oldest first where dates are given" }
   ],
   "entry": "c6-holds --inventory <dir|file> [--older-than <days>] [--json]",
   "returns": "each hold with its box, well, owner, what it is for, and its age in days",

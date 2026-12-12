@@ -28,8 +28,8 @@ import { parseCF, simCF, simRestrictionEnzymes } from '../src/C6-Sim.js';
 import { compareToMap } from '../src/labplanner/validate/mapMatch.js';
 import { LINES } from '../src/C6-Utils.js';
 import { projectSequences, preambleFor } from '../src/labplanner/planning/projectSequences.js';
-import { attachPools } from '../src/library/readPool.js';
-import { hasSlots, lengthRange, screenBinsForSite, occupancyCount } from '../src/library/slots.js';
+import { attachPools } from '../src/verbs/library/readPool.js';
+import { hasSlots, lengthRange, screenBinsForSite, occupancyCount } from '../src/verbs/library/slots.js';
 
 // stdout belongs to this tool — parseCF narrates. Same reason as c6-check.
 const _log = console.log, silence = () => { console.log = () => {}; }, restore = () => { console.log = _log; };

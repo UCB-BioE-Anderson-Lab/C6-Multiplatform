@@ -7,7 +7,7 @@
  * the case where a bare boolean tells the caller nothing.
  */
 import { describe, it, expect } from 'vitest';
-import { RULES, checkDesign, enumerateDesigns } from '../src/design/eugene.js';
+import { RULES, checkDesign, enumerateDesigns } from '../src/verbs/design/eugene.js';
 
 const P = (id, type) => ({ id, type });
 const device = (...parts) => ({ name: 'd', parts });
@@ -120,7 +120,7 @@ describe('enumeration', () => {
   });
 });
 
-import { definePartType, makePart, flattenDevice, deviceSequence, describeDevice } from '../src/design/eugene.js';
+import { definePartType, makePart, flattenDevice, deviceSequence, describeDevice } from '../src/verbs/design/eugene.js';
 
 describe('part types catch the mistakes that make rules vacuous', () => {
   const Promoter = definePartType('Promoter', { Sequence: 'txt', Orientation: 'txt', Strength: 'num' });

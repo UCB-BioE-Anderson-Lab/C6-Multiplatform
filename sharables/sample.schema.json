@@ -64,7 +64,7 @@
    },
    "location": {
     "type": "object",
-    "description": "ONTOLOGY tier 2's Location, as src/inventory/io.js reads and writes it",
+    "description": "ONTOLOGY tier 2's Location, as src/models/inventory/io.js reads and writes it",
     "required": [
      "boxname",
      "row",
@@ -120,7 +120,7 @@
   "host": "exact",
   "form": "one-of"
  },
- "notes": "ONTOLOGY tier 2's Sample made checkable. NO `experiment` FIELD (JCA, 2026-10-22): the experiment lists its samples (experiment.schema). 'What is in the -80' is reached project -> experiments -> samples where form is glycerol.\n\nLOCATION IS C6's OWN, {boxname, row, col, label, sidelabel}, as src/inventory/README.md types it. The draft proposed {box, well, ...} as the oligo schema has it; the inventory code is what already reads and writes samples, so its shape wins.\n\nThis schema has no conforming instances yet; the first inventory rows validated against it are its test.\n\nWHAT A TUBE HOLDS MAY BE AN OLIGO. JCA, 2026-11-04: *\"when indexing a sample, you would index what is in the sample, and that might be an oligo.\"* `construct` named a plasmid design by example only; the same day `oligo.schema` lost the `location` it should never have had, and this is where those tubes belong. Nothing in the shape changed \u2014 an oligo name was always a valid `construct` \u2014 but the description said \"design\" and the examples were all plasmids, which is how the other schema came to grow a location instead.",
+ "notes": "ONTOLOGY tier 2's Sample made checkable. NO `experiment` FIELD (JCA, 2026-10-22): the experiment lists its samples (experiment.schema). 'What is in the -80' is reached project -> experiments -> samples where form is glycerol.\n\nLOCATION IS C6's OWN, {boxname, row, col, label, sidelabel}, as src/models/inventory/README.md types it. The draft proposed {box, well, ...} as the oligo schema has it; the inventory code is what already reads and writes samples, so its shape wins.\n\nThis schema has no conforming instances yet; the first inventory rows validated against it are its test.\n\nWHAT A TUBE HOLDS MAY BE AN OLIGO. JCA, 2026-11-04: *\"when indexing a sample, you would index what is in the sample, and that might be an oligo.\"* `construct` named a plasmid design by example only; the same day `oligo.schema` lost the `location` it should never have had, and this is where those tubes belong. Nothing in the shape changed \u2014 an oligo name was always a valid `construct` \u2014 but the description said \"design\" and the examples were all plasmids, which is how the other schema came to grow a location instead.",
  "created": "2026-10-22",
  "updated": "2026-11-04"
 }

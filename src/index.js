@@ -7,11 +7,11 @@ import * as Seq from './C6-Seq.js';
 import * as Sim from './C6-Sim.js';
 import * as Utils from './C6-Utils.js';
 import * as LabPlanner from './labplanner/C6-LabPlanner.js';
-import * as Inventory from './inventory/inventory.js';
-import * as Manage from './inventory/manage.js';
-import * as Query from './inventory/query.js';
-import * as IO from './inventory/io.js';
-import * as Eugene from './design/eugene.js';
+import * as Inventory from './models/inventory/inventory.js';
+import * as Manage from './models/inventory/manage.js';
+import * as Query from './models/inventory/query.js';
+import * as IO from './models/inventory/io.js';
+import * as Eugene from './verbs/design/eugene.js';
 
 const C6 = {
   ...Annotator,

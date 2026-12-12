@@ -19,7 +19,7 @@
 // points at the ORIGINAL table and records the narrowing as `/pool_filter`, so there stays one
 // source of truth and the 30 are derived from it every time it is read.
 import { hasSlots, lengthRange, occupancyCount } from './slots.js';
-import { toGenbank, byPosition, colorFor } from '../models/genbank/write.js';
+import { toGenbank, byPosition, colorFor } from '../../models/genbank/write.js';
 
 // Variable regions get one colour, and it is not in TYPE_COLORS on purpose: they are not a kind of
 // biology, they are a statement that this stretch is not one sequence. A reader should be able to

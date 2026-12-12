@@ -29,9 +29,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { ensureInventory, mergeInventories, holdsDocument } from '../src/inventory/io.js';
+import { ensureInventory, mergeInventories, holdsDocument } from '../src/models/inventory/io.js';
 import { spotsNeeded, issue } from '../src/labplanner/planning/issue.js';
-import { holds } from '../src/inventory/inventory.js';
+import { holds } from '../src/models/inventory/inventory.js';
 
 const argv = process.argv.slice(2);
 const VALUED = new Set(['--inventory', '--control-stocks', '--answers', '--out', '--by', '--box',

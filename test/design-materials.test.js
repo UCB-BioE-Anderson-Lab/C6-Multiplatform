@@ -7,7 +7,7 @@
  * collection the same way it reports an empty result from a collection it read to the end.
  */
 import { describe, it, expect } from 'vitest';
-import { rankCandidates, materialsForGoal } from '../src/design/materials.js';
+import { rankCandidates, materialsForGoal } from '../src/verbs/design/materials.js';
 
 const part = (id, type, Sequence) => ({ id, type, props: Sequence ? { Sequence } : {} });
 

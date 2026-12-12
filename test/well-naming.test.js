@@ -3,7 +3,7 @@
  *
  * **THE DEFECT THIS PINS.** Three places each defined `letter(row) + (col + 1)` for themselves.
  * That is right for a box that letters its rows and silently wrong for one that letters its
- * columns — `src/inventory/io.js` has carried the warning in a comment for weeks: *"the tube
+ * columns — `src/models/inventory/io.js` has carried the warning in a comment for weeks: *"the tube
  * written on the cap as D1 is at row index 0, column index 3, and `wellName(row, col)` turns that
  * into 'A4'. A well that exists, holds something else, and looks entirely plausible on a printed
  * labsheet."* What it did not do was carry the LABELS, so nothing outside the parser could act
@@ -20,8 +20,8 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { wellNameIn, wellIndexIn } from '../src/inventory/inventory.js';
-import { parse, mergeInventories } from '../src/inventory/io.js';
+import { wellNameIn, wellIndexIn } from '../src/models/inventory/inventory.js';
+import { parse, mergeInventories } from '../src/models/inventory/io.js';
 import { wellAt } from '../src/labplanner/planning/issue.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');

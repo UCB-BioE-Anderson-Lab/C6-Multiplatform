@@ -22,7 +22,7 @@
 // indices would call `B1`. The stored well name wins; see `inventory/io.js § toTabular`.
 import fs from 'fs';
 import path from 'path';
-import { parse, mergeInventories } from '../src/inventory/io.js';
+import { parse, mergeInventories } from '../src/models/inventory/io.js';
 
 const argv = process.argv.slice(2);
 const field = (() => { const i = argv.indexOf('--field'); return i >= 0 ? argv[i + 1] : 'construct'; })();

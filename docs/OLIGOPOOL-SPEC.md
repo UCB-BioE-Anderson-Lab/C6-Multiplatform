@@ -321,7 +321,7 @@ acceptable**, because the number feeds gel interpretation and PCR program choice
 See §8.3. The standing constraint that follows: nothing may build an exact-length assertion on
 `sequence.length` for a slotted Polynucleotide.
 
-**Written as well as read, since 2026-09-20** — `src/library/writePool.js`, round-tripped against
+**Written as well as read, since 2026-09-20** — `src/verbs/library/writePool.js`, round-tripped against
 `readPool` in `test/library-writepool.test.js`. A *product* pool needs this as much as an input one
 does: `cf.sim` works out `pTlib3A` and then throws it away, so the next experiment to name it finds
 nothing, exactly as `Tlib3` did before it had a file.
@@ -459,7 +459,7 @@ Split so it is shippable, and so that partial support is never silently wrong.
 1. ~~**`slots` on `Polynucleotide`, defaulting null.**~~ **BUILT 2026-09-20.** `slots` and
    `occupancy`, both null on an ordinary DNA, set by name rather than through the already
    eight-argument constructor. All 1760 existing tests pass unchanged.
-2. ~~**One shared `assertNoSlotInFootprint`.**~~ **BUILT 2026-09-20** — `src/library/slots.js`,
+2. ~~**One shared `assertNoSlotInFootprint`.**~~ **BUILT 2026-09-20** — `src/verbs/library/slots.js`,
    with `hasSlots`, `slotsOverlapping`, `lengthRange`, and `test/library-slots.test.js` (13 tests).
    **Wired into PCR and Gibson 2026-09-20** (`test/library-footprints.test.js`, 7 tests):
 
@@ -644,7 +644,7 @@ is a separate capability, outside the simulation path.
 simulation is that same oracle for *any* library, which is what lets the agreement test outlive
 Tlib3. JCA's *"convincing ourselves that we did this all right"* is exactly §7.4's job.
 
-**BUILT 2026-09-20** — `src/library/enumerate.js`, imported by nothing in `C6-Sim.js` and by
+**BUILT 2026-09-20** — `src/verbs/library/enumerate.js`, imported by nothing in `C6-Sim.js` and by
 nothing that should be. `countMembers` answers the count without building anything.
 
 #### It rebuilds Tlib3 exactly

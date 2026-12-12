@@ -25,8 +25,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { ensureInventory, mergeInventories } from '../src/inventory/io.js';
-import { holds, wellNameIn } from '../src/inventory/inventory.js';
+import { ensureInventory, mergeInventories } from '../src/models/inventory/io.js';
+import { holds, wellNameIn } from '../src/models/inventory/inventory.js';
 
 const argv = process.argv.slice(2);
 const flag = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };

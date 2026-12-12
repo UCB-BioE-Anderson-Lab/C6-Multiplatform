@@ -42,7 +42,7 @@ the −20.
 
 ### The hold is sanctioned and not built
 
-`src/inventory/inventory.js` has no third state: `isOccupied(inv, loc)` is binary, so there is
+`src/models/inventory/inventory.js` has no third state: `isOccupied(inv, loc)` is binary, so there is
 nowhere to put *held but empty*. Building it means a real field on a location and every reader
 learning to tell the two apart — worth doing, and a wider change than a labsheet design should
 make on its own. Until then the collision is handled where it becomes real, by the person at the

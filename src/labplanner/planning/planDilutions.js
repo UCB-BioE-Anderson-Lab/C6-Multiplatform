@@ -18,7 +18,7 @@
 // `min_uM: 10` asks "is there at least this much", and for ranking that is right. Here the
 // question is different — *is this the working stock, or the thing the working stock is made
 // from* — so the concentration is matched, not thresholded.
-import { findByConstruct } from '../../inventory/query.js';
+import { findByConstruct } from '../../models/inventory/query.js';
 // **THE NUMBERS AND THE DECISION LIVE WITH THE RULES.** Re-exported here because those are the
 // names every existing caller imports. → `rules/dilution.rules.js`
 import { choose, near, STOCK_UM, WORKING_UM } from '../rules/dilution.rules.js';
@@ -66,7 +66,7 @@ function wellOf(l) {
   // THE SOURCE'S OWN WELL NAME WINS, when it recorded one. A grid inventory may letter its
   // columns and number its rows, which is the transpose of what this computation assumes — so
   // deriving the name from the indices sends somebody to a well that exists and holds something
-  // else. `src/inventory/io.js` carries the same rule and the reason.
+  // else. `src/models/inventory/io.js` carries the same rule and the reason.
   if (l && l.well) return String(l.well);
   if (!l || l.row == null || l.col == null) return '';
   return `${String.fromCharCode(65 + Number(l.row))}${Number(l.col) + 1}`;

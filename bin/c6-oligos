@@ -21,7 +21,7 @@ import { pathToFileURL } from 'node:url';
 
 const here = path.dirname(new URL(import.meta.url).pathname);
 const { readOligoFile, isOligoFile, findNameCollisions } =
-  await import(pathToFileURL(path.join(here, '..', 'src', 'oligos', 'read.js')).href);
+  await import(pathToFileURL(path.join(here, '..', 'src', 'models', 'oligo.js')).href);
 
 // Directories that are never lab data. A vendored virtualenv under one of these repos carries
 // files matching oligo name patterns; without this the first crawl indexes numpy's test fixtures.

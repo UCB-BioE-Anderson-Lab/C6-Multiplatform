@@ -26,7 +26,7 @@ import fs from 'fs';
 import path from 'path';
 import { mineFeatures, fromApeLibrary, canonicalSequence, translateDna } from './mine.js';
 import { stageOf, DNA_STAGE, PROTEIN_STAGE, RNA_STAGE, CLONING, ANNOTATION_TYPES, NOT_A_FEATURE } from './ontology.js';
-import { revcomp } from '../C6-Seq.js';
+import { revcomp } from '../../C6-Seq.js';
 
 const SEQUENCE_FILE = /\.(gb|gbk|genbank|ape)$/i;
 const SKIP_DIR = new Set(['.git', 'node_modules']);

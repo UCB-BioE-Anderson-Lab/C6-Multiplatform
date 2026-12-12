@@ -27,7 +27,7 @@
    "note": "runs the script, collects both audits, exits 1 on a hard finding"
   },
   {
-   "path": "src/design/audit.js",
+   "path": "src/verbs/design/audit.js",
    "note": "the two checks \u2014 one over the script's text, one over an actual anneal"
   },
   {

@@ -396,7 +396,7 @@
    "demo": "freezer",
    "title": "Ask the freezer",
    "prompt": "Read sharables/skills/ and follow what fits. My freezer is test/fixtures/tlib3/inventory.txt. I am about to run the pTP2 backbone PCR: which exact tubes should I take out, and why those rather than the others? Then tell me where the 30 clones I am about to make will go.",
-   "strategy": "I listed sharables/skills/ and read materials.json and labsheets.json, which told me C6 owns inventory search and that a source's own records decide the answer, so I went to the repository's inventory module rather than reading the fixture by eye. I ran bin/c6-box over test/fixtures/tlib3 to see the boxes, and it showed only TPcon4_10uM and TPcon6A, so I parsed the file directly with src/inventory/io.js parseTabular and found a third box, TPcon6B 9x9, declared empty. I read 'Construction of pTlib3A.txt' and 'Characterization of pTlib3A.txt' to confirm the backbone reaction is 'PCR pTP2_F pTP2_R pTP2 -> bT' and that the Miniprep step names box=TPcon6B with n=30 clones, so I did not have to guess either the primer names or the destination. I then ran src/inventory/query.js choosePCRInputs for pTP2_F / pTP2_R / pTP2 and src/inventory/manage.js assignBatch for 30 miniprep samples into TPcon6B, and reported exactly the wells those two functions returned.",
+   "strategy": "I listed sharables/skills/ and read materials.json and labsheets.json, which told me C6 owns inventory search and that a source's own records decide the answer, so I went to the repository's inventory module rather than reading the fixture by eye. I ran bin/c6-box over test/fixtures/tlib3 to see the boxes, and it showed only TPcon4_10uM and TPcon6A, so I parsed the file directly with src/models/inventory/io.js parseTabular and found a third box, TPcon6B 9x9, declared empty. I read 'Construction of pTlib3A.txt' and 'Characterization of pTlib3A.txt' to confirm the backbone reaction is 'PCR pTP2_F pTP2_R pTP2 -> bT' and that the Miniprep step names box=TPcon6B with n=30 clones, so I did not have to guess either the primer names or the destination. I then ran src/models/inventory/query.js choosePCRInputs for pTP2_F / pTP2_R / pTP2 and src/models/inventory/manage.js assignBatch for 30 miniprep samples into TPcon6B, and reported exactly the wells those two functions returned.",
    "calls": [
     {
      "tool": "Bash",
@@ -430,7 +430,7 @@
     },
     {
      "tool": "Bash",
-     "command": "ls src/inventory/ && sed -n 1,80p src/inventory/README.md && echo ==== && ls bin 2>/dev/null | head -40",
+     "command": "ls src/models/inventory/ && sed -n 1,80p src/models/inventory/README.md && echo ==== && ls bin 2>/dev/null | head -40",
      "why": "inventory module and commands",
      "cut": false
     },
@@ -448,25 +448,25 @@
     },
     {
      "tool": "Bash",
-     "command": "./bin/c6-box test/fixtures/tlib3 TPcon6A 2>&1 | head -30; echo ====; grep -n \"box \" src/inventory/io.js | head -30",
+     "command": "./bin/c6-box test/fixtures/tlib3 TPcon6A 2>&1 | head -30; echo ====; grep -n \"box \" src/models/inventory/io.js | head -30",
      "why": "draw box, check parser",
      "cut": false
     },
     {
      "tool": "Bash",
-     "command": "sed -n 305,345p src/inventory/io.js",
+     "command": "sed -n 305,345p src/models/inventory/io.js",
      "why": "read box declaration parsing",
      "cut": false
     },
     {
      "tool": "Bash",
-     "command": "node -e \"\nimport('./src/inventory/io.js').then(async io=>{\nconst fs=await import('fs');\nconst inv=io.parseTabular(fs.readFileSync('test/fixtures/tlib3/inventory.txt','utf8'));\nconsole.log('boxes:',JSON.stringify(inv.boxes,null,1));\n});\"",
+     "command": "node -e \"\nimport('./src/models/inventory/io.js').then(async io=>{\nconst fs=await import('fs');\nconst inv=io.parseTabular(fs.readFileSync('test/fixtures/tlib3/inventory.txt','utf8'));\nconsole.log('boxes:',JSON.stringify(inv.boxes,null,1));\n});\"",
      "why": "parse file for all boxes",
      "cut": false
     },
     {
      "tool": "Bash",
-     "command": "grep -n \"^export function\\|^export const\" src/inventory/manage.js src/inventory/query.js",
+     "command": "grep -n \"^export function\\|^export const\" src/models/inventory/manage.js src/models/inventory/query.js",
      "why": "find query and placement API",
      "cut": false
     },
@@ -478,13 +478,13 @@
     },
     {
      "tool": "Bash",
-     "command": "node -e \"\nPromise.all([import('./src/inventory/io.js'),import('./src/inventory/query.js'),import('./src/inventory/manage.js'),import('fs')]).then(([io,q,m,fs])=>{\nconst inv=io.parseTabular(fs.readFileSync('test/fixtures/tlib3/inventory.txt','utf8'));\nconst pick=q.choosePCRInputs(inv,{forwardName:'pTP2_F',reverseName:'pTP2_R',templateName:'pTP2'});\nconsole.log(JSON.stringify(pick,null,1));\nconst batch=Array.from({length:30},(_,i)=>({construct:'pTlib3A',clone:'pTlib3A_'+(i+1),concentration:'miniprep'}));\nconst r=m.assignBatch(inv,'TPcon6B',batch);\nconst wells=Object.values(r.inventory?r.inventory.samples:r.samples).filter(s=>s.location.boxname==='TPcon6B').map(s=>m.wellName(s.location.row,s.lo \u2026",
+     "command": "node -e \"\nPromise.all([import('./src/models/inventory/io.js'),import('./src/models/inventory/query.js'),import('./src/models/inventory/manage.js'),import('fs')]).then(([io,q,m,fs])=>{\nconst inv=io.parseTabular(fs.readFileSync('test/fixtures/tlib3/inventory.txt','utf8'));\nconst pick=q.choosePCRInputs(inv,{forwardName:'pTP2_F',reverseName:'pTP2_R',templateName:'pTP2'});\nconsole.log(JSON.stringify(pick,null,1));\nconst batch=Array.from({length:30},(_,i)=>({construct:'pTlib3A',clone:'pTlib3A_'+(i+1),concentration:'miniprep'}));\nconst r=m.assignBatch(inv,'TPcon6B',batch);\nconst wells=Object.values(r.inventory?r.inventory.samples:r.samples).filter(s=>s.location.boxname==='TPcon6B').map(s=>m.wellName(s.location.row,s.lo \u2026",
      "why": "choose PCR tubes, place clones",
      "cut": true
     },
     {
      "tool": "Bash",
-     "command": "node -e \"\nPromise.all([import('./src/inventory/io.js'),import('./src/inventory/query.js'),import('./src/inventory/manage.js'),import('fs')]).then(([io,q,m,fs])=>{\nconst inv=io.parseTabular(fs.readFileSync('test/fixtures/tlib3/inventory.txt','utf8'));\nconst pick=q.choosePCRInputs(inv,{forwardName:'pTP2_F',reverseName:'pTP2_R',templateName:'pTP2'});\nfor(const k of ['forward','reverse','template']){const b=pick[k]&&pick[k].best; console.log(k, b?b.sample.location.boxname+' '+b.sample.location.well+' | '+b.sample.concentration+' | '+b.reason+' | eligible='+b.eligible+' | nRanked='+pick[k].ranked.length:'NONE');}\nconst batch=Array.from({length:30},(_,i)=>({construct:'pTlib3A',clone:String(i+1),co \u2026",
+     "command": "node -e \"\nPromise.all([import('./src/models/inventory/io.js'),import('./src/models/inventory/query.js'),import('./src/models/inventory/manage.js'),import('fs')]).then(([io,q,m,fs])=>{\nconst inv=io.parseTabular(fs.readFileSync('test/fixtures/tlib3/inventory.txt','utf8'));\nconst pick=q.choosePCRInputs(inv,{forwardName:'pTP2_F',reverseName:'pTP2_R',templateName:'pTP2'});\nfor(const k of ['forward','reverse','template']){const b=pick[k]&&pick[k].best; console.log(k, b?b.sample.location.boxname+' '+b.sample.location.well+' | '+b.sample.concentration+' | '+b.reason+' | eligible='+b.eligible+' | nRanked='+pick[k].ranked.length:'NONE');}\nconst batch=Array.from({length:30},(_,i)=>({construct:'pTlib3A',clone:String(i+1),co \u2026",
      "why": "compact summary of both results",
      "cut": true
     },
@@ -503,7 +503,7 @@
    ],
    "dropped": 1,
    "answer": "Three tubes, all in box TPcon6A: A1 pTP2_F and A2 pTP2_R (both 100 uM working stock), and B1 pTP2 miniprep as template (secondary culture preferred). Those are the only tubes named by the construction line PCR pTP2_F pTP2_R pTP2. Leave A3 T3A_R and TPcon4_10uM A1 G00101 in the freezer; they belong to the other PCR. The 30 minipreps go into box TPcon6B (9x9, empty): A1-A9, B1-B9, C1-C9, D1-D3.",
-   "surprises": "bin/c6-box reported only 2 boxes and answered 'no box called TPcon6B' with exit 2, even though the file declares '> box TPcon6B 9x9' and src/inventory/io.js parseTabular does return it. bin/c6-box line 55 derives its box list from samples, so a declared but empty box is invisible to it, which is exactly the destination box the characterization file names. I had to call parseTabular, choosePCRInputs and assignBatch from node directly; no bin/ command takes a goal or a reaction and hands back the tubes to pull."
+   "surprises": "bin/c6-box reported only 2 boxes and answered 'no box called TPcon6B' with exit 2, even though the file declares '> box TPcon6B 9x9' and src/models/inventory/io.js parseTabular does return it. bin/c6-box line 55 derives its box list from samples, so a declared but empty box is invisible to it, which is exactly the destination box the characterization file names. I had to call parseTabular, choosePCRInputs and assignBatch from node directly; no bin/ command takes a goal or a reaction and hands back the tubes to pull."
   },
   {
    "id": "plate",

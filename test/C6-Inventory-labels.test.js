@@ -13,8 +13,8 @@
  * answer about 33 constructs.
  */
 import { describe, it, expect } from 'vitest';
-import { constructFromLabel, ensureInventory } from '../src/inventory/io.js';
-import { findByConstruct } from '../src/inventory/query.js';
+import { constructFromLabel, ensureInventory } from '../src/models/inventory/io.js';
+import { findByConstruct } from '../src/models/inventory/query.js';
 
 const GRID = [
   '>name\t\tTestBox',

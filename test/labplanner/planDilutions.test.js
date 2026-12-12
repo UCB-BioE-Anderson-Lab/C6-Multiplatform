@@ -5,8 +5,8 @@
 // buy it… you only have a dilution labsheet if there weren't ready-to-use oligos in the
 // inventory. For sequencing, you look for a 2.66 uM oligo, not 10 uM."*
 import { describe, it, expect } from 'vitest';
-import { createInventory, addBox, upsertSample } from '../../src/inventory/inventory.js';
-import { parseTabular } from '../../src/inventory/io.js';
+import { createInventory, addBox, upsertSample } from '../../src/models/inventory/inventory.js';
+import { parseTabular } from '../../src/models/inventory/io.js';
 import { planDilutions, concentrationUM } from '../../src/labplanner/planning/planDilutions.js';
 
 function inv(...tubes) {

@@ -19,7 +19,7 @@ import { generateLabPacket } from '../../src/labplanner/C6-LabPlanner.js';
 import { jobsToLabSheets, TUBE_FOR, tubeFor } from '../../src/labplanner/planning/jobsToLabSheets.js';
 import { DESIGNS } from '../../src/labplanner/design/index.js';
 import { TUBE } from '../../src/labplanner/models/labsheet.js';
-import { ensureInventory } from '../../src/inventory/io.js';
+import { ensureInventory } from '../../src/models/inventory/io.js';
 import { projectSequences } from '../../src/labplanner/planning/projectSequences.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');

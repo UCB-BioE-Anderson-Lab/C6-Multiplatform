@@ -1,10 +1,10 @@
 import { resolveToSeq, revcomp, gccontent, basebalance, maxrepeat } from './C6-Seq.js';
-import { memberCount } from './library/redlibs.js';
+import { memberCount } from './verbs/library/redlibs.js';
 
 /**
  * The degenerate pattern `rbslib` grafts in when none is given: 4x3x2x1x1x2x3 = 144 members.
  * Kept as the default so that every existing call keeps designing the library it designed before
- * `src/library/redlibs.js` existed.
+ * `src/verbs/library/redlibs.js` existed.
  */
 const DEFAULT_RBS_PATTERN = 'NVWGGRD';
 /**
@@ -463,7 +463,7 @@ function genejoin(fivePrimeSeq, threePrimeSeq, ForR) {
  * Shine-Dalgarno and its spacer, not the junction with the ORF.
  *
  * **THE DEFAULT PATTERN IS `NVWGGRD`, 4x3x2x1x1x2x3 = 144 members.** That is this repository's
- * own position-weighted choice and predates everything in `src/library/redlibs.js`. A pattern
+ * own position-weighted choice and predates everything in `src/verbs/library/redlibs.js`. A pattern
  * from `redlibs.reducelibrary` can be passed instead: it is chosen against predicted or measured
  * translation initiation rates for THIS orf, so it is specific where the default is generic, and
  * it is smaller — 24 members rather than 144, chosen to spread evenly across the accessible range

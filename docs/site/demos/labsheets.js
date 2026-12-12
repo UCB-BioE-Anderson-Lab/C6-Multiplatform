@@ -10,7 +10,7 @@
  * zation that follows it, and a small freezer holding three of its oligos and its template.
  */
 import { planExperiment } from '../../../src/labplanner/planning/planExperiment.js';
-import { parse, ensureInventory } from '../../../src/inventory/io.js';
+import { parse, ensureInventory } from '../../../src/models/inventory/io.js';
 import { readOligoFile } from '../../../src/models/oligo.js';
 import { $, el, badge, table, fail, fetchText } from './_ui.js';
 

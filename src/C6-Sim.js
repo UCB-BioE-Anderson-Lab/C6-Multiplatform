@@ -3,7 +3,7 @@ import { LINES } from './C6-Utils.js';
 // See docs/OLIGOPOOL-SPEC.md §6-§7. `hasSlots` is the zero-cost check on an ordinary DNA.
 import { hasSlots, slotsOverlapping, assertNoSlotInFootprint, screenBinsForSite,
          describeSiteFindings, sliceSlots, carry, concatSlots, slotsAfterRevcomp,
-         slotsAfterRotate, refineForPrimer, refineTo } from './library/slots.js';
+         slotsAfterRotate, refineForPrimer, refineTo } from './verbs/library/slots.js';
 
 
 // Helper to display a sequence with context for error messages

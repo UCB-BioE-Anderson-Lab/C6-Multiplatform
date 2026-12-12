@@ -8,7 +8,7 @@
 // before asking: `planSources.js` only reaches here for inputs nothing upstream produces. Asking
 // for a tube of something that will not exist until Tuesday is how a labsheet sends somebody to
 // search a box for forty minutes.
-import { chooseTemplateForPCR, findByConstruct } from '../../inventory/query.js';
+import { chooseTemplateForPCR, findByConstruct } from '../../models/inventory/query.js';
 import { whereOf } from './choosePrimerSource.js';
 import { choose, describeTube } from '../rules/templateSample.rules.js';
 

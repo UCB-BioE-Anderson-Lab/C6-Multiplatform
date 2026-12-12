@@ -7,7 +7,7 @@
  * and better to find that out in a test than in a review.
  */
 import { describe, it, expect } from 'vitest';
-import { auditAnneal, auditScript, ANNEAL_WINDOW } from '../src/design/audit.js';
+import { auditAnneal, auditScript, ANNEAL_WINDOW } from '../src/verbs/design/audit.js';
 import { findanneal, scoreanneal } from '../src/C6-Oligos.js';
 import { revcomp } from '../src/C6-Seq.js';
 

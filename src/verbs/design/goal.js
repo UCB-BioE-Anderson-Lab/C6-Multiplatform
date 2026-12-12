@@ -1,8 +1,8 @@
-// src/design/goal.js
+// src/verbs/design/goal.js
 //
 // THE GOAL IS A DOCUMENT, NOT A SCRIPT. What a construct must be — its devices, the order of
 // their parts, and the constraints that hold across them — is written as JSON, committed, and
-// argued with. The design that satisfies it is a JS script (`src/design/eugene.js` is what that
+// argued with. The design that satisfies it is a JS script (`src/verbs/design/eugene.js` is what that
 // script calls); the statement of what it is trying to satisfy is not code, because a goal
 // expressed as code can only be reviewed by running it.
 //

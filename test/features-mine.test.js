@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { sliceLocation, mineFeatures, dedupeFeatures, toApeLibrary, fromApeLibrary }
-  from 'src/features/mine.js';
+  from 'src/models/features/mine.js';
 
 const gb = (seq, feats, circular = true) =>
   `LOCUS       test                    ${seq.length} bp    DNA     ${circular ? 'circular' : 'linear'}\n` +

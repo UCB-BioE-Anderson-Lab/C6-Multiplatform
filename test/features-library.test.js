@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { group, retype, toFeatureDb, experimentOf } from '../src/features/library.js';
-import { annotateTolerant } from '../src/features/tolerant.js';
+import { group, retype, toFeatureDb, experimentOf } from '../src/models/features/library.js';
+import { annotateTolerant } from '../src/verbs/tolerant.js';
 import { revcomp } from '../src/C6-Seq.js';
 
 // A 60 bp stand-in for a promoter, and a 1-substitution copy of it under another name.

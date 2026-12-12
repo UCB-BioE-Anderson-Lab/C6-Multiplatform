@@ -17,7 +17,7 @@ import {
   ksDistance, uniformCdf, gaussianCdf,
   countCandidates, reduceLibrary,
   picksForCoverage, picksForCompleteLibrary,
-} from '../src/library/redlibs.js';
+} from '../src/verbs/library/redlibs.js';
 import { rbslib, DEFAULT_RBS_PATTERN } from '../src/C6-Oligos.js';
 
 /** A 4 nt window with a smoothly skewed value landscape, standing in for a TIR prediction set. */

@@ -1,4 +1,4 @@
-// src/design/materials.js
+// src/verbs/design/materials.js
 //
 // WHAT ALREADY EXISTS THAT COULD FILL EACH SLOT OF A GOAL. Phase 1b: the half of planning that
 // looks outward, at what a lab already has, after the goal has said what the construct must be

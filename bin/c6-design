@@ -40,12 +40,12 @@
  * nothing, and a reader who cannot tell that apart from a clean design has been misled by this
  * command rather than informed by it.
  *
- * → `src/design/audit.js` for both checks, `docs/planning/DESIGN.md` for the phase.
+ * → `src/verbs/design/audit.js` for both checks, `docs/planning/DESIGN.md` for the phase.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { auditScript, auditAnneal } from '../src/design/audit.js';
+import { auditScript, auditAnneal } from '../src/verbs/design/audit.js';
 
 const args = process.argv.slice(2);
 if (!args.length || args.includes('--help')) {

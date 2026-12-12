@@ -32,20 +32,20 @@ const AREAS = [
     ids: [/^cf\./, /^experiment\./] },
   { id: 'design', title: 'Genetic design', demo: 'design',
     blurb: 'Oligos for the assembly standards, and the designs that satisfy a set of rules.',
-    paths: [/^src\/C6-Oligos/, /^src\/models\/oligo\.js/, /^src\/design\//, /^src\/C6-Gene/],
+    paths: [/^src\/C6-Oligos/, /^src\/models\/oligo\.js/, /^src\/verbs\/design\//, /^src\/C6-Gene/],
     ids: [/^oligo\./, /^design\./] },
   { id: 'views', title: 'Views', demo: 'see',
     blurb: 'One molecule at four levels of detail, from coordinates the command line uses too.',
     paths: [/^src\/views\//], ids: [/^dna\./] },
   { id: 'annotation', title: 'Annotation and the central dogma', demo: 'annotate',
     blurb: 'Known parts found in a bare sequence, and what that implies gets expressed.',
-    paths: [/^src\/C6-Annotator/, /^src\/verbs\/annotate/, /^src\/features\//, /^src\/library\//], ids: [] },
+    paths: [/^src\/C6-Annotator/, /^src\/verbs\/annotate/, /^src\/models\/features\//, /^src\/verbs\/library\//, /^src\/verbs\/tolerant/], ids: [] },
   { id: 'planning', title: 'Bench planning', demo: 'bench',
     blurb: 'A plan becomes sessions, labsheets, tube labels, controls and media.',
     paths: [/^src\/labplanner\//], ids: [/^labsheet\./, /^thermocycler\./, /^solution\./, /^resource\./] },
   { id: 'inventory', title: 'Inventory', demo: 'freezer',
     blurb: 'Boxes, wells, what a reaction should be set up from, and holds on what is not made yet.',
-    paths: [/^src\/inventory\//], ids: [/^sample\./, /^project\./] },
+    paths: [/^src\/models\/inventory\//], ids: [/^sample\./, /^project\./] },
   { id: 'evidence', title: 'Images and verification', demo: 'plate',
     blurb: 'Colony counts off a plate photo, bands off a gel photo, reads against the intended map.',
     paths: [/^src\/verify\//, /^src\/gel\//, /^src\/plate\//], ids: [/^plate\./, /^gel\./, /^provenance\./] },
@@ -66,7 +66,7 @@ function areaOf(record, modulePath) {
   return OTHER.id;
 }
 
-/** `c6-call src/features/mine.js canonicalSequence` -> the module and the export. */
+/** `c6-call src/models/features/mine.js canonicalSequence` -> the module and the export. */
 function entryParts(entry) {
   const m = /^c6-call\s+(\S+)\s+(\S+)/.exec(entry || '');
   return m ? { module: m[1], fn: m[2] } : null;

@@ -19,7 +19,7 @@
   "requires": [
     { "path": "bin/c6-issue", "note": "prints by default; --write places the holds" },
     { "path": "src/labplanner/planning/issue.js", "note": "spotsNeeded, issue, resolve — the three phases" },
-    { "path": "src/inventory/inventory.js", "note": "hold, release, isAvailable — a hold is not a sample" }
+    { "path": "src/models/inventory/inventory.js", "note": "hold, release, isAvailable — a hold is not a sample" }
   ],
   "returns": "a well held for every tube, written to holds.tsv, and an issue record that c6-receive resolves against. No box file is touched.",
   "entry": "c6-issue <experiment-dir> --inventory <dir> [--box <name>:<rows>x<cols>] --write",

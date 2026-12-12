@@ -68,7 +68,7 @@ generates a design space and `Assert` filters it — are **derived from Eugene**
 > A Domain Specific Language for Specifying and Constraining Synthetic Biological Parts, Devices,
 > and Systems.* PLoS ONE 6(4): e18882, 2011.
 
-`src/design/eugene.js` is a reimplementation of those ideas in JavaScript, not a port: nothing
+`src/verbs/design/eugene.js` is a reimplementation of those ideas in JavaScript, not a port: nothing
 reads Eugene source. The operators the paper demonstrates — `NOTCONTAINS`, `WITH`, `NOTWITH`,
 `NOTMORETHAN`, `BEFORE`, `AND`, `OR` — keep their names. `CONTAINS`, `NOT`, `EXACTLY`,
 `MORETHAN` and the `PROPERTY` comparison are marked EXTENSION in the code, so nobody later cites

@@ -17,13 +17,13 @@
 // The repositories are READ only. The library is JSON: one equivalence group per functional part
 // (a reference plus its known variants), each with its type, central-dogma stage, every file it
 // was seen in, and empty `story` / `dependencies` slots for the inference step. See
-// src/features/library.js for why it is shaped this way.
+// src/models/features/library.js for why it is shaped this way.
 //
 // EXIT CODES: 0 written · 2 could not run.
 import fs from 'fs';
 import path from 'path';
-import { harvest, group, toFeatureDb } from '../src/features/library.js';
-import { toApeLibrary } from '../src/features/mine.js';
+import { harvest, group, toFeatureDb } from '../src/models/features/library.js';
+import { toApeLibrary } from '../src/models/features/mine.js';
 
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v; };

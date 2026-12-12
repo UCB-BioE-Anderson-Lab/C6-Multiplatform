@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { hasSlots, slotsOverlapping, assertNoSlotInFootprint, lengthRange } from 'src/library/slots.js';
+import { hasSlots, slotsOverlapping, assertNoSlotInFootprint, lengthRange } from 'src/verbs/library/slots.js';
 import { dsDNA } from 'src/C6-Seq.js';
 
 /**

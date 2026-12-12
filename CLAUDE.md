@@ -29,6 +29,33 @@ as prose, and `README.md` indexes the rest of `docs/`.
 Run it with `npm test`, the `bin/c6-*` commands, and `docs/LABPLANNER-API.md` for what each one
 does.
 
+## How `src/` is laid out
+
+Model, view, verb. A file belongs to exactly one of them, and the folder says which.
+
+    src/models/      the data and its formats. A format's reader and its writer are
+                     neighbours: src/models/genbank/{read,write}.js, and likewise
+                     sequence.js, constructionfile.js, oligo.js, features/, inventory/
+    src/views/       one layout and its renderers. src/views/dna/layout.js decides every
+                     coordinate; render.js draws it in a browser, dna_view.py in Python,
+                     dom.js lets a build script run the browser renderer in Node
+    src/verbs/       the functions that do one thing to a model and hand back a model:
+                     annotate.js, tolerant.js, design/, library/. They never render
+    src/C6-*.js      the toolkit's published primitives, flattened into the `C6` global
+                     by src/index.js: Seq, Sim, Oligos, Annotator, Gene, Buffers, Utils
+    src/c6-server/   transport only: registry, resource, the filesystem adapter, and the
+                     parsers that read resource files rather than biology
+    src/labplanner/  the bench half, with its own models/ and render/ inside it
+
+Two rules that are easy to break by accident:
+
+* **A view computes nothing a reader will read off the page.** The layout is the only
+  answer to where a feature sits; a renderer that does arithmetic is a second answer
+  that will disagree with the first one the day either changes.
+* **A verb knows no file format, and a format runs no algorithm.** `annotateCircular`
+  lived inside the GenBank writer until 2026-12-12, which is part of why the writer's
+  own column bug reached the front page before a round trip test caught it.
+
 ## Optional: a C11 installation as a backend
 
 C6 is also a **C11 world** — a toolkit that C11 installations mount. This is an optional

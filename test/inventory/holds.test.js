@@ -19,8 +19,8 @@ import { describe, it, expect } from 'vitest';
 import {
   createInventory, addBox, upsertSample, getSample, mapSamples, filterSamples,
   isOccupied, isHeld, isAvailable, hold, release, holdAt, holds,
-} from '../../src/inventory/inventory.js';
-import { toTabular, holdsDocument, parseTabular, mergeInventories } from '../../src/inventory/io.js';
+} from '../../src/models/inventory/inventory.js';
+import { toTabular, holdsDocument, parseTabular, mergeInventories } from '../../src/models/inventory/io.js';
 
 const BOX = { name: 'cheese_temp', rows: 9, cols: 9 };
 const at = (row, col) => ({ boxname: BOX.name, row, col });

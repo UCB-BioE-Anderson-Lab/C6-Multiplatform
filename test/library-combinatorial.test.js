@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { goldengate } from 'src/C6-Sim.js';
 import { dsDNA } from 'src/C6-Seq.js';
-import { lengthRange, occupancyCount } from 'src/library/slots.js';
+import { lengthRange, occupancyCount } from 'src/verbs/library/slots.js';
 
 /**
  * §4.1.1 — assembly over several bins, which is the operation that CREATES membership.

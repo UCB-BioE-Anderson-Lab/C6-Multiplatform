@@ -9,7 +9,7 @@
 // nothing anywhere said which was which. JCA, 2026-09-12, of a rendered PCR sheet: *"It has no
 // source info."* It had none because this returned nothing, and nothing asked.
 //
-import { chooseOligoForPCR } from '../../inventory/query.js';
+import { chooseOligoForPCR } from '../../models/inventory/query.js';
 import { concentrationUM, WORKING_UM, STOCK_UM } from './planDilutions.js';
 import { choose, near } from '../rules/primerSource.rules.js';
 

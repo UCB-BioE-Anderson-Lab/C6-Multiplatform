@@ -16,7 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { concentrationUM } from '../../src/labplanner/planning/planDilutions.js';
-import { ensureInventory } from '../../src/inventory/io.js';
+import { ensureInventory } from '../../src/models/inventory/io.js';
 import { expandClones } from '../../src/labplanner/planning/expandClones.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');

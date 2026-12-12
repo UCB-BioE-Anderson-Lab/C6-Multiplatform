@@ -22,7 +22,7 @@ import { trace } from '../../src/labplanner/rules/lib.js';
 import { planExperiment } from '../../src/labplanner/planning/planExperiment.js';
 import { jobsToLabSheets } from '../../src/labplanner/planning/jobsToLabSheets.js';
 import { projectSequences } from '../../src/labplanner/planning/projectSequences.js';
-import { ensureInventory, mergeInventories } from '../../src/inventory/io.js';
+import { ensureInventory, mergeInventories } from '../../src/models/inventory/io.js';
 import { spotsNeeded, issue, resolve } from '../../src/labplanner/planning/issue.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');

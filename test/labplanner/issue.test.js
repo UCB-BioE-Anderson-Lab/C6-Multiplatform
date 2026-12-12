@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { spotsNeeded, issue, resolve, wellAt } from '../../src/labplanner/planning/issue.js';
 import {
   createInventory, addBox, upsertSample, isHeld, isOccupied, isAvailable, holds, locKey,
-} from '../../src/inventory/inventory.js';
+} from '../../src/models/inventory/inventory.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const fixture = path.join(root, 'test/fixtures/golden');

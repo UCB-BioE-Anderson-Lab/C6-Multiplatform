@@ -12,8 +12,8 @@
  * say things are in there that aren't there."* Every test here is one of those three.
  */
 import { describe, it, expect } from 'vitest';
-import { holdsDocument, appendSamples, parseTabular, toTabular, ensureInventory } from '../../src/inventory/io.js';
-import { createInventory, addBox, hold, isHeld } from '../../src/inventory/inventory.js';
+import { holdsDocument, appendSamples, parseTabular, toTabular, ensureInventory } from '../../src/models/inventory/io.js';
+import { createInventory, addBox, hold, isHeld } from '../../src/models/inventory/inventory.js';
 
 const GRID = ['>name\t\tCheese1', '>description\tthe team box', 'A1\tbf001', 'B1\tbf002'].join('\n');
 const TABULAR = [

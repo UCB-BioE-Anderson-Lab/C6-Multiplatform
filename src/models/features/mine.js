@@ -25,8 +25,8 @@
  * of Cheese's features where the real parser recovers 244, because GenBank wraps qualifier values
  * onto unmarked continuation lines. A second parser here would be a slower way of being wrong.
  */
-import { parseGenbank } from '../models/genbank/read.js';
-import { revcomp } from '../C6-Seq.js';
+import { parseGenbank } from '../genbank/read.js';
+import { revcomp } from '../../C6-Seq.js';
 
 // Below this, a "feature" is a restriction site or a fragment of one and matches everywhere.
 // JCA 2026-09-14: mine *"at least the ones >10 bp in length"*.

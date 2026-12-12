@@ -10,9 +10,9 @@
  * experiment will produce and holds it, so two people planning the same afternoon do not meet at
  * the freezer door with the same well in mind.
  */
-import { parse, ensureInventory } from '../../../src/inventory/io.js';
-import { holds, wellNameIn } from '../../../src/inventory/inventory.js';
-import { choosePCRInputs } from '../../../src/inventory/query.js';
+import { parse, ensureInventory } from '../../../src/models/inventory/io.js';
+import { holds, wellNameIn } from '../../../src/models/inventory/inventory.js';
+import { choosePCRInputs } from '../../../src/models/inventory/query.js';
 import { issue } from '../../../src/labplanner/planning/issue.js';
 import { $, el, badge, table, fail, fetchText } from './_ui.js';
 

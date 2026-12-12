@@ -27,7 +27,7 @@
  * written down as a fact, which is exactly what holds exist to avoid.
  */
 import { hold, release, isAvailable, upsertSample, locKey, holdAt, addBox,
-         wellNameIn, wellIndexIn } from '../../inventory/inventory.js';
+         wellNameIn, wellIndexIn } from '../../models/inventory/inventory.js';
 // WHAT ONE ROW OF A RETURNED SHEET MEANS is a rule set of its own.
 import { choose } from '../rules/receipt.rules.js';
 

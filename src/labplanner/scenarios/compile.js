@@ -17,7 +17,7 @@ import path from 'node:path';
 import { planExperiment } from '../planning/planExperiment.js';
 import { jobsToLabSheets } from '../planning/jobsToLabSheets.js';
 import { projectSequences } from '../planning/projectSequences.js';
-import { ensureInventory } from '../../inventory/io.js';
+import { ensureInventory } from '../../models/inventory/io.js';
 import { spotsNeeded, issue, resolve } from '../planning/issue.js';
 
 /** The construction and characterization files in a folder, in the shape `planExperiment` wants. */
