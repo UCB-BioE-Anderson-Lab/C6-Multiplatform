@@ -174,11 +174,12 @@ reading is a question for a person, and nothing below answers it.
 | `c6-scenarios` | the synthetic experiments the suite compiles, and how to get one on disk. | `--write` |
 | `c6-sharables` | turn C6's own JSDoc into the capability records C11 indexes. | `--check` `--undocumented` |
 | `c6-sim` | simulate a construction file, resolving its inputs across a whole project. | `--json` `--maps` `--primes` `--project` `--sequences` |
+| `c6-sitecomic` | build `docs/site/comic.svg`, the twelve panel story, from the traced art and the library's own output. | `--check` |
 | `c6-sitefilm` | Build `docs/site/film.svg`, the line art film the project page opens with: one experiment, drawn in six frames, from the protein somebody wants made to the box the clones end up in. | `--check` |
 | `c6-siteindex` | Build `docs/site/tools.json`, the index the project page's tool pages are drawn from. | `--check` |
 | `c6-solutions` | the media, buffers and stock solutions the bench makes, and how. | `--litres` |
 
-*30 commands, generated from the header comment of each `bin/c6-*` by `bin/c6-commands`. What the flags MEAN is § 3.3, which is written by hand because no generator can know it.*
+*31 commands, generated from the header comment of each `bin/c6-*` by `bin/c6-commands`. What the flags MEAN is § 3.3, which is written by hand because no generator can know it.*
 
 <!-- end generated -->
 

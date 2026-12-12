@@ -1,0 +1,413 @@
+#!/usr/bin/env node
+/**
+ * bin/c6-sitecomic — build `docs/site/comic.svg`, the twelve panel story, from the traced art and
+ * the library's own output.
+ *
+ * THE POINT OF THE THING. The art is a drawing: a scientist, her screen, her hands, a bench. The
+ * science in it was drawn too, by an image model, and a drawing of a plasmid is a picture of
+ * nothing. So six panels have a HOLE cut in them, and this fills each hole with the real answer:
+ * the layout engine's drawing of a real plasmid, the real primers at the positions they actually
+ * anneal, the real fragment sizes a simulation returns, the annotator's reading of a real
+ * sequence, the 42 colonies a plate tool found on a photograph. Nothing here invents geometry.
+ *
+ * WHERE EACH PANEL'S SCIENCE COMES FROM
+ *   03  pT33Pcon, laid out by src/views/dna-layout.js and drawn by the page's own renderer
+ *   04  pTP2, the backbone of this project, annotated from its bases and laid out the same way
+ *   05  pTP2_F and pTP2_R on pTP2: real tails, real annealing lengths, real positions
+ *   06  simCF on Construction of pTlib3A.txt: 231 bp and 3,762 bp into a 3,905 bp circle
+ *   07  annotateSequence on pT33Pcon with its own annotation thrown away
+ *   11  bin/plate on two photographs of one pTlib3U plate
+ *
+ * PANELS 09, 10 AND 12 KEEP THEIR DRAWING, and that is deliberate. Nine and ten are physical acts,
+ * where there is no computed answer to show. Twelve draws the freezer box in perspective, and a
+ * flat grid of 81 real wells cannot be fitted into it without pretending the drawn grid and the
+ * real one are the same object; the box frame of the film shows those wells honestly instead.
+ *
+ * Captions are not in the artwork. They are data on each panel, set as live text by the page.
+ */
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ART = path.join(ROOT, 'docs/site/art/traced');
+const OUT = path.join(ROOT, 'docs/site/comic.svg');
+
+/* ----------------------------------------------------------------- a DOM, just enough of one */
+
+// Same thirty lines as the film builder, and for the same reason: `docs/site/dna-view.js` is a
+// browser file that only ever builds nodes, so running the real renderer here beats writing a
+// second one that would drift from it.
+class Node {
+  constructor(name) { this.name = name; this.attrs = {}; this.kids = []; this.text = ''; }
+  setAttribute(k, v) { this.attrs[k] = v; }
+  appendChild(c) { this.kids.push(c); return c; }
+  addEventListener() {}
+  querySelector() { return new Node('span'); }
+  set textContent(t) { this.text = t; this.kids = []; }
+  get textContent() { return this.text; }
+  set innerHTML(_) {}
+  set className(c) { this.attrs.class = c; }
+}
+globalThis.document = { createElementNS: (_n, n) => new Node(n), createElement: (n) => new Node(n) };
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function serialise(n) {
+  const a = Object.entries(n.attrs).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
+  if (n.kids.length) return `<${n.name}${a}>${n.kids.map(serialise).join('')}</${n.name}>`;
+  if (n.text) return `<${n.name}${a}>${esc(n.text)}</${n.name}>`;
+  return `<${n.name}${a}/>`;
+}
+const find = (n, name) => (n.name === name ? n : n.kids.reduce((h, k) => h || find(k, name), null));
+
+/* ------------------------------------------------------------------------- drawing primitives */
+
+const ln = (x1, y1, x2, y2, cls = 'ink') =>
+  `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" class="${cls}"/>`;
+const pa = (d, cls = 'ink') => `<path d="${d}" class="${cls}"/>`;
+const ci = (cx, cy, r, cls = 'ink') => `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" class="${cls}"/>`;
+const tx = (x, y, t, cls = 'lb') => `<text x="${f(x)}" y="${f(y)}" class="${cls}">${esc(t)}</text>`;
+const f = (v) => Number(v).toFixed(1);
+
+/**
+ * The 3 prime end of a strand is marked with a HALF BARB, never an arrowhead: an arrowhead on a
+ * strand is the convention for a promoter, and two different things must not share one glyph.
+ */
+const barb = (x, y, dir, up = true) =>
+  pa(`M${f(x)},${f(y)} L${f(x - dir * 7)},${f(y + (up ? -5 : 5))}`, 'ink');
+
+/* ------------------------------------------------------------------------------- the material */
+
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+
+const { parseGenbank } = await import(path.join(ROOT, 'src/c6-server/parsers/genbank.js'));
+const { moleculeFrom } = await import(path.join(ROOT, 'src/views/dna-input.js'));
+const { layout } = await import(path.join(ROOT, 'src/views/dna-layout.js'));
+const { renderDna } = await import(path.join(ROOT, 'docs/site/dna-view.js'));
+const { annotateSequence } = await import(path.join(ROOT, 'src/C6-Annotator.js'));
+const { parseCF, simCF } = await import(path.join(ROOT, 'src/C6-Sim.js'));
+const { annotateCircular, toGenbank } = await import(path.join(ROOT, 'src/plasmids/write.js'));
+const { projectSequences, preambleFor } =
+  await import(path.join(ROOT, 'src/labplanner/planning/projectSequences.js'));
+const { attachPools } = await import(path.join(ROOT, 'src/library/readPool.js'));
+
+const CACHE = path.join(ROOT, 'docs/site/examples/features.cache.txt');
+if (process.argv.includes('--check') && !fs.existsSync(CACHE)) {
+  console.log('  comic.svg: not checked (no feature cache beside it; run `node bin/c6-sitecomic`)');
+  process.exit(0);
+}
+
+async function featureDb() {
+  if (!fs.existsSync(CACHE)) {
+    const url = 'https://raw.githubusercontent.com/UCB-BioE-Anderson-Lab/cloning-tutorials/main/sequences/Default_Features.txt';
+    fs.writeFileSync(CACHE, await (await fetch(url)).text());
+  }
+  return read('docs/site/examples/features.cache.txt').split('\n').filter((l) => l.trim())
+    .map((l) => { const [Name, Sequence, Type, Color] = l.split('\t'); return { Name, Sequence, Type, Color }; });
+}
+
+const db = await featureDb();
+const plate = JSON.parse(read('docs/site/examples/plate-tlib3u.json'));
+const pT33 = parseGenbank(read('docs/site/examples/pT33Pcon.gb'));
+const seqRows = read('test/fixtures/tlib3/Tlib3_sequences.tsv').split('\n')
+  .filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('\t'));
+const SEQ = Object.fromEntries(seqRows.filter((c) => c.length > 1)
+  .map((c) => [c[0].trim(), c[1].trim().toUpperCase()]));
+const OLIGO = Object.fromEntries(read('test/fixtures/tlib3/Tlib3_oligos.txt').split('\n')
+  .filter((l) => l.trim()).map((l) => l.split('\t')).map((c) => [c[0].trim(), (c[1] || '').trim().toUpperCase()]));
+
+/** The products the simulator returns for this project's construction file, by name. */
+const CF = read('test/fixtures/tlib3/Construction of pTlib3A.txt');
+const SIM = (() => {
+  // the same path the CLI takes: the project's own sequences, its preamble, and its pools made
+  // into libraries again, because a pool that arrives as a plain sequence is not one
+  // the simulator narrates to the console; this build only wants its answers
+  const say = console.log; console.log = () => {};
+  const seqs = projectSequences(path.join(ROOT, 'test/fixtures/tlib3'));
+  const pre = preambleFor(CF, seqs);
+  const out = simCF(attachPools(parseCF(pre ? `${pre}\n${CF}` : CF), seqs.pools));
+  console.log = say;
+  const by = {};
+  if (typeof out === 'string') return by;                       // a failed simulation says so
+  for (const [name, val] of out) {
+    by[name] = String(val && val.sequence != null ? val.sequence : val).toUpperCase();
+  }
+  return by;
+})();
+
+/* ------------------------------------------------------------------------------ the fillings */
+
+/**
+ * A molecule laid out by the library and drawn by the page's own renderer, fitted to a hole.
+ *
+ * The renderer paints each feature in the colour the feature library gives it, which is a legacy
+ * table from another tool and not a vocabulary: on this page colour is an attention ladder, so the
+ * feature this panel is ABOUT is marked here and the stylesheet puts it on blue, with the rest in
+ * ink. The mark is made by walking the rendered nodes in the order the payload lists its features,
+ * which is the order the renderer drew them; no geometry is touched.
+ */
+function map(mol, w, h, subject) {
+  const host = new Node('div');
+  const payload = layout(mol, { level: 'circular' });
+  renderDna(payload, host);
+  if (subject) {
+    const names = (payload.drawing.features || []).map((ft) => String(ft.name || ''));
+    const seen = [];
+    (function walk(n) {
+      if (n.attrs && n.attrs.class === 'dv-feature') seen.push(n);
+      n.kids.forEach(walk);
+    }(find(host, 'svg')));
+    seen.forEach((n, i) => { if (names[i] && names[i].startsWith(subject)) n.attrs.class = 'dv-feature is-subject'; });
+  }
+  const inner = find(host, 'svg').kids.map(serialise).join('');
+  // the ring is drawn around (380, 320) in a 760 by 640 field: fit the ring, not the field
+  const s = Math.min(w, h) / 620;
+  return `<g class="map" transform="translate(${f(w / 2 - 380 * s)},${f(h / 2 - 320 * s)})`
+       + ` scale(${s.toFixed(4)})">${inner}</g>`;
+}
+
+/**
+ * A bare sequence made into a molecule the layout can draw.
+ *
+ * The annotator's hits are not GenBank records, and the layout reads GenBank records. Rather than
+ * shape them here by hand, this runs the library's own writer over them, which is what C6 does
+ * when it is asked for a map of a sequence: annotate the circle, write the file, read it back.
+ * Then panel 04 is drawn from a GenBank file exactly as panel 03 is.
+ */
+const molFromSequence = (name, seq) => {
+  const features = annotateCircular(seq, db, true);
+  const gb = toGenbank({ name, sequence: seq, isCircular: true, features, date: '01-JAN-2026' });
+  return { ...moleculeFrom(parseGenbank(gb), { genbank: true, origin: 'file' }), name };
+};
+
+/**
+ * 05. The two primers of the backbone PCR, on their template.
+ *
+ * Both are read off the real oligo file and matched against the real template: the longest 3 prime
+ * run that occurs in pTP2 is the annealing part, and whatever is left over at the 5 prime end is
+ * the tail the design adds, which is where the BsmBI site lives. Nothing is drawn to taste: the
+ * tail lengths, the annealing lengths and the positions are what the sequences say.
+ */
+function oligos(w, h) {
+  const t = SEQ.pTP2;
+  const rc = (q) => q.split('').reverse().map((c) => ({ A: 'T', T: 'A', G: 'C', C: 'G' }[c] || c)).join('');
+  const split = (name, rev) => {
+    const o = OLIGO[name];
+    for (let k = o.length; k >= 10; k -= 1) {
+      const tail3 = o.slice(o.length - k);
+      const at = (t + t).indexOf(rev ? rc(tail3) : tail3);
+      if (at >= 0) return { name, len: o.length, anneal: k, tail: o.length - k, at };
+    }
+    return { name, len: o.length, anneal: 0, tail: o.length, at: 0 };
+  };
+  const F = split('pTP2_F', false), R = split('pTP2_R', true);
+  const y = h * 0.52, x0 = w * 0.09, x1 = w * 0.91;
+  const nt = (x1 - x0) / 72;                        // 72 bases of template across the panel
+  const out = [];
+  // the template, double stranded, with a break to say it carries on
+  const gapA = x0 + (x1 - x0) * 0.47, gapB = x0 + (x1 - x0) * 0.53;
+  for (const dy of [-7, 7]) {
+    out.push(pa(`M${f(x0)},${f(y + dy)} L${f(gapA)},${f(y + dy)}`, 'ink thin'));
+    out.push(pa(`M${f(gapB)},${f(y + dy)} L${f(x1)},${f(y + dy)}`, 'ink thin'));
+  }
+  out.push(tx((gapA + gapB) / 2, y + 4, '\u2026', 'lb sm'));
+  out.push(tx(x0, y + 30, `pTP2 \u00b7 ${t.length.toLocaleString('en-US')} bp template`, 'lb sm start'));
+  // forward primer: anneals on the top strand, tail bent up and away, 3 prime to the right
+  const fa = x0 + 6 * nt, fb = fa + F.anneal * nt;
+  out.push(pa(`M${f(fa)},${f(y - 18)} L${f(fb)},${f(y - 18)}`, 'ink bold'));
+  out.push(pa(`M${f(fa)},${f(y - 18)} L${f(fa - F.tail * nt * 0.7)},${f(y - 34)}`, 'ink'));
+  out.push(barb(fb, y - 18, -1, true));
+  for (let i = 0; i < F.anneal; i += 3) out.push(ln(fa + i * nt, y - 16, fa + i * nt, y - 9, 'rail'));
+  out.push(tx(fa + (fb - fa) / 2, y - 24, `${F.name} \u00b7 ${F.anneal} nt anneal`, 'lb xs'));
+  out.push(tx(Math.max(fa - F.tail * nt * 0.7, w * 0.2), y - 40,
+    `${F.tail} nt tail \u00b7 adds BsmBI`, 'lb xs'));
+  // reverse primer: the other strand, 3 prime to the left
+  const ra = x1 - 6 * nt, rb = ra - R.anneal * nt;
+  out.push(pa(`M${f(ra)},${f(y + 18)} L${f(rb)},${f(y + 18)}`, 'ink bold'));
+  out.push(pa(`M${f(ra)},${f(y + 18)} L${f(ra + R.tail * nt * 0.7)},${f(y + 34)}`, 'ink'));
+  out.push(barb(rb, y + 18, 1, false));
+  for (let i = 0; i < R.anneal; i += 3) out.push(ln(ra - i * nt, y + 16, ra - i * nt, y + 9, 'rail'));
+  out.push(tx(ra - (ra - rb) / 2, y + 32, `${R.name} \u00b7 ${R.anneal} nt anneal`, 'lb xs'));
+  out.push(tx(Math.min(ra + R.tail * nt * 0.7, w * 0.8), y + 46,
+    `${R.tail} nt tail \u00b7 adds BsmBI`, 'lb xs'));
+  return out.join('');
+}
+
+/**
+ * 06. The assembly, at the sizes the simulator returns.
+ *
+ * The two fragments are arcs of the product's circle, each as long a share of it as its own
+ * length is: 231 bp of insert against 3,762 bp of backbone is a sliver against a ring, and that
+ * is what a Golden Gate of these two parts actually looks like.
+ */
+function assembly(w, h) {
+  const ins = (SIM.TL3A || '').length, bb = (SIM.bT || '').length, prod = (SIM.pTlib3A_gg || '').length;
+  if (!prod) return '';
+  const out = [];
+  // the two inputs, to one scale, as long as they really are against each other
+  const barW = w * 0.34, lx = w * 0.06, s = barW / Math.max(ins, bb);
+  const yI = h * 0.34, yB = h * 0.62;
+  out.push(pa(`M${f(lx)},${f(yI)} L${f(lx + ins * s)},${f(yI)}`, 'ink bold'));
+  out.push(tx(lx + (ins * s) / 2 + 26, yI - 10, `TL3A \u00b7 ${ins} bp`, 'lb xs'));
+  out.push(pa(`M${f(lx)},${f(yB)} L${f(lx + bb * s)},${f(yB)}`, 'ink'));
+  out.push(tx(lx + (bb * s) / 2, yB + 18, `bT \u00b7 ${bb.toLocaleString('en-US')} bp`, 'lb xs'));
+  // the product, with each input holding the share of the circle its own length buys it
+  const cx = w * 0.74, cy = h * 0.5, r = Math.min(w * 0.22, h * 0.34);
+  const share = ins / (ins + bb);
+  const arc = (from, to, cls) => {
+    const a0 = from * Math.PI * 2 - Math.PI / 2, a1 = to * Math.PI * 2 - Math.PI / 2;
+    return pa(`M${f(cx + Math.cos(a0) * r)},${f(cy + Math.sin(a0) * r)} `
+      + `A${f(r)},${f(r)} 0 ${to - from > 0.5 ? 1 : 0} 1 `
+      + `${f(cx + Math.cos(a1) * r)},${f(cy + Math.sin(a1) * r)}`, cls);
+  };
+  out.push(arc(0.0005, share, 'ink bold'), arc(share, 0.9995, 'ink'));
+  const am = (share / 2) * Math.PI * 2 - Math.PI / 2;
+  out.push(tx(cx + Math.cos(am) * (r + 16), cy + Math.sin(am) * (r + 16), 'TL3A', 'lb xs'));
+  out.push(tx(cx, cy - 2, 'pTlib3A_gg', 'lb'));
+  out.push(tx(cx, cy + 16, `${prod.toLocaleString('en-US')} bp`, 'lb sm'));
+  out.push(pa(`M${f(w * 0.46)},${f(cy)} L${f(w * 0.52)},${f(cy)}`, 'ink'));
+  out.push(barb(w * 0.52, cy, -1, true));
+  return out.join('');
+}
+
+/** 07. What the annotator recovers from the bare bases, at the coordinates it puts them. */
+function annotation(w, h) {
+  const seq = pT33.data.sequence;
+  const feats = annotateSequence(seq, db).sort((a, b) => a.start - b.start);
+  const x0 = w * 0.07, x1 = w * 0.95, y = h * 0.74;
+  const at = (p) => x0 + (p / seq.length) * (x1 - x0);
+  const out = [ln(x0, y, x1, y, 'rail')];
+  const lanes = [];
+  for (const ft of feats) {
+    let lane = 0;
+    while (lanes[lane] !== undefined && lanes[lane] > ft.start) lane += 1;
+    lanes[lane] = ft.end;
+    const yy = y - 16 - lane * 14;
+    const named = /amilGFP|^Bla$/.test(ft.label);
+    const xa = at(ft.start), xb = Math.max(at(ft.end), xa + 4);
+    out.push(pa(`M${f(xa)},${f(y - 2)} L${f(xa)},${f(yy)}`, 'rail'));
+    out.push(pa(`M${f(xa)},${f(yy)} L${f(xb)},${f(yy)}`, named ? 'ink bold' : 'ink'));
+    if (named) out.push(tx(xa, yy - 7, ft.label, 'lb xs start'));
+  }
+  out.push(tx(x0, y + 20, `${feats.length} features recovered from the bases alone`, 'lb sm start'));
+  return out.join('');
+}
+
+/** 11. The colonies the plate tool found, where it found them, with the calls it made. */
+function colonies(w, h) {
+  const R = plate.plate_radius_px[Object.keys(plate.plate_radius_px)[0]];
+  const size = plate.work_size[Object.keys(plate.work_size)[0]];
+  const cx = w / 2, cy = h / 2, rr = Math.min(w, h) * 0.46;
+  const s = (rr * 2) / (R * 2);
+  const out = [ci(cx, cy, rr, 'rail')];
+  for (const c of plate.colonies) {
+    const x = cx + (c.blue_x - size[0] / 2) * s;
+    const y = cy + (c.blue_y - size[1] / 2) * s;
+    out.push(ci(x, y, Math.max(1.8, c.radius * s * 1.5),
+      `col ${c.phenotype === 'green' ? 'is-green' : c.phenotype === 'white' ? 'is-white' : 'is-open'}`));
+  }
+  out.push(tx(cx, h * 0.97, `${plate.colonies.length} counted · ${plate.counts.green} green`, 'lb sm'));
+  return out.join('');
+}
+
+/* ------------------------------------------------------------------------------- the panels */
+
+/**
+ * The words that belong in the artwork, set as live text over lettering the trace painted out.
+ * Two of them are corrections: the drawing labels its tubes pGFP1 and p15A backbone, which are
+ * the storyboard's invented names, and what C6 actually found in this lab's records is pT33Pcon
+ * and pTP2. A panel must not say one thing while the map beside it says another.
+ */
+const PANELS = [
+  { id: '01', title: 'She has an experiment in mind.' },
+  { id: '02', title: 'She gives her agent a goal.',
+    note: '“Build a plasmid that expresses amilGFP, and help me characterize the clones.”',
+    text: [{ x: 0.345, y: 0.26, size: 21, lead: 25, cls: 'say',
+      lines: ['Build a plasmid that', 'expresses amilGFP,', 'and help me', 'characterize', 'the clones.'] }] },
+  { id: '03', title: 'C6 finds a plasmid that carries amilGFP.',
+    sub: 'pT33Pcon · 3,910 bp', source: 'Laid out by src/views/dna-layout.js',
+    text: [{ x: 0.235, y: 0.705, size: 17, cls: 'say', lines: ['pT33Pcon'] }],
+    fill: (w, h) => map({ ...moleculeFrom(pT33, { genbank: true, origin: 'file' }), name: 'pT33Pcon' }, w, h, 'amilGFP') },
+  { id: '04', title: 'And the backbone it will go into.',
+    sub: 'pTP2 · 3,729 bp', source: 'Annotated from its bases, then laid out the same way',
+    text: [{ x: 0.315, y: 0.70, size: 17, cls: 'say', lines: ['pTP2'] },
+      { x: 0.055, y: 0.705, size: 11, cls: 'say', lines: ['pT33Pcon'] }],
+    fill: (w, h) => map(molFromSequence('pTP2', SEQ.pTP2), w, h, 'ColE1') },
+  { id: '05', title: 'C6 designs the oligos.',
+    sub: 'Two primers, their tails and where they anneal',
+    source: 'Matched against the real template in test/fixtures/tlib3', fill: oligos },
+  { id: '06', title: 'It simulates the assembly.',
+    sub: 'A Golden Gate of 231 bp into 3,762 bp',
+    source: 'simCF on Construction of pTlib3A.txt', fill: assembly },
+  { id: '07', title: 'It checks what the sequence says.',
+    sub: '24 features recovered, including amilGFP',
+    source: 'annotateSequence, with the file’s own annotation thrown away', fill: annotation },
+  { id: '08', title: 'She takes the plan to the bench.' },
+  { id: '09', title: 'She builds the construct.' },
+  { id: '10', title: 'She photographs the colonies.' },
+  { id: '11', title: 'C6 counts the colonies and records what it saw.',
+    sub: '42 counted · 23 green · 18 unresolved',
+    source: 'bin/plate, on two photographs of one pTlib3U plate', fill: colonies },
+  { id: '12', title: 'C6 records each clone’s well and ID.',
+    sub: 'TPcon6B · 30 of 81 wells reserved',
+    source: 'The wells the Tlib3 characterization file asks for' },
+];
+
+const GAP = 16;
+const panels = PANELS.map((p) => {
+  const art = fs.readFileSync(path.join(ART, `panel-${p.id}.svg`), 'utf8');
+  const vb = art.match(/viewBox="0 0 (\d+) (\d+)"/).map(Number);
+  const hole = (art.match(/data-hole="([^"]+)"/) || [])[1];
+  const body = art.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+  return { ...p, w: vb[1], h: vb[2], hole, body };
+});
+
+const COLS = 4;
+const colW = Math.max(...panels.map((p) => p.w));
+const rowH = [];
+panels.forEach((p, i) => {
+  const r = Math.floor(i / COLS);
+  rowH[r] = Math.max(rowH[r] || 0, p.h);
+});
+const W = COLS * colW + (COLS + 1) * GAP;
+const H = rowH.reduce((t, v) => t + v + GAP, GAP);
+
+const groups = panels.map((p, i) => {
+  const r = Math.floor(i / COLS), c = i % COLS;
+  const x = GAP + c * (colW + GAP);
+  const y = GAP + rowH.slice(0, r).reduce((t, v) => t + v + GAP, 0);
+  let filled = '';
+  if (p.fill && p.hole) {
+    const [hx, hy, hw, hh] = p.hole.split(' ').map(Number);
+    // the clip is read in the group's OWN space, which already carries the translate, so the
+    // rectangle starts at the origin and not at the hole's place in the panel
+    filled = `<clipPath id="hole-${p.id}"><rect x="0" y="0" width="${hw}" height="${hh}"/></clipPath>`
+      + `<g class="data" clip-path="url(#hole-${p.id})" transform="translate(${hx},${hy})">`
+      + `${p.fill(hw, hh)}</g>`;
+  }
+  // the real drawing goes UNDER the art, so a hand or a tube in front of it still occludes it
+  const words = (p.text || []).map((t) => t.lines.map((lineText, i) =>
+    `<text x="${f(t.x * p.w)}" y="${f(t.y * p.h + i * (t.lead || t.size * 1.15))}"`
+    + ` class="${t.cls}" font-size="${t.size}">${esc(lineText)}</text>`).join('')).join('');
+  return `<g class="pn" id="pn-${p.id}" transform="translate(${x},${y})"`
+    + ` data-title="${esc(p.title)}"${p.sub ? ` data-sub="${esc(p.sub)}"` : ''}`
+    + `${p.source ? ` data-source="${esc(p.source)}"` : ''}${p.note ? ` data-note="${esc(p.note)}"` : ''}>`
+    + `<rect class="pn-bg" width="${p.w}" height="${p.h}"/>${filled}${p.body}${words}</g>`;
+}).join('\n');
+
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="comic" role="img"`
+  + ` aria-label="twelve panels: a scientist asks for a plasmid that expresses amilGFP, C6 finds`
+  + ` the parts, designs the oligos, simulates the assembly, checks the sequence, and after the`
+  + ` bench counts the colonies and records the clones">\n${groups}\n</svg>\n`;
+
+if (process.argv.includes('--check')) {
+  const have = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
+  if (have === svg) { console.log(`  comic.svg is current: ${panels.length} panels`); process.exit(0); }
+  console.error('  c6-sitecomic: docs/site/comic.svg is not what the library draws today.\n'
+              + '  Run `node bin/c6-sitecomic` and look at the diff.');
+  process.exit(1);
+}
+fs.writeFileSync(OUT, svg);
+console.log(`  docs/site/comic.svg: ${panels.length} panels, ${panels.filter((p) => p.fill).length} with`
+          + ` real output, ${(svg.length / 1024).toFixed(1)} KB`);

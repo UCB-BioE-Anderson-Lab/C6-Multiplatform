@@ -1,0 +1,37 @@
+<!DOCTYPE html><meta charset="utf-8"><title>The comic</title>
+<style>
+ body{background:#fff;color:#111;font:16px/1.6 system-ui;margin:0;padding:28px}
+ h1{font:500 1.4rem/1.2 "Avenir Next",system-ui;margin:0 0 1.2rem}
+ .comic{width:100%;height:auto;max-width:1500px;display:block}
+ .pn-bg{fill:#fff}
+ .comic .ink{stroke:#111111;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+ .comic .ink.bold{stroke-width:2.6}
+ .comic .ink.thin{stroke-width:1}
+ .comic .rail{stroke:#767676;stroke-width:1;fill:none}
+ .comic .col{stroke:#111111;stroke-width:1.2;fill:none}
+ .comic .col.is-green{fill:#a99011;stroke:#a99011}
+ .comic .col.is-white{fill:none;stroke:#111}
+ .comic .col.is-open{stroke:#767676;stroke-dasharray:2 3}
+ .comic text{fill:#111111;font:500 11px/1 system-ui;text-anchor:middle;stroke:none}
+ .comic text.sm{font-size:12px}
+ .comic text.xs{font-size:10px;fill:#767676}
+ .comic text.start,.comic text.xs.start{text-anchor:start}
+ .comic text.say{fill:#fff;text-anchor:start;font-family:"Avenir Next",system-ui;font-weight:600}
+ .comic .map .dv-label,.comic .map .dv-leader,.comic .map .dv-ticklabel,
+ .comic .map .dv-tick,.comic .map .dv-centre-sub{display:none}
+ .comic .map path,.comic .map line,.comic .map circle{stroke:#111;fill:none}
+ .comic .map polygon.dv-feature{fill:#111111;stroke:none}
+ .comic .map polygon.dv-feature.is-subject{fill:#004373}
+ .comic .map text{fill:#111}
+ .comic .map .dv-centre-name{font-size:20px}
+ .comic .map .dv-ring,.comic .map .dv-tick{stroke:#767676}
+</style>
+<h1>The comic, with real C6 output in six panels</h1>
+<object data="../comic.svg" type="image/svg+xml" class="comic"></object>
+<script>
+document.querySelector('object').addEventListener('load', function(){
+  const d=this.contentDocument; const st=d.createElementNS('http://www.w3.org/2000/svg','style');
+  st.textContent=[...document.styleSheets[0].cssRules].map(r=>r.cssText).join('\n');
+  d.documentElement.appendChild(st);
+});
+</script>
