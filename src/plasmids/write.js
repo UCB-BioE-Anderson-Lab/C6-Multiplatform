@@ -105,7 +105,13 @@ export function toGenbank({ name, sequence, isCircular = true, features = [], da
   out.push('FEATURES             Location/Qualifiers');
   for (const f of features) {
     const color = f.color || colorFor(f.type);
-    out.push(`     ${String(f.type || 'misc_feature').padEnd(16)}${locationOf(f, seq.length)}`);
+    // The key field is columns 6 to 20 and the location starts at column 22, so padding to 16
+    // leaves the separating space for every key of 15 characters or fewer. A LONGER key, and
+    // `restriction_site` is exactly 16, used to run straight into its own location:
+    // `restriction_site91..106` reads back as a feature with no location, and every label after
+    // it slides onto the wrong feature. One separating space, always.
+    const key = String(f.type || 'misc_feature');
+    out.push(`     ${key.length < 16 ? key.padEnd(16) : `${key} `}${locationOf(f, seq.length)}`);
     out.push(`                     /label="${f.label || f.name}"`);
     // EXTRA QUALIFIERS, so a caller can say something this serialiser does not know about without
     // writing a second GenBank writer. `library/writePool.js` marks its variable regions this way.

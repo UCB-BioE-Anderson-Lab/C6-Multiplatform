@@ -87,7 +87,8 @@ const { layout } = await import(path.join(ROOT, 'src/views/dna-layout.js'));
 const { renderDna } = await import(path.join(ROOT, 'docs/site/dna-view.js'));
 const { annotateSequence } = await import(path.join(ROOT, 'src/C6-Annotator.js'));
 const { parseCF, simCF } = await import(path.join(ROOT, 'src/C6-Sim.js'));
-const { annotateCircular } = await import(path.join(ROOT, 'src/plasmids/write.js'));
+const { annotateCircular, toGenbank } = await import(path.join(ROOT, 'src/plasmids/write.js'));
+const { parseGenbank } = await import(path.join(ROOT, 'src/c6-server/parsers/genbank.js'));
 
 const CACHE = path.join(ROOT, 'docs/site/examples/features.cache.txt');
 if (process.argv.includes('--check') && !fs.existsSync(CACHE)) {
@@ -180,36 +181,19 @@ function map(mol, w, h, subject) {
 }
 
 /**
- * A bare sequence made into a molecule the layout can draw: annotate the circle, hand the hits to
- * the same reader the GenBank path uses.
+ * A bare sequence made into a molecule the layout can draw: annotate the circle, write the
+ * GenBank, read it back, lay it out. That is what C6 does when it is asked for a map of a
+ * sequence, so the panel is drawn by the path a user's own map goes through, and not beside it.
  *
- * This used to go the whole way round, writing a GenBank file with `toGenbank` and reading it
- * back, so that the map came off a file exactly as a map of pT33Pcon does. It cannot, today:
- * `src/plasmids/write.js` pads a feature key to 16 characters, and `restriction_site` is exactly
- * 16, so that key runs into its own location and is written as `restriction_site91..106`. Read
- * back, that feature has no location and every label after it slides onto the wrong feature, which
- * puts WRONG NAMES on a drawn map. The fix is one line in the writer and I was not able to make
- * it; until it is made, this builder skips the file and shapes the hits for the reader directly.
+ * This round trip is where the writer's column bug showed itself: `restriction_site` is exactly
+ * 16 characters, the key field was padded to 16, and the location had nowhere to start, so four
+ * of p20N31's eighteen features were lost and the labels after the first restriction site slid
+ * onto the wrong features. `test/plasmids-write-genbank.test.js` now fails if that comes back.
  */
 const molFromSequence = (name, seq) => {
-  const hits = annotateCircular(seq, db, true);
-  const record = {
-    type: 'polynucleotide',
-    data: {
-      sequence: seq,
-      isCircular: true,
-      isDoubleStranded: true,
-      features: hits.map((h) => ({
-        key: h.type || 'misc_feature',
-        qualifiers: {
-          location: h.strand < 0
-            ? `complement(${h.start + 1}..${h.end + 1})` : `${h.start + 1}..${h.end + 1}`,
-          label: h.label || h.name,
-        },
-      })),
-    },
-  };
-  return { ...moleculeFrom(record, { genbank: true, origin: 'file' }), name };
+  const features = annotateCircular(seq, db, true);
+  const gb = toGenbank({ name, sequence: seq, isCircular: true, features, date: '01-JAN-2026' });
+  return { ...moleculeFrom(parseGenbank(gb), { genbank: true, origin: 'file' }), name };
 };
 
 /**
