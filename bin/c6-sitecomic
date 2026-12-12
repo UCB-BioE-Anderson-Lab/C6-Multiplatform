@@ -390,7 +390,10 @@ const groups = panels.map((p, i) => {
   const words = (p.text || []).map((t) => t.lines.map((lineText, i) =>
     `<text x="${f(t.x * p.w)}" y="${f(t.y * p.h + i * (t.lead || t.size * 1.15))}"`
     + ` class="${t.cls}" font-size="${t.size}">${esc(lineText)}</text>`).join('')).join('');
+  // the page lifts each panel out of this sheet and gives it its own frame, so every panel
+  // carries the box it was drawn in
   return `<g class="pn" id="pn-${p.id}" transform="translate(${x},${y})"`
+    + ` data-w="${p.w}" data-h="${p.h}"`
     + ` data-title="${esc(p.title)}"${p.sub ? ` data-sub="${esc(p.sub)}"` : ''}`
     + `${p.source ? ` data-source="${esc(p.source)}"` : ''}${p.note ? ` data-note="${esc(p.note)}"` : ''}>`
     + `<rect class="pn-bg" width="${p.w}" height="${p.h}"/>${filled}${p.body}${words}</g>`;

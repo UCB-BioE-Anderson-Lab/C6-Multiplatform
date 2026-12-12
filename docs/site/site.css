@@ -585,3 +585,43 @@ table.calls .call-why { color: #55565a; width: 12rem; }
   .hero-grid { grid-template-columns: 1fr; gap: 1.6rem; }
   .film-stage { order: -1; }
 }
+
+/* ------------------------------------------------------------------ the comic
+   Twelve panels of one experiment, traced from drawn artwork and filled, in six of them, with the
+   library's own output. The ladder decides the colour: ink carries every contour, blue the subject
+   of a panel, vermillion a second thing where the drawing already marked one, amber the two
+   measured calls. The feature colours the renderer paints with come from the legacy feature table,
+   which is another tool's inheritance and not a vocabulary, so they are overridden here. */
+.comic-sheet { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem 1rem; margin: 1.6rem 0 0; }
+.cx-panel { margin: 0; }
+.cx-panel .comic { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+.cx-cap { font-size: 0.82rem; line-height: 1.45; color: #3a3a38; padding: 0.45rem 0.1rem 0; }
+.cx-n { color: var(--blue); font-weight: 600; letter-spacing: 0.04em; }
+.cx-sub { display: block; font-weight: 500; color: var(--ink); }
+.cx-src { display: block; color: var(--grey); font-size: 0.76rem; margin-top: 0.1rem; }
+.comic .pn-bg { fill: var(--paper); }
+.comic .ink { stroke: var(--ink); stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.comic .ink.bold { stroke-width: 2.6; }
+.comic .ink.thin { stroke-width: 1; }
+.comic .rail { stroke: var(--grey); stroke-width: 1; fill: none; }
+.comic g[fill] path { shape-rendering: geometricPrecision; }
+.comic .col { stroke: var(--ink); stroke-width: 1.2; fill: none; }
+.comic .col.is-green { fill: var(--yellow); stroke: var(--yellow); }
+.comic .col.is-white { fill: none; stroke: var(--ink); }
+.comic .col.is-open { stroke: var(--grey); stroke-dasharray: 2 3; }
+.comic text { fill: var(--ink); font: 500 11px/1 var(--text); text-anchor: middle; stroke: none; }
+.comic text.sm { font-size: 12px; }
+.comic text.xs { font-size: 10px; fill: var(--grey); }
+.comic text.start { text-anchor: start; }
+.comic text.say { fill: var(--paper); text-anchor: start; font-family: var(--sans); font-weight: 600; }
+.comic .map .dv-label, .comic .map .dv-leader, .comic .map .dv-ticklabel,
+.comic .map .dv-tick, .comic .map .dv-centre-sub { display: none; }
+.comic .map path, .comic .map line, .comic .map circle { stroke: var(--ink); fill: none; }
+.comic .map .dv-ring { stroke: var(--grey); }
+.comic .map polygon.dv-feature { fill: var(--ink); stroke: none; }
+.comic .map polygon.dv-feature.is-subject { fill: var(--blue); }
+.comic .map text { fill: var(--ink); }
+.comic .map .dv-centre-name { font-size: 26px; }
+
+@media (max-width: 900px) { .comic-sheet { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .comic-sheet { grid-template-columns: 1fr; } }
