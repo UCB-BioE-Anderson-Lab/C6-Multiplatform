@@ -1,0 +1,160 @@
+#!/usr/bin/env node
+/**
+ * Build `docs/site/tools.json`, the index the project page's tool pages are drawn from.
+ *
+ * Nothing here is written by hand. The two tiers both come out of `sharables/`:
+ *
+ *   the capabilities   the 48 records at the top of `sharables/`, each one a thing the toolkit
+ *                      can do, with the phrases somebody would actually say to ask for it and
+ *                      the command that does it.
+ *   the functions      the 425 records in `sharables/generated/`, one per exported function,
+ *                      generated from that function's own JSDoc by `bin/c6-sharables`.
+ *
+ * A function is marked runnable when its entry names a JavaScript module and its note names the
+ * arguments, because then the page can build the same call a reader would write by hand. The
+ * Python tools are marked `python` and the page says so rather than pretending.
+ *
+ * Usage: node bin/c6-siteindex [--check]
+ *   --check  exit non-zero if the file on disk is not what this would write (used by npm test)
+ */
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(ROOT, 'docs/site/tools.json');
+
+/** Which part of the toolkit a record belongs to. The page shows these in this order. */
+const AREAS = [
+  { id: 'simulation', title: 'Design and simulation', demo: 'run',
+    blurb: 'Construction files, and what each step does to the actual bases.',
+    paths: [/^src\/C6-Sim/, /^src\/c6-server\/sim/, /^src\/sim/],
+    ids: [/^cf\./, /^experiment\./] },
+  { id: 'design', title: 'Genetic design', demo: 'design',
+    blurb: 'Oligos for the assembly standards, and the designs that satisfy a set of rules.',
+    paths: [/^src\/C6-Oligos/, /^src\/oligos\//, /^src\/design\//, /^src\/C6-Gene/],
+    ids: [/^oligo\./, /^design\./] },
+  { id: 'views', title: 'Views', demo: 'see',
+    blurb: 'One molecule at four levels of detail, from coordinates the command line uses too.',
+    paths: [/^src\/views\//], ids: [/^dna\./] },
+  { id: 'annotation', title: 'Annotation and the central dogma', demo: 'annotate',
+    blurb: 'Known parts found in a bare sequence, and what that implies gets expressed.',
+    paths: [/^src\/C6-Annotator/, /^src\/features\//, /^src\/library\//], ids: [] },
+  { id: 'planning', title: 'Bench planning', demo: 'bench',
+    blurb: 'A plan becomes sessions, labsheets, tube labels, controls and media.',
+    paths: [/^src\/labplanner\//], ids: [/^labsheet\./, /^thermocycler\./, /^solution\./, /^resource\./] },
+  { id: 'inventory', title: 'Inventory', demo: 'freezer',
+    blurb: 'Boxes, wells, what a reaction should be set up from, and holds on what is not made yet.',
+    paths: [/^src\/inventory\//, /^src\/plasmids\//], ids: [/^sample\./, /^project\./] },
+  { id: 'evidence', title: 'Images and verification', demo: 'plate',
+    blurb: 'Colony counts off a plate photo, bands off a gel photo, reads against the intended map.',
+    paths: [/^src\/verify\//, /^src\/gel\//, /^src\/plate\//], ids: [/^plate\./, /^gel\./, /^provenance\./] },
+  { id: 'sequence', title: 'Sequence utilities', demo: 'low',
+    blurb: 'The primitives: the polynucleotide model, and what you can ask of a string of bases.',
+    paths: [/^src\/C6-Seq/, /^src\/C6-Utils/, /^src\/C6-Buffers/], ids: [/^buffer\./] },
+];
+
+const OTHER = { id: 'other', title: 'The rest', demo: null,
+  blurb: 'Everything the areas above did not claim.', paths: [], ids: [] };
+
+function areaOf(record, modulePath) {
+  for (const area of AREAS) {
+    if (modulePath && area.paths.some((re) => re.test(modulePath))) return area.id;
+    if (area.ids.some((re) => re.test(record.id.replace(/^generated\//, '')))) return area.id;
+  }
+  return OTHER.id;
+}
+
+/** `c6-call src/features/mine.js canonicalSequence` -> the module and the export. */
+function entryParts(entry) {
+  const m = /^c6-call\s+(\S+)\s+(\S+)/.exec(entry || '');
+  return m ? { module: m[1], fn: m[2] } : null;
+}
+
+/** `canonicalSequence(seq, { tolerant })` -> ['seq', 'options']; null when the note says nothing. */
+function paramsFrom(note, fn) {
+  const m = new RegExp(`${fn}\\s*\\(([^)]*)\\)`).exec(note || '');
+  if (!m) return null;
+  const inside = m[1].trim();
+  if (!inside) return [];
+  return inside.split(',').map((raw, i) => {
+    const part = raw.trim();
+    if (part.startsWith('{')) return { name: `options${i ? i : ''}`, object: true };
+    return { name: part.replace(/[=:].*$/, '').replace(/\W/g, '') || `arg${i + 1}`, object: false };
+  });
+}
+
+function read(dir) {
+  return readdirSync(join(ROOT, dir))
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => ({ file: `${dir}/${f}`, data: JSON.parse(readFileSync(join(ROOT, dir, f), 'utf8')) }));
+}
+
+const capabilities = [];
+for (const { file, data } of read('sharables')) {
+  if (data.type !== 'function') continue;              // schemas describe a shape, not a thing to run
+  const entry = data.entry || '';
+  capabilities.push({
+    id: data.id,
+    area: areaOf(data, (data.requires || [])[0]?.path),
+    name: data.name || data.id,
+    description: data.description || '',
+    phrases: (data.phrases || []).slice(0, 6),
+    command: entry,
+    language: entry.endsWith('.py') ? 'python' : 'node',
+    reads: (data.requires || []).map((r) => r.path).slice(0, 4),
+    source: file,
+  });
+}
+
+const functions = [];
+for (const { file, data } of read('sharables/generated')) {
+  const parts = entryParts(data.entry);
+  const note = (data.requires || [])[0]?.note || '';
+  const params = parts ? paramsFrom(note, parts.fn) : null;
+  functions.push({
+    id: data.id.replace(/^generated\//, ''),
+    area: areaOf(data, parts?.module || (data.requires || [])[0]?.path),
+    fn: parts?.fn || data.verb,
+    module: parts?.module || (data.requires || [])[0]?.path || '',
+    description: data.description || '',
+    params,
+    // Runnable in a browser when we know the module, the export and the argument names.
+    runnable: Boolean(parts && params && !parts.module.endsWith('.py')),
+    command: data.entry || '',
+  });
+}
+
+const byArea = (list, id) => list.filter((x) => x.area === id);
+const index = {
+  built: new Date().toISOString().slice(0, 10),
+  note: 'Generated by bin/c6-siteindex from sharables/. Do not edit.',
+  areas: [...AREAS, OTHER].map((a) => ({
+    id: a.id,
+    title: a.title,
+    demo: a.demo,
+    blurb: a.blurb,
+    capabilities: byArea(capabilities, a.id).sort((x, y) => x.id.localeCompare(y.id)),
+    functions: byArea(functions, a.id).sort((x, y) => x.fn.localeCompare(y.fn)),
+  })).filter((a) => a.capabilities.length || a.functions.length),
+};
+
+// One line per record: the file is served to every reader of the tool page, so it is written
+// compactly rather than pretty, and `git diff` still shows one changed record as one changed line.
+const text = `${JSON.stringify(index)}\n`;
+
+if (process.argv.includes('--check')) {
+  let current = '';
+  try { current = readFileSync(OUT, 'utf8'); } catch { /* not built yet */ }
+  if (current !== text) {
+    console.error('docs/site/tools.json is out of date: run node bin/c6-siteindex');
+    process.exit(1);
+  }
+  console.log('docs/site/tools.json is current');
+} else {
+  writeFileSync(OUT, text);
+  const n = index.areas.reduce((t, a) => t + a.functions.length, 0);
+  const c = index.areas.reduce((t, a) => t + a.capabilities.length, 0);
+  const r = index.areas.reduce((t, a) => t + a.functions.filter((f) => f.runnable).length, 0);
+  console.log(`docs/site/tools.json: ${index.areas.length} areas, ${c} capabilities, ${n} functions, ${r} runnable in a browser`);
+}

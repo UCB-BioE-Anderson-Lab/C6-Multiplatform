@@ -1,0 +1,707 @@
+{
+ "note": "Recorded from real agent runs in this repository. Paths are repository-relative; see docs/site/examples/make-prompt-runs.py for exactly what was changed.",
+ "runs": [
+  {
+   "id": "simulate",
+   "demo": "run",
+   "title": "Simulate a plan",
+   "prompt": "Read sharables/skills/design.json, then follow it. Simulate the construction of pTlib3A in this repo and tell me the size of each product and whether anything in the plan cannot work.",
+   "strategy": "I read C11.md (the repo router's required first read) and sharables/skills/design.json, whose 'simulate' branch names cf.check then cf.sim --maps as the gate, so I used those two tools rather than reasoning about the chemistry. I read docs/planning/DESIGN.md for the script contract and grepped for pTlib3A, which found test/fixtures/tlib3/ holding the construction file, oligos, sequences and inventory. I ran bin/c6-check (clean, 4 steps) and bin/c6-sim with --project, then --maps and --primes G00101, since the characterization file sequences with that oligo and a second binding site would make the read unusable. I then grepped test/labplanner/gate6-tlib3.test.js to confirm the pool-length arithmetic behind the single 231 bp figure, because Tlib3 is an oligo pool represented by a stencil of Ns at the mean length, not one sequence.",
+   "calls": [
+    {
+     "tool": "Read",
+     "command": "sharables/skills/design.json",
+     "why": "the skill the user named",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "sed -n 1,120p docs/planning/DESIGN.md; echo ---; grep -ril \"pTlib3A\" . --include=\"*\" | head -30",
+     "why": "skill entry doc; locate pTlib3A",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "cat \"test/fixtures/tlib3/Construction of pTlib3A.txt\"; echo \"=== bins ===\"; ls bin/",
+     "why": "read plan, find tools",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "ls -R test/fixtures/tlib3 | head -40; echo \"=== sim help ===\"; node bin/c6-sim --help 2>&1 | head -40",
+     "why": "fixture contents and usage",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "head -20 test/fixtures/tlib3/Tlib3_sequences.tsv; echo \"=== oligos ===\"; head -20 test/fixtures/tlib3/Tlib3_oligos.txt; echo \"=== simsrc ===\"; sed -n 1,60p bin/c6-sim",
+     "why": "inputs and sim invocation",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "node bin/c6-check \"test/fixtures/tlib3/Construction of pTlib3A.txt\" 2>&1 | tail -30; echo \"=== SIM exit:\"; node bin/c6-sim \"test/fixtures/tlib3/Construction of pTlib3A.txt\" --project test/fixtures/tlib3 2>&1 | tail -40; echo \"exit=$?\"",
+     "why": "check then simulate",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "node bin/c6-sim \"test/fixtures/tlib3/Construction of pTlib3A.txt\" --project test/fixtures/tlib3 --maps 2>&1 | tail -20; echo \"exit=$?\"; echo \"=== char ===\"; cat \"test/fixtures/tlib3/Characterization of pTlib3A.txt\"; echo \"=== inv ===\"; cat test/fixtures/tlib3/inventory.txt",
+     "why": "map gate and downstream steps",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "node bin/c6-sim \"test/fixtures/tlib3/Construction of pTlib3A.txt\" --project test/fixtures/tlib3 --primes G00101 2>&1 | tail -25; echo \"exit=$?\"",
+     "why": "sequencing primer binds once",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "grep -n \"231\\|3905\\|3762\\|span\\|stencil\\|pool\" test/labplanner/gate6-tlib3.test.js | head -30",
+     "why": "confirm pool length range",
+     "cut": false
+    }
+   ],
+   "dropped": 1,
+   "answer": "c6-check passes (4 steps); c6-sim exits 0. TL3A 231 bp, bT 3762 bp, pTlib3A_gg 3905 bp, pTlib3A 3905 bp. TL3A is a 30-member pool, so really 225-239 bp and the plasmid 3899-3913 bp; 231/3905 is the mean. Nothing breaks: G00101 binds pTlib3A once, forward at 3461, so sequencing reads cleanly. Caveat: the project records no maps, so cf.sim --maps verified nothing.",
+   "surprises": "`node bin/c6-sim --help` printed only the one-line usage error instead of the header's documented usage. The bigger one: `--maps` is named by the skill as the gate out of phase 2, and it reported 'no map in the project' for all four products while still exiting 0 \u2014 the gate passes without checking anything. Also, the skill's deliverable is a design SCRIPT, and pTlib3A has only a construction file, so design.audit/auditscript had nothing to run against; the pool's length range is not in the simulator output and had to be recovered from the stencil row's span= annotation and the gate6 test."
+  },
+  {
+   "id": "design",
+   "demo": "design",
+   "title": "Design oligos",
+   "prompt": "Read sharables/skills/design.json, then follow it. I want to put this part into a BglBrick vector: TCCCTATCAGTGATAGAGATTGACATCCCTATCAGTGATAGAGATACTGAGCAC. Design the oligos, write the construction file, and simulate it. If the simulation fails, tell me why before you change anything.",
+   "strategy": "I read sharables/skills/design.json and the page it points at, docs/planning/DESIGN.md, which say the deliverable is a design script of C6 calls rather than the construction file, and that the gate out is cf.check plus cf.sim --maps. I read bin/c6-design's header, test/fixtures/design/derived.design.js as the shape to copy, and the bglbrick function in src/C6-Oligos.js, then ran it on the 54 bp part and found findanneal picks an 18 nt and a 20 nt anneal that do not overlap, so the oligo pair cannot prime itself and a template has to exist; I used bglbrick(part,'G') as that template rather than inventing one. I wrote tetO.design.js reading the part from part.txt so no DNA literal appears in the script, ran bin/c6-design over it (2 of 2 oligos checked, one advisory re-score), and assembled a project directory with the gBlock, an oligos file and the emitted construction file. c6-sim failed on the ligation because no BglBrick vector sequence exists anywhere in the repository, so I stopped and re-ran only the PCR and insert digest to confirm those two steps are sound. I did not substitute a vector or edit the design.",
+   "calls": [
+    {
+     "tool": "Read",
+     "command": "sharables/skills/design.json",
+     "why": "the skill the user named",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "ls && echo \"---\" && sed -n '1,200p' docs/planning/DESIGN.md",
+     "why": "read the skill's entry page",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "ls bin && echo \"=== fixture ===\" && cat test/fixtures/design/derived.design.js 2>/dev/null || ls test/fixtures/design/",
+     "why": "find tools and script shape",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "grep -ril \"bglbrick\\|BglII\" --include=*.js --include=*.md --include=*.json --include=*.txt --include=*.seq . 2>/dev/null | grep -v node_modules | head -40",
+     "why": "locate BglBrick support",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "cat sharables/generated/oligo.bglbrick.json && echo \"=== c6-design header ===\" && sed -n '1,70p' bin/c6-design",
+     "why": "record and auditor contract",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "grep -n \"bglbrick\" -B 30 src/C6-Oligos.js | sed -n '1,60p' && echo \"=== maps/vectors ===\" && ls test/fixtures/ && grep -rn \"pBca\\|BBa_\\|vector\" --include=*.json -l sharables | head",
+     "why": "read docs, hunt for vectors",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "sed -n '277,330p' src/C6-Oligos.js && echo \"=== maps ===\" && ls test/fixtures/maps && echo \"=== dna ===\" && ls test/fixtures/dna",
+     "why": "read bglbrick body, list maps",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "sed -n '1,50p' src/labplanner/planning/projectSequences.js && echo \"=== sites in fixtures ===\" && node -e '\nconst fs=require(\"fs\");\nfor (const f of [\"test/fixtures/maps/pSeed.gb\",\"test/fixtures/dna/pUC19.gb\"]) {\n  const t=fs.readFileSync(f,\"utf8\");\n  const s=(t.split(/ORIGIN/)[1]||\"\").replace(/[^acgtACGT]/g,\"\").toUpperCase();\n  const c=(x)=>(s.match(new RegExp(x,\"g\"))||[]).length;\n  console.log(f, s.length, \"BglII:\",c(\"AGATCT\"),\"BamHI:\",c(\"GGATCC\"),\"EcoRI:\",c(\"GAATTC\"),\"XhoI:\",c(\"CTCGAG\"));\n}'",
+     "why": "check fixture plasmids for sites",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "mkdir -p /tmp/run && node -e '\nimport(\"./src/C6-Oligos.js\").then(async (O)=>{\n const S=await import(\"./src/C6-Seq.js\");\n const part=\"TCCCTATCAGTGATAGAGATTGACATCCCTATCAGTGATAGAGATACTGAGCAC\";\n console.log(\"len\",part.length);\n const f=O.findanneal(part,true,false), r=O.findanneal(part,false,true);\n console.log(\"fwdAnneal\",f,f.length);\n console.log(\"revAnnealTop\",r,r.length);\n console.log(\"F\",O.bglbrick(part,\"F\"));\n console.log(\"R\",O.bglbrick(part,\"R\"));\n console.log(\"G\",O.bglbrick(part,\"G\"));\n console.log(\"S\",O.bglbrick(part,\"S\"));\n console.log(\"overlap?\", part.indexOf(f)+f.length, part.length-r.length);\n});'",
+     "why": "compute the oligos",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "grep -rn \"Digest\\|Ligate\" --include=*.txt test/ docs/ | grep -v node_modules | head -20",
+     "why": "find construction file syntax",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "grep -n \"digest\\|ligate\" -i src/C6-Sim.js | head -40",
+     "why": "get Digest and Ligate grammar",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "D=/tmp/run\nC6=\nprintf '%s' 'TCCCTATCAGTGATAGAGATTGACATCCCTATCAGTGATAGAGATACTGAGCAC' > $D/part.txt\ncat > $D/tetO.design.js <<'EOF'\n// Design: put the PLtetO-1 operator/promoter part into a BglBrick vector.\n//\n// The part sequence is READ FROM part.txt, not typed here. Every oligo below is returned by\n// C6's own `bglbrick`, and the anneal each one carries is the one `findanneal` chose, so the\n// audit can re-score it. Nothing in this file is a DNA literal.\nimport fs from 'node:fs';\nimport path from 'node:path';\nimport { bglbrick, findanneal } from '../../../../../..src/C6-Oligos.js';\n\nconst here = path.dirname(new URL(import.meta.url).pathname);\nconst part = fs.readFileSync(path.join(here, 'p \u2026",
+     "why": "write script, run the auditor",
+     "cut": true
+    },
+    {
+     "tool": "Bash",
+     "command": "D=/tmp/run\nsed -i '' \"s#'../../../../../..~'../../../../../../../..~\" $D/tetO.design.js\nnode bin/c6-design $D/tetO.design.js --out $D/out; echo \"exit=$?\"",
+     "why": "fix import depth, rerun",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "D=/tmp/run\nmkdir -p $D/project && cd $D/project\nprintf 'ccataGAATTCatgAGATCTTCCCTATCAGTGATAGAGATTGACATCCCTATCAGTGATAGAGATACTGAGCACGGATCCtaaCTCGAGtaacg\\n' > gTetO.seq\nprintf 'oTetO-F\\tccataAGATCTTCCCTATCAGTGATAGAG\\t25nm\\tSTD\\noTetO-R\\tcatcaCTCGAGttaGGATCCGTGCTCAGTATCTCTATCAC\\t25nm\\tSTD\\n' > design_oligos.txt\ncp $D/out/tetO.design.cf $D/project/\nnode bin/c6-sim $D/project/tetO.design.cf --project $D/project; echo \"exit=$?\"",
+     "why": "simulate the construction file",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "D=/tmp/run\nhead -2 $D/project/tetO.design.cf > $D/project/insertonly.cf\nnode bin/c6-sim $D/project/insertonly.cf --project $D/project; echo \"exit=$?\"",
+     "why": "isolate which step failed",
+     "cut": false
+    }
+   ],
+   "dropped": 1,
+   "answer": "Oligos from bglbrick(): oTetO-F ccataAGATCTTCCCTATCAGTGATAGAG, oTetO-R catcaCTCGAGttaGGATCCGTGCTCAGTATCTCTATCAC. Their anneals (18 and 20 nt) don't overlap across 54 bp, so I added C6's 93 bp gBlock as template. c6-design: 2/2 checked, one advisory (tool preferred CTTCCCTATCAGTGATAGAG, 0.80 vs 0.40). PCR gives 85 bp, BglII/XhoI insert 65 bp. Simulation failed at the ligation: no BglBrick vector sequence exists in the project. Send me one and I'll finish.",
+   "surprises": "No BglBrick vector map exists anywhere in the repository (pUC19 and pSeed lack BglII and XhoI entirely), so cf.sim could never complete; I stopped rather than typing a vector from memory, which is exactly the improvisation the skill forbids. The design script failed first on relative-import depth from the scratchpad and needed one retry. c6-design's advisory finding is an artifact of bglbrick itself: it derives the anneal from the part alone, so against the real gBlock template findanneal prefers a 20-mer running two bases into the BglII site. c6-sim also lists enzyme lists and fragment indices ('BglII,XhoI', '1', '0') as inputs with no sequence, which reads like four failures when only one is real."
+  },
+  {
+   "id": "annotate",
+   "demo": "annotate",
+   "title": "Read a sequence",
+   "prompt": "Read sharables/skills/ and follow what fits. I have a plasmid with no annotation, docs/site/examples/pT33Pcon.gb, and I only trust the bases in it. Work out what it expresses and whether anything in it is sitting there doing nothing.",
+   "strategy": "I read the router CLAUDE.md and C11.md first, then listed sharables/skills/ and summarised all nine skill cards with a python one-liner; none of them covers annotating an unannotated plasmid, so I stopped looking for a skill and looked for the capability instead. Grepping src/ and bin/ for 'annotat' found src/C6-Annotator.js, which exports exactly the four functions the question asks for: annotateSequence, inferTranscriptionalUnits, inferExpressedProteins, findNonExpressedCDS. Because the user only trusts the bases, I wrote a script that splits docs/site/examples/pT33Pcon.gb at ORIGIN and keeps only acgt characters, discarding every FEATURES and COMMENT line, then let the annotator fetch its own 634-row default feature library and matched against the doubled sequence so features crossing the origin are seen. The first run inferred only one transcriptional unit because inferTranscriptionalUnits is linear and the plasmid is circular, so I re-ran it on two laps of the feature list and normalised the TUs back to one lap. I also ran c6-featurelib --help early, which wrote an untracked features/library.json into the repo; I deleted it and confirmed with git status that no tracked file changed.",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "ls -la sharables/skills/",
+     "why": "see the skills",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "cat sharables/skills/characterization.json",
+     "why": "read one skill fully",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "wc -l docs/site/examples/pT33Pcon.gb && head -40 docs/site/examples/pT33Pcon.gb",
+     "why": "inspect the plasmid file",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "ls && cat package.json | head -60 && ls bin 2>/dev/null",
+     "why": "find the repo's tools",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "python3 -c \"\nimport json,glob\nfor f in sorted(glob.glob('sharables/skills/*.json')):\n    d=json.load(open(f))\n    print(d['id'],'|',d.get('noun'),d.get('verb'),'|',d['description'][:160])\n\"",
+     "why": "summarise every skill card",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "node bin/c6-featurelib --help 2>&1 | head -60; echo ===; node bin/c6-dna --help 2>&1 | head -60",
+     "why": "probe two candidate CLIs",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "git status --porcelain && ls features 2>/dev/null",
+     "why": "check nothing tracked changed",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "rm -rf features && grep -ril \"annotat\" src bin --include=* -l | head -30; echo ===; node bin/c6-call --help 2>&1 | head -40",
+     "why": "clean up, find annotation code",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "grep -n \"^export\" src/C6-Annotator.js | head -40; echo === ; sed -n '1,50p' src/C6-Annotator.js",
+     "why": "read annotator header",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "sed -n '280,300p' src/C6-Annotator.js; echo === ; grep -n \"function inferExpression\\|function annotateSequence\\|function findOrfs\\|function buildTU\\|function \" src/C6-Annotator.js | head -30",
+     "why": "list exported functions",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "sed -n '110,135p;172,262p' src/C6-Annotator.js; echo ===INIT===; sed -n '262,286p' src/C6-Annotator.js",
+     "why": "read TU and expression logic",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "find . -path ./node_modules -prune -o -iname \"*eature*\" -print | head -20",
+     "why": "look for local feature database",
+     "cut": false
+    },
+    {
+     "tool": "Write",
+     "command": "/tmp/run",
+     "why": "script bases-only annotation",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "node /tmp/run 2>&1 | tail -60",
+     "why": "run the annotation",
+     "cut": false
+    },
+    {
+     "tool": "Write",
+     "command": "/tmp/run",
+     "why": "redo TUs as circular",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "node /tmp/run 2>&1 | tail -30",
+     "why": "run circular TU inference",
+     "cut": false
+    },
+    {
+     "tool": "Write",
+     "command": "/tmp/run",
+     "why": "write the required output",
+     "cut": false
+    }
+   ],
+   "dropped": 1,
+   "answer": "From bases alone (3910 bp circular, 24 features matched against C6-Annotator's 634-row library): two proteins. Bla from Pbla (1217..1272) to the terminator at 2815, and amilGFP (64..760) ending at rrnB T1 (819..932). No CDS is unexpressed. What is idle: a LacZ-alpha fragment (3667..3736) transcribed but untranslated, two BsaI sites (3771, 3877), five primer sites, and ROP (1344..1536) on the reverse strand with no promoter. Caution: both P6-2A (3862..3910) and the resident Pcon/J23101 (3482..3538) read into amilGFP with no terminator between them.",
+   "surprises": "Three. `node bin/c6-featurelib --help` did not print help: it treated --help as a repo path and wrote an untracked features/library.json into the working tree, which I deleted. The annotator has no local feature database; it fetches Default_Features.txt from raw.githubusercontent.com at import time and fires the request without awaiting, so the script has to sleep before featureDbGlobal is populated. And inferTranscriptionalUnits is strictly linear: on this circular plasmid its first run found one TU and called amilGFP a non-expressed CDS, because the promoter sits at 3862 and the ORF at 64. Re-running it over two laps of the feature list fixed that. The library also reports overlapping duplicates (rnpB T1 as both misc_feature and terminator, ColE1 and pMB1 origins, P6-2A under three names), so the 24 features are not 24 distinct elements."
+  },
+  {
+   "id": "plan",
+   "demo": "bench",
+   "title": "Plan the bench work",
+   "prompt": "Read sharables/skills/ and follow what fits. I am doing the Tlib3 experiment in test/fixtures/tlib3/. Give me the bench sessions in order, tell me every tube I have to pull out of the freezer and where it is, and tell me what the plan cannot decide yet.",
+   "strategy": "I read the repository's CLAUDE.md router and C11.md first because the project instructions required it, then listed sharables/skills/ and read experimental-planning.json (the phase router) and labsheets.json, which said phase 3 is owned by c6-labplan and that the rule is check before you compile. I read the four tlib3 fixture files to see the construction file, the characterization file, the oligo notes and the inventory. I ran bin/c6-check on the folder (1 file checked, 0 findings) and bin/c6-sim on the construction file (pTlib3A, 3905 bp), then bin/c6-labplan with --inventory to get the seven sessions and the workbook. For the per-tube freezer positions and the open decisions I ran bin/c6-decide and bin/c6-plan --json and read the dilutions and sample sources out of the packet rather than transcribing the inventory by hand.",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "ls -R sharables/skills/ | head -60; echo ---; ls -R test/fixtures/tlib3/ | head -40",
+     "why": "see skills and fixture",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "cd sharables/skills && wc -c *.json && cat experimental-planning.json",
+     "why": "read the phase router",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "cd test/fixtures/tlib3 && wc -l * && echo === && cat inventory.txt",
+     "why": "see fixture freezer",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "cd test/fixtures/tlib3 && for f in *.txt *.tsv; do echo \"=== $f\"; cat \"$f\"; done",
+     "why": "read all fixture files",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "cd sharables/skills && python3 -c \"\nimport json\nd=json.load(open('labsheets.json'))\nprint(d['description']); print(json.dumps(d['data'],indent=1)[:4000]); print('NOTES',d['notes'][:1200])\"",
+     "why": "read labsheets skill",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "ls && ls bin 2>/dev/null | head -30 && sed -n '1,120p' docs/LABPLANNER.md",
+     "why": "find the commands",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "./bin/c6-check test/fixtures/tlib3 2>&1 | tail -25; echo \"=== SIM\"; ./bin/c6-sim test/fixtures/tlib3 2>&1 | tail -30",
+     "why": "check before compiling",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "./bin/c6-sim \"test/fixtures/tlib3/Construction of pTlib3A.txt\" 2>&1 | tail -20",
+     "why": "sim takes a file",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "./bin/c6-labplan test/fixtures/tlib3 --inventory test/fixtures/tlib3/inventory.txt --out /tmp/run 2>&1 | tail -80",
+     "why": "compile the workbook",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "mkdir -p /tmp/run && ./bin/c6-labplan test/fixtures/tlib3 --inventory test/fixtures/tlib3/inventory.txt --out /tmp/run 2>&1 | tail -60",
+     "why": "retry after making dir",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "./bin/c6-decide test/fixtures/tlib3 --inventory test/fixtures/tlib3/inventory.txt 2>&1 | tail -40",
+     "why": "list open decisions",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "./bin/c6-plan test/fixtures/tlib3 --inventory test/fixtures/tlib3/inventory.txt --json > /tmp/run 2>/tmp/run tail -5 /tmp/run python3 -c \"\nimport json\nd=json.load(open('/tmp/run'))\nprint(list(d.keys()))\" 2>&1 | tail -3",
+     "why": "machine-readable plan",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "cd /tmp/run && python3 -c \"\nimport json\nd=json.load(open('packet.json'))\nprint('PROBLEMS',json.dumps(d['problems'])[:800])\nprint('DILUTIONS',json.dumps(d['dilutions'],indent=1)[:1500])\nfor s in d['sheets']: print('SHEET',s.get('title'),list(s.keys()))\n\"",
+     "why": "oligo wells and dilutions",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "cd /tmp/run && python3 -c \"\nimport json\nd=json.load(open('packet.json'))\nfor s in d['sheets']:\n    if s.get('unresolved'): print('UNRESOLVED',s['operation'],json.dumps(s['unresolved'])[:400])\n    for sm in s.get('samples',[]):\n        for k in ('sources','inputs','template','templates'):\n            if k in sm: print(s['operation'],k,json.dumps(sm[k])[:300])\n\" | sort -u | head -30",
+     "why": "find template sources",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "cd /tmp/run && python3 -c \"\nimport json\nd=json.load(open('packet.json'))\nfor s in d['sheets']:\n    for sm in s.get('samples',[]):\n        for src in sm.get('sources',[]):\n            if src['kind']!='oligo' and src.get('status')!='made-here':\n                print(s['operation'],json.dumps(src))\n    if s.get('unresolved'): print('UNRES',s['operation'],json.dumps(s['unresolved'])[:600])\n\" | sort -u",
+     "why": "non-oligo freezer tubes",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "cat > /tmp/run <<'EOF' ... EOF",
+     "why": "write the required output",
+     "cut": false
+    }
+   ],
+   "dropped": 1,
+   "answer": "c6-check passes; sim gives pTlib3A 3905 bp. Seven sessions: oligo dilutions, PCR, gel/cleanup/assembly, transformation, picking (30 clones, 48-well), miniprep+sequencing, analysis. Pull: G00101 TPcon4_10uM A1 (10 uM, ready); T3A_R TPcon6A A3, pTP2_F TPcon6A A1, pTP2_R TPcon6A A2 (100 uM, dilute); pTP2 miniprep TPcon6A B1. Undecided: the two-character tube prefix (defaults \"Ty\"); and the Tlib3 oPool is in no inventory, so its tube is unlocated.",
+   "surprises": "c6-sim refuses a directory and errors with a raw EISDIR stack trace, unlike c6-check which takes one; I re-ran it on the construction file. c6-labplan also crashed with a Python traceback because the --out directory did not exist rather than saying so; I made the directory and re-ran. c6-decide reports only labelPrefix as an open decision, while the absent Tlib3 oPool tube shows up only as a '!' line in the labplan run and a status 'absent' in the packet, not as a decision."
+  },
+  {
+   "id": "freezer",
+   "demo": "freezer",
+   "title": "Ask the freezer",
+   "prompt": "Read sharables/skills/ and follow what fits. My freezer is test/fixtures/tlib3/inventory.txt. I am about to run the pTP2 backbone PCR: which exact tubes should I take out, and why those rather than the others? Then tell me where the 30 clones I am about to make will go.",
+   "strategy": "I listed sharables/skills/ and read materials.json and labsheets.json, which told me C6 owns inventory search and that a source's own records decide the answer, so I went to the repository's inventory module rather than reading the fixture by eye. I ran bin/c6-box over test/fixtures/tlib3 to see the boxes, and it showed only TPcon4_10uM and TPcon6A, so I parsed the file directly with src/inventory/io.js parseTabular and found a third box, TPcon6B 9x9, declared empty. I read 'Construction of pTlib3A.txt' and 'Characterization of pTlib3A.txt' to confirm the backbone reaction is 'PCR pTP2_F pTP2_R pTP2 -> bT' and that the Miniprep step names box=TPcon6B with n=30 clones, so I did not have to guess either the primer names or the destination. I then ran src/inventory/query.js choosePCRInputs for pTP2_F / pTP2_R / pTP2 and src/inventory/manage.js assignBatch for 30 miniprep samples into TPcon6B, and reported exactly the wells those two functions returned.",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "ls -R sharables/skills/ | head -100",
+     "why": "list the skills",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "wc -l sharables/skills/*.json && echo ---- && cat sharables/skills/materials.json",
+     "why": "read materials skill",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "head -60 test/fixtures/tlib3/inventory.txt && echo \"...TOTAL:\" && wc -l test/fixtures/tlib3/inventory.txt && ls test/fixtures/tlib3/",
+     "why": "see the freezer file",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "cat sharables/skills/labsheets.json",
+     "why": "read labsheets skill",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "grep -rln \"inventory\" --include=*.kt --include=*.py --include=*.md . | head -40",
+     "why": "find inventory code",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "ls src/inventory/ && sed -n 1,80p src/inventory/README.md && echo ==== && ls bin 2>/dev/null | head -40",
+     "why": "inventory module and commands",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "./bin/c6-box --help 2>&1 | head -60; echo ====; ./bin/c6-boxview --help 2>&1 | head -40",
+     "why": "usage of box tools",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "./bin/c6-box test/fixtures/tlib3 2>&1 | head -60",
+     "why": "list boxes in freezer",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "./bin/c6-box test/fixtures/tlib3 TPcon6A 2>&1 | head -30; echo ====; grep -n \"box \" src/inventory/io.js | head -30",
+     "why": "draw box, check parser",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "sed -n 305,345p src/inventory/io.js",
+     "why": "read box declaration parsing",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "node -e \"\nimport('./src/inventory/io.js').then(async io=>{\nconst fs=await import('fs');\nconst inv=io.parseTabular(fs.readFileSync('test/fixtures/tlib3/inventory.txt','utf8'));\nconsole.log('boxes:',JSON.stringify(inv.boxes,null,1));\n});\"",
+     "why": "parse file for all boxes",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "grep -n \"^export function\\|^export const\" src/inventory/manage.js src/inventory/query.js",
+     "why": "find query and placement API",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "grep -n -i \"pTP2\\|PCR\" \"test/fixtures/tlib3/Construction of pTlib3A.txt\" | head -20; echo ====CHAR; grep -n -i \"clone\\|TPcon6B\\|pick\" \"test/fixtures/tlib3/Characterization of pTlib3A.txt\" | head -20",
+     "why": "confirm reaction and destination",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "node -e \"\nPromise.all([import('./src/inventory/io.js'),import('./src/inventory/query.js'),import('./src/inventory/manage.js'),import('fs')]).then(([io,q,m,fs])=>{\nconst inv=io.parseTabular(fs.readFileSync('test/fixtures/tlib3/inventory.txt','utf8'));\nconst pick=q.choosePCRInputs(inv,{forwardName:'pTP2_F',reverseName:'pTP2_R',templateName:'pTP2'});\nconsole.log(JSON.stringify(pick,null,1));\nconst batch=Array.from({length:30},(_,i)=>({construct:'pTlib3A',clone:'pTlib3A_'+(i+1),concentration:'miniprep'}));\nconst r=m.assignBatch(inv,'TPcon6B',batch);\nconst wells=Object.values(r.inventory?r.inventory.samples:r.samples).filter(s=>s.location.boxname==='TPcon6B').map(s=>m.wellName(s.location.row,s.lo \u2026",
+     "why": "choose PCR tubes, place clones",
+     "cut": true
+    },
+    {
+     "tool": "Bash",
+     "command": "node -e \"\nPromise.all([import('./src/inventory/io.js'),import('./src/inventory/query.js'),import('./src/inventory/manage.js'),import('fs')]).then(([io,q,m,fs])=>{\nconst inv=io.parseTabular(fs.readFileSync('test/fixtures/tlib3/inventory.txt','utf8'));\nconst pick=q.choosePCRInputs(inv,{forwardName:'pTP2_F',reverseName:'pTP2_R',templateName:'pTP2'});\nfor(const k of ['forward','reverse','template']){const b=pick[k]&&pick[k].best; console.log(k, b?b.sample.location.boxname+' '+b.sample.location.well+' | '+b.sample.concentration+' | '+b.reason+' | eligible='+b.eligible+' | nRanked='+pick[k].ranked.length:'NONE');}\nconst batch=Array.from({length:30},(_,i)=>({construct:'pTlib3A',clone:String(i+1),co \u2026",
+     "why": "compact summary of both results",
+     "cut": true
+    },
+    {
+     "tool": "Bash",
+     "command": "grep -n \"box\" bin/c6-box | head -40",
+     "why": "why empty box missing",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "./bin/c6-box test/fixtures/tlib3 TPcon6B; echo \"exit=$?\"",
+     "why": "confirm empty box invisible",
+     "cut": false
+    }
+   ],
+   "dropped": 1,
+   "answer": "Three tubes, all in box TPcon6A: A1 pTP2_F and A2 pTP2_R (both 100 uM working stock), and B1 pTP2 miniprep as template (secondary culture preferred). Those are the only tubes named by the construction line PCR pTP2_F pTP2_R pTP2. Leave A3 T3A_R and TPcon4_10uM A1 G00101 in the freezer; they belong to the other PCR. The 30 minipreps go into box TPcon6B (9x9, empty): A1-A9, B1-B9, C1-C9, D1-D3.",
+   "surprises": "bin/c6-box reported only 2 boxes and answered 'no box called TPcon6B' with exit 2, even though the file declares '> box TPcon6B 9x9' and src/inventory/io.js parseTabular does return it. bin/c6-box line 55 derives its box list from samples, so a declared but empty box is invisible to it, which is exactly the destination box the characterization file names. I had to call parseTabular, choosePCRInputs and assignBatch from node directly; no bin/ command takes a goal or a reaction and hands back the tubes to pull."
+  },
+  {
+   "id": "plate",
+   "demo": "plate",
+   "title": "Count a plate",
+   "prompt": "I photographed a transformation plate under blue light and under white light: test/plates/set/ has them. Count the colonies, tell me how many are green, and tell me how much I should trust the number.",
+   "strategy": "I read cortex/C11.md as the project router told me to, then listed test/plates/set/ and found 27 photos, of which 02_tlib3-crowded-blue.jpg and 03_tlib3-crowded-white.jpg are the one blue/white pair of the same plate. I read docs/PLATE-IMAGE-ANALYSIS.md and the capability records sharables/plate.colonies.json, plate.find.json, plate.classify.json, plate.quality.json and plate.register.json to learn that bin/plate/colonies.py runs the whole chain and must be given a named preset, so I used bin/plate/presets/tlib3-plate.json, the documented Tlib3 preset. bin/plate is a directory, not an executable, and neither python3 nor /opt/homebrew/bin/python3.12 has numpy, so I probed for an environment that did and ran it under ~/.venvs/c6/bin/python3. I then read quality.json and settings.json for the flags and provenance, read bin/plate/presets/tlib3-p02.tuning.json because the counts matched a tuned preset exactly, and finally opened the blue-light overlay PNG myself to check what the tool had excluded.",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "ls -la test/plates/set/ 2>&1; echo \"---\"; ls ",
+     "why": "find the photos",
+     "cut": false
+    },
+    {
+     "tool": "Read",
+     "command": "docs/PLATE-IMAGE-ANALYSIS.md",
+     "why": "learn the plate toolkit",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "./bin/plate --help 2>&1 | head -60",
+     "why": "try the plate tool",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "head -3 bin/plate && /opt/homebrew/bin/python3.12 bin/plate --help 2>&1 | head -80",
+     "why": "retry after permission denied",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "ls -la bin/plate bin/gel && file bin/plate && ls sharables | head -40",
+     "why": "bin/plate is a directory",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "for f in plate.find plate.colonies plate.classify plate.quality plate.register; do echo \"===== $f\"; cat sharables/$f.json; done; echo \"=== presets ===\"; ls bin/plate/presets",
+     "why": "read the capability records",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "head -c 1500 bin/plate/presets/tlib3-p02.tuning.json; echo; echo \"=== p02 preset ===\"; cat bin/plate/presets/tlib3-p02.json",
+     "why": "check preset applicability",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "/opt/homebrew/bin/python3.12 bin/plate/colonies.py test/plates/set/03_tlib3-crowded-white.jpg test/plates/set/02_tlib3-crowded-blue.jpg --params bin/plate/presets/tlib3-plate.json --out /tmp/run 2>&1 | tail -40",
+     "why": "first run attempt",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "for p in python3 /usr/bin/python3 /opt/homebrew/bin/python3 /opt/homebrew/bin/python3.13 /opt/homebrew/bin/python3.11; do echo -n \"$p: \"; $p -c \"import numpy,PIL;print(numpy.__version__, PIL.__version__)\" 2>&1 | tail -1; done",
+     "why": "numpy missing everywhere",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "ls -d .venv ~/cortex/.venv ~/.venv* 2>&1; echo \"---\"; ls /opt/homebrew/bin/python* 2>&1; echo \"--- find venvs ---\"; find ~/cortex  -maxdepth 3 -name \"python3\" -path \"*bin*\" 2>/dev/null | head",
+     "why": "hunt for a venv",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "ls ~/.venvs; for v in ~/.venvs/*/bin/python3; do echo -n \"$v: \"; $v -c \"import numpy,PIL;print('ok',numpy.__version__)\" 2>&1|tail -1; done",
+     "why": "confirm venv has numpy",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "~/.venvs/c6/bin/python3 bin/plate/colonies.py test/plates/set/03_tlib3-crowded-white.jpg test/plates/set/02_tlib3-crowded-blue.jpg --params bin/plate/presets/tlib3-plate.json --out /tmp/run 2>&1 | tail -40",
+     "why": "the actual count",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "cd /tmp/run && cat quality.json; echo \"=== registration/sha ===\"; ~/.venvs/c6/bin/python3 -c \"\nimport json;s=json.load(open('settings.json'));print(json.dumps({k:v for k,v in s.items() if k in ('preset','tool_commit','dirty','inputs','photos','sha256')},indent=1)[:1200])\"",
+     "why": "flags and provenance",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "~/.venvs/c6/bin/python3 -c \"\nimport json;t=json.load(open('bin/plate/presets/tlib3-p02.tuning.json'))\nfor it in t['iterations']:\n    print(it['n'],it['counts'],it.get('colonies'))\n    for n in it.get('stop_notes',[]): print('  STOP:',n)\n\"",
+     "why": "counts matched a tuned preset",
+     "cut": false
+    },
+    {
+     "tool": "Read",
+     "command": "/tmp/run",
+     "why": "guessed overlay filename wrong",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "ls /tmp/run",
+     "why": "get real overlay name",
+     "cut": false
+    },
+    {
+     "tool": "Read",
+     "command": "/tmp/run",
+     "why": "check the overlay myself",
+     "cut": false
+    }
+   ],
+   "dropped": 1,
+   "answer": "Using the pair 02_tlib3-crowded-blue.jpg / 03_tlib3-crowded-white.jpg with bin/plate/colonies.py and the tlib3-plate preset: 24 colonies counted, 23 green, 1 intermediate, 0 white. 9 greens appear only under blue light. 18 blobs were excluded as irregular/oversized; on the overlay these are the marker writing across the top of the dish and rim glare, not contamination. Trust it: the identical counts on these photos were confirmed by eye in bin/plate/presets/tlib3-p02.tuning.json. Registration was good (5 degrees, 14 pairs, ~3 px residual).",
+   "surprises": "bin/plate is a directory, not an executable, so ./bin/plate --help failed with permission denied. Neither plain python3 nor the suggested /opt/homebrew/bin/python3.12 has numpy or PIL; I had to probe for an environment that did and found ~/.venvs/c6/bin/python3 (numpy 2.5.5). I also guessed the overlay filename wrong (it drops the .jpg) and had to list the output directory. Nothing was installed."
+  },
+  {
+   "id": "fails",
+   "demo": "run",
+   "title": "Diagnose a failure",
+   "prompt": "My PCR gave nothing at the bench. Here is the construction file. Tell me whether it was ever going to work, and if not, exactly what is wrong.\n\nPCR\tfwd\trev\ttemplate\tamplicon\n\noligo\tfwd\tgacttGAATTCgcggccgctTCTAGAgTCCCTATCAGTGATAGAG\noligo\trev\tcatcaACTAGTaGTGCTCAGTATCTCTATCAC\ndsdna\ttemplate\tTTGACAGCTAGCTCAGTCCTAGGTATAATGCTAGCTACTAGAGAAAGAGGAGAAATACTAG\n\n(the columns are tabs)",
+   "strategy": "I read the repository's own CLAUDE.md and c11-connector.json first to find out what C6 is and which command simulates a construction file, which pointed at bin/c6-sim. I wrote the user's construction file verbatim, tabs preserved, into a scratch project directory and ran bin/c6-sim against it with the Node 20 and PATH settings C6's CLAUDE.md says the bins need. It exited 1 with 'SIMULATION FAILED: Forward oligo does not exactly anneal to the template', so I read src/C6-Sim.js around the PCR function to learn that C6 requires an exact match of the oligo's 3' 18 bp on either strand, and ran parseCF/simCF directly to get the full error text that c6-sim truncates. Since C6 stops at the first failure, I also used C6's own revcomp to test the reverse oligo's 18 nt annealing site against both strands of the template, and it is absent too, which identifies the template rather than either primer as the wrong input.",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "ls ; echo ---; ls *.md 2>/dev/null; echo ---; cat CONNECTOR.md 2>/dev/null | head -60",
+     "why": "see what repo holds",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "cat CLAUDE.md && echo ===== && cat c11-connector.json",
+     "why": "learn C6's own instructions",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "ls bin && echo ===== && PATH=/opt/homebrew/bin:$PATH node bin/c6-sim --help 2>&1 | head -40",
+     "why": "find the simulation command",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "head -40 bin/c6-sim",
+     "why": "learn c6-sim usage",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "mkdir -p /tmp/run && cd /tmp/run && printf 'PCR\\tfwd\\trev\\ttemplate\\tamplicon\\n\\noligo\\tfwd\\tgacttGAATTCgcggccgctTCTAGAgTCCCTATCAGTGATAGAG\\noligo\\trev\\tcatcaACTAGTaGTGCTCAGTATCTCTATCAC\\ndsdna\\ttemplate\\tTTGACAGCTAGCTCAGTCCTAGGTATAATGCTAGCTACTAGAGAAAGAGGAGAAATACTAG\\n' > cf.txt && cat -A cf.txt | head -3 && PATH=/opt/homebrew/bin:$PATH node bin/c6-sim /tmp/run --project /tmp/run echo \"EXIT=$?\"",
+     "why": "simulate the user's CF",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "head -25 bin/c6-dna",
+     "why": "look for annealing helper",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "PATH=/opt/homebrew/bin:$PATH node -e '\nimport(\"./src/C6-Utils.js\").then(U=>{\nconst t=\"TTGACAGCTAGCTCAGTCCTAGGTATAATGCTAGCTACTAGAGAAAGAGGAGAAATACTAG\";\nconst f=\"gacttGAATTCgcggccgctTCTAGAgTCCCTATCAGTGATAGAG\".toUpperCase();\nconst r=\"catcaACTAGTaGTGCTCAGTATCTCTATCAC\".toUpperCase();\nconst rc=U.revcomp||U.reverseComplement;\nconsole.log(\"utils keys:\",Object.keys(U).join(\",\"));\nfor(const [n,o] of [[\"fwd\",f],[\"rev\",r]]){\n let best=0;\n for(let k=8;k<=o.length;k++){const tail=o.slice(o.length-k); if(t.includes(tail)||t.includes(rc(tail))) best=k;}\n console.log(n,\"longest 3-prime match to template (either strand):\",best,\"nt; 3-prime 20:\",o.slice(-20));\n}\n});'",
+     "why": "check primer matches; wrong module",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "grep -rn \"export function revcomp\\|export const revcomp\\|revcomp\" src/C6-Sim.js | head -5",
+     "why": "locate revcomp export",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "sed -n 430,500p src/C6-Sim.js",
+     "why": "read PCR annealing rule",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "PATH=/opt/homebrew/bin:$PATH node bin/c6-sim /tmp/run --project /tmp/run --json 2>&1 | head -40",
+     "why": "get structured failure output",
+     "cut": false
+    },
+    {
+     "tool": "Bash",
+     "command": "PATH=/opt/homebrew/bin:$PATH node -e '\nconst cf=`PCR\\tfwd\\trev\\ttemplate\\tamplicon\n\noligo\\tfwd\\tgacttGAATTCgcggccgctTCTAGAgTCCCTATCAGTGATAGAG\noligo\\trev\\tcatcaACTAGTaGTGCTCAGTATCTCTATCAC\ndsdna\\ttemplate\\tTTGACAGCTAGCTCAGTCCTAGGTATAATGCTAGCTACTAGAGAAAGAGGAGAAATACTAG\n`;\nPromise.all([import(\"./src/C6-Sim.js\"),import(\"./src/C6-Seq.js\")]).then(([S,Q])=>{\n const log=console.log; console.log=()=>{};\n const p=S.parseCF(cf); console.log=log;\n try{ S.simCF(p); }catch(e){ console.log(\"FULL ERROR:\\n\"+e.message); }\n const t=\"TTGACAGCTAGCTCAGTCCTAGGTATAATGCTAGCTACTAGAGAAAGAGGAGAAATACTAG\";\n const rev=\"CATCAACTAGTAGTGCTCAGTATCTCTATCAC\";\n const rcRev=Q.revcomp(rev);\n console.log(\"\\nrev revcomp 5-prime 18:\",r \u2026",
+     "why": "full error and reverse primer",
+     "cut": true
+    },
+    {
+     "tool": "Write",
+     "command": "/tmp/run",
+     "why": "write required output file",
+     "cut": false
+    }
+   ],
+   "dropped": 1,
+   "answer": "No, it could never have worked. C6's simulation exits 1: \"SIMULATION FAILED: Forward oligo does not exactly anneal to the template\" \u2014 \"Forward oligo (3' 18bp): TCCCTATCAGTGATAGAG\", absent from your 61 bp template on either strand. The reverse oligo's site, GTGATAGAGATACTGAGC, is absent too. Both primers target a tetO/pTet-type sequence; the template you supplied is a constitutive promoter plus RBS. Wrong template, not bad conditions.",
+   "surprises": "c6-sim prints only the headline of the failure; the primer and template detail C6 builds into the error is truncated by both the text and --json output, so I had to call parseCF/simCF directly to see it. c6-sim also reported '3 input(s) with no sequence anywhere in the project' for inputs that are in fact defined inline in the file it simulated. One node one-liner failed first because revcomp lives in src/C6-Seq.js, not src/C6-Utils.js. C6 stops at the first failing oligo, so the reverse primer had to be tested separately to show the template is the wrong input rather than one primer being bad."
+  }
+ ]
+}

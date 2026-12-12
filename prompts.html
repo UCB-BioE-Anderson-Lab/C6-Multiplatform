@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C6-Multiplatform: seven prompts, and what an assistant actually did with them</title>
+<meta name="description" content="Seven prompts given to a coding agent with C6-Multiplatform as its working directory, and the recorded result of each: the strategy it took, every tool call it made in order, the answer it gave, and what went wrong. Nothing rehearsed.">
+<link rel="icon" href="docs/brand/c6-badge.svg">
+<link rel="stylesheet" href="docs/site/site.css?v=202612111926">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="index.html" style="display:flex;align-items:center;gap:0.6rem;text-decoration:none;color:inherit">
+      <img src="docs/brand/c6-badge-blue.svg" alt="">
+      <span class="brandname">C6</span>
+    </a>
+    <nav>
+      <a href="index.html">The demos</a>
+      <a href="tools.html">Every function</a>
+      <a href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Prompts, and what happened</p>
+    <h1 class="measure" style="font-size:clamp(1.7rem,3vw,2.4rem);margin:0 0 0.8rem">Seven prompts,
+      and what an assistant actually did with them.</h1>
+    <p class="lede measure">Each prompt below was given to a coding agent whose working directory
+      was a clone of this repository, with no instruction beyond the prompt itself. What follows
+      each one is the record of that run: the strategy it took, every tool call it made in order,
+      the answer it gave, and what went wrong on the way.</p>
+    <p class="lede measure">Nothing here is rehearsed, and no run was repeated to get a cleaner
+      transcript. Every one of the seven turned up something wrong in C6, from a command that
+      crashes on a directory to a gate that passes without checking anything, and those are
+      printed as the agent reported them, because that is what you would have met. The categories
+      (a concrete task, a compound task, a failure to diagnose, an introspective "what can you
+      do") come from the prompt testing bank written for the C9 project.</p>
+    <p class="small muted measure">The only edits are mechanical: absolute paths made relative to
+      the repository, calls belonging to the operator's own assistant rather than to C6 removed
+      and counted, and a few very long commands cut. The script that did it is
+      <code>docs/site/examples/make-prompt-runs.py</code>, and it says exactly what it changes.</p>
+  </div>
+</section>
+
+<div id="runs">
+  <section class="alt"><div class="wrap"><p class="out out-pending">Loading the runs…</p></div></section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p class="small muted">C6-Multiplatform is maintained by J. Christopher Anderson at the
+      University of California, Berkeley. MIT licensed.
+      <a href="index.html">Back to the demos</a> &middot;
+      <a href="tools.html">Every function</a> &middot;
+      <a href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">Source</a></p>
+  </div>
+</footer>
+
+<script type="module" src="docs/site/prompts.js?v=202612111926"></script>
+</body>
+</html>

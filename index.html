@@ -6,7 +6,7 @@
 <title>C6-Multiplatform: a JavaScript library for recombinant DNA experiments</title>
 <meta name="description" content="C6-Multiplatform is an open source JavaScript library for designing, simulating and managing recombinant DNA experiments: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and sequencing verification. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="docs/site/site.css?v=202612111910">
+<link rel="stylesheet" href="docs/site/site.css?v=202612111926">
 </head>
 <body>
 
@@ -22,7 +22,8 @@
       <a href="#freezer" class="optional">Freezer</a>
       <a href="#plate">Plates</a>
       <a href="#llm" class="optional">With an LLM</a>
-      <a href="#install" class="optional">Get it</a>
+      <a href="tools.html">Every function</a>
+      <a href="prompts.html" class="optional">Prompt runs</a>
       <a href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">GitHub</a>
     </nav>
   </div>
@@ -220,6 +221,13 @@ for (const [name, product] of simCF(parseCF(cf))) {
     <p class="small muted measure">Edit anything above and press Simulate. The columns are
       separated by tabs. The format is described in
       <a href="https://pubmed.ncbi.nlm.nih.gov/37956196/">Anderson et al., 2023</a>.</p>
+      <div class="learn-more">
+        <span class="label">Learn more</span>
+        <a href="tools.html#simulation">All 13 functions in design and simulation</a>
+        <a href="tools.html#simulation">The 4 commands</a>
+        <a href="prompts.html#simulate">An LLM doing this for real: simulate a plan</a>
+        <a href="prompts.html#fails">An LLM doing this for real: diagnose a failure</a>
+      </div>
   </div>
 </section>
 
@@ -306,6 +314,12 @@ for (const [standard, design] of [
     </div>
 
     <p class="small muted measure" id="oligo-note" style="margin-top:0.8rem"></p>
+      <div class="learn-more">
+        <span class="label">Learn more</span>
+        <a href="tools.html#design">All 47 functions in genetic design</a>
+        <a href="tools.html#design">The 3 commands</a>
+        <a href="prompts.html#design">An LLM doing this for real: design oligos</a>
+      </div>
   </div>
 </section>
 
@@ -400,6 +414,11 @@ console.log(&#x27;zoomed to 1..300: level &#x27; + zoom.level + &#x27;, &#x27; +
       <code>src/views/dna-layout.js</code>, and the view only turns it into shapes. The same
       payload is what the command line draws, so there is one answer to where a feature is, not
       two.</p>
+      <div class="learn-more">
+        <span class="label">Learn more</span>
+        <a href="tools.html#views">All 6 functions in views</a>
+        <a href="tools.html#views">The 1 commands</a>
+      </div>
   </div>
 </section>
 
@@ -498,6 +517,11 @@ for (const s of silent) console.log(&#x27;  present but not expressed: &#x27; + 
       the public cloning-tutorials repository, the same file <code>src/C6-Annotator.js</code> loads
       by default. It is the only thing this page fetches from outside itself, and nothing of yours
       goes with the request.</p>
+      <div class="learn-more">
+        <span class="label">Learn more</span>
+        <a href="tools.html#annotation">All 61 functions in annotation and the central dogma</a>
+        <a href="prompts.html#annotate">An LLM doing this for real: read a sequence</a>
+      </div>
   </div>
 </section>
 
@@ -608,6 +632,12 @@ for (const p of plan.problems) console.log(&#x27;problem: &#x27; + p);</textarea
       a file, and nothing to a choice made while printing. That is what makes the sheet
       trustworthy, and it is why a missing characterization file stops the compile instead of
       producing half an experiment.</p>
+      <div class="learn-more">
+        <span class="label">Learn more</span>
+        <a href="tools.html#planning">All 209 functions in bench planning</a>
+        <a href="tools.html#planning">The 7 commands</a>
+        <a href="prompts.html#plan">An LLM doing this for real: plan the bench work</a>
+      </div>
   </div>
 </section>
 
@@ -705,6 +735,11 @@ console.log(&#x27;  ...and &#x27; + (result.assignments.length - 5) + &#x27; mor
       tube recorded in a box with no well gets a line of its own rather than an invented cell, and
       a box where nothing has a well gets no grid at all: drawing one would be drawing a guess.
       This is the fixture freezer the test suite uses, which is why it is nearly empty.</p>
+      <div class="learn-more">
+        <span class="label">Learn more</span>
+        <a href="tools.html#inventory">All 60 functions in inventory</a>
+        <a href="prompts.html#freezer">An LLM doing this for real: ask the freezer</a>
+      </div>
   </div>
 </section>
 
@@ -820,6 +855,12 @@ console.log(data.quality_line.trim());</textarea>
       nobody can audit, and a toolchain of logical tools gives one anybody can. So the thresholds
       are named, overridable, and written into a <code>settings.json</code> beside every run, and
       this plate's counts were checked against a person counting by eye, over four rounds.</p>
+      <div class="learn-more">
+        <span class="label">Learn more</span>
+        <a href="tools.html#evidence">All 0 functions in images and verification</a>
+        <a href="tools.html#evidence">The 21 commands</a>
+        <a href="prompts.html#plate">An LLM doing this for real: count a plate</a>
+      </div>
   </div>
 </section>
 
@@ -879,6 +920,10 @@ console.log(&#x27;translation        &#x27; + translate(seq));</textarea>
       phosphorylated sticky end are different things to it, not the same string. That is what lets
       a bespoke experiment be put together out of primitives instead of waiting for somebody to
       add a function for it.</p>
+      <div class="learn-more">
+        <span class="label">Learn more</span>
+        <a href="tools.html#sequence">All 24 functions in sequence utilities</a>
+      </div>
   </div>
 </section>
 
@@ -911,6 +956,16 @@ console.log(&#x27;translation        &#x27; + translate(seq));</textarea>
         <p>Every command is an ordinary program and the library is ordinary JavaScript. Nothing
           about C6 needs a model in the loop.</p>
       </div>
+    </div>
+
+    <div class="prompt-shown" style="margin:1.6rem 0 1.2rem">
+      <h3 style="margin:0 0 0.4rem">We ran seven of these and wrote down what happened</h3>
+      <p style="margin:0 0 0.6rem;font-size:0.92rem;line-height:1.6;max-width:46rem">Each prompt
+        went to a coding agent whose working directory was a clone of this repository, with no
+        instruction beyond the prompt. The gallery has, for every one: the strategy it took, every
+        tool call it made in order, the answer it gave, and what went wrong. Every one of the
+        seven turned up something wrong in C6, and they are published with it in.</p>
+      <p style="margin:0"><a class="btn btn-primary" href="prompts.html">Read the seven runs</a></p>
     </div>
 
     <h3 class="prompts-head">Prompts to try</h3>
@@ -1062,6 +1117,6 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=202612111910"></script>
+<script type="module" src="docs/site/app.js?v=202612111926"></script>
 </body>
 </html>
