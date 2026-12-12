@@ -12,7 +12,7 @@
  */
 import { annotateSequence, inferTranscriptionalUnits, inferExpressedProteins, findNonExpressedCDS }
   from '../../../src/C6-Annotator.js';
-import { parseGenbank } from '../../../src/c6-server/parsers/genbank.js';
+import { parseGenbank } from '../../../src/models/genbank/read.js';
 import { $, el, badge, table, fail, fetchText } from './_ui.js';
 
 const PLASMID = 'docs/site/examples/pT33Pcon.gb';

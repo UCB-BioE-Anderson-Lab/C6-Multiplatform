@@ -24,7 +24,7 @@
 // data already exists as a table beside the experiment. `/pool_members` names that TSV, relative to
 // the .gb, and each slot's `/pool_bin` names the column — or several joined with `+`, since a slot
 // often spans columns that were designed separately.
-import { parseGenbank } from '../c6-server/parsers/genbank.js';
+import { parseGenbank } from '../models/genbank/read.js';
 
 // NODE'S FILE SYSTEM, LOADED ONLY WHERE THERE IS ONE. `readPool` opens a file; `isPoolFile` and
 // `attachPools` are pure and are the two this module is imported for along the planning path. An

@@ -22,7 +22,7 @@
   "entry": "c6-oligos",
   "requires": [
     {
-      "path": "src/oligos/read.js",
+      "path": "src/models/oligo.js",
       "note": "isOligoFile, decodeText and readOligoLine: what an oligo file is and how one row reads"
     }
   ],

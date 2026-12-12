@@ -11,7 +11,7 @@
  */
 import { planExperiment } from '../../../src/labplanner/planning/planExperiment.js';
 import { parse, ensureInventory } from '../../../src/inventory/io.js';
-import { readOligoFile } from '../../../src/oligos/read.js';
+import { readOligoFile } from '../../../src/models/oligo.js';
 import { $, el, badge, table, fail, fetchText } from './_ui.js';
 
 const DIR = 'test/fixtures/tlib3/';

@@ -1,7 +1,7 @@
-// src/c6-server/parsers/cf.js
+// src/models/constructionfile.js
 // Parses Construction File format (.cf) via existing parseCF().
 
-import { parseCF } from '../../C6-Sim.js';
+import { parseCF } from '../C6-Sim.js';
 
 /**
  * @param {string} text

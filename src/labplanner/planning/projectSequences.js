@@ -20,9 +20,9 @@
 // `s101R` — the universal sequencing pair SynThera uses everywhere — exist in NO `_oligos.txt`
 // at all. A resolver reading only files on disk finds every other oligo, finds those two
 // missing, and reports a correct construction file as broken.
-import { isOligoFile } from '../../oligos/read.js';
-import { parseGenbank, looksLikeGenbank } from '../../c6-server/parsers/genbank.js';
-import { parseSequence } from '../../c6-server/parsers/sequence.js';
+import { isOligoFile } from '../../models/oligo.js';
+import { parseGenbank, looksLikeGenbank } from '../../models/genbank/read.js';
+import { parseSequence } from '../../models/sequence.js';
 import { isPoolFile, readPool } from '../../library/readPool.js';
 import { LINES } from '../../C6-Utils.js';
 
@@ -171,7 +171,7 @@ export function projectSequences(root) {
     // `c6-labplan` refused to write a workbook — and the error said "the template's sequence is
     // not in the project", which was the one thing that WAS there.
     //
-    // `src/oligos/read.js` already owned the right rule: a name containing "oligo" or "primer",
+    // `src/models/oligo.js` already owned the right rule: a name containing "oligo" or "primer",
     // with a known or absent extension. Two sites holding one question, and the narrower one was
     // load-bearing. Found 2026-09-18 trying to compile the ligase probes.
     if (isOligoFile(base)) {

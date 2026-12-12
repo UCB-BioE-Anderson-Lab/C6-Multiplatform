@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readOligoLine, readOligoFile, isOligoFile, findNameCollisions, decodeText }
-  from 'src/oligos/read.js';
+  from 'src/models/oligo.js';
 
 /**
  * Each block below is a fact measured against the real corpus, not an invented case. The last two

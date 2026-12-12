@@ -87,8 +87,9 @@ const { layout } = await import(path.join(ROOT, 'src/views/dna-layout.js'));
 const { renderDna } = await import(path.join(ROOT, 'docs/site/dna-view.js'));
 const { annotateSequence } = await import(path.join(ROOT, 'src/C6-Annotator.js'));
 const { parseCF, simCF } = await import(path.join(ROOT, 'src/C6-Sim.js'));
-const { annotateCircular, toGenbank } = await import(path.join(ROOT, 'src/plasmids/write.js'));
-const { parseGenbank } = await import(path.join(ROOT, 'src/c6-server/parsers/genbank.js'));
+const { toGenbank } = await import(path.join(ROOT, 'src/models/genbank/write.js'));
+const { annotateCircular } = await import(path.join(ROOT, 'src/verbs/annotate.js'));
+const { parseGenbank } = await import(path.join(ROOT, 'src/models/genbank/read.js'));
 
 const CACHE = path.join(ROOT, 'docs/site/examples/features.cache.txt');
 if (process.argv.includes('--check') && !fs.existsSync(CACHE)) {

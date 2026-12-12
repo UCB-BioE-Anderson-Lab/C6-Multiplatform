@@ -1,4 +1,4 @@
-// src/c6-server/parsers/genbank.js
+// src/models/genbank/read.js
 // Parses GenBank flat file format (.gb, .gbk) into a Polynucleotide.
 
 import { plasmid, dsDNA } from '../../C6-Seq.js';

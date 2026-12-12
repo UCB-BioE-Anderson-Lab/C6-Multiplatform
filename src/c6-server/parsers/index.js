@@ -1,11 +1,11 @@
 // src/c6-server/parsers/index.js
 // Dispatcher: picks a parser based on file extension.
 
-import { parseGenbank, looksLikeGenbank } from './genbank.js';
-import { parseSequence } from './sequence.js';
+import { parseGenbank, looksLikeGenbank } from '../../models/genbank/read.js';
+import { parseSequence } from '../../models/sequence.js';
 import { parseCsv } from './csv.js';
 import { parseJson } from './json.js';
-import { parseCf } from './cf.js';
+import { parseCf } from '../../models/constructionfile.js';
 
 const PARSERS = {
   '.gb':    (text, name) => parseGenbank(text, name),

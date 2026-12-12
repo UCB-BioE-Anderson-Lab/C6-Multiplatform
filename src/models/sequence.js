@@ -1,7 +1,7 @@
-// src/c6-server/parsers/sequence.js
+// src/models/sequence.js
 // Parses plain sequence files (.seq, .fasta, .fa) into a Polynucleotide.
 
-import { cleanup, plasmid, dsDNA, oligo } from '../../C6-Seq.js';
+import { cleanup, plasmid, dsDNA, oligo } from '../C6-Seq.js';
 
 /**
  * @param {string} text

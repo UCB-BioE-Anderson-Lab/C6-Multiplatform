@@ -519,7 +519,7 @@ ends, and say which ones C6 could not place.</pre>
       <textarea class="code" spellcheck="false" aria-label="Script">// Lay out a real plasmid: the coordinates the page draws, printed instead.
 // Save this at the root of a clone and run: node dna.mjs
 import { readFileSync } from &#x27;node:fs&#x27;;
-import { parseGenbank } from &#x27;./src/c6-server/parsers/genbank.js&#x27;;
+import { parseGenbank } from &#x27;./src/models/genbank/read.js&#x27;;
 import { moleculeFrom } from &#x27;./src/views/dna-input.js&#x27;;
 import { layout } from &#x27;./src/views/dna-layout.js&#x27;;
 
@@ -618,7 +618,7 @@ silent. Say which features you are unsure about and why.</pre>
       <textarea class="code" spellcheck="false" aria-label="Script">// Annotate a bare sequence, then work out what it expresses.
 // Save this at the root of a clone and run: node annotate.mjs
 import { readFileSync } from &#x27;node:fs&#x27;;
-import { parseGenbank } from &#x27;./src/c6-server/parsers/genbank.js&#x27;;
+import { parseGenbank } from &#x27;./src/models/genbank/read.js&#x27;;
 import { annotateSequence, inferTranscriptionalUnits, inferExpressedProteins, findNonExpressedCDS }
   from &#x27;./src/C6-Annotator.js&#x27;;
 
@@ -725,7 +725,7 @@ controls to run, and what you could not decide without asking me.</pre>
 import { readFileSync } from &#x27;node:fs&#x27;;
 import { planExperiment } from &#x27;./src/labplanner/planning/planExperiment.js&#x27;;
 import { parse, ensureInventory } from &#x27;./src/inventory/io.js&#x27;;
-import { readOligoFile } from &#x27;./src/oligos/read.js&#x27;;
+import { readOligoFile } from &#x27;./src/models/oligo.js&#x27;;
 
 const DIR = &#x27;test/fixtures/tlib3/&#x27;;
 const read = (f) =&gt; readFileSync(DIR + f, &#x27;utf8&#x27;);
@@ -873,7 +873,7 @@ console.log(&#x27;  ...and &#x27; + (result.assignments.length - 5) + &#x27; mor
       This is the fixture freezer the test suite uses, which is why it is nearly empty.</p>
       <div class="learn-more">
         <span class="label">Learn more</span>
-        <a href="tools.html#inventory">All 60 functions in inventory</a>
+        <a href="tools.html#inventory">All 56 functions in inventory</a>
         <a href="prompts.html#freezer">Agent run: ask the freezer</a>
       </div>
   </div>
@@ -1057,7 +1057,7 @@ console.log(&#x27;translation        &#x27; + translate(seq));</textarea>
       add a function for it.</p>
       <div class="learn-more">
         <span class="label">Learn more</span>
-        <a href="tools.html#sequence">All 24 functions in sequence utilities</a>
+        <a href="tools.html#sequence">All 29 functions in sequence utilities</a>
       </div>
   </div>
 </section>

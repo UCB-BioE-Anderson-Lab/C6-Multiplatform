@@ -22,8 +22,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { layout } from '../src/views/dna-layout.js';
-import { parseGenbank, looksLikeGenbank } from '../src/c6-server/parsers/genbank.js';
-import { parseSequence } from '../src/c6-server/parsers/sequence.js';
+import { parseGenbank, looksLikeGenbank } from '../src/models/genbank/read.js';
+import { parseSequence } from '../src/models/sequence.js';
 import { moleculeFrom, sequenceProblem } from '../src/views/dna-input.js';
 
 // Written as the flags themselves, so `c6-commands` can list them in the API doc.

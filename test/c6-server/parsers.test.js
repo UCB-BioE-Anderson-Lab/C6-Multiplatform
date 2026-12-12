@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseGenbank } from '../../src/c6-server/parsers/genbank.js';
-import { parseSequence } from '../../src/c6-server/parsers/sequence.js';
+import { parseGenbank } from '../../src/models/genbank/read.js';
+import { parseSequence } from '../../src/models/sequence.js';
 import { parseCsv } from '../../src/c6-server/parsers/csv.js';
 import { parseJson } from '../../src/c6-server/parsers/json.js';
 import { parseFile } from '../../src/c6-server/parsers/index.js';

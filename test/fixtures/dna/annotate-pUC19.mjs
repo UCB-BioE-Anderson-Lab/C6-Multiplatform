@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { revcomp } from '../../../src/C6-Seq.js';
-import { parseGenbank } from '../../../src/c6-server/parsers/genbank.js';
+import { parseGenbank } from '../../../src/models/genbank/read.js';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const STOPS = new Set(['TAA', 'TAG', 'TGA']);

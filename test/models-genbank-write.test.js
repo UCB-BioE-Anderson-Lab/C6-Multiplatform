@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { toGenbank, annotateCircular } from 'src/plasmids/write.js';
-import { parseGenbank } from 'src/c6-server/parsers/genbank.js';
+import { toGenbank } from 'src/models/genbank/write.js';
+import { annotateCircular } from 'src/verbs/annotate.js';
+import { parseGenbank } from 'src/models/genbank/read.js';
 
 /**
  * A GenBank feature table is a COLUMN FORMAT, not a space-separated one: the key sits in columns

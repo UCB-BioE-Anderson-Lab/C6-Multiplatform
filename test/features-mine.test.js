@@ -160,7 +160,8 @@ describe('rebuild round-trips', () => {
   const rc = (x) => x.split('').reverse().map(c => ({ A: 'T', T: 'A', C: 'G', G: 'C' }[c])).join('');
 
   it('a reverse-strand feature comes back as itself', async () => {
-    const { annotateCircular, toGenbank } = await import('src/plasmids/write.js');
+    const { toGenbank } = await import('src/models/genbank/write.js');
+    const { annotateCircular } = await import('src/verbs/annotate.js');
     const feat = 'ACGTTTGGGCCCAAATTTGGG';
     const seq = 'AAAAAAAAAA' + rc(feat) + 'CCCCCCCCCC';
     const db = [{ Name: 'thing', Sequence: feat, Type: 'CDS', Color: '#fff' }];
@@ -172,7 +173,8 @@ describe('rebuild round-trips', () => {
   });
 
   it('a forward-strand feature comes back as itself', async () => {
-    const { annotateCircular, toGenbank } = await import('src/plasmids/write.js');
+    const { toGenbank } = await import('src/models/genbank/write.js');
+    const { annotateCircular } = await import('src/verbs/annotate.js');
     const feat = 'ACGTTTGGGCCCAAATTTGGG';
     const seq = 'AAAAAAAAAA' + feat + 'CCCCCCCCCC';
     const db = [{ Name: 'thing', Sequence: feat, Type: 'CDS', Color: '#fff' }];

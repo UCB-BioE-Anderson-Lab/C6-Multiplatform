@@ -8,8 +8,8 @@
 import { dsDNA } from '../../../src/C6-Seq.js';
 import { layout } from '../../../src/views/dna-layout.js';
 import { moleculeFrom, moleculeFromPolynucleotide, sequenceProblem } from '../../../src/views/dna-input.js';
-import { parseGenbank, looksLikeGenbank } from '../../../src/c6-server/parsers/genbank.js';
-import { parseSequence } from '../../../src/c6-server/parsers/sequence.js';
+import { parseGenbank, looksLikeGenbank } from '../../../src/models/genbank/read.js';
+import { parseSequence } from '../../../src/models/sequence.js';
 import { renderDna } from '../dna-view.js';
 import { $, el, fetchText } from './_ui.js';
 

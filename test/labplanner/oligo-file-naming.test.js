@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isOligoFile } from '../../src/oligos/read.js';
+import { isOligoFile } from '../../src/models/oligo.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -12,7 +12,7 @@ import path from 'node:path';
 // write a workbook — reporting "the template's sequence is not in the project", which was the
 // one input that WAS there.
 //
-// `src/oligos/read.js` already owned the right rule. Found 2026-09-18 compiling the ligase probes.
+// `src/models/oligo.js` already owned the right rule. Found 2026-09-18 compiling the ligase probes.
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 
