@@ -317,3 +317,11 @@ there (Cortex log/plate-golden/2026-12-12-demo/calibration):
   without the patterns); but 18 and 125 hundreds extra, because the faintest example says nothing about
   how many fainter spots are noise, and 125's condensation droplets match its white colonies in size,
   colour and brightness.
+- Examples of what is not a colony (READ_NOT_COLONY, on). The reading's exclude entries teach the finder:
+  a spot nearer (in size, green and brightness against the agar) to one of them than to any colony read
+  is not counted. On 238 five of them, two ink arrows and three rim glints, removed all 7 extra rings and
+  none of Chris's colonies, the same result as drawing ignore boxes over the ink and the rim. It cannot
+  help on 125: in the condensation zone the droplets Chris left and the colonies he ringed look the
+  same at the photo's resolution (his note: "condensation on this plate that is obstructing the zone
+  from 3 to 6 o'clock"). There the reader marks the zone ignored and the count says so. His note on 18
+  says he tagged only some of the colonies, so its extras are partly real colonies.

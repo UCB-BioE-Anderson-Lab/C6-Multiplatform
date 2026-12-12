@@ -18,7 +18,9 @@ a colony's size (10 to 25 px), writing a reading for plate.read:
      "boxes":    [[180, 280, 330, 430]],
      "dish":     [567, 552, 452]}
 
-c is one of green, weak, white, satellite, contamination. "boxes" are regions in which EVERY colony was
+c is one of green, weak, white, satellite, contamination. Each "exclude" entry is also an example of what
+is not a colony (lid reflection, glint, ink, droplet): plate.read drops spots that look more like those
+than like any colony read. Five well chosen ones do the work of drawing ignore boxes (plate 238). "boxes" are regions in which EVERY colony was
 read: on a crowded plate read a few boxes and plate.read counts the rest. "dish" is the agar's centre
 and radius as read off the grid (to the rim's inner edge); plate.read needs it whenever there are boxes. --read draws a reading back on
 the picture to check it: rings by class, exclusions dashed, boxes outlined. The drawing is the gel

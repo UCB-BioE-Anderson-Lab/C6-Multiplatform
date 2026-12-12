@@ -105,6 +105,10 @@ PARAMS = {
                                   # examples spanned the plate's sizes (126), and hurt where boxes did not (21)
     "READ_PATTERN_MARGIN": 0.25,  # ... each range widened by this fraction of itself on both sides
     "READ_EXAMPLE_Z_FRAC": 0.8,   # no boxes: spots down to this fraction of the faintest example's strength count
+    "READ_NOT_COLONY": 1,         # 1: the reading's exclude entries are also examples of what is not a colony, and a
+                                  # spot nearer one of them (size, green, brightness) than to any colony is dropped
+    "READ_NOT_COLONY_RATIO": 1.0, # ... dropped when its distance to the nearest colony example exceeds this many
+                                  # times its distance to the nearest non-colony example
 }
 CHOICES = {"PLATE_FIT": ("bbox", "circle"), "FLATTEN": ("box", "gaussian", "median"),
            "EDGE_METHOD": ("sobel", "canny")}
@@ -128,7 +132,8 @@ STAGE_DIALS = {
     "overlay": [],
     "read": ["WORK", "PLATE_FIT", "READ_DOG_SMALL_RADII", "READ_DOG_LARGE_RADII", "READ_PEAK_RADII",
              "READ_MATCH_RADII", "READ_CLEAR_RADII", "READ_RIM", "READ_SCALE_STEP", "READ_Z_FLOOR",
-             "READ_PATTERNS", "READ_PATTERN_MARGIN", "READ_EXAMPLE_Z_FRAC"],
+             "READ_PATTERNS", "READ_PATTERN_MARGIN", "READ_EXAMPLE_Z_FRAC",
+             "READ_NOT_COLONY", "READ_NOT_COLONY_RATIO"],
 }
 COLOURS = {"green": (0, 230, 0), "white": (255, 0, 255), "intermediate": (255, 150, 0),
            "other": (255, 255, 255), "unresolved": (255, 0, 0), "unclassified": (170, 170, 170)}
@@ -936,6 +941,36 @@ def colony_features(rgb, x, y, r):
     return round(g(core) - g(ring_), 4), round(lum(core) / lum(ring_) - 1, 4)
 
 
+def _feature_vec(rr, f):
+    return np.array([math.log(max(rr, 0.5)), f[0], f[1]], dtype=float)
+
+
+def not_colony_filter(cols, negatives, rgb, P):
+    """A test from the reader's examples of what is not a colony (the reading's 'exclude' entries: lid
+    reflections, glints, ink, droplets): a spot whose size, green and brightness against the agar sit
+    nearer a non-colony example than any colony example is not counted. Distances are in units of each
+    measurement's spread over all the examples. Returns (test, number of examples) or (None, 0)."""
+    pos = [_feature_vec(c["radius"], c["features"]) for c in cols if c.get("features") and c["class"] != "green"]
+    neg = []
+    for e in negatives:
+        rr = float(e.get("r", 0)) or 4.0
+        f = colony_features(rgb, e["x"], e["y"], rr)
+        if f is not None:
+            neg.append(_feature_vec(rr, f))
+    if not pos or not neg:
+        return None, 0
+    A = np.array(pos + neg)
+    sd = A.std(axis=0) + np.array([0.05, 0.002, 0.01])
+    Pp, Nn = np.array(pos) / sd, np.array(neg) / sd
+
+    def test(rr, f):
+        if f is None:
+            return True
+        v = _feature_vec(rr, f) / sd
+        return np.min(np.linalg.norm(Pp - v, axis=1)) <= P["READ_NOT_COLONY_RATIO"] * np.min(np.linalg.norm(Nn - v, axis=1))
+    return test, len(neg)
+
+
 def phenotype_patterns(cols, P):
     """Each phenotype's pattern from the reader's colonies of it (Chris 2026-12-12: 'identify like 5
     colonies of the same phenotype and characteristic of the diversity on the plate, sample the colors
@@ -1155,6 +1190,14 @@ def read_plate(rgb, reading, light, P):
     match = [match_pattern(rr, f, pats) for rr, f in zip(rs.tolist(), feats)] if pats else [True] * len(xs)
     keep = np.array([m is not None for m in match], dtype=bool)
     unmatched = int((~keep).sum())
+    negs = [e for e in reading["exclude"] if e.get("example", True)]
+    ntest, n_neg = not_colony_filter(cols, negs, rgb, P) if P["READ_NOT_COLONY"] else (None, 0)
+    rejected = 0
+    if ntest is not None:
+        for i, (rr, f) in enumerate(zip(rs.tolist(), feats)):
+            if keep[i] and not ntest(rr, f):
+                keep[i] = False
+                rejected += 1
     S = (xs[keep], ys[keep], zs[keep], rs[keep])
     feats = [f for f, k in zip(feats, keep) if k]
     match = [m for m, k in zip(match, keep) if k]
@@ -1195,6 +1238,7 @@ def read_plate(rgb, reading, light, P):
                           "boxes_read": n_box, "found": found, "extra": extra, "missed": missed,
                           "dish": [round(v, 1) for v in dish], "rim": P["READ_RIM"],
                           "finder_spots": int(out.sum()), "patterns": pats, "spots_matching_no_pattern": unmatched,
+                          "not_colony_examples": n_neg, "candidates_like_not_colony": rejected,
                           "mode": "boxes" if boxes else "examples", "tried": table}
     return cols, rec
 
