@@ -88,6 +88,14 @@ PARAMS = {
     "VOTE_SOLO_Z_WHITE": 12.0,    # ... a white-light blob with no blue spot counts at white z >= this
     "VOTE_SOLO_Z_BLUE": 8.0,      # ... a blue spot with no white-light blob counts at blue z >= this; below
                                   # HI it counts as intermediate, or white when PALE_RATIO calls it pale
+    # added 2026-12-12 for reading by eye (plate.read): the spot finder that boxes read in full calibrate,
+    # in units of the median radius of the colonies read in the boxes
+    "READ_DOG_SMALL_RADII": 0.4,  # the small blur of the difference of blurs, in colony radii
+    "READ_DOG_LARGE_RADII": 1.6,  # ... and the large one
+    "READ_PEAK_RADII": 0.9,       # a spot is the highest point within this many radii
+    "READ_MATCH_RADII": 1.5,      # a spot and a read colony closer than this are one colony
+    "READ_CLEAR_RADII": 1.4,      # no spot is counted within this many of its radii of a colony read outside the boxes
+    "READ_RIM": 0.92,             # fraction of the dish radius the finder counts in; the rim glints
 }
 CHOICES = {"PLATE_FIT": ("bbox", "circle"), "FLATTEN": ("box", "gaussian", "median"),
            "EDGE_METHOD": ("sobel", "canny")}
@@ -109,6 +117,8 @@ STAGE_DIALS = {
     "quality": ["SHARP", "RIM", "SATELLITE_RADIUS_FRAC", "SATELLITE_NEAR_RADII", "COVERAGE_MAX",
                 "REG_MIN_MATCH_FRAC"],
     "overlay": [],
+    "read": ["WORK", "PLATE_FIT", "READ_DOG_SMALL_RADII", "READ_DOG_LARGE_RADII", "READ_PEAK_RADII",
+             "READ_MATCH_RADII", "READ_CLEAR_RADII", "READ_RIM"],
 }
 COLOURS = {"green": (0, 230, 0), "white": (255, 0, 255), "intermediate": (255, 150, 0),
            "other": (255, 255, 255), "unresolved": (255, 0, 0), "unclassified": (170, 170, 170)}
@@ -800,3 +810,264 @@ def red_over_green(rgb, b, f=0.5):
     Y, X = np.ogrid[y0:y1, x0:x1]
     c = rgb[y0:y1, x0:x1][(Y - b["y"]) ** 2 + (X - b["x"]) ** 2 <= rr * rr].mean(0)
     return round(float(c[0] / max(c[1], 1.0)), 2)
+
+
+# ---- reading by eye (plate.grid, plate.read) ------------------------------------------------------
+# Chris 2026-12-12: "put a grid over the image and then label things you see ... If it ends up being
+# computationally intensive to label highly-dense plates, you might also need to just label a few from
+# the method, and from that be able to calibrate a color-based algorithm to find the pattern
+# algorithmically." A reader (a model or a person) looks at the photo under plate.grid and writes a
+# READING: what each colony is and where, in the photo's own pixels. plate.read takes the reading as its
+# input, measures every colony, and on a dense plate calibrates a spot finder on the boxes the reader
+# read in full and counts the rest. The reading is a file, kept with the run, so the count can be redone.
+
+READ_CLASSES = ("green", "weak", "white", "satellite", "contamination")
+READ_PHENOTYPE = {"green": "green", "weak": "intermediate", "white": "white", "satellite": "satellite",
+                  "contamination": "contamination"}
+READ_COLOURS = {"green": (0, 230, 0), "weak": (255, 150, 0), "white": (255, 0, 255), "satellite": (60, 160, 255),
+                "contamination": (255, 0, 0)}
+
+
+def read_reading(path, tool="plate.read"):
+    """A reading as written by the reader, checked: every colony has x, y and a class from READ_CLASSES."""
+    with open(path) as f:
+        d = json.load(f)
+    if not isinstance(d, dict) or not isinstance(d.get("colonies"), list):
+        raise Refused("%s: %s is not a reading: it needs a 'colonies' list" % (tool, path))
+    for i, c in enumerate(d["colonies"], 1):
+        if not all(k in c for k in ("x", "y", "c")):
+            raise Refused("%s: colony %d of %s needs x, y and c" % (tool, i, path))
+        if c["c"] not in READ_CLASSES:
+            raise Refused("%s: colony %d is '%s'; a class is one of %s" % (tool, i, c["c"], ", ".join(READ_CLASSES)))
+    for k in ("exclude", "ignore", "boxes"):
+        d.setdefault(k, [])
+    return d
+
+
+def photo_rgb(path):
+    """The photo upright at its own size, as float RGB: a reading's pixels are the photo's pixels."""
+    with Image.open(path) as im:
+        im = ImageOps.exif_transpose(im).convert("RGB")
+    return np.asarray(im, dtype=np.float32), im
+
+
+def dish_full(rgb, light, P):
+    """The dish (cx, cy, r) in the photo's own pixels, found at the working size."""
+    s = P["WORK"] / max(rgb.shape[:2])
+    small = np.asarray(Image.fromarray(rgb.astype(np.uint8)).resize(
+        (round(rgb.shape[1] * s), round(rgb.shape[0] * s)), Image.LANCZOS), dtype=np.float32)
+    p = find_plate(signals(small, light)[0], P)
+    return None if p is None else (p[0] / s, p[1] / s, p[2] / s)
+
+
+def _blur(a, sigma):
+    if sigma <= 0:
+        return a
+    r = int(3 * sigma) + 1
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
+    k /= k.sum()
+    p = np.pad(a, r, mode="edge")
+    p = np.apply_along_axis(lambda v: np.convolve(v, k, "valid"), 1, p)
+    return np.apply_along_axis(lambda v: np.convolve(v, k, "valid"), 0, p)
+
+
+def colony_radius(lum, x, y, rmax):
+    """Radius where the mean ring brightness falls halfway from the centre to the agar beyond, in px."""
+    h, w = lum.shape
+    r0 = int(math.ceil(rmax))
+    x0, x1, y0, y1 = max(0, int(x) - r0), min(w, int(x) + r0 + 1), max(0, int(y) - r0), min(h, int(y) + r0 + 1)
+    sub = lum[y0:y1, x0:x1]
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    d = np.hypot(xx - x, yy - y)
+    # each ring's upper quartile, not its mean: a lid rim's line or a scratch across a colony darkens a
+    # slice of every ring and would otherwise end the colony early
+    prof = [float(np.percentile(sub[(d >= i) & (d < i + 1)], 75)) if np.any((d >= i) & (d < i + 1)) else np.nan
+            for i in range(r0)]
+    prof = np.array(prof)
+    if len(prof) < 4 or np.isnan(prof[0]):
+        return 1.0
+    bg = np.nanmedian(prof[int(0.75 * len(prof)):])
+    half = bg + 0.5 * (prof[0] - bg)
+    below = np.nonzero((prof < half) if prof[0] >= bg else (prof > half))[0]
+    return float(max(1.0, below[0] if len(below) else rmax / 2))
+
+
+def green_vs_agar(rgb, x, y, r):
+    """The colony's green share G/(R+G) over its middle, minus the agar's in a ring 2 to 3.5 radii out:
+    relative colour, which holds across photos where absolute colour does not (Cortex log/plate-golden
+    2026-12-04-editor/pP6-309-scored.md, 'Relative green': AUC 0.977 against 0.870 absolute)."""
+    h, w, _ = rgb.shape
+    R = int(math.ceil(3.5 * r)) + 1
+    x0, x1, y0, y1 = max(0, int(x) - R), min(w, int(x) + R + 1), max(0, int(y) - R), min(h, int(y) + R + 1)
+    sub = rgb[y0:y1, x0:x1]
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    d = np.hypot(xx - x, yy - y)
+    core, ring = sub[d <= max(1.0, 0.7 * r)], sub[(d >= 2 * r) & (d <= 3.5 * r)]
+    if len(core) == 0 or len(ring) < 4:
+        return None
+    g = lambda p: float(np.median(p[:, 1] / (p[:, 0] + p[:, 1] + 1e-3)))
+    return round(g(core) - g(ring), 4)
+
+
+def spot_map(lum, r, P):
+    """Difference of blurs at the colony size (a small spot is a peak in it) and its local maxima."""
+    dog = _blur(lum, P["READ_DOG_SMALL_RADII"] * r) - _blur(lum, P["READ_DOG_LARGE_RADII"] * r)
+    k = max(1, int(round(P["READ_PEAK_RADII"] * r)))
+    from numpy.lib.stride_tricks import sliding_window_view
+    mx = sliding_window_view(np.pad(dog, k, mode="edge"), (2 * k + 1, 2 * k + 1)).max(axis=(2, 3))
+    return dog, (dog == mx)
+
+
+def _pair(pred, truth, tol):
+    used, tp = set(), 0
+    for x, y in truth:
+        best, bd = None, tol
+        for i, (u, v) in enumerate(pred):
+            if i not in used and math.hypot(u - x, v - y) <= bd:
+                best, bd = i, math.hypot(u - x, v - y)
+        if best is not None:
+            used.add(best)
+            tp += 1
+    return tp, len(pred) - tp, len(truth) - tp
+
+
+def calibrate(dog, peaks, ok, boxes, box_truth, r, P):
+    """The spot threshold that best matches the colonies read in full inside the boxes (F1), and the
+    match at it: (threshold, found, extra, missed, table of every threshold tried)."""
+    vals = dog[peaks & ok]
+    if not len(vals):
+        return None
+    cands = np.unique(np.quantile(vals, np.linspace(0.30, 0.995, 140)))
+    tol = P["READ_MATCH_RADII"] * r
+    table = []
+    for t in cands:
+        tp = fp = fn = 0
+        for (x0, y0, x1, y1), T in zip(boxes, box_truth):
+            ys, xs = np.nonzero(peaks[y0:y1, x0:x1] & ok[y0:y1, x0:x1] & (dog[y0:y1, x0:x1] > t))
+            a, b, c = _pair(list(zip((xs + x0).tolist(), (ys + y0).tolist())), T, tol)
+            tp, fp, fn = tp + a, fp + b, fn + c
+        table.append((2 * tp / max(1, 2 * tp + fp + fn), float(t), tp, fp, fn))
+    best = max(table, key=lambda q: (q[0], q[1]))
+    return best[1], best[2], best[3], best[4], [[round(a, 3), round(b, 3), c, d, e] for a, b, c, d, e in table]
+
+
+def green_cut(colonies):
+    """The green-vs-agar value that best separates the reader's green colonies from the rest, or None
+    when the reading has no green or no other class to separate it from."""
+    g = [c["green_vs_agar"] for c in colonies if c["class"] == "green" and c.get("green_vs_agar") is not None]
+    o = [c["green_vs_agar"] for c in colonies if c["class"] != "green" and c.get("green_vs_agar") is not None]
+    if not g or not o:
+        return None
+    best = None
+    for t in sorted(set(g + o)):
+        acc = sum(v >= t for v in g) + sum(v < t for v in o)
+        if best is None or acc > best[0]:
+            best = (acc, t)
+    lo = max([v for v in o if v < best[1]], default=best[1])
+    return round((best[1] + lo) / 2, 4)
+
+
+def read_plate(rgb, reading, light, P):
+    """The plate.read stage. Every colony the reader read is measured (radius, green against its agar);
+    with boxes, a spot finder is set on the boxes and counts the dish outside them. Returns
+    (colonies, record): colonies in the photo's pixels with source 'eye' or 'finder'."""
+    lum = (rgb[..., 0] + rgb[..., 1]) / 2
+    h, w = lum.shape
+    rmax = max(8.0, max(h, w) / 40)
+    cols = []
+    for c in reading["colonies"]:
+        r = float(c["r"]) if c.get("r") else colony_radius(lum, c["x"], c["y"], rmax)
+        cols.append({"x": float(c["x"]), "y": float(c["y"]), "radius": round(r, 1), "class": c["c"],
+                     "phenotype": READ_PHENOTYPE[c["c"]], "source": "eye", "sure": c.get("sure", True),
+                     "note": c.get("note", ""), "green_vs_agar": green_vs_agar(rgb, c["x"], c["y"], r)})
+    cut = green_cut(cols)
+    for c in cols:
+        v = c["green_vs_agar"]
+        if cut is not None and v is not None and ((c["class"] == "green") != (v >= cut)):
+            c["flag"] = "read %s, but its green against the agar (%.3f) is on the other side of the cut (%.3f)" % (c["class"], v, cut)
+    rec = {"read_by_eye": len(cols), "green_cut": cut, "boxes": reading["boxes"], "calibration": None}
+    if not reading["boxes"]:
+        return cols, rec
+    dish = reading.get("dish") or dish_full(rgb, light, dict(P, PLATE_FIT="circle"))
+    if dish is None:
+        raise Refused("plate.read: no dish found; give it in the reading as \"dish\": [cx, cy, r]")
+    boxes = [tuple(int(round(v)) for v in b[:4]) for b in reading["boxes"]]
+    inbox = lambda x, y: any(x0 <= x < x1 and y0 <= y < y1 for x0, y0, x1, y1 in boxes)
+    small = [c for c in cols if inbox(c["x"], c["y"]) and c["class"] != "green"]
+    r = float(np.median([c["radius"] for c in small])) if small else float(np.median([c["radius"] for c in cols]))
+    dog, peaks = spot_map(lum, r, P)
+    yy, xx = np.mgrid[0:h, 0:w]
+    ok = np.hypot(xx - dish[0], yy - dish[1]) < P["READ_RIM"] * dish[2]
+    for g in reading["ignore"]:
+        ok[int(g[1]):int(g[3]), int(g[0]):int(g[2])] = False
+    for e in reading["exclude"]:
+        ok &= np.hypot(xx - e["x"], yy - e["y"]) > e.get("r", 2 * r)
+    rg = float(np.median([c["radius"] for c in cols if c["class"] == "green"] or [r]))
+    for c in cols:
+        if c["class"] == "green" or not inbox(c["x"], c["y"]):
+            big = max(c["radius"], rg) if c["class"] == "green" else c["radius"]
+            ok &= np.hypot(xx - c["x"], yy - c["y"]) > P["READ_CLEAR_RADII"] * big
+    truth = [[(c["x"], c["y"]) for c in cols if c["class"] != "green" and x0 <= c["x"] < x1 and y0 <= c["y"] < y1]
+             for x0, y0, x1, y1 in boxes]
+    cal = calibrate(dog, peaks, ok, boxes, truth, r, P)
+    if cal is None:
+        return cols, rec
+    t, found, extra, missed, table = cal
+    for b in boxes:
+        ok[b[1]:b[3], b[0]:b[2]] = False                    # the boxes are counted from the reading
+    ys, xs = np.nonzero(peaks & ok & (dog > t))
+    for x, y in zip(xs.tolist(), ys.tolist()):
+        v = green_vs_agar(rgb, x, y, r)
+        cls = "green" if cut is not None and v is not None and v >= cut else "white"
+        c = {"x": float(x), "y": float(y), "radius": round(r, 1), "class": cls, "phenotype": READ_PHENOTYPE[cls],
+             "source": "finder", "green_vs_agar": v}
+        if cls == "green":
+            c["flag"] = "a spot the finder calls green: look at it; greens are read by eye"
+        cols.append(c)
+    n_box = sum(len(T) for T in truth)
+    rec["calibration"] = {"colony_radius_px": round(r, 1), "spot_threshold": round(t, 3),
+                          "boxes_read": n_box, "found": found, "extra": extra, "missed": missed,
+                          "dish": [round(v, 1) for v in dish], "rim": P["READ_RIM"],
+                          "dish_from": "reading" if reading.get("dish") else "found (circle fit)",
+                          "finder_spots": len(xs), "tried": table}
+    return cols, rec
+
+
+def read_counts(cols):
+    c = {}
+    for k in READ_CLASSES:
+        c[READ_PHENOTYPE[k]] = sum(1 for x in cols if x["class"] == k)
+    return c
+
+
+def draw_read(im, cols, reading, rec):
+    """A COPY of the photo: the reader's colonies as solid rings by class, the finder's as thin rings,
+    excluded spots dashed, boxes outlined, and a key."""
+    im = im.copy()
+    d = ImageDraw.Draw(im)
+    lw = max(2, max(im.size) // 500)
+    for b in reading.get("boxes", []):
+        d.rectangle(b[:4], outline=(255, 255, 255), width=lw)
+    for e in reading.get("exclude", []):
+        ring(d, e["x"], e["y"], e.get("r", 10), (255, 210, 0), lw, dashed=True)
+    if rec.get("calibration"):
+        cx, cy, R = rec["calibration"]["dish"]
+        ring(d, cx, cy, R * rec["calibration"]["rim"], (150, 150, 150), 1, dashed=True)
+    for c in cols:
+        rr = max(5, c["radius"] * 1.6)
+        ring(d, c["x"], c["y"], rr, READ_COLOURS[c["class"]], lw if c["source"] == "eye" else max(1, lw // 2),
+             dashed=not c.get("sure", True))
+    key = [(READ_COLOURS[k], k) for k in READ_CLASSES] + [((255, 210, 0), "not a colony (reader's note)"),
+                                                          ((255, 255, 255), "box read in full: every colony in it read by eye"),
+                                                          ((150, 150, 150), "edge of the area the finder counts")]
+    fs = max(12, im.size[0] // 60)
+    try:
+        font = ImageFont.load_default(size=fs)
+    except TypeError:
+        font = ImageFont.load_default()
+    line = int(fs * 1.5)
+    d.rectangle([0, 0, fs * 18, line * len(key) + fs // 2], fill=(0, 0, 0))
+    for i, (rgb_, t) in enumerate(key):
+        ring(d, fs, fs // 2 + line * i + line // 2, fs // 2, rgb_, 3)
+        d.text((2 * fs, fs // 2 + line * i + line // 2), t, fill=(255, 255, 255), font=font, anchor="lm")
+    return im

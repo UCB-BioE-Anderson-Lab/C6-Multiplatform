@@ -260,3 +260,31 @@ hand-written variant of it.
 - **Validate on the archive**: the lab's plate-image folders (much of it pp6, on the drive) are the
   test set. A preset counts as done when it holds across plates it was not tuned on, not when it
   matches the one it was tuned on.
+
+## Reading by eye on a grid (plate.grid, plate.read), 2026-12-12
+
+Chris, 2026-12-12: put a grid over the image and label what you see (colony centres, whether they look
+like E. coli or contamination, phenotype patterns); on dense plates label a few and calibrate a colour
+based algorithm from them. That is the gel chat's method (gel.grid) applied to plates, and it is now two
+tools:
+
+1. **plate.grid** draws the photo, or a region of it enlarged, under a faint grid in the photo's own
+   pixels, numbers in the margins. A vision model sees colonies well but states positions badly unaided;
+   on the grid it reads them off the lines. Overview first at 50 to 100 px; then regions at a step about
+   a colony's size (10 to 25 px).
+2. The reader writes a **reading**: each colony's centre and class (green, weak, white, satellite,
+   contamination), with a note; spots that are not colonies (`exclude`: lid reflections, bubbles);
+   regions to leave alone (`ignore`: ink); the dish as read off the grid; and `boxes` in which every
+   colony was read. `plate.grid --read` draws it back for a second look.
+3. **plate.read** measures each read colony (radius, and green share against the agar around it), finds
+   the cut that best separates the reader's greens from the rest, and flags a colony on the wrong side of
+   it. With boxes, a difference of blurs at the boxes' colony size finds spots; its threshold is the one
+   that best matches the box reads (F1), and the dish outside the boxes is counted at it. Output is the
+   counts table, a colony list marking each colony `eye` or `finder`, the calibration, an overlay and
+   settings.json carrying the reading's sha256.
+
+First run: Ella's PstI with ligase plate on Kan under blue light (2026-12-07, the iGEM talk's scope
+slide). 11 green read by eye; 8 lid reflections excluded (blurred copies of greens, shifted toward the
+centre; the tool's default dials had counted some as green, giving 14); 36 white read in two boxes;
+finder 30 found, 1 extra, 6 missed on them; 280 white on the dish. Cortex
+log/plate-golden/2026-12-12-demo/ella.

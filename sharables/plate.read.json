@@ -1,0 +1,42 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "plate.read",
+  "type": "function",
+  "name": "Count colonies from a reading by eye, calibrating on boxes for crowded plates",
+  "description": "Takes a plate photo and a reading of it (each colony's centre and class, written under plate.grid: green, weak, white, satellite, contamination; spots that are not colonies; regions to ignore; boxes read in full). Measures every read colony's radius and its green against the agar around it, flags a colony whose measurement disagrees with its class, and on a crowded plate sets a spot finder to the threshold that best matches the boxes and counts the rest of the dish. Writes the counts table, a colony list marking each colony read by eye or found by the finder, the calibration, and a ringed overlay.",
+  "phrases": [
+    "count this plate from my reading",
+    "there are too many colonies to mark, calibrate on a box",
+    "how well did the spot finder match the box I read",
+    "count the white colonies on a dense plate",
+    "which colonies were read by eye and which were found"
+  ],
+  "tags": [
+    "plate",
+    "colony",
+    "image-analysis",
+    "microbiology",
+    "reading"
+  ],
+  "noun": "plate-image",
+  "verb": "count",
+  "requires": [
+    {
+      "path": "bin/plate/read.py",
+      "note": "the command"
+    },
+    {
+      "path": "bin/plate/platekit.py",
+      "note": "read_plate and the READ_ dials"
+    },
+    {
+      "path": "bin/plate/_cli.py",
+      "note": "--out/--params/--set/--json and settings.json"
+    }
+  ],
+  "returns": "counts, by source (eye, finder), the green cut, the calibration (boxes read, found, extra, missed, threshold, colony radius) and the number of flags. Files under --out: colonies.json, phenotype_table.tsv, read.json, reading.json (the input, copied), overlay_<photo>.png, settings.json (with the reading's sha256).",
+  "entry": "plate/read.py",
+  "notes": "Built 2026-12-12 (Chris: 'label a few ... and from that be able to calibrate a color-based algorithm to find the pattern algorithmically'). The reading is a file kept with the run, so the count is redone from it. Colour is relative: the colony's green share minus the agar's around it (AUC 0.977 against 0.870 absolute on the editor labels). Read every green by eye: a finder spot past the green cut is counted but flagged. On Ella's PstI ligation plate (Cortex log/plate-golden/2026-12-12-demo) 36 colonies read in two boxes calibrated the finder at 30 found, 1 extra, 6 missed, and it counted 280 white with the 11 greens read by eye and 8 lid reflections excluded. FAILS AS: no 'dish' in the reading on a plate whose rim glints, which makes the found dish too large and the finder count glints along the rim (give dish as read off the grid); boxes that hold few colonies or only the easy ones calibrate a threshold that does not hold elsewhere; colonies of very different sizes (the finder works at the boxes' median colony size).",
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}

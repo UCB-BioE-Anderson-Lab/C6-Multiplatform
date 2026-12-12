@@ -1,0 +1,42 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "plate.grid",
+  "type": "function",
+  "name": "Draw a plate photo under a grid, for reading colonies by eye",
+  "description": "A region of a plate photo enlarged under a faint grid in the photo's own pixels, with the numbers in the margins and never on the plate, so a reader (a model or a person) can read each colony's centre off the lines. With --read it draws a reading back on the photo (rings by class, exclusions dashed, boxes outlined) to check it before plate.read counts from it.",
+  "phrases": [
+    "put a grid over the plate photo",
+    "read the colonies on this plate by eye",
+    "zoom into a region of the plate to mark colonies",
+    "check my colony marks against the photo",
+    "where is this colony in pixels"
+  ],
+  "tags": [
+    "plate",
+    "colony",
+    "image-analysis",
+    "microbiology",
+    "reading"
+  ],
+  "noun": "plate-image",
+  "verb": "read",
+  "requires": [
+    {
+      "path": "bin/plate/grid.py",
+      "note": "the command"
+    },
+    {
+      "path": "bin/gel/grid.py",
+      "note": "the grid drawing, shared with gel.grid"
+    },
+    {
+      "path": "bin/plate/platekit.py",
+      "note": "the reading format and its colours"
+    }
+  ],
+  "returns": "grid_<photo>.png under --out, and the region and step drawn.",
+  "entry": "plate/grid.py",
+  "notes": "Built 2026-12-12 from Chris's 'put a grid over the image and then label things you see' (the gel chat's method, gel.grid). Read the whole photo first at a coarse step (50 or 100 px) for the dish, ink, glare, lid reflections and how crowded it is; then regions at a step about a colony's size (10 to 25 px): a step much larger than a colony drifts reads by about 15 px (plate 89, Cortex log/plate-golden/2026-12-12-by-eye). The reading's format is in the command's help.",
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}
