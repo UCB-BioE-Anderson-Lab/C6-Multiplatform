@@ -42,7 +42,11 @@ from gel.edges (gel_<photo>.png), where black outside the outline is ignored.
      bin/gel/grid.py, --ruler or --tiles for a precise read). A well's centre is the middle of the
      incision's opening at the gel's surface (Chris 2026-12-11: "the rectangle where the surface of the
      incision exists"): the rim of the cut, not the walls or floor seen through the gel below it, and not
-     the glow of DNA in or below the well, which in a photo at an angle sit off the opening. And optionally "dna" (up, down, left or right in PHOTO: the way the DNA runs; else
+     the glow of DNA in or below the well, which in a photo at an angle sit off the opening. Where the wells
+     have broken off (a gel torn along its well row), the break runs through them and each notch left in
+     the torn edge is where a well was (Chris 2026-12-12: "just looking at the fragments of the break off, I
+     can tell where the wells are"): put each centre in its notch, just beyond the edge, at the spacing the
+     notches give, not along the edge at a spacing carried over from the wells that survive. And optionally "dna" (up, down, left or right in PHOTO: the way the DNA runs; else
      found as in step 4), "partial" (numbers of wells cut by the gel's edge, counted from 1 in "wells":
      the row is fitted to the whole wells and a partial well is put where the row says, since its middle
      is not seen), "confidence" and "notes", copied to the output. The row is fitted to the centres
