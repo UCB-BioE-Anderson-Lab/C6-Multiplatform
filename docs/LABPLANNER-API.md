@@ -174,7 +174,7 @@ reading is a question for a person, and nothing below answers it.
 | `c6-scenarios` | the synthetic experiments the suite compiles, and how to get one on disk. | `--write` |
 | `c6-sharables` | turn C6's own JSDoc into the capability records C11 indexes. | `--check` `--undocumented` |
 | `c6-sim` | simulate a construction file, resolving its inputs across a whole project. | `--json` `--maps` `--primes` `--project` `--sequences` |
-| `c6-sitecomic` | build `docs/site/comic.svg`, the twelve panel story, from the traced art and the library's own output. | `--check` |
+| `c6-sitecomic` | build `docs/site/comic.svg`: seven panels that the page plays as a film. | `--check` |
 | `c6-siteindex` | Build `docs/site/tools.json`, the index the project page's tool pages are drawn from. | `--check` |
 | `c6-solutions` | the media, buffers and stock solutions the bench makes, and how. | `--litres` |
 

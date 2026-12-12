@@ -1,28 +1,23 @@
 /**
- * The hero film: twelve panels of one experiment, shown one at a time.
+ * The hero film: seven panels of one job, shown one at a time.
  *
- * The panels are in `comic.svg`, built by `bin/c6-sitecomic`. Six of them are not drawings: the
- * two maps are the layout engine's drawing of real plasmids, the oligos are matched against the
- * real template, the assembly is what simCF produces, the annotation is what the annotator
- * recovers from the bases alone, and the colonies are the ones the plate tool found on a
- * photograph. The rest is artwork, because a person at a bench is not something this library
- * computes. This file decides which panel is showing and what is said about it.
+ * The panels are in `comic.svg`, built by `bin/c6-sitecomic`. Five of the seven are not
+ * drawings: the steps come out of the construction file, the oligos are matched against the real
+ * template, the cut and the join are what simCF produces, the map is the layout engine's drawing
+ * of the simulated product, and the last panel is lines of the GenBank the library writes for it.
+ * The first two are artwork, because a person at a desk is not something this library computes.
+ * This file decides which panel is showing and what is said about it.
  *
  * NOTHING HERE DRAWS. A player that nudged a coordinate would be a second answer to "where is
  * this feature", which is the rule the views are built on (C11 § 7.7). It adds and removes
  * classes, and reads the captions off the panels.
  *
  * THE CAPTION IS NOT IN THE PICTURE. Text baked into artwork cannot be selected, searched, read
- * aloud or corrected, and two of these panels had to be corrected: the drawing names tubes this
- * lab's records do not have. So the title, the figure and the line naming where the output came
- * from are HTML under the frame, and the six that carry real output link to the demo further down
- * the page that runs the same thing.
+ * aloud or corrected, and the storyboard's own lettering named tubes this lab does not have. So
+ * the caption is HTML under the frame: one line, and a link to the demo that runs the same thing.
  *
- * MOTION STILL CARRIES THE MEANING. The panels dissolve into each other, except at the bench,
- * which arrives as a hard cut, with no fade, because what happens there happens outside this
- * software. The colonies are OBSERVED rather than built: the plate appears first and the
- * fluorescence call lands as a second pass, because those colonies already existed and only the
- * reading of them is ours.
+ * MOTION STILL CARRIES THE MEANING. The panels dissolve into each other: one job, carried from
+ * the request to the file on disk, with nothing cutting across it.
  *
  * IT ENDS. A loop says the work goes round for ever; the sequence is question, design, evidence,
  * record, and it should arrive somewhere, so the last panel holds and a replay control appears.
@@ -41,7 +36,6 @@ if (HOST && CAP) {
   const dots = [];
   let at = 0;
   let timer = null;
-  let second = null;
   let done = false;
 
   const el = (name, attrs = {}, text) => {
@@ -60,39 +54,25 @@ if (HOST && CAP) {
       d.setAttribute('aria-current', n === i ? 'step' : 'false');
     });
     const f = frames[i];
-    clearTimeout(second);
-    frames.forEach((g) => g.classList.remove('is-classified'));
-    // An observed panel arrives in one pass, then says the second thing: which colonies
-    // fluoresced. The first pass is only what was there on the plate.
-    if (still || f.dataset.motion !== 'observed') f.classList.add('is-classified');
-    else second = setTimeout(() => f.classList.add('is-classified'), 700);
-
     CAP.innerHTML = '';
     CAP.append(el('p', { class: 'film-step' },
       `${String(i + 1).padStart(2, '0')} / ${String(frames.length).padStart(2, '0')}`
       + `${f.dataset.stage ? ` · ${f.dataset.stage}` : ''}`));
-    const line = el('p', { class: 'film-title' });
-    line.append(el('strong', {}, f.dataset.title || ''));
-    if (f.dataset.sub) line.append(document.createTextNode(` · ${f.dataset.sub}`));
-    CAP.append(line);
-    const src = el('p', { class: 'film-source' }, f.dataset.source || '');
+    // ONE LINE, and a link where the same thing can be run. The caption used to carry a title,
+    // a subtitle of figures and a line naming the source file, which is three sentences under a
+    // picture that is already showing the figures.
+    const line = el('p', { class: 'film-title' }, f.dataset.title || '');
     if (f.dataset.demo) {
-      if (f.dataset.source) src.append(document.createTextNode(' · '));
-      src.append(el('a', { href: f.dataset.demo }, 'run it yourself'));
+      line.append(document.createTextNode(' '));
+      line.append(el('a', { href: f.dataset.demo }, 'Run it'));
     }
-    CAP.append(src);
+    CAP.append(line);
   }
 
   const hold = (i) => Number(frames[i].dataset.hold) || 2600;
 
-  function go(next) {
-    // the bench: no dissolve. What happens there does not happen in this software.
-    if (frames[next].dataset.cut === 'hard') {
-      HOST.classList.add('is-cut');
-      requestAnimationFrame(() => requestAnimationFrame(() => HOST.classList.remove('is-cut')));
-    }
-    show(next);
-  }
+  // Every change is a dissolve now. The hard cut belonged to the bench panels, which are gone.
+  const go = (next) => show(next);
 
   function tick() {
     if (at >= frames.length - 1) { stop(); done = true; replay.hidden = false; return; }
@@ -114,14 +94,14 @@ if (HOST && CAP) {
       const panels = [...sheet.querySelectorAll('g.pn')];
       if (!panels.length) throw new Error('comic.svg: no panels');
       // Each panel carries its own clip path inside itself, so the clone brings it along. Copying
-      // the sheet's other clip paths in as well would put twelve elements with the same id in one
+      // the sheet's other clip paths in as well would put seven elements with the same id in one
       // document, and `url(#hole-05)` resolves to the first of them, which belongs to another
       // frame: the data would be clipped away to nothing.
 
       for (const p of panels) {
         const w = Number(p.dataset.w), h = Number(p.dataset.h);
         const fr = el('div', { class: 'fr' });
-        for (const k of ['title', 'sub', 'source', 'demo', 'stage', 'hold', 'motion', 'cut']) {
+        for (const k of ['title', 'demo', 'stage', 'hold']) {
           if (p.dataset[k]) fr.dataset[k] = p.dataset[k];
         }
         const svg = document.createElementNS(NS, 'svg');
