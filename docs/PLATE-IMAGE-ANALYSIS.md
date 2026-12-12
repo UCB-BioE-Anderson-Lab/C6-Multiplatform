@@ -325,3 +325,8 @@ there (Cortex log/plate-golden/2026-12-12-demo/calibration):
   same at the photo's resolution (his note: "condensation on this plate that is obstructing the zone
   from 3 to 6 o'clock"). There the reader marks the zone ignored and the count says so. His note on 18
   says he tagged only some of the colonies, so its extras are partly real colonies.
+- The plate in two panels, as for gels (Chris 2026-12-12): plate.read writes plate_<photo>.png, the photo
+  cropped to the dish and marked up on the left, and on the right the plate idealized from the reading
+  (the dish a circle, each colony a disc of its measured size in its phenotype's colour, the finder's
+  paler, the plate's writing in place), with one example disc of each phenotype beside its count. The
+  reading's "text" entries are the plate's writing, read by eye with their boxes; they title the picture.

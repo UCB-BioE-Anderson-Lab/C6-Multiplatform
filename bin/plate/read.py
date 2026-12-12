@@ -27,8 +27,11 @@ Output, all NEW files under --out:
   read.json            the green cut, the calibration (boxes read, found, extra, missed, threshold, and
                        every threshold tried), and the counts by source
   reading.json         the reading, copied: the run's input, so the count can be redone
-  overlay_<photo>.png  a copy of the photo with every colony ringed by class (the finder's thinner) and
-                       a key
+  overlay_<photo>.png  a copy of the photo with every colony ringed by class (the finder's thinner, in a
+                       light tint) and a key
+  plate_<photo>.png    two panels, as for gels: the photo cropped to the dish and marked up, and the plate
+                       idealized from the reading (colonies as discs by phenotype, the plate's writing in
+                       place); the counts above, the key below
   settings.json        dials, commit, the photo's and the reading's sha256
 
 The photo is opened read-only and never written.
@@ -68,11 +71,15 @@ def main(argv=None):
     shutil.copyfile(a.reading, os.path.join(a.out, "reading.json"))
     ov = os.path.join(a.out, "overlay_%s.png" % _cli.stem(a.photo))
     pk.draw_read(im, cols, reading, rec).save(ov)
+    dish = pk.plate_dish(reading, cols, rgb, light, P)
+    pair = os.path.join(a.out, "plate_%s.png" % _cli.stem(a.photo))
+    pk.draw_plate_pair(im, cols, reading, rec, dish, cnt).save(pair)
+    rec["text"] = reading["text"]
     cal = rec["calibration"]
     result = {"counts": cnt, "by_source": rec["by_source"], "green_cut": rec["green_cut"], "weak_cut": rec["weak_cut"],
               "calibration": None if cal is None else {k: cal[k] for k in ("boxes_read", "found", "extra", "missed",
                                                                           "spot_threshold_z", "scales_px")},
-              "flags": len(rec["flags"]), "overlay": ov}
+              "text": [x["text"] for x in reading["text"]], "flags": len(rec["flags"]), "overlay": ov, "plate": pair}
     s = pk.settings("read.py", "read", P, preset, [a.photo], a.params)
     s["reading"] = {"path": os.path.abspath(a.reading), "sha256": pk.sha256(a.reading)}
     pk.write_settings(a.out, s)

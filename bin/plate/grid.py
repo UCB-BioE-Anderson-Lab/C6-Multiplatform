@@ -16,13 +16,15 @@ a colony's size (10 to 25 px), writing a reading for plate.read:
      "exclude":  [{"x": 405, "y": 292, "r": 24, "why": "lid reflection of the colony above"}],
      "ignore":   [[380, 860, 860, 985, "ink"]],
      "boxes":    [[180, 280, 330, 430]],
-     "dish":     [567, 552, 452]}
+     "dish":     [567, 552, 452],
+     "text":     [{"box": [390, 860, 810, 960], "text": "Pst (w/ lig)"}]}
 
 c is one of green, weak, white, satellite, contamination. Each "exclude" entry is also an example of what
 is not a colony (lid reflection, glint, ink, droplet): plate.read drops spots that look more like those
 than like any colony read. Five well chosen ones do the work of drawing ignore boxes (plate 238). "boxes" are regions in which EVERY colony was
 read: on a crowded plate read a few boxes and plate.read counts the rest. "dish" is the agar's centre
-and radius as read off the grid (to the rim's inner edge); plate.read needs it whenever there are boxes. --read draws a reading back on
+and radius as read off the grid (to the rim's inner edge); plate.read needs it whenever there are boxes.
+"text" is what is written on the plate, each with its box: read it, it names the plate. --read draws a reading back on
 the picture to check it: rings by class, exclusions dashed, boxes outlined. The drawing is the gel
 grid's (bin/gel/grid.py draw), so plates and gels are read the same way.
 

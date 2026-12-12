@@ -854,8 +854,11 @@ def read_reading(path, tool="plate.read"):
             raise Refused("%s: colony %d of %s needs x, y and c" % (tool, i, path))
         if c["c"] not in READ_CLASSES:
             raise Refused("%s: colony %d is '%s'; a class is one of %s" % (tool, i, c["c"], ", ".join(READ_CLASSES)))
-    for k in ("exclude", "ignore", "boxes"):
+    for k in ("exclude", "ignore", "boxes", "text"):
         d.setdefault(k, [])
+    for i, t in enumerate(d["text"], 1):
+        if not isinstance(t, dict) or "text" not in t or len(t.get("box", [])) != 4:
+            raise Refused("%s: text %d of %s needs a box [x0, y0, x1, y1] and what it says" % (tool, i, path))
     return d
 
 
@@ -1250,9 +1253,9 @@ def read_counts(cols):
     return c
 
 
-def draw_read(im, cols, reading, rec):
-    """A COPY of the photo: the reader's colonies as solid rings by class, the finder's as thin rings,
-    excluded spots dashed, boxes outlined, and a key."""
+def draw_read(im, cols, reading, rec, with_key=True):
+    """A COPY of the photo: the reader's colonies as solid rings by class, the finder's as thin rings in a
+    light tint, excluded spots dashed, boxes outlined, the plate's writing boxed, and a key."""
     im = im.copy()
     d = ImageDraw.Draw(im)
     lw = max(2, max(im.size) // 500)
@@ -1260,6 +1263,8 @@ def draw_read(im, cols, reading, rec):
         d.rectangle(b[:4], outline=(255, 255, 255), width=lw)
     for e in reading.get("exclude", []):
         ring(d, e["x"], e["y"], e.get("r", 10), (255, 210, 0), lw, dashed=True)
+    for t in reading.get("text", []):
+        d.rectangle(t["box"][:4], outline=(0, 220, 255), width=max(1, lw // 2))
     if rec.get("calibration"):
         cx, cy, R = rec["calibration"]["dish"]
         ring(d, cx, cy, R * rec["calibration"]["rim"], (150, 150, 150), 1, dashed=True)
@@ -1277,7 +1282,10 @@ def draw_read(im, cols, reading, rec):
           [(light(READ_COLOURS[k]), k + ", found by the tool from the read ones") for k in READ_CLASSES if k in found] + \
           ([((255, 210, 0), "not a colony (reader's note)")] if reading.get("exclude") else []) + \
           ([((255, 255, 255), "box read in full: every colony in it read by eye")] if reading.get("boxes") else []) + \
-          ([((150, 150, 150), "edge of the area the finder counts")] if rec.get("calibration") else [])
+          ([((150, 150, 150), "edge of the area the finder counts")] if rec.get("calibration") else []) + \
+          ([((0, 220, 255), "writing on the plate, read by eye")] if reading.get("text") else [])
+    if not with_key:
+        return im, key
     fs = max(12, im.size[0] // 60)
     try:
         font = ImageFont.load_default(size=fs)
@@ -1289,3 +1297,122 @@ def draw_read(im, cols, reading, rec):
         ring(d, fs, fs // 2 + line * i + line // 2, fs // 2, rgb_, 3)
         d.text((2 * fs, fs // 2 + line * i + line // 2), t, fill=(255, 255, 255), font=font, anchor="lm")
     return im
+
+
+IDEAL_FILL = {"green": (60, 235, 60), "weak": (255, 170, 40), "white": (240, 232, 205), "satellite": (120, 185, 255),
+              "contamination": (230, 50, 50)}
+
+
+def plate_dish(reading, cols, rgb, light, P):
+    """The dish (cx, cy, r) in photo pixels: the reader's, else found, else round the colonies."""
+    if reading.get("dish"):
+        return tuple(float(v) for v in reading["dish"])
+    found = dish_full(rgb, light, dict(P, PLATE_FIT="circle"))
+    if found:
+        return found
+    xs, ys = [c["x"] for c in cols], [c["y"] for c in cols]
+    return ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, max(max(xs) - min(xs), max(ys) - min(ys)) / 2 * 1.15)
+
+
+def draw_ideal_plate(cols, reading, dish, side=900):
+    """The plate drawn from the reading alone: the dish a circle, each colony a disc of its measured size
+    in its phenotype's colour at its place (colonies the finder found a little paler), and the writing
+    where it sits on the plate. Reflections, glints, ink and boxes are not drawn: they are not the plate."""
+    cx, cy, R = dish
+    M = 40
+    k = (side - 2 * M) / (2 * R)
+    X = lambda x: M + (x - cx + R) * k                     # noqa: E731
+    Y = lambda y: M + (y - cy + R) * k                     # noqa: E731
+    im = Image.new("RGB", (side, side), (30, 30, 34))
+    d = ImageDraw.Draw(im, "RGBA")
+    d.ellipse([X(cx - R), Y(cy - R), X(cx + R), Y(cy + R)], fill=(78, 72, 52, 255), outline=(170, 160, 120), width=3)
+    for c in sorted(cols, key=lambda c: c["class"] == "green"):
+        r = max(2.0, c["radius"] * k)
+        col = IDEAL_FILL[c["class"]]
+        a = 255 if c["source"] == "eye" else 175
+        d.ellipse([X(c["x"]) - r, Y(c["y"]) - r, X(c["x"]) + r, Y(c["y"]) + r], fill=col + (a,))
+    try:
+        fnt = ImageFont.load_default(size=max(14, side // 34))
+    except TypeError:
+        fnt = ImageFont.load_default()
+    for t in reading.get("text", []):
+        x0, y0, x1, y1 = t["box"][:4]
+        d.text(((X(x0) + X(x1)) / 2, (Y(y0) + Y(y1)) / 2), t["text"], fill=(0, 220, 255), font=fnt, anchor="mm",
+               stroke_width=2, stroke_fill=(30, 30, 34))
+    return im
+
+
+def draw_plate_pair(im, cols, reading, rec, dish, counts, title=None, side=900):
+    """Two panels, as for gels: left the photo cropped to the dish and marked up, right the plate
+    idealized from the reading; the counts above, the key below."""
+    marked, key = draw_read(im, cols, reading, rec, with_key=False)
+    cx, cy, R = dish
+    boxes = [t["box"] for t in reading.get("text", [])]
+    x0 = min([cx - R * 1.06] + [b[0] for b in boxes]); x1 = max([cx + R * 1.06] + [b[2] for b in boxes])
+    y0 = min([cy - R * 1.06] + [b[1] for b in boxes]); y1 = max([cy + R * 1.06] + [b[3] for b in boxes])
+    S = max(x1 - x0, y1 - y0)
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    crop = Image.new("RGB", (int(S), int(S)), (0, 0, 0))
+    crop.paste(marked.crop((int(mx - S / 2), int(my - S / 2), int(mx + S / 2), int(my + S / 2))), (0, 0))
+    left = crop.resize((side, side), Image.LANCZOS)
+    # the ideal plate at the same scale and framing as the crop
+    k = side / S
+    ideal = draw_ideal_plate(cols, reading, (cx, cy, R), side=int(round(2 * R * k)) + 80)
+    right = Image.new("RGB", (side, side), (30, 30, 34))
+    right.paste(ideal, (int(round((cx - R - (mx - S / 2)) * k)) - 40, int(round((cy - R - (my - S / 2)) * k)) - 40))
+    try:
+        f1, f2 = ImageFont.load_default(size=24), ImageFont.load_default(size=17)
+    except TypeError:
+        f1 = f2 = ImageFont.load_default()
+    head = 92
+    rows = (len(key) + 1) // 2
+    foot = 30 * rows + 20
+    KW = 330                                               # the idealized plate's key: one example of each phenotype
+    out = Image.new("RGB", (2 * side + 30 + KW, side + head + foot), (18, 18, 20))
+    out.paste(left, (0, head))
+    out.paste(right, (side + 30, head))
+    d = ImageDraw.Draw(out, "RGBA")
+    kx, ky = 2 * side + 46, head + 40
+    d.text((kx, ky - 30), "phenotypes on this plate", fill=(170, 170, 170), font=f2)
+    for k_ in ("green", "weak", "white", "satellite", "contamination"):
+        mine = [c for c in cols if c["class"] == k_]
+        if not mine:
+            continue
+        n_eye = sum(1 for c in mine if c["source"] == "eye")
+        r = max(5.0, min(40.0, float(np.median([c["radius"] for c in mine])) * k))
+        rowh = max(2 * r + 18, 64)
+        cyk = ky + rowh / 2
+        col = IDEAL_FILL[k_]
+        d.ellipse([kx + 40 - r, cyk - r, kx + 40 + r, cyk + r], fill=col + (255,))
+        if n_eye < len(mine):                              # the finder's colonies: the paler disc beside it
+            d.ellipse([kx + 40 + r + 8, cyk - r, kx + 40 + 3 * r + 8, cyk + r], fill=col + (175,))
+        tx = kx + 40 + (3 * r + 22 if n_eye < len(mine) else r + 14)
+        d.text((tx, cyk - 10), "%s  %d" % (k_, len(mine)), fill=(255, 255, 255), font=f1, anchor="lm")
+        subs = ["read by eye"] if n_eye == len(mine) else ["%d read by eye (solid)" % n_eye,
+                                                          "%d found by the tool (pale)" % (len(mine) - n_eye)]
+        for j, sub in enumerate(subs):
+            d.text((tx, cyk + 16 + 22 * j), sub, fill=(190, 190, 190), font=f2, anchor="lm")
+        ky += rowh + 10 + 22 * (len(subs) - 1)
+    text = " / ".join(t["text"] for t in reading.get("text", []))
+    d.text((14, 12), title or (text or "plate"), fill=(255, 255, 255), font=f1)
+    cal = rec.get("calibration")
+    parts = []
+    for k_ in ("green", "weak", "white", "satellite", "contamination"):
+        n_eye = sum(1 for c in cols if c["class"] == k_ and c["source"] == "eye")
+        n_f = sum(1 for c in cols if c["class"] == k_ and c["source"] == "finder")
+        if n_eye + n_f:
+            parts.append("%s %d" % (k_, n_eye + n_f) + (" (%d read, %d found)" % (n_eye, n_f) if n_f else ""))
+    line2 = ";  ".join(parts)
+    if cal:
+        line2 += ";  finder on the boxes: %d found, %d extra, %d missed of %d" % (
+            cal["found"], cal["extra"] or 0, cal["missed"], cal["boxes_read"])
+    d.text((14, 50), line2, fill=(220, 220, 220), font=f2)
+    d.text((side + 44, head + 8), "idealized from the reading", fill=(170, 170, 170), font=f2)
+    d.text((14, head + 8), "photo, cropped and marked", fill=(255, 255, 255), font=f2, stroke_width=2, stroke_fill=(0, 0, 0))
+    for i, (rgb_, t) in enumerate(key):
+        x = 20 + (i % 2) * (side + 30)
+        y = head + side + 18 + 30 * (i // 2)
+        ring(d, x + 8, y + 10, 8, rgb_, 3)
+        d.text((x + 26, y + 10), t, fill=(235, 235, 235), font=f2, anchor="lm")
+    return out
+
