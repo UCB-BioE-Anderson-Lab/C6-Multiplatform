@@ -532,10 +532,33 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 .film .fr.is-drawn text { opacity: 1; }
 #fr-colonies, #fr-box { --step: 7ms; }
 #fr-plasmid { --step: 9ms; }
+/* Three grammars, and the meaning is in them. `built` draws itself on, stroke by stroke: a design
+   is something we are making. `observed` does not draw: those colonies already existed, the bench
+   made them, so their outlines appear in place and the fluorescence call lands a beat later.
+   `recorded` is the same arrival, for a grid that was always there and wells that become spoken
+   for. The hard cut into the bench is a frame change with the dissolve switched off. */
+.film .fr[data-motion="observed"].is-drawing [pathLength],
+.film .fr[data-motion="recorded"].is-drawing [pathLength] {
+  stroke-dashoffset: 0; animation: film-fade 420ms ease forwards; opacity: 0;
+}
+.film .col { transition: fill 420ms ease, stroke 420ms ease, opacity 420ms ease; }
+.film .fr[data-motion="observed"]:not(.is-classified) .col.is-green,
+.film .fr[data-motion="recorded"]:not(.is-classified) .col.is-green {
+  fill: none; stroke: rgba(255, 255, 255, 0.45);
+}
+#film-host.is-cut .film .fr { transition: none; }
+
 @keyframes film-draw { to { stroke-dashoffset: 0; } }
 @keyframes film-fade { to { opacity: 1; } }
 
-.film-cap { margin: 1rem 0 0; text-align: center; min-height: 3.1rem; }
+.film-cap { margin: 1rem 0 0; text-align: center; min-height: 4.1rem; }
+.film-step { margin: 0 0 0.3rem; font-size: 0.72rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
+/* The request stays while the artefacts change: a person says what they want, an agent runs the
+   tools, C6 computes and keeps the records. No chat window, no robot. */
+.film-request { margin: 0 0 0.6rem; text-align: center; font-size: 0.92rem; color: #dce8f3; }
+.film-request span { color: rgba(255, 255, 255, 0.55); display: block; font-size: 0.72rem;
+  letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.25rem; }
 .film-title { margin: 0; font-size: 0.95rem; color: #eaf2f9; }
 .film-title strong { font-weight: 600; letter-spacing: 0.01em; }
 .film-source { margin: 0.25rem 0 0; font-size: 0.8rem; color: rgba(255, 255, 255, 0.6); }
@@ -556,6 +579,7 @@ table.calls .call-why { color: #55565a; width: 12rem; }
   .film .fr.is-drawing [pathLength], .film .fr.is-drawn [pathLength] {
     animation: none; stroke-dashoffset: 0; }
   .film .fr.is-drawing text { animation: none; opacity: 1; }
+  .film .fr[data-motion] .col { transition: none; }
 }
 @media (max-width: 880px) {
   .hero-grid { grid-template-columns: 1fr; gap: 1.6rem; }

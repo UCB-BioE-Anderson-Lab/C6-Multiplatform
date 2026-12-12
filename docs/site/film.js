@@ -11,6 +11,14 @@
  * this feature", which is the rule the views are built on (C11 § 7.7). It adds and removes
  * classes, and reads the captions off the frames.
  *
+ * MOTION CARRIES THE MEANING. Three grammars, named on the frames by the builder. Before the
+ * bench, geometry is BUILT: it constructs itself stroke by stroke, because a design is something
+ * we are making. The bench is a hard cut, with no fade, because what happened there happened
+ * outside this software. After it, geometry is OBSERVED: the colonies do not draw themselves into
+ * existence, they already existed, so their outlines appear in place and the fluorescence call
+ * lands as a second pass. The freezer is RECORDED: the grid is there from the first instant and
+ * wells become reserved. Nothing on screen says "the bench". The way things move says it.
+ *
  * IT ENDS. A loop says the work goes round for ever; the sequence is design, evidence, record,
  * and it should arrive somewhere, so the last stage holds and a replay control appears. The
  * stages are also buttons, because an animation a reader cannot stop is an animation that reads
@@ -48,16 +56,26 @@ if (HOST) {
       d.setAttribute('aria-current', n === i ? 'step' : 'false');
     });
     const f = frames[i];
+    const motion = f.dataset.motion || 'built';
+    frames.forEach((g) => g.classList.remove('is-classified'));
+    clearTimeout(second);
     if (draw) {
       // Taking the class off and putting it back is what restarts the stroke animation: without
       // the reflow between, the browser keeps the finished one and nothing draws a second time.
       f.classList.remove('is-drawing');
       void f.getBoundingClientRect();
       f.classList.add('is-drawing');
+      // observed and recorded frames arrive in one pass, then say the second thing: which
+      // colonies fluoresced, which wells are spoken for. The first pass is only what is there.
+      if (motion !== 'built') second = setTimeout(() => f.classList.add('is-classified'), 760);
     } else {
-      f.classList.add('is-drawn');
+      f.classList.add('is-drawn', 'is-classified');
     }
     CAP.innerHTML = '';
+    const step = el('p', { class: 'film-step' },
+      `${String(i + 1).padStart(2, '0')} / ${String(frames.length).padStart(2, '0')}`
+      + `${f.dataset.stage ? ` \u00b7 ${f.dataset.stage}` : ''}`);
+    CAP.append(step);
     const line = el('p', { class: 'film-title' });
     line.append(el('strong', {}, f.dataset.title || ''));
     if (f.dataset.sub) line.append(document.createTextNode(` · ${f.dataset.sub}`));
@@ -72,6 +90,7 @@ if (HOST) {
   }
 
   const hold = (i) => Number(frames[i].dataset.hold) || 3000;
+  let second = null;
 
   /* ------------------------------------------------------------------- the two real cuts */
 
@@ -141,7 +160,12 @@ if (HOST) {
   async function go(next) {
     const from = frames[at];
     const to = frames[next];
-    if (from.id === 'fr-parts' && to.id === 'fr-plasmid') await flyParts(from);
+    if (from.id === 'fr-design' && to.id === 'fr-plasmid') await flyParts(from);
+    // the bench: no dissolve. What happened there did not happen in this software.
+    if (to.dataset.cut === 'hard') {
+      HOST.classList.add('is-cut');
+      requestAnimationFrame(() => requestAnimationFrame(() => HOST.classList.remove('is-cut')));
+    }
     show(next);
     if (from.id === 'fr-colonies' && to.id === 'fr-box') await morphOutline(to);
   }

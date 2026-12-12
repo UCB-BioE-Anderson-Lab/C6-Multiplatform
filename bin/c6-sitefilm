@@ -90,10 +90,20 @@ const short = (n) => String(n || '').split(/\s+from\s+|\s*\(/)[0].trim().slice(0
  * generated is the whole point. `demo` is the section of the page where the same thing can be run.
  * `hold` is how long this frame stays up: a map with 32 features needs longer than four glyphs.
  */
-function frame(id, { title, sub, source, demo, hold }, body) {
+/**
+ * One beat.
+ *
+ * `motion` is the grammar, and it carries the meaning the film will not state in words:
+ *   built     geometry is constructed, stroke by stroke. We are making and interpreting a design.
+ *   observed  geometry is revealed in place. It already existed; the bench made it, not C6.
+ *   recorded  the grid is there from the start and wells become marked. We are reserving.
+ * `cut: 'hard'` means arrive without a fade. It is used once, on the way to the bench.
+ */
+function frame(id, { title, sub, source, demo, hold, stage, motion, cut }, body) {
   order = 0;
   return `<g class="fr" id="fr-${id}" data-title="${esc(title)}" data-sub="${esc(sub)}"`
        + ` data-source="${esc(source)}"${demo ? ` data-demo="${esc(demo)}"` : ''}`
+       + ` data-stage="${esc(stage)}" data-motion="${motion}"${cut ? ` data-cut="${cut}"` : ''}`
        + ` data-hold="${hold}">${body()}</g>`;
 }
 
@@ -105,8 +115,7 @@ const { parseGenbank } = await import(path.join(ROOT, 'src/c6-server/parsers/gen
 const { moleculeFrom } = await import(path.join(ROOT, 'src/views/dna-input.js'));
 const { layout } = await import(path.join(ROOT, 'src/views/dna-layout.js'));
 const { renderDna } = await import(path.join(ROOT, 'docs/site/dna-view.js'));
-const { annotateSequence, inferTranscriptionalUnits } =
-  await import(path.join(ROOT, 'src/C6-Annotator.js'));
+const { annotateSequence } = await import(path.join(ROOT, 'src/C6-Annotator.js'));
 
 const plate = JSON.parse(read('docs/site/examples/plate-tlib3u.json'));
 
@@ -117,7 +126,7 @@ const plate = JSON.parse(read('docs/site/examples/plate-tlib3u.json'));
 // check with no cache beside it skips rather than fails, which is what a fresh clone sees.
 const CACHE = path.join(ROOT, 'docs/site/examples/features.cache.txt');
 if (process.argv.includes('--check')
-    && (!fs.existsSync(CACHE) || !fs.existsSync(path.join(ROOT, 'docs/site/examples/1btl.pdb')))) {
+    && (!fs.existsSync(CACHE) || !fs.existsSync(path.join(ROOT, 'docs/site/examples/7sws.pdb')))) {
   console.log('  film.svg: not checked (nothing cached to check it against; run `node bin/c6-sitefilm`)');
   process.exit(0);
 }
@@ -125,10 +134,10 @@ if (process.argv.includes('--check')
 const GB = read('docs/site/examples/pT33Pcon.gb');
 
 // The structure behind frame 1, cached beside the feature library and likewise not committed.
-const PDB = path.join(ROOT, 'docs/site/examples/1btl.pdb');
+const PDB = path.join(ROOT, 'docs/site/examples/7sws.pdb');
 async function structure() {
   if (!fs.existsSync(PDB)) {
-    fs.writeFileSync(PDB, await (await fetch('https://files.rcsb.org/download/1BTL.pdb')).text());
+    fs.writeFileSync(PDB, await (await fetch('https://files.rcsb.org/download/7SWS.pdb')).text());
   }
   return fs.readFileSync(PDB, 'utf8');
 }
@@ -161,12 +170,14 @@ function protein(pdb) {
   const cas = [];
   const helix = [], sheet = [];
   for (const row of pdb.split('\n')) {
-    if (row.startsWith('ATOM') && row.slice(12, 16).trim() === 'CA' && ' A'.includes(row[16])) {
+    // chain A only: 7SWS has four copies in the asymmetric unit and one is the protein
+    if (row.startsWith('ATOM') && row.slice(12, 16).trim() === 'CA' && ' A'.includes(row[16])
+        && row[21] === 'A') {
       cas.push({ n: Number(row.slice(22, 26)),
         v: [Number(row.slice(30, 38)), Number(row.slice(38, 46)), Number(row.slice(46, 54))] });
-    } else if (row.startsWith('HELIX')) {
+    } else if (row.startsWith('HELIX') && row[19] === 'A') {
       helix.push([Number(row.slice(21, 25)), Number(row.slice(33, 37))]);
-    } else if (row.startsWith('SHEET')) {
+    } else if (row.startsWith('SHEET') && row[21] === 'A') {
       sheet.push([Number(row.slice(22, 26)), Number(row.slice(33, 37))]);
     }
   }
@@ -233,50 +244,55 @@ function protein(pdb) {
   return out.join('');
 }
 
-/** The four parts the first inferred transcript is made of, as the caption and the drawing say. */
-function partNames(tus) {
-  const tu = tus[0] || {};
-  return [
-    short(tu.promoter ? tu.promoter.label : 'promoter'),
-    'RBS',
-    short((tu.features || []).find((f) => /CDS|cds/.test(f.type || ''))?.label
-      || (tu.features || [])[0]?.label || 'CDS'),
-    short(tu.terminator ? tu.terminator.label : 'terminator'),
-  ];
+/**
+ * The parts of the amilGFP design, as the annotation of this plasmid carries them.
+ *
+ * NOT A TRANSCRIPT. `inferTranscriptionalUnits` is linear, so on a circular plasmid it never
+ * joins the promoter at 3862 to the gene at 64 and reports amilGFP as silent. That is a fault in
+ * the library, noted and not worked around here: this reads the annotated features themselves,
+ * which is a weaker claim and a true one. The promoter is the last promoter before the origin,
+ * the gene is the CDS the design is about, the terminator is the first one after it. The library
+ * annotates no ribosome binding site on this construct, so the film does not draw one.
+ */
+function designParts(features) {
+  const by = (t) => features.filter((f) => (f.type || '') === t).sort((a, b) => a.start - b.start);
+  const gene = by('CDS').find((f) => f.label === 'amilGFP');
+  // the last promoter before the origin, and where several annotations overlap there, the one
+  // that spans most of it; of equals, the one with the plainest name (the part, not the pattern)
+  const promoters = by('promoter');
+  const last = promoters[promoters.length - 1];
+  const promoter = promoters.filter((f) => f.end > last.start)
+    .sort((a, b) => (b.end - b.start) - (a.end - a.start) || a.label.length - b.label.length)[0];
+  const term = by('terminator').find((f) => gene && f.start >= gene.end);
+  return [promoter, gene, term].filter(Boolean).map((f) => ({
+    label: short(f.label), start: f.start, end: f.end,
+    kind: (f.type === 'CDS' ? 'cds' : f.type === 'promoter' ? 'promoter' : 'terminator'),
+  }));
 }
 
-/**
- * 2. The parts that would express it, named by the annotation of the real plasmid.
- *
- * Each glyph carries `data-fly`: where that feature actually sits on the circular map, taken from
- * the layout's own arc for it and put through the same transform the map frame uses. The player
- * flies the glyph there when it moves to the plasmid, so the schematic lands on the feature it
- * stands for rather than dissolving into an unrelated picture. A part the layout has no arc for
- * does not fly: it fades, because there is nowhere true to send it.
- */
-function parts(tus, seats) {
-  const names = partNames(tus);
-  const y = 200, x0 = 70, w = 104;
-  const out = [line(x0 - 14, y, x0 + w * 4 + 14, y, 'rail')];
-  names.forEach((n, i) => {
+/** 2. The design somebody chose, written down where C6 can check it. */
+function design(parts, seats) {
+  const y = 206, w = 150, x0 = (W - parts.length * w) / 2;
+  const out = [line(x0 - 10, y, x0 + parts.length * w + 10, y, 'rail')];
+  parts.forEach((part, i) => {
     const x = x0 + i * w;
-    const seat = seats[n];
-    const cx = x + 40, cy = y;
+    const cx = x + w / 2, cy = y;
+    const seat = seats[part.label];
     out.push(seat
       ? `<g class="part" data-fly="${[seat.x - cx, seat.y - cy, seat.rot, 0.34, cx, cy]
           .map((v) => Number(v).toFixed(2)).join(' ')}">`
       : '<g class="part">');
-    if (i === 0) {                                   // promoter: the bent arrow
-      out.push(pathd(`M${x + 8},${y} L${x + 8},${y - 38} L${x + 70},${y - 38}`));
-      out.push(pathd(`M${x + 70},${y - 38} L${x + 58},${y - 46}`));
-    } else if (i === 1) {                            // ribosome binding site: a dome
-      out.push(pathd(`M${x + 16},${y} A22,22 0 0 1 ${x + 60},${y}`));
-    } else if (i === 2) {                            // coding sequence: the pointed box
-      out.push(pathd(`M${x + 6},${y - 22} L${x + 66},${y - 22} L${x + 86},${y} L${x + 66},${y + 22} L${x + 6},${y + 22} Z`));
-    } else {                                         // terminator: the T
-      out.push(pathd(`M${x + 36},${y} L${x + 36},${y - 34} M${x + 14},${y - 34} L${x + 58},${y - 34}`));
+    if (part.kind === 'promoter') {
+      out.push(pathd(`M${cx - 46},${y} L${cx - 46},${y - 40} L${cx + 22},${y - 40}`));
+      out.push(pathd(`M${cx + 22},${y - 40} L${cx + 8},${y - 48}`));
+    } else if (part.kind === 'cds') {
+      out.push(pathd(`M${cx - 52},${y - 24} L${cx + 20},${y - 24} L${cx + 48},${y} `
+                   + `L${cx + 20},${y + 24} L${cx - 52},${y + 24} Z`, 'ink bold'));
+    } else {
+      out.push(pathd(`M${cx},${y} L${cx},${y - 36} M${cx - 24},${y - 36} L${cx + 24},${y - 36}`));
     }
-    out.push(label(x + 40, y + 44, n, 'lb sm'));
+    out.push(label(cx, y + 46, part.label, 'lb sm'));
+    out.push(label(cx, y + 64, `${part.start + 1}..${part.end}`, 'lb xs'));
     out.push('</g>');
   });
   return out.join('');
@@ -317,27 +333,28 @@ function plasmid(mol) {
 }
 
 /** 4. What the annotator says that plasmid transcribes. */
-function transcripts(tus) {
-  const out = [];
-  const rows = tus.slice(0, 3);
-  // One transcript sits in the middle of the frame; three stack around it.
-  const top = 215 - (rows.length - 1) * 42;
-  rows.forEach((tu, i) => {
-    const y = top + i * 84;
-    const genes = (tu.features || []).map((f) => short(f.label)).filter(Boolean);
-    // the promoter, then the transcript it makes, waving off to the right
-    out.push(pathd(`M86,${y + 10} L86,${y - 14} L128,${y - 14}`));
-    out.push(pathd(`M128,${y - 14} L118,${y - 21}`));
-    const wave = [];
-    for (let t = 0; t <= 1.0001; t += 1 / 48) {
-      const x = 132 + t * 330;
-      wave.push(`${x.toFixed(1)},${(y - 14 + Math.sin(t * Math.PI * 9) * 6).toFixed(1)}`);
-    }
-    out.push(pathd(`M${wave[0]} L${wave.slice(1).join(' L')}`, 'ink thin'));
-    out.push(label(86, y + 34, `${short(tu.promoter ? tu.promoter.label : 'promoter')} \u2192 ${
-      genes.join(', ') || 'nothing annotated'}`, 'lb sm start'));
-  });
-  if (!rows.length) out.push(label(280, 215, 'no transcript inferred'));
+function annotation(features, length) {
+  const x0 = 46, x1 = W - 46, y = 262;
+  const at = (pos) => x0 + (pos / length) * (x1 - x0);
+  const out = [line(x0, y, x1, y, 'rail')];
+  // every feature the annotator recovered, at its own coordinates, on one axis
+  const lanes = [];
+  for (const f of [...features].sort((a, b) => a.start - b.start)) {
+    let lane = 0;
+    while (lanes[lane] !== undefined && lanes[lane] > f.start) lane += 1;
+    lanes[lane] = f.end;
+    const yy = y - 20 - lane * 17;
+    const named = /amilGFP|^Bla$/.test(f.label);
+    const xa = at(f.start), xb = Math.max(at(f.end), xa + 5);
+    // a drop to the axis, so each feature is read at its own coordinate, then the feature itself
+    out.push(pathd(`M${xa.toFixed(1)},${y - 2} L${xa.toFixed(1)},${yy}`, 'rail'));
+    out.push(pathd(`M${xa.toFixed(1)},${yy} L${xb.toFixed(1)},${yy}`, named ? 'ink bold' : 'ink'));
+    if (named) out.push(label((at(f.start) + at(f.end)) / 2, yy - 10, f.label, 'lb sm'));
+  }
+  for (const tick of [0, 1000, 2000, 3000]) {
+    out.push(line(at(tick), y, at(tick), y + 7, 'rail'));
+    out.push(label(at(tick), y + 22, tick ? `${tick / 1000},000` : '1', 'lb xs'));
+  }
   return out.join('');
 }
 
@@ -408,54 +425,72 @@ function box() {
 
 const parsed = parseGenbank(GB);
 const mol = { ...moleculeFrom(parsed, { genbank: true, origin: 'file' }), name: 'pT33Pcon' };
-const tus = inferTranscriptionalUnits(annotateSequence(parsed.data.sequence, await featureDb()));
+const db = await featureDb();
 const pdb = await structure();
-const seats = seatsFor(layout(mol, { level: 'circular' }), partNames(tus));
+const features = annotateSequence(parsed.data.sequence, db);
+const parts = designParts(features);
+const seats = seatsFor(layout(mol, { level: 'circular' }), parts.map((p) => p.label));
 
 const svg = [
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="film" role="img"`,
-  ` aria-label="one experiment in six frames: a protein, the parts that express it, the plasmid,`,
-  ` what it transcribes, the colonies it gives, and the box they are kept in">`,
+  ` aria-label="one experiment in six frames: a coral fluorescent protein, the design that`,
+  ` expresses it, the plasmid it was built into, that sequence read back cold, the colonies that`,
+  ` came back from the bench, and the freezer box the clones are kept in">`,
   frame('protein', {
-    title: 'Protein target',
-    sub: 'TEM-1 beta-lactamase, the product of bla',
-    source: 'Backbone of PDB 1BTL, projected on its own principal axes',
-    hold: 2800,
+    title: 'What we want the cell to make',
+    sub: 'amilGFP, a coral fluorescent protein',
+    source: 'Drawn from the related chromoprotein amilCP, PDB 7SWS, on its own principal axes',
+    stage: 'the objective',
+    motion: 'built',
+    hold: 2600,
   }, () => protein(pdb)),
-  frame('parts', {
-    title: 'Genetic design',
-    sub: partNames(tus).join(' \u00b7 '),
-    source: 'Named by the features the annotator found',
+  frame('design', {
+    title: 'The design somebody chose',
+    sub: parts.map((p) => p.label).join(' \u00b7 '),
+    source: 'Which promoter and which backbone is your call, not C6\u2019s. C6 starts here, '
+          + 'when the choice is written down.',
     demo: '#design',
+    stage: 'the design',
+    motion: 'built',
     hold: 3000,
-  }, () => parts(tus, seats)),
+  }, () => design(parts, seats)),
   frame('plasmid', {
-    title: 'Plasmid map',
+    title: 'Built as a plasmid',
     sub: `pT33Pcon \u00b7 ${parsed.data.sequence.length.toLocaleString('en-US')} bp \u00b7 circular`,
     source: 'Laid out by src/views/dna-layout.js, drawn by the page\u2019s own renderer',
     demo: '#see',
+    stage: 'construction',
+    motion: 'built',
     hold: 4200,
   }, () => plasmid(mol)),
-  frame('transcripts', {
-    title: 'Sequence annotation',
-    sub: `${tus.length} transcript${tus.length === 1 ? '' : 's'} inferred from the bare sequence`,
-    source: 'inferTranscriptionalUnits, on the same plasmid with its annotation thrown away',
+  frame('annotation', {
+    title: 'Read back from the bare sequence',
+    sub: `${features.length} features recovered, including amilGFP`,
+    source: 'annotateSequence, on the same plasmid with its own annotation thrown away',
     demo: '#annotate',
-    hold: 2800,
-  }, () => transcripts(tus)),
+    stage: 'what the sequence says',
+    motion: 'built',
+    hold: 3200,
+  }, () => annotation(features, parsed.data.sequence.length)),
   frame('colonies', {
-    title: 'Colony detection',
-    sub: `${plate.colonies.length} counted \u00b7 ${plate.counts.green} green \u00b7 ${plate.counts.unresolved} unresolved`,
-    source: 'Detected from two photographs of one pTlib3U plate by bin/plate',
+    title: 'What came back',
+    sub: `${plate.colonies.length} colonies \u00b7 ${plate.counts.green} green \u00b7 ${plate.counts.unresolved} unresolved`,
+    source: 'Detected from two photographs of one pTlib3U plate, a sibling subpool of the same '
+          + 'library, by bin/plate',
     demo: '#plate',
+    stage: 'the bench answers',
+    motion: 'observed',
+    cut: 'hard',
     hold: 3600,
   }, colonies),
   frame('box', {
-    title: 'Freezer reservation',
+    title: 'Kept',
     sub: 'TPcon6B \u00b7 30 of 81 wells reserved',
     source: 'The wells the Tlib3 characterization file asks for, before the bench starts',
     demo: '#freezer',
-    hold: 3200,
+    stage: 'the record',
+    motion: 'recorded',
+    hold: 3000,
   }, box),
   '</svg>',
   '',
@@ -463,11 +498,11 @@ const svg = [
 
 if (process.argv.includes('--check')) {
   const have = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
-  if (have === svg) { console.log(`  film.svg is current: 6 frames, ${tus.length} transcript(s), ${plate.colonies.length} colonies`); process.exit(0); }
+  if (have === svg) { console.log(`  film.svg is current: 6 frames, ${features.length} features, ${plate.colonies.length} colonies`); process.exit(0); }
   console.error('  c6-sitefilm: docs/site/film.svg is not what the library draws today.\n'
               + '  Run `node bin/c6-sitefilm` and look at the diff.');
   process.exit(1);
 }
 fs.writeFileSync(OUT, svg);
-console.log(`  docs/site/film.svg: 6 frames, ${tus.length} transcript(s), ${plate.colonies.length} colonies, `
+console.log(`  docs/site/film.svg: 6 frames, ${features.length} features, ${plate.colonies.length} colonies, `
           + `${(svg.length / 1024).toFixed(1)} KB`);
