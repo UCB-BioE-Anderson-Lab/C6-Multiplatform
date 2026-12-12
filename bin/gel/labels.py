@@ -332,7 +332,9 @@ def quantify(I, Ld, ug):
         bs = sorted([b for b in I["bands"] if b["n"] == ln["n"] and b["kind"] in ("tight", "smeary", "faint")], key=lambda b: b["v"])
         if len(bs) < 3:
             continue
-        got = assign(bs, sizes, Ld.get("bright"))
+        got = assign([dict(b, v=b.get("v_cube", b["v"])) for b in bs], sizes, Ld.get("bright"))
+        if got:                                                   # back to the bands themselves
+            got = (got[0], [(next(o for o in bs if o["v"] == b["v"] or o.get("v_cube") == b["v"]), sz) for b, sz in got[1]], got[2], got[3])
         if not got:
             continue
         score, pairs, c, rms = got
@@ -340,9 +342,10 @@ def quantify(I, Ld, ug):
         for b, (name, bp, ng) in pairs:
             b["bp"] = round(bp)
             b["ladder"] = name
-            row = {"v": b["v"], "band": name, "bp": round(bp)}
+            row = {"v": b.get("v_cube", b["v"]), "band": name, "bp": round(bp)}
             if scale and ng is not None and "intensity" in b:
-                row.update(ng=round(ng * scale, 1), volume=b["intensity"]["volume"], saturated=b["intensity"]["saturated"])
+                row.update(ng=round(ng * scale, 1), volume=b["intensity"]["volume"], saturated=b["intensity"]["saturated"],
+                           aura_px=b.get("aura", {}).get("aura_px"))
                 b["ng"] = row["ng"]
             rows.append(row)
         cal = [r_ for r_ in rows if "ng" in r_ and r_["saturated"] <= 0.02 and r_["volume"] > 0]
@@ -357,6 +360,17 @@ def quantify(I, Ld, ug):
             m["calibration_bands"] = len(cal)
             if ngs.max() / ngs.min() >= 2 and len(cal) >= 3:
                 m["power"] = round(float(np.polyfit(np.log(ngs), np.log(vol), 1)[0]), 2)
+        # the aura against the ladder's ng: aura = a + lam * ln(ng) (light falling off exponentially from the
+        # cube reaches the threshold further out by lam for each e-fold more DNA); saturation does not matter
+        ac = [r_ for r_ in rows if r_.get("ng") and r_.get("aura_px") is not None]
+        if len(ac) >= 3 and max(r_["ng"] for r_ in ac) / min(r_["ng"] for r_ in ac) >= 2:
+            x = np.log([r_["ng"] for r_ in ac]); y = np.array([r_["aura_px"] for r_ in ac])
+            lam, a0 = np.polyfit(x, y, 1)
+            if lam > 0:
+                pred = np.exp((y - a0) / lam)
+                m["aura_fit"] = {"lam_px": round(float(lam), 2), "a_px": round(float(a0), 2), "bands": len(ac),
+                                 "ng_scatter": round(float(np.std(np.log(pred / np.exp(x)))), 3),
+                                 "ng_range": [min(r_["ng"] for r_ in ac), max(r_["ng"] for r_ in ac)]}
         markers[ln["n"]] = m
     I["markers"] = [markers[n] for n in sorted(markers)]
     if not markers:
@@ -367,19 +381,112 @@ def quantify(I, Ld, ug):
             continue
         mk = markers[min(markers, key=lambda n: abs(wells.get(n, n) - wells.get(b["n"], b["n"])))]
         c = np.array(mk["fit"])
-        b["bp"] = int(round(10 ** float(np.polyval(c, b["v"]))))
+        b["bp"] = int(round(10 ** float(np.polyval(c, b.get("v_cube", b["v"])))))
         b["size_from_lane"] = mk["lane"]
         lo, hi = mk["v_range"]
-        b["extrapolated"] = not (lo - 0.05 * (hi - lo) <= b["v"] <= hi + 0.05 * (hi - lo))
+        vb = b.get("v_cube", b["v"])
+        b["extrapolated"] = not (lo - 0.05 * (hi - lo) <= vb <= hi + 0.05 * (hi - lo))
         if b.get("span"):
             b["bp_span"] = [int(round(10 ** float(np.polyval(c, v)))) for v in b["span"]]
         if mk.get("volume_per_ng") and "intensity" in b:
             b["ng"] = round(b["intensity"]["volume"] / mk["volume_per_ng"], 1)
             b["ng_lower_bound"] = b["intensity"]["saturated"] > 0.05
+        af = mk.get("aura_fit")
+        if af and af["ng_scatter"] <= 0.3 and b.get("aura", {}).get("aura_px") is not None:   # only from a fit that holds
+            b["ng_aura"] = round(float(math.exp((b["aura"]["aura_px"] - af["a_px"]) / af["lam_px"])), 1)
+            b["ng_aura_extrapolated"] = not (0.5 * af["ng_range"][0] <= b["ng_aura"] <= 2 * af["ng_range"][1])
 
 
 def _kb(bp):
     return "%.2f kb" % (bp / 1000) if bp < 10000 else "%.1f kb" % (bp / 1000)
+
+
+def aura(rgb, ends, t, step, ch, T=None, others=()):
+    """The band as Chris sees it (2026-12-12): "a slug of dna, that is the size of the well, and then there
+    is an aura around it due to scattering ... the size of that aura is the best measure of the intensity.
+    Often, the center of a thick pcr band will be black ... but you will still get the aura around that
+    little cube. So, find the cube, measure the aura."
+
+    Brightness as light. The cube along the lane: through the middle 40% of the band's width, light above
+    the gel beside it, smoothed over 3 pixels; from the brightest point within a quarter step of the
+    labelled line, out each way while the light stays above 0.3 of that peak, bridging dips up to a tenth
+    of a step (a dark, quenched middle), never past halfway to the next band of the lane (others: their
+    offsets along the lane, pixels); its centre is where the band is. The aura is measured across the lane,
+    where no other band of the lane is in the way: at the cube's centre, light across the lane over 0.7 of
+    a step each way, above the gel's own level there (the 10th percentile: the clear gel between lanes),
+    from the lane's middle out each way to where it falls below T, the gel's threshold (4 times its noise).
+    aura_px: half that width (the cube is the well's width, the same in every lane, so the aura's own reach
+    is this less a constant). A side that reaches the window's end is not measured. Along the lane the same
+    is reported (aura_up_px, aura_down_px) where no other band is met first. With T None, only the noise."""
+    e0, e1 = np.asarray(ends, float)
+    m = (e0 + e1) / 2
+    Lb = float(np.hypot(*(e1 - e0))) or 1.0
+    a = (e1 - e0) / Lb
+    H, W = rgb.shape[:2]
+    def grab(c0, rr, sv):
+        X = c0[0] + sv[None, :] * a[0] + rr[:, None] * t[0]
+        Y = c0[1] + sv[None, :] * a[1] + rr[:, None] * t[1]
+        return linear(rgb[np.clip(np.rint(Y).astype(int), 0, H - 1), np.clip(np.rint(X).astype(int), 0, W - 1), ch].astype(float))
+    R = math.ceil(0.8 * step)
+    r = np.arange(-R, R + 1)
+    side = np.linspace(0.55 * Lb, 0.7 * Lb, max(3, int(0.15 * Lb)))
+    sp = np.c_[grab(m, r, -side), grab(m, r, side)]
+    bg = np.median(sp, axis=1)
+    noise = float(1.4826 * np.median(np.abs(sp - bg[:, None])))
+    if T is None:
+        return {"noise": noise}
+    q = grab(m, r, np.linspace(-0.2 * Lb, 0.2 * Lb, max(3, int(0.4 * Lb)))).mean(1) - bg
+    q = np.convolve(q, np.ones(3) / 3, mode="same")
+    lim_lo = max([o / 2 for o in others if o < 0], default=-R)
+    lim_hi = min([o / 2 for o in others if o > 0], default=R)
+    ok = (r >= lim_lo) & (r <= lim_hi)
+    near = ok & (np.abs(r) <= max(4.0, 0.25 * step))
+    if not near.any():
+        near = ok
+    i0 = int(np.argmax(np.where(near, q, -1e9)))
+    P = float(q[i0])
+    gap = max(2, int(0.1 * step))
+    def walk(i, d_, thr):
+        last, k = i, i
+        while 0 <= k + d_ < len(q) and ok[k + d_]:
+            k += d_
+            if q[k] >= thr:
+                last = k
+            elif abs(k - last) > gap:
+                break
+        return last
+    lo, hi = walk(i0, -1, 0.3 * P), walk(i0, 1, 0.3 * P)
+    c = (r[lo] + r[hi]) / 2
+    ci = int(np.argmin(np.abs(r - c)))
+    def edge(d_):
+        k = hi if d_ > 0 else lo
+        while 0 <= k + d_ < len(q):
+            k += d_
+            if not ok[k]:
+                return None                                      # reached the next band first
+            if q[k] < T:
+                return float(abs(r[k] - c))
+        return None
+    # across the lane at the cube's centre
+    cc = m + c * t
+    rows = np.arange(-max(2, int(0.03 * step)), max(2, int(0.03 * step)) + 1)
+    sv = np.arange(-math.ceil(0.7 * step), math.ceil(0.7 * step) + 1)
+    acr = grab(cc, rows.astype(float), sv.astype(float)).mean(0)
+    acr = np.convolve(acr - np.percentile(acr, 10), np.ones(3) / 3, mode="same")
+    j0 = len(sv) // 2
+    def across(d_):
+        k = j0
+        while 0 <= k + d_ < len(acr):
+            k += d_
+            if acr[k] < T:
+                return float(abs(sv[k]))
+        return None
+    left, right = across(-1), across(1)
+    got = [x for x in (left, right) if x is not None]
+    return {"centre_offset_px": round(float(c), 1), "cube_px": int(r[hi] - r[lo] + 1), "peak": round(P, 1),
+            "aura_px": round(float(np.mean(got)), 1) if got else None, "aura_left_px": left, "aura_right_px": right,
+            "aura_up_px": edge(-1), "aura_down_px": edge(1), "threshold": round(T, 2),
+            "dark_centre": bool(q[ci] < 0.6 * P and lo < ci < hi)}
 
 
 def findings(L, I, F):
@@ -547,6 +654,14 @@ def ideal(L, im=None, ladder=None, ug=None, expected_bp=None):
                                                for b in bands if b["kind"] != "in_well"))
         for b in bands:
             b["intensity"] = intensity(rgb, *b["_m"][:2], F[3], b["_m"][2], b["_reach"], best)
+        # the cube and its aura: one threshold for the whole gel, 4 times its typical noise beside the bands
+        tight = [b for b in bands if b["kind"] in ("tight", "smeary", "faint", "primer_dimer")]
+        if tight:
+            T = 4 * float(np.median([aura(rgb, *b["_m"][:2], F[3], best)["noise"] for b in tight]))
+            for b in tight:
+                others = [o["v"] - b["v"] for o in bands if o is not b and o["n"] == b["n"] and o["kind"] != "in_well"]
+                b["aura"] = aura(rgb, *b["_m"][:2], F[3], best, T, others)
+                b["v_cube"] = round(b["v"] + b["aura"]["centre_offset_px"], 1)
     for b in bands:
         b.pop("_m", None)
         b.pop("_reach", None)
