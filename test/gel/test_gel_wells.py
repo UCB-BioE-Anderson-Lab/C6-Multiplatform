@@ -156,6 +156,8 @@ def test_wells_read_by_eye_are_fitted_checked_and_turn_the_gel(tmp_path):
     got = [(x * W, y * H) for x, y in res["wells"]]
     true = turned_wells(size)
     assert all(min(math.hypot(gx - tx, gy - ty) for gx, gy in got) < 9 for tx, ty in true), (got, true)
+    # numbered left to right once turned upright: well 1 is the first of WELLS, well 8 the last
+    assert math.hypot(got[0][0] - true[0][0], got[0][1] - true[0][1]) < 9 and math.hypot(got[-1][0] - true[-1][0], got[-1][1] - true[-1][1]) < 9, (got[0], true[0])
     # the DNA runs right in the turned photo; read as left, the turn is the other way round
     r, res2, _ = read_run(str(tmp_path), lambda sz: {"wells": [list(p) for p in turned_wells(sz)], "dna": "left"})
     assert r.returncode == 0, r.stderr

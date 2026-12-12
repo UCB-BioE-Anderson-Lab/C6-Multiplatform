@@ -552,7 +552,7 @@ def main(argv=None):
         if P["WEL_DOWN"] == "flip":
             n = -n
         u = pick["u"]
-        if u @ np.array([-n[1], n[0]]) < 0:                        # wells numbered left to right once turned
+        if u @ np.array([n[1], -n[0]]) < 0:                        # wells numbered left to right once turned (image y runs down)
             u = -u
         X = pick["X"] if (pick["X"][-1] - pick["X"][0]) @ u > 0 else pick["X"][::-1]
         phi = math.degrees(math.atan2(n[1], n[0]))
