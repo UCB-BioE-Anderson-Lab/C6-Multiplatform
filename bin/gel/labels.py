@@ -35,7 +35,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import gelkit as gk  # noqa: E402
@@ -196,9 +196,161 @@ def along(path, p):
     return best
 
 
-def ideal(L):
-    """The idealized gel, in u (wells across) and v (pixels down from the row along the DNA)."""
+def _direction(path, p):
+    """The lane's direction (unit) at the segment of its path nearest p."""
+    best = None
+    for a, b in zip(path[:-1], path[1:]):
+        ab = b - a
+        L2 = float(ab @ ab) or 1e-9
+        t = min(1.0, max(0.0, float((p - a) @ ab) / L2))
+        dist = float(np.hypot(*(p - (a + t * ab))))
+        if best is None or dist < best[0]:
+            best = (dist, ab / math.sqrt(L2))
+    return best[1]
+
+
+def intensity(rgb, ends, t, step, span=None, reach=None, ch=1):
+    """A band's fluorescence, measured in the photo in one colour channel ch (0 red, 1 green, 2 blue; 0 to
+    255). The middle 80% of the band's length is profiled along the lane direction t, over 0.4 of a step
+    each way but never past halfway to the next band in the lane (reach), or over a smear's span. The
+    background is measured beside the band, in the gel between it and the next lanes, row by row, so a
+    gradient down the gel or a glow between ladder bands is not counted as the band's. peak: the profile's
+    height above background; fwhm_px: the band's thickness at half that height; volume: brightness above
+    background summed over the band (its length times the profile within one fwhm each side of the peak;
+    a smear: over its span), the number proportional to the DNA in it while nothing is saturated;
+    saturated: the fraction of pixels in the band's core at 250 or more in ch, where volume is only a
+    lower bound; peak_offset_px: how far along the lane the peak sits from the labelled line."""
+    e0, e1 = np.asarray(ends, float)
+    m = (e0 + e1) / 2
+    Lb = float(np.hypot(*(e1 - e0))) or 1.0
+    a = (e1 - e0) / Lb
+    if span is not None:
+        rs = sorted(float((np.asarray(q, float) - m) @ t) for q in span)
+        r = np.arange(math.floor(min(rs[0], -0.1 * step) - 0.15 * step), math.ceil(max(rs[1], 0.1 * step) + 0.15 * step) + 1)
+    else:
+        R = max(4.0, min(0.4 * step, reach if reach else 1e9))
+        r = np.arange(-math.ceil(R), math.ceil(R) + 1)
+    H, W = rgb.shape[:2]
+    def grab(sv):
+        X = m[0] + sv[None, :] * a[0] + r[:, None] * t[0]
+        Y = m[1] + sv[None, :] * a[1] + r[:, None] * t[1]
+        xi = np.clip(np.rint(X).astype(int), 0, W - 1)
+        yi = np.clip(np.rint(Y).astype(int), 0, H - 1)
+        return rgb[yi, xi, ch].astype(float)              # rows along the lane, columns across the band
+    px = grab(np.linspace(-0.4 * Lb, 0.4 * Lb, max(5, int(0.8 * Lb))))
+    side = np.linspace(0.55 * Lb, 0.7 * Lb, max(3, int(0.15 * Lb)))
+    bg = np.median(np.c_[grab(-side), grab(side)], axis=1)
+    q = px.mean(1) - bg
+    if span is not None:
+        inside = (r >= rs[0]) & (r <= rs[1])
+        i0 = int(np.argmax(np.where(inside, q, -1e9)))
+        lo, hi = int(np.argmax(inside)), len(r) - 1 - int(np.argmax(inside[::-1]))
+    else:
+        near = np.abs(r) <= max(3.0, min(0.2 * step, 0.6 * (reach or 1e9)))
+        i0 = int(np.argmax(np.where(near, q, -1e9)))
+        lo = hi = i0
+        while lo > 0 and q[lo - 1] > q[i0] / 2:
+            lo -= 1
+        while hi < len(q) - 1 and q[hi + 1] > q[i0] / 2:
+            hi += 1
+    fwhm = hi - lo + 1
+    if span is None:
+        lo, hi = max(0, lo - fwhm // 2), min(len(q) - 1, hi + fwhm // 2)
+    return {"channel": "RGB"[ch], "peak": round(float(q[i0]), 1), "background": round(float(np.median(bg)), 1),
+            "fwhm_px": int(fwhm), "volume": round(float(np.clip(q[lo:hi + 1], 0, None).sum() * 0.8 * Lb), 0),
+            "saturated": round(float((px[lo:hi + 1] >= 250).mean()), 3),
+            "peak_offset_px": round(float(r[i0]), 1)}
+
+
+def findings(L, I, F):
+    """What the labels say about how the gel was run, in words a student can act on, each with its numbers."""
+    out = []
+    def say(what, text, **v):
+        out.append({"what": what, "text": text, **v})
+    origin, e, d, step = F
+    items = L["items"]
+    lanes = [it for it in items if it["label"] == "lane" and it.get("row", 1) == 1]
+    dna = [it for it in lanes if it["kind"] != "empty"]
+    slants, bends = [], []
+    for it in dna:
+        p = np.asarray(it["points"], float)
+        v = p[-1] - p[0]
+        if len(p) >= 2 and float(np.hypot(*v)) >= step:
+            slants.append(math.degrees(math.atan2(float(v @ e), float(v @ d))))
+            if len(p) > 2:
+                c = v / float(np.hypot(*v))
+                dev = max(abs(float((q - p[0]) @ np.array([-c[1], c[0]]))) for q in p[1:-1])
+                if dev > 0.2 * step:
+                    bends.append(it["n"])
+    if len(slants) >= 1:
+        sl = float(np.median(slants))
+        if abs(sl) >= 3:
+            say("run_at_angle", "The gel ran at an angle: the lanes drift %.0f degrees from square to the wells, toward well %s, "
+                "so each lane's DNA is not straight below its well. Set the gel square to the electrodes in the tank."
+                % (abs(sl), "1" if sl < 0 else "%d" % max(w["n"] for w in I["wells"])), slant_deg=round(sl, 1))
+    if bends:
+        say("lanes_bend", "Lane%s %s bend%s as %s run%s." % ("s" if len(bends) > 1 else "", _list(bends), "" if len(bends) > 1 else "s",
+            "they" if len(bends) > 1 else "it", "" if len(bends) > 1 else "s"), lanes=bends)
+    tilts = []
+    for it in items:
+        if it["label"] == "band" and it["kind"] in ("tight", "smeary", "faint"):
+            a = np.subtract(it["ends"][1], it["ends"][0])
+            ang = math.degrees(math.atan2(float(a @ d), float(a @ e)))
+            ang = (ang + 90) % 180 - 90
+            tilts.append(ang)
+    if len(tilts) >= 3 and abs(float(np.median(tilts))) >= 5:
+        say("bands_tilted", "The bands are tilted %.0f degrees to the well row: the gel ran unevenly across its width." % abs(float(np.median(tilts))),
+            tilt_deg=round(float(np.median(tilts)), 1))
+    tears = [np.asarray(it["points"], float) for it in items if it["label"] == "tear"]
+    if tears:
+        wl = [np.asarray(it["xy"], float) for it in items if it["label"] == "well"]
+        near = any(along(t, w)[1] < 0.5 * step for t in tears for w in wl)
+        say("torn", "The gel is torn%s." % (" across its well row: the wells broke off with it" if near else ""))
+    broken = [it for it in items if it["label"] == "gel_corner" and it["state"] == "broken"]
+    if broken:
+        say("broken_corners", "%d corner%s of the gel %s broken off." % (len(broken), "s" if len(broken) > 1 else "", "are" if len(broken) > 1 else "is"))
+    part = [w["n"] for w in I["wells"] if w["partial"]]
+    if part:
+        say("partial_wells", "Well%s %s %s cut by the gel's edge." % ("s" if len(part) > 1 else "", _list(part), "are" if len(part) > 1 else "is"), wells=part)
+    kinds = {}
+    for it in lanes:
+        kinds.setdefault(it["kind"], []).append(it["n"])
+    if "marker" in kinds:
+        say("marker", "Marker in lane%s %s." % ("s" if len(kinds["marker"]) > 1 else "", _list(kinds["marker"])), lanes=kinds["marker"])
+    elif lanes:
+        say("no_marker", "No marker lane: band sizes cannot be read from this gel.")
+    for k, txt in (("single_product", "one main product"), ("multi_band", "more than one band"), ("smear", "a smear and no clear band"),
+                   ("empty", "no DNA"), ("unclear", "something that cannot be called")):
+        if k in kinds:
+            say("lanes_" + k, "Lane%s %s: %s." % ("s" if len(kinds[k]) > 1 else "", _list(kinds[k]), txt), lanes=kinds[k])
+    bk = {}
+    for b in I["bands"]:
+        bk.setdefault(b["kind"], set()).add(b["n"])
+    if "in_well" in bk:
+        n = sorted(bk["in_well"])
+        say("dna_in_wells", "DNA is still in well%s %s: some of the sample did not enter the gel." % ("s" if len(n) > 1 else "", _list(n)), lanes=n)
+    if "primer_dimer" in bk:
+        n = sorted(bk["primer_dimer"])
+        say("primer_dimer", "Primer dimer in lane%s %s." % ("s" if len(n) > 1 else "", _list(n)), lanes=n)
+    sat = sorted({b["n"] for b in I["bands"] if b.get("intensity", {}).get("saturated", 0) > 0.05})
+    if sat:
+        say("saturated", "The photo is saturated on bands in lane%s %s: their brightness cannot be measured, only bounded. "
+            "A shorter exposure would let them be." % ("s" if len(sat) > 1 else "", _list(sat)), lanes=sat)
+    if lanes and not I["bands"]:
+        say("no_dna", "No DNA is seen anywhere on the gel.")
+    return out
+
+
+def _list(ns):
+    ns = [str(n) for n in ns]
+    return ns[0] if len(ns) == 1 else ", ".join(ns[:-1]) + " and " + ns[-1]
+
+
+def ideal(L, im=None):
+    """The idealized gel, in u (wells across) and v (pixels down from the row along the DNA); with the photo,
+    each band's fluorescence is measured too; and the findings."""
     F = frame(L)
+    rgb = np.asarray(im.convert("RGB")) if im is not None else None
     items = L["items"]
     wells = {}
     for it in items:
@@ -233,7 +385,21 @@ def ideal(L):
         if "span" in it:
             b["span"] = sorted(round(v_of(np.asarray(p, float)), 1) for p in it["span"])
         b["traced"] = lane is not None
+        b["_m"] = (ends, _direction(lane["path"], mid) if lane is not None and len(lane["path"]) >= 2 else F[2], it.get("span"))
         bands.append(b)
+    if rgb is not None:
+        # how far each band may reach along its lane: halfway to the next band in the same lane
+        for b in bands:
+            others = [abs(o["v"] - b["v"]) for o in bands if o is not b and o["n"] == b["n"] and o["kind"] != "smear"]
+            b["_reach"] = min(others) / 2 if others else None
+        # the channel the DNA shows best in: the most total height above background over the bands
+        best = max(range(3), key=lambda c: sum(max(0.0, intensity(rgb, *b["_m"][:2], F[3], b["_m"][2], b["_reach"], c)["peak"])
+                                               for b in bands if b["kind"] != "in_well"))
+        for b in bands:
+            b["intensity"] = intensity(rgb, *b["_m"][:2], F[3], b["_m"][2], b["_reach"], best)
+    for b in bands:
+        b.pop("_m", None)
+        b.pop("_reach", None)
     out = {"dna": L["dna"], "step_px": round(F[3], 2),
            "row_angle_deg": round(math.degrees(math.atan2(F[1][1], F[1][0])), 2),
            "wells": [wells[k] for k in sorted(wells)],
@@ -259,6 +425,7 @@ def ideal(L):
                 out["paper_labels"].append({"box": box, "text": it["text"]})
             else:
                 out["artifacts"].append({"box": box, "kind": it["kind"]})
+    out["findings"] = findings(L, out, F)
     return out
 
 
@@ -370,9 +537,18 @@ def draw_ideal(I, px_per_u=110, side=1100):
         umin, umax = min(us) - 0.8, max(us) + 0.8
     px_per_u = min(px_per_u, side * I["step_px"] / max(1.0, vmax - vmin))
     k = px_per_u / I["step_px"]                            # v drawn to the same scale as u: shapes keep their proportions
-    M, top = 60, 80
+    M, top = 60, 110
     Wd = round((umax - umin) * px_per_u) + 2 * M
-    Hd = round((vmax - vmin) * k) + top + 70
+    lines = []
+    for f_ in I.get("findings", []):
+        words, line = f_["text"].split(), ""
+        for w in words:
+            if len(line) + len(w) > max(40, int(((umax - umin) * px_per_u + 2 * M) / 8.5)):
+                lines.append(line)
+                line = "   "
+            line += w + " "
+        lines.append(line)
+    Hd = round((vmax - vmin) * k) + top + 70 + 22 * len(lines) + (10 if lines else 0)
     im = Image.new("RGB", (Wd, Hd), (30, 30, 34))
     d = ImageDraw.Draw(im, "RGBA")
     X = lambda u: M + (u - umin) * px_per_u                 # noqa: E731
@@ -410,8 +586,13 @@ def draw_ideal(I, px_per_u=110, side=1100):
         l = lanes.get(n)
         if l:
             d.text((x - hw * px_per_u, top - 34), l["kind"].replace("_", " "), fill=COL[l["kind"]], font=fs)
+    vols = [b["intensity"]["volume"] for b in I["bands"] if "intensity" in b and b["kind"] != "in_well"]
+    vmax_ = max(vols) if vols else 0
     for b in I["bands"]:
         col = COL[b["kind"]]
+        if vmax_ > 0 and "intensity" in b and b["kind"] in ("tight", "smeary", "faint"):
+            g = 0.25 + 0.75 * math.sqrt(max(0.0, b["intensity"]["volume"]) / vmax_)    # brightness: measured fluorescence
+            col = tuple(int(c * g) for c in col)
         x0, x1 = X(b["n"] - hw), X(b["n"] + hw)
         y = Y(b["v"])
         if b["kind"] == "in_well":
@@ -431,7 +612,10 @@ def draw_ideal(I, px_per_u=110, side=1100):
             d.rectangle([x0, y - 3, x1, y + 3], fill=col + ((120,) if b["kind"] == "faint" else (255,)))
     for p in I["paper_labels"]:
         u0, v0, u1, v1 = p["box"]
-        d.text((max(4, X(u0)), Hd - 44), p["text"][:60], fill="white", font=fs)
+        d.text((max(4, X(u0)), 6), p["text"][:60], fill="white", font=fs)
+    y0_ = round((vmax - vmin) * k) + top + 60
+    for i, line in enumerate(lines):
+        d.text((12, y0_ + 22 * i), line, fill=(235, 235, 235), font=fs)
     d.text((M, Hd - 22), "v: pixels down the gel from the well row (step %.1f px); lanes straightened" % I["step_px"],
            fill=(170, 170, 170), font=fs)
     return im
@@ -461,8 +645,8 @@ def main(argv=None):
     if bad:
         raise gk.Refused("%s: %s:\n  %s" % (TOOL, a.labels, "\n  ".join(bad)))
     st = os.path.splitext(os.path.basename(a.photo))[0]
-    im = Image.open(a.photo)
-    I = ideal(L)
+    im = ImageOps.exif_transpose(Image.open(a.photo))         # as grid.py shows it, whose pixels the labels are in
+    I = ideal(L, im)
     I["photo"] = os.path.abspath(a.photo)
     I["labels"] = os.path.abspath(a.labels)
     files = {"labelled": os.path.join(a.out, "labelled_%s.png" % st),
@@ -476,7 +660,8 @@ def main(argv=None):
     for it in L["items"]:
         counts[it["label"]] = counts.get(it["label"], 0) + 1
     res = {"files": files, "counts": counts, "step_px": I["step_px"], "row_angle_deg": I["row_angle_deg"],
-           "off_row": [w["n"] for w in I["wells"] if not w["partial"] and w["off_row_steps"] > 0.25]}
+           "off_row": [w["n"] for w in I["wells"] if not w["partial"] and w["off_row_steps"] > 0.25],
+           "findings": [f["text"] for f in I["findings"]]}
     if a.json:
         print(json.dumps(res, indent=1))
     else:

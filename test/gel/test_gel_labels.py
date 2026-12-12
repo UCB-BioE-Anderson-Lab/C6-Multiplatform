@@ -100,3 +100,31 @@ def test_vocab_prints_every_label():
     for k in ("gel_edge", "gel_corner", "tear", "well", "lane", "band", "dye_front", "paper_label", "artifact",
               "primer_dimer", "single_product", "marker"):
         assert k in r.stdout
+
+
+def test_band_fluorescence_is_measured_and_the_run_is_described(tmp_path):
+    """Lane 2's bands drawn into the photo: the one at v 150 twice as bright above the gel as the one at
+    v 100, the one at v 300 at 255 (saturated). Their volumes must come out about 1 to 2, the third flagged
+    saturated, and the findings must say the gel ran at an angle (lane 3 slants) and name the marker."""
+    from PIL import ImageDraw
+    p = os.path.join(str(tmp_path), "g.png")
+    im = Image.new("RGB", (700, 700), (60, 50, 40))
+    d = ImageDraw.Draw(im)
+    for v, g in ((100, 100), (150, 140), (300, 255)):
+        d.polygon([tuple(at(1.7, v - 3)), tuple(at(2.3, v - 3)), tuple(at(2.3, v + 3)), tuple(at(1.7, v + 3))], fill=(60, g, 40))
+    im.save(p)
+    lf = os.path.join(str(tmp_path), "labels.json")
+    json.dump(labels(), open(lf, "w"))
+    out = os.path.join(str(tmp_path), "out")
+    os.makedirs(out)
+    r = subprocess.run([sys.executable, TOOL, p, "--labels", lf, "--out", out, "--json"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    I = json.load(open(json.loads(r.stdout)["files"]["ideal_json"]))
+    b2 = {round(b["v"]): b["intensity"] for b in I["bands"] if b["n"] == 2}
+    assert b2[100]["channel"] == "G"
+    ratio = b2[150]["volume"] / b2[100]["volume"]
+    assert 1.7 < ratio < 2.3, ratio
+    assert b2[100]["saturated"] == 0 and b2[300]["saturated"] > 0.5
+    what = {f["what"]: f for f in I["findings"]}
+    assert "run_at_angle" in what and what["run_at_angle"]["slant_deg"] > 3
+    assert what["marker"]["lanes"] == [2] and "saturated" in what and what["saturated"]["lanes"] == [2]
