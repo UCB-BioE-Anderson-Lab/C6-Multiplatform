@@ -334,22 +334,39 @@ def quantify(I, Ld, ug):
             continue
         eye = [b for b in bs if b.get("bp_read")]
         anc = [b for b in bs if b.get("anchor")]
-        if anc and len(eye) < 3 and Ld.get("bright"):
+        if anc and len(eye) < 3 and (Ld.get("bright") or Ld.get("bright_pair")):
             # Chris's way (2026-12-12): find the ladder's bright band first (a thick one often reads as a pair,
             # its middle quenched dark: label both halves anchor), name it the vendor's heavy band, then count
             # the bands out from it, up the sizes above and down the sizes below
             order = sorted(sizes, key=lambda z: -z[1])
-            j = next(k for k, z in enumerate(order) if str(Ld["bright"]) in z[0].split("+"))
             va = float(np.mean([b.get("v_cube", b["v"]) for b in anc]))
+            if Ld.get("bright_pair"):
+                # a ladder whose bright mark is two bands (lambda BstEII: 2323 and 1929): two anchor labels are
+                # those two; one anchor label is the pair unresolved, named as one band between them
+                hi_, lo_ = sorted(Ld["bright_pair"], reverse=True)
+                ja = next(k for k, z in enumerate(order) if str(hi_) in z[0].split("+"))
+                jb = next(k for k, z in enumerate(order) if str(lo_) in z[0].split("+"))
+                if len(anc) >= 2:
+                    a2 = sorted(anc, key=lambda b: b["v"])
+                    pa = [(a2[0], order[ja]), (a2[-1], order[jb])]
+                else:
+                    gm = float(np.sqrt(hi_ * lo_))
+                    pa = [(anc[0], ("%d+%d" % (hi_, lo_), gm, None))]
+                j_up, j_dn = ja, jb
+            else:
+                j = next(k for k, z in enumerate(order) if str(Ld["bright"]) in z[0].split("+"))
+                pa = [(anc[0], order[j])]
+                j_up = j_dn = j
             rest = sorted((b for b in bs if not b.get("anchor") and b["kind"] != "in_well"), key=lambda b: b["v"])
             above = [b for b in rest if b["v"] < va][::-1]
             below = [b for b in rest if b["v"] > va]
-            for b in anc:
-                b["v_anchor"] = va
-            pairs = [(anc[0], order[j])]
-            pairs += [(b, order[j - 1 - k]) for k, b in enumerate(above) if j - 1 - k >= 0]
-            pairs += [(b, order[j + 1 + k]) for k, b in enumerate(below) if j + 1 + k < len(order)]
-            v = np.array([va if b.get("anchor") else b.get("v_cube", b["v"]) for b, _ in pairs]); y = np.log10([z[1] for _, z in pairs])
+            if len(pa) == 1:
+                for b in anc:
+                    b["v_anchor"] = va
+            pairs = list(pa)
+            pairs += [(b, order[j_up - 1 - k]) for k, b in enumerate(above) if j_up - 1 - k >= 0]
+            pairs += [(b, order[j_dn + 1 + k]) for k, b in enumerate(below) if j_dn + 1 + k < len(order)]
+            v = np.array([b.get("v_anchor", b.get("v_cube", b["v"])) for b, _ in pairs]); y = np.log10([z[1] for _, z in pairs])
             c = np.polyfit(v, y, 2 if len(pairs) >= 5 else 1)
             got = (0.0, pairs, c, float(np.sqrt(np.mean((np.polyval(c, v) - y) ** 2))))
             mode = "anchored on its bright band"
@@ -385,7 +402,7 @@ def quantify(I, Ld, ug):
         cal = [r_ for r_ in rows if "ng" in r_ and r_["saturated"] <= 0.02 and r_["volume"] > 0]
         m = {"lane": ln["n"], "bands": rows, "fit": [float(x) for x in c], "rms_log10": round(rms, 4),
              "size_error_pct": round(100 * (10 ** rms - 1), 1), "v_range": [min(r_["v"] for r_ in rows), max(r_["v"] for r_ in rows)],
-             "unassigned": len(bs) - len(pairs) - (len(anc) - 1 if mode.startswith("anchored") else 0), "read": mode}
+             "unassigned": len(bs) - len(pairs) - (len(anc) - len([1 for b, _ in pairs if b.get("anchor")]) if mode.startswith("anchored") else 0), "read": mode}
         if len(cal) >= 2:
             ngs = np.array([r_["ng"] for r_ in cal]); vol = np.array([r_["volume"] for r_ in cal])
             k = float((vol * ngs).sum() / (ngs ** 2).sum())
