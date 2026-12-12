@@ -1,6 +1,6 @@
 # C6-Multiplatform
 
-**A suite of wetlab-centric synthetic biology tools, provided as a bag of pure functions.**
+**Design, simulate and manage recombinant DNA experiments.**
 
 [![npm version](https://img.shields.io/npm/v/c6-sim.svg?style=flat)](https://www.npmjs.com/package/c6-sim)  
 [![jsDelivr hits](https://data.jsdelivr.com/v1/package/npm/c6-sim/badge)](https://www.jsdelivr.com/package/npm/c6-sim)
@@ -14,13 +14,17 @@ you can copy into an LLM to do the same thing on your own constructs.
 
 ## Overview
 
-C6 supports the computational side of molecular biology work: specifying a construct, designing
-it, verifying the design in silico, planning the bench work to build it, and analyzing the
-results that come back from the lab.
+C6-Multiplatform simulates construction files, designs oligos, draws and annotates sequences,
+tracks what is in the freezer, counts colonies on a photo of a plate, compares sequencing reads
+to the intended map, and does most of the other computational work a synthetic biology
+experiment needs around the bench: specifying a construct, designing it, verifying the design in
+silico, planning the bench work to build it, and analyzing the results that come back.
 
 Nearly all of the functions in the library are pure. They take text or data as input and return
 text or data, with no hidden state, database, or configuration. This is what allows the same code
 to run in Node.js, in a web page, in Google Apps Script, and as a set of tools called by an LLM.
+With an LLM on top, an experiment described in ordinary words can be compiled into a bench plan
+whose every molecular step has been simulated on the actual bases first.
 
 C6 currently covers the following areas:
 

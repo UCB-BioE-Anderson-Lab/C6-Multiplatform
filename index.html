@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>C6-Multiplatform: a JavaScript library for recombinant DNA experiments</title>
-<meta name="description" content="C6-Multiplatform is an open source JavaScript library for designing, simulating and managing recombinant DNA experiments: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and sequencing verification. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
+<title>C6-Multiplatform: design, simulate and manage recombinant DNA experiments</title>
+<meta name="description" content="Design, simulate and manage recombinant DNA experiments. An open source toolkit for the computational work around a wetlab synthetic biology experiment: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and sequencing verification. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="docs/site/site.css?v=202612111926">
+<link rel="stylesheet" href="docs/site/site.css?v=202612112021">
 </head>
 <body>
 
@@ -32,12 +32,15 @@
 <div class="hero">
   <div class="wrap">
     <div>
-      <h1>A JavaScript library for designing, simulating and managing recombinant DNA
-        experiments.</h1>
-      <p class="sub-2">It simulates construction files, designs oligos, draws and annotates
-        sequences, turns a plan into labsheets, tracks what is in the freezer, counts colonies on
-        a photo of a plate, and compares sequencing reads to the intended map. It runs in a
-        browser, in Node.js, in Google Apps Script, and as a set of tools called by an LLM.</p>
+      <h1>Design, simulate and manage recombinant DNA experiments.</h1>
+      <p class="sub-2">C6-Multiplatform simulates construction files, designs oligos, draws and
+        annotates sequences, tracks what is in the freezer, counts colonies on a photo of a plate,
+        compares sequencing reads to the intended map, and does most of the other computational
+        work a synthetic biology experiment needs around the bench.</p>
+      <p class="sub-2">At its core it is a library of JavaScript functions that run in a browser,
+        in Node.js and in Google Apps Script. On top of that it ships the hooks an LLM needs to
+        call them, so an experiment described in ordinary words can be compiled into a bench plan
+        whose every molecular step has been simulated on the actual bases first.</p>
       <div class="chips">
         <span class="chip">simulation</span>
         <span class="chip">bench plans</span>
@@ -1117,6 +1120,6 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=202612111926"></script>
+<script type="module" src="docs/site/app.js?v=202612112021"></script>
 </body>
 </html>
