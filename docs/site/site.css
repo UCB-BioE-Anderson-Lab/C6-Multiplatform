@@ -567,9 +567,14 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 .comic text.sm { font-size: 12px; }
 .comic text.xs { font-size: 10px; fill: var(--grey); }
 .comic text.start { text-anchor: start; }
+.comic text.end { text-anchor: end; }
 .comic text.say { fill: var(--paper); text-anchor: start; font-family: var(--sans); font-weight: 600; }
 .comic .map .dv-label, .comic .map .dv-leader, .comic .map .dv-ticklabel,
 .comic .map .dv-tick, .comic .map .dv-centre-sub { display: none; }
+/* except the one feature the panel is about: a blue arc with no name is a decoration */
+.comic .map .dv-label.is-subject, .comic .map .dv-leader.is-subject { display: inline; }
+.comic .map .dv-label.is-subject { fill: var(--blue); font-size: 17px; font-weight: 600; }
+.comic .map .dv-leader.is-subject { stroke: var(--blue); }
 .comic .map path, .comic .map line, .comic .map circle { stroke: var(--ink); fill: none; }
 .comic .map .dv-ring { stroke: var(--grey); }
 .comic .map polygon.dv-feature { fill: var(--ink); stroke: none; }
