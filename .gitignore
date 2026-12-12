@@ -52,3 +52,4 @@ apps-script/c6-server.min.js
 # Router logs and learned rankings describe one installation's usage, not the toolkit.
 log/
 state/
+docs/site/examples/features.cache.txt

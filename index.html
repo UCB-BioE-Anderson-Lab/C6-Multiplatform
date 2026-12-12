@@ -6,7 +6,7 @@
 <title>C6-Multiplatform: design, simulate and manage recombinant DNA experiments</title>
 <meta name="description" content="Design, simulate and manage recombinant DNA experiments. An open source toolkit for the computational work around a wetlab synthetic biology experiment: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and sequencing verification. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="docs/site/site.css?v=202612112055">
+<link rel="stylesheet" href="docs/site/site.css?v=202612112156">
 </head>
 <body>
 
@@ -30,7 +30,7 @@
 </header>
 
 <div class="hero">
-  <div class="wrap">
+  <div class="wrap hero-grid">
     <div>
       <h1>Design, simulate and manage recombinant DNA experiments.</h1>
       <p class="sub-2">C6-Multiplatform simulates construction files, designs oligos, draws and
@@ -62,6 +62,11 @@
         <a class="btn btn-ghost" href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">Source on GitHub</a>
       </div>
     </div>
+
+    <figure class="film-stage" aria-labelledby="film-cap">
+      <div id="film-host"></div>
+      <figcaption id="film-cap" class="film-cap"><span></span></figcaption>
+    </figure>
   </div>
 </div>
 
@@ -140,7 +145,7 @@
         <dd>Reverse complement, GC content, translation, repeats, and the polynucleotide model with
           real ends that the rest is built on.</dd>
       </dl>
-      <p class="small muted">Twenty nine commands today.</p>
+      <p class="small muted">Thirty commands today.</p>
     </div>
   </div>
 </section>
@@ -262,7 +267,7 @@ one holding it up.</pre>
 <!-- ============================================================ 1. simulate -->
 <section id="run" data-demo="cf">
   <div class="wrap">
-    <p class="kicker">Demo 1 of 8 &middot; runs in your browser, when you press it</p>
+    <p class="kicker">Demo 1 of 8 &middot; runs in your browser as you reach it</p>
     <h2 class="measure">Simulate a construction file.</h2>
     <p class="lede measure">A <strong>construction file</strong> is the plan: one line per step,
       then the sequences it refers to. C6 reads it, carries out each step on the actual bases, and
@@ -282,7 +287,7 @@ one holding it up.</pre>
         <button type="button" class="btn-quiet" data-shows="prompt-cf" data-show="A prompt for your LLM">A prompt for your LLM</button>
         <button type="button" class="btn-quiet" id="cf-draw" disabled>Draw the product</button>
         <button type="button" class="btn-quiet" data-shows="code-cf" data-show="Code" data-hide="Hide the script">Code</button>
-        <button type="button" class="btn-run" data-run>Simulate</button>
+        <button type="button" class="btn-run" data-run data-again="Simulate again">Simulate</button>
       </div>
       <div class="demo-body">
         <div class="demo-in">
@@ -379,7 +384,7 @@ for (const [name, product] of simCF(parseCF(cf))) {
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" data-shows="prompt-oligos" data-show="A prompt for your LLM">A prompt for your LLM</button>
         <button type="button" class="btn-quiet" data-shows="code-oligos" data-show="Code" data-hide="Hide the script">Code</button>
-        <button type="button" class="btn-run" data-run>Design</button>
+        <button type="button" class="btn-run" data-run data-again="Design again">Design</button>
       </div>
       <div class="demo-body">
         <div class="demo-in">
@@ -467,7 +472,7 @@ for (const [standard, design] of [
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" data-shows="prompt-dna" data-show="A prompt for your LLM">A prompt for your LLM</button>
         <button type="button" class="btn-quiet" data-shows="code-dna" data-show="Code" data-hide="Hide the script">Code</button>
-        <button type="button" class="btn-run" data-run>Draw pT33Pcon</button>
+        <button type="button" class="btn-run" data-run data-again="Draw it again">Draw pT33Pcon</button>
       </div>
       <div id="dna-host" data-out>
         <p class="out out-pending">Press Draw pT33Pcon. It is a real annotated plasmid from the
@@ -566,7 +571,7 @@ console.log(&#x27;zoomed to 1..300: level &#x27; + zoom.level + &#x27;, &#x27; +
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" data-shows="prompt-annotate" data-show="A prompt for your LLM">A prompt for your LLM</button>
         <button type="button" class="btn-quiet" data-shows="code-annotate" data-show="Code" data-hide="Hide the script">Code</button>
-        <button type="button" class="btn-run" data-run>Annotate it</button>
+        <button type="button" class="btn-run" data-run data-again="Annotate it again">Annotate it</button>
       </div>
       <div class="demo-body">
         <div class="demo-in">
@@ -669,7 +674,7 @@ for (const s of silent) console.log(&#x27;  present but not expressed: &#x27; + 
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" data-shows="prompt-labsheets" data-show="A prompt for your LLM">A prompt for your LLM</button>
         <button type="button" class="btn-quiet" data-shows="code-labsheets" data-show="Code" data-hide="Hide the script">Code</button>
-        <button type="button" class="btn-run" data-run>Compile the plan</button>
+        <button type="button" class="btn-run" data-run data-again="Compile it again">Compile the plan</button>
       </div>
       <div class="demo-body">
         <div class="demo-in">
@@ -784,7 +789,7 @@ for (const p of plan.problems) console.log(&#x27;problem: &#x27; + p);</textarea
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" data-shows="prompt-freezer" data-show="A prompt for your LLM">A prompt for your LLM</button>
         <button type="button" class="btn-quiet" data-shows="code-freezer" data-show="Code" data-hide="Hide the script">Code</button>
-        <button type="button" class="btn-run" data-run>Open the freezer</button>
+        <button type="button" class="btn-run" data-run data-again="Look again">Open the freezer</button>
       </div>
       <div id="freezer-grid"></div>
       <div class="demo-out" id="freezer-out" data-out>
@@ -887,7 +892,7 @@ console.log(&#x27;  ...and &#x27; + (result.assignments.length - 5) + &#x27; mor
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" data-shows="prompt-plate" data-show="A prompt for your LLM">A prompt for your LLM</button>
         <button type="button" class="btn-quiet" data-shows="code-plate" data-show="Code" data-hide="Hide the script">Code</button>
-        <button type="button" class="btn-run" data-run>Count the colonies</button>
+        <button type="button" class="btn-run" data-run data-again="Count them again">Count the colonies</button>
       </div>
       <div id="plate-controls" class="demo-bar" hidden>
         <label for="plate-hi">green at fluorescence z of <strong id="plate-hi-val">8.0</strong> and up</label>
@@ -1002,7 +1007,7 @@ console.log(data.quality_line.trim());</textarea>
         <label for="bench-in">Sequence</label>
         <span class="spacer"></span>
         <button type="button" class="btn-quiet" data-shows="code-bench" data-show="Code" data-hide="Hide the script">Code</button>
-        <button type="button" class="btn-run" data-run>Read it</button>
+        <button type="button" class="btn-run" data-run data-again="Read it again">Read it</button>
       </div>
       <div class="demo-body">
         <div class="demo-in">
@@ -1139,6 +1144,7 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=202612112055"></script>
+<script type="module" src="docs/site/app.js?v=202612112156"></script>
+<script type="module" src="docs/site/film.js?v=202612112156"></script>
 </body>
 </html>

@@ -1,0 +1,280 @@
+#!/usr/bin/env node
+/**
+ * Build `docs/site/film.svg`, the line art film the project page opens with: one experiment, drawn
+ * in six frames, from the protein somebody wants made to the box the clones end up in.
+ *
+ *     c6-sitefilm                 write docs/site/film.svg
+ *     c6-sitefilm --check         fail if what is on disk is not what this would write
+ *
+ * FIVE OF THE SIX FRAMES ARE C6'S OWN OUTPUT, not drawings of it. The plasmid is laid out by
+ * `src/views/dna-layout.js` and drawn by the page's own renderer, under a thirty line DOM shim, so
+ * the hero map and the map in demo 3 are the same code on the same file. The transcript frame is
+ * whatever `inferTranscriptionalUnits` says about that plasmid today. The colonies are the 42 the
+ * Python tool found on a real plate, at their real coordinates and radii, coloured by the call it
+ * made. The box is the 9x9 TPcon6B the Tlib3 characterization file names, with the 30 wells its
+ * `Pick n=30` asks for. Only the first frame, a protein, is a drawing: C6 has no protein geometry,
+ * and inventing one in code would be the decorative illustration this film exists to avoid.
+ *
+ * A FILM, NOT AN ANIMATION OF A STILL. Each frame is a `<g class="fr">` in one SVG; the page
+ * shows one at a time and the strokes draw themselves on, which needs `pathLength="1"` on every
+ * stroked element so one CSS rule can dash any of them. The frames are built here rather than in
+ * the page because they depend on the library, the feature library and the recorded plate run,
+ * and a reader's browser should not have to fetch all of that to see the first screen.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.join(ROOT, 'docs/site/film.svg');
+const W = 560, H = 430;
+
+/* ----------------------------------------------------------------- a DOM, just enough of one */
+
+// `docs/site/dna-view.js` is a browser file: it builds nodes and sets attributes, and never reads
+// anything back. That is the whole surface, so thirty lines of it are enough to run the real
+// renderer here instead of writing a second one that would drift from it.
+class Node {
+  constructor(name) { this.name = name; this.attrs = {}; this.kids = []; this.text = ''; }
+  setAttribute(k, v) { this.attrs[k] = v; }
+  appendChild(c) { this.kids.push(c); return c; }
+  addEventListener() {}
+  querySelector() { return new Node('span'); }
+  set textContent(t) { this.text = t; this.kids = []; }
+  get textContent() { return this.text; }
+  set innerHTML(_) {}
+  set className(c) { this.attrs.class = c; }
+}
+globalThis.document = {
+  createElementNS: (_ns, n) => new Node(n),
+  createElement: (n) => new Node(n),
+};
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function serialise(n) {
+  const a = Object.entries(n.attrs).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
+  if (n.kids.length) return `<${n.name}${a}>${n.kids.map(serialise).join('')}</${n.name}>`;
+  if (n.text) return `<${n.name}${a}>${esc(n.text)}</${n.name}>`;
+  return `<${n.name}${a}/>`;
+}
+
+const find = (n, name) => (n.name === name ? n
+  : n.kids.reduce((hit, k) => hit || find(k, name), null));
+
+/* ------------------------------------------------------------------------- drawing primitives */
+
+// Every stroked element carries pathLength="1", so one CSS rule draws any of them on, and `--i`,
+// its place in the queue, so they arrive in the order a person would draw them.
+let order = 0;
+const nextI = () => ` style="--i:${order++}"`;
+const line = (x1, y1, x2, y2, cls = 'ink') =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}" pathLength="1"${nextI()}/>`;
+const pathd = (d, cls = 'ink') => `<path d="${d}" class="${cls}" pathLength="1"${nextI()}/>`;
+const circle = (cx, cy, r, cls = 'ink') =>
+  `<circle cx="${cx}" cy="${cy}" r="${r}" class="${cls}" pathLength="1"${nextI()}/>`;
+const rect = (x, y, w, h, cls = 'ink', rx = 0) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${cls}" pathLength="1"${nextI()}/>`;
+const label = (x, y, t, cls = 'lb') => `<text x="${x}" y="${y}" class="${cls}">${esc(t)}</text>`;
+
+// A label out of the feature library can be a sentence ("Pbla from PMID: 6269053"). The film
+// shows the name it starts with; demo 4 further down prints the row it came from, in full.
+const short = (n) => String(n || '').split(/\s+from\s+|\s*\(/)[0].trim().slice(0, 18);
+
+/** One frame: a group the page shows on its own, with the caption it is read with. */
+function frame(id, caption, body) {
+  order = 0;
+  return `<g class="fr" id="fr-${id}" data-caption="${esc(caption)}">${body()}</g>`;
+}
+
+/* ------------------------------------------------------------------------------- the material */
+
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+
+const { parseGenbank } = await import(path.join(ROOT, 'src/c6-server/parsers/genbank.js'));
+const { moleculeFrom } = await import(path.join(ROOT, 'src/views/dna-input.js'));
+const { layout } = await import(path.join(ROOT, 'src/views/dna-layout.js'));
+const { renderDna } = await import(path.join(ROOT, 'docs/site/dna-view.js'));
+const { annotateSequence, inferTranscriptionalUnits } =
+  await import(path.join(ROOT, 'src/C6-Annotator.js'));
+
+const plate = JSON.parse(read('docs/site/examples/plate-tlib3u.json'));
+
+// The feature library the annotator uses by default. It lives in the cloning-tutorials repository
+// and is cached beside this script's output so a build does not need the network twice; the page
+// itself still fetches it live for demo 4, which is the point of that demo.
+// It is 288 KB of somebody else's file, so it is not committed: `.gitignore` keeps it out, and a
+// check with no cache beside it skips rather than fails, which is what a fresh clone sees.
+const CACHE = path.join(ROOT, 'docs/site/examples/features.cache.txt');
+if (process.argv.includes('--check') && !fs.existsSync(CACHE)) {
+  console.log('  film.svg: not checked (no cached feature library; run `node bin/c6-sitefilm`)');
+  process.exit(0);
+}
+
+const GB = read('docs/site/examples/pT33Pcon.gb');
+
+async function featureDb() {
+  if (!fs.existsSync(CACHE)) {
+    const url = 'https://raw.githubusercontent.com/UCB-BioE-Anderson-Lab/cloning-tutorials/main/sequences/Default_Features.txt';
+    const text = await (await fetch(url)).text();
+    fs.writeFileSync(CACHE, text);
+  }
+  // The annotator takes the rows as the file has them: Name, Sequence, Type, Color.
+  return read('docs/site/examples/features.cache.txt').split('\n').filter((l) => l.trim())
+    .map((l) => { const [Name, Sequence, Type, Color] = l.split('\t'); return { Name, Sequence, Type, Color }; });
+}
+
+/* ------------------------------------------------------------------------------- the frames */
+
+/** 1. A protein. The only drawn frame: a helix, a strand, a loop, in one stroke each. */
+function protein() {
+  const coil = [];
+  for (let t = 0; t <= 1.0001; t += 1 / 60) {
+    const x = 150 + t * 120, y = 150 + Math.sin(t * Math.PI * 5) * 26;
+    coil.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+  return [
+    `<g class="big">`,
+    pathd(`M110,214 C96,170 118,126 160,120`),
+    pathd(`M${coil[0]} L${coil.slice(1).join(' L')}`),
+    pathd('M270,150 C300,150 318,176 310,206 C302,236 268,244 246,226'),
+    pathd('M246,226 C222,206 196,220 190,246 C186,266 198,286 220,292'),
+    // the barb: a 3 prime style half arrow, here the carboxy end
+    pathd('M220,292 L252,292 M252,292 L244,284'),
+    circle(110, 214, 5, 'dot'),
+    `</g>`,
+  ].join('');
+}
+
+/** 2. The parts that would express it, named by the annotation of the real plasmid. */
+function parts(tus) {
+  const tu = tus[0] || {};
+  const names = [
+    tu.promoter ? tu.promoter.label : 'promoter',
+    'RBS',
+    (tu.features || []).find((f) => /CDS|cds/.test(f.type || ''))?.label
+      || (tu.features || [])[0]?.label || 'CDS',
+    tu.terminator ? tu.terminator.label : 'terminator',
+  ];
+  const y = 200, x0 = 70, w = 104;
+  const out = [line(x0 - 14, y, x0 + w * 4 + 14, y, 'rail')];
+  names.forEach((n, i) => {
+    const x = x0 + i * w;
+    if (i === 0) {                                   // promoter: the bent arrow
+      out.push(pathd(`M${x + 8},${y} L${x + 8},${y - 38} L${x + 70},${y - 38}`));
+      out.push(pathd(`M${x + 70},${y - 38} L${x + 58},${y - 46}`));
+    } else if (i === 1) {                            // ribosome binding site: a dome
+      out.push(pathd(`M${x + 16},${y} A22,22 0 0 1 ${x + 60},${y}`));
+    } else if (i === 2) {                            // coding sequence: the pointed box
+      out.push(pathd(`M${x + 6},${y - 22} L${x + 66},${y - 22} L${x + 86},${y} L${x + 66},${y + 22} L${x + 6},${y + 22} Z`));
+    } else {                                         // terminator: the T
+      out.push(pathd(`M${x + 36},${y} L${x + 36},${y - 34} M${x + 14},${y - 34} L${x + 58},${y - 34}`));
+    }
+    out.push(label(x + 40, y + 44, short(n), 'lb sm'));
+  });
+  return out.join('');
+}
+
+/** 3. The plasmid, laid out and drawn by the library itself. */
+function plasmid(mol) {
+  const host = new Node('div');
+  renderDna(layout(mol, { level: 'circular' }), host);
+  const svg = find(host, 'svg');
+  const inner = svg.kids.map(serialise).join('');
+  // Laid out at 760x640; the film is 560x430, and the map keeps its own proportions.
+  const s = 0.62;
+  return `<g class="map" transform="translate(${(W - 760 * s) / 2},${(H - 640 * s) / 2}) scale(${s})">${inner}</g>`;
+}
+
+/** 4. What the annotator says that plasmid transcribes. */
+function transcripts(tus) {
+  const out = [];
+  const rows = tus.slice(0, 3);
+  // One transcript sits in the middle of the frame; three stack around it.
+  const top = 215 - (rows.length - 1) * 42;
+  rows.forEach((tu, i) => {
+    const y = top + i * 84;
+    const genes = (tu.features || []).map((f) => short(f.label)).filter(Boolean);
+    // the promoter, then the transcript it makes, waving off to the right
+    out.push(pathd(`M86,${y + 10} L86,${y - 14} L128,${y - 14}`));
+    out.push(pathd(`M128,${y - 14} L118,${y - 21}`));
+    const wave = [];
+    for (let t = 0; t <= 1.0001; t += 1 / 48) {
+      const x = 132 + t * 330;
+      wave.push(`${x.toFixed(1)},${(y - 14 + Math.sin(t * Math.PI * 9) * 6).toFixed(1)}`);
+    }
+    out.push(pathd(`M${wave[0]} L${wave.slice(1).join(' L')}`, 'ink thin'));
+    out.push(label(86, y + 34, `${short(tu.promoter ? tu.promoter.label : 'promoter')} \u2192 ${
+      genes.join(', ') || 'nothing annotated'}`, 'lb sm start'));
+  });
+  if (!rows.length) out.push(label(280, 215, 'no transcript inferred'));
+  out.push(label(280, 372, `${tus.length} transcript${tus.length === 1 ? '' : 's'} inferred from the bare sequence`, 'lb sm'));
+  return out.join('');
+}
+
+/** 5. The colonies the plate tool found, where it found them. */
+function colonies() {
+  const R = plate.plate_radius_px[Object.keys(plate.plate_radius_px)[0]];
+  const size = plate.work_size[Object.keys(plate.work_size)[0]];
+  const s = 300 / (R * 2);
+  const cx = W / 2, cy = 196;
+  const out = [circle(cx, cy, 152, 'rail'), circle(cx, cy, 146, 'rail')];
+  for (const c of plate.colonies) {
+    const x = cx + (c.blue_x - size[0] / 2) * s;
+    const y = cy + (c.blue_y - size[1] / 2) * s;
+    const r = Math.max(2.4, c.radius * s * 2.2);
+    out.push(circle(x.toFixed(1), y.toFixed(1), r.toFixed(1),
+      `col ${c.phenotype === 'green' ? 'is-green' : c.phenotype === 'white' ? 'is-white' : 'is-open'}`));
+  }
+  const n = plate.counts;
+  out.push(label(280, 384, `${plate.colonies.length} counted, ${n.green} green, ${n.unresolved} unresolved`, 'lb sm'));
+  return out.join('');
+}
+
+/** 6. The box the clones are kept in, with the wells the plan reserves. */
+function box() {
+  const rows = 9, cols = 9, held = 30;             // Characterization of pTlib3A: Pick n=30 -> TPcon6B
+  const cell = 30, x0 = (W - cols * cell) / 2, y0 = 76;
+  const out = [rect(x0 - 10, y0 - 10, cols * cell + 20, rows * cell + 20, 'rail', 6)];
+  for (let r = 0; r < rows; r += 1) {
+    for (let c = 0; c < cols; c += 1) {
+      const i = r * cols + c;
+      out.push(circle(x0 + c * cell + cell / 2, y0 + r * cell + cell / 2, 9,
+        i < held ? 'col is-green' : 'col is-open'));
+    }
+  }
+  out.push(label(280, y0 + rows * cell + 46, '30 wells held in TPcon6B, a 9 by 9 box', 'lb sm'));
+  return out.join('');
+}
+
+/* ------------------------------------------------------------------------------------ build */
+
+const parsed = parseGenbank(GB);
+const mol = { ...moleculeFrom(parsed, { genbank: true, origin: 'file' }), name: 'pT33Pcon' };
+const tus = inferTranscriptionalUnits(annotateSequence(parsed.data.sequence, await featureDb()));
+
+const svg = [
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="film" role="img"`,
+  ` aria-label="one experiment in six frames: a protein, the parts that express it, the plasmid,`,
+  ` what it transcribes, the colonies it gives, and the box they are kept in">`,
+  frame('protein', 'a protein you want made', protein),
+  frame('parts', 'the parts that express it', () => parts(tus)),
+  frame('plasmid', 'built as a plasmid, simulated before it is made', () => plasmid(mol)),
+  frame('transcripts', 'what the annotator says it transcribes', () => transcripts(tus)),
+  frame('colonies', 'the colonies it gave, counted off the photograph', colonies),
+  frame('box', 'the clones, held in a freezer box', box),
+  '</svg>',
+  '',
+].join('\n');
+
+if (process.argv.includes('--check')) {
+  const have = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
+  if (have === svg) { console.log(`  film.svg is current: 6 frames, ${tus.length} transcript(s), ${plate.colonies.length} colonies`); process.exit(0); }
+  console.error('  c6-sitefilm: docs/site/film.svg is not what the library draws today.\n'
+              + '  Run `node bin/c6-sitefilm` and look at the diff.');
+  process.exit(1);
+}
+fs.writeFileSync(OUT, svg);
+console.log(`  docs/site/film.svg: 6 frames, ${tus.length} transcript(s), ${plate.colonies.length} colonies, `
+          + `${(svg.length / 1024).toFixed(1)} KB`);

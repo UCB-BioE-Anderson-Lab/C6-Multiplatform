@@ -6,10 +6,14 @@
  * exception is the plate demo, which draws a recorded run of a Python tool and says so on the
  * page, in its section and in its own source.
  *
- * NOTHING RUNS UNTIL SOMEBODY PRESSES A BUTTON. The page used to open with every demo already
- * simulated, which reads as a screenshot: a reader cannot tell a result that was computed from
- * one that was typed in. So each demo loads its own module on the first press and runs it then,
- * which also means a reader who only wants the plate section never downloads the simulator.
+ * A DEMO RUNS WHEN IT IS SCROLLED TO, NOT BEFORE. For a long time nothing ran until a button was
+ * pressed, because a page that opens with eight finished results reads as a screenshot: a reader
+ * cannot tell a computed result from a typed one. A reviewer put the other half of it plainly:
+ * eight empty output boxes do not show what the software does either. So a demo runs the moment
+ * it comes into view, in front of the reader, with its strokes and counts arriving as they are
+ * computed, and its button becomes "Run it again". A reader who never scrolls past the first
+ * screen still downloads nothing, and the plate section, which draws a recorded run rather than
+ * computing one, says so in its own text as it always did.
  *
  * C6's functions are pure, which is the only reason any of this works: no server, no database,
  * no key. The page hands text to a function and prints what comes back.
@@ -66,7 +70,11 @@ async function start(section, { silent = false } = {}) {
     out.appendChild(p);
     throw err;
   } finally {
-    if (button) { button.disabled = false; button.textContent = was; }
+    if (button) {
+      button.disabled = false;
+      button.textContent = button.dataset.again && was !== button.dataset.again
+        ? button.dataset.again : was;
+    }
   }
 }
 
@@ -79,6 +87,32 @@ function wireDemos() {
       start(section).catch(() => {});
     });
   }
+  watchDemos();
+}
+
+/**
+ * Run each demo once, when it is scrolled into view.
+ *
+ * The margin keeps it off the very edge of the screen: a demo that starts while it is one pixel
+ * tall finishes before the reader sees anything move, which is the screenshot problem again. A
+ * browser without IntersectionObserver gets the old behaviour, a button nobody has pressed yet.
+ */
+function watchDemos() {
+  if (!('IntersectionObserver' in window)) return;
+  const seen = new WeakSet();
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting || seen.has(e.target)) continue;
+      seen.add(e.target);
+      io.unobserve(e.target);
+      const button = $('[data-run]', e.target);
+      track('demo_auto', { demo: e.target.dataset.demo });
+      start(e.target)
+        .then(() => { if (button) button.dataset.ran = '1'; })
+        .catch(() => {});
+    }
+  }, { rootMargin: '-12% 0px -25% 0px', threshold: 0.01 });
+  for (const section of $$('[data-demo]')) io.observe(section);
 }
 
 /** Copy buttons: the prompt beside each demo, and the ones in the LLM section. */
