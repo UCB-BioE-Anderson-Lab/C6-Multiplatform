@@ -138,7 +138,7 @@ PARAMS.update({                   # gel.wells: rows of repeated shapes, the well
     "WEL_STEP_TOL": 0.25,         # a shape joins a row within this fraction of the step of where the next is due
     "WEL_MAX_GAP": 1,             # this many empty places in a row may be crossed (a missing or unloaded well)
     "WEL_MIN_WELLS": 4,           # a row has at least this many shapes
-    "WEL_MAX_ROWS": 20,           # at most this many rows are drawn, strongest first
+    "WEL_MAX_ROWS": 5,            # at most this many rows are drawn, strongest first, for picking by eye (WEL_PICK); on gel crops of 17 clicked gels the best of the first 5 paired 83 of 99 wells, of the first 20 also 83, the first alone 51
     "WEL_COUNT": 0,               # the wells, counted by eye; 2 or more: rows are N alike patches at an even step
     "WEL_SPAN": "0.5,0.98",       # with WEL_COUNT: the N wells span, first to last, this fraction of the gel's length, least and most
     "WEL_ANGLE_TOL_DEG": 3.5,     # with WEL_COUNT: rows tried within this of the crop's two axes, every half degree (the crop is squared by the gel's edges, and wells run along an edge; at 6 rows tilted across the wells won)
