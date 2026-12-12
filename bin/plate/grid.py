@@ -20,8 +20,7 @@ a colony's size (10 to 25 px), writing a reading for plate.read:
 
 c is one of green, weak, white, satellite, contamination. "boxes" are regions in which EVERY colony was
 read: on a crowded plate read a few boxes and plate.read counts the rest. "dish" is the agar's centre
-and radius as read off the grid (inside the rim's inner edge); without it plate.read finds the dish
-itself, and a rim that glints can make that too large. --read draws a reading back on
+and radius as read off the grid (to the rim's inner edge); plate.read needs it whenever there are boxes. --read draws a reading back on
 the picture to check it: rings by class, exclusions dashed, boxes outlined. The drawing is the gel
 grid's (bin/gel/grid.py draw), so plates and gels are read the same way.
 

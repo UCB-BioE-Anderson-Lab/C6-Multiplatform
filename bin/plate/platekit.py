@@ -988,9 +988,12 @@ def read_plate(rgb, reading, light, P):
     rec = {"read_by_eye": len(cols), "green_cut": cut, "boxes": reading["boxes"], "calibration": None}
     if not reading["boxes"]:
         return cols, rec
-    dish = reading.get("dish") or dish_full(rgb, light, dict(P, PLATE_FIT="circle"))
-    if dish is None:
-        raise Refused("plate.read: no dish found; give it in the reading as \"dish\": [cx, cy, r]")
+    # the reader gives the dish: on five crowded pP6 plates (2026-12-12) the dish finder put it on the
+    # bench or the lid rim on three, and the spot finder then counted glints by the hundred
+    dish = reading.get("dish")
+    if not dish or len(dish) != 3:
+        raise Refused("plate.read: a reading with boxes needs the dish as read off the grid: \"dish\": [cx, cy, r], "
+                      "r to the inner edge of the rim")
     boxes = [tuple(int(round(v)) for v in b[:4]) for b in reading["boxes"]]
     inbox = lambda x, y: any(x0 <= x < x1 and y0 <= y < y1 for x0, y0, x1, y1 in boxes)
     small = [c for c in cols if inbox(c["x"], c["y"]) and c["class"] != "green"]
@@ -1028,7 +1031,6 @@ def read_plate(rgb, reading, light, P):
     rec["calibration"] = {"colony_radius_px": round(r, 1), "spot_threshold": round(t, 3),
                           "boxes_read": n_box, "found": found, "extra": extra, "missed": missed,
                           "dish": [round(v, 1) for v in dish], "rim": P["READ_RIM"],
-                          "dish_from": "reading" if reading.get("dish") else "found (circle fit)",
                           "finder_spots": len(xs), "tried": table}
     return cols, rec
 
