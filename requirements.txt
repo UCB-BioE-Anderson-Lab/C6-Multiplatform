@@ -1,0 +1,15 @@
+# The Python side of C6: the image tools, the workbooks, and the validators.
+#
+# Everything that runs in a browser, and every bin/c6-* command, is JavaScript and needs only
+# Node. These five are what the Python tools import, read off the source with:
+#
+#     find bin src test docs -name '*.py' -exec grep -hoE '^(import|from) [a-z]+' {} \;
+#
+# No version is pinned here because none of this code asks for a version-specific behaviour. If
+# you need a reproducible environment rather than a working one, pin them in your own file.
+
+numpy          # bin/plate/*, bin/gel/*: the pixels
+Pillow         # bin/plate/*, bin/gel/*: reading and writing the photographs
+openpyxl       # the labsheet and characterization workbooks
+jsonschema     # checking a sharable against the schema it names
+fonttools      # the figure tools, for measuring text that is drawn into SVG

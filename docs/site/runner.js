@@ -87,13 +87,26 @@ export function wireCode(root = document) {
       });
     }
 
-    // Tab belongs to the script, not to the next control: this is an editor.
+    // Tab belongs to the script, not to the next control: this is an editor. But a box that eats
+    // Tab and gives nothing back is a trap for anyone moving through the page by keyboard: there
+    // was no way out of it without a mouse. Escape hands the next Tab back to the page, which is
+    // the behaviour a screen reader user expects of an editor, and the box says so.
+    let leaving = false;
+    const noteId = `${panel.id || `code-${panel.dataset.code}`}-tabnote`;
     area.addEventListener('keydown', (e) => {
-      if (e.key !== 'Tab') return;
+      if (e.key === 'Escape') { leaving = true; return; }
+      if (e.key !== 'Tab') { leaving = false; return; }
+      if (leaving) { leaving = false; return; }                  // let it move to the next control
       e.preventDefault();
       const { selectionStart: a, selectionEnd: b, value } = area;
       area.value = `${value.slice(0, a)}  ${value.slice(b)}`;
       area.selectionStart = area.selectionEnd = a + 2;
     });
+    const note = document.createElement('p');
+    note.id = noteId;
+    note.className = 'small muted tab-note';
+    note.textContent = 'Tab indents. Press Escape, then Tab, to leave the editor.';
+    area.after(note);
+    area.setAttribute('aria-describedby', noteId);
   }
 }

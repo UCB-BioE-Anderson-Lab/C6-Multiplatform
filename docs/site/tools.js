@@ -54,9 +54,13 @@ function literal(text) {
 }
 
 function scriptFor(fn, values) {
-  const args = values.map(literal).join(', ');
+  const args = values.map(literal);
+  // An optional parameter left blank is left out of the call rather than passed as `undefined`,
+  // so the function gets the default it declares.
+  while (args.length && args[args.length - 1] === 'undefined'
+    && fn.params[args.length - 1] && fn.params[args.length - 1].optional) args.pop();
   return `import { ${fn.fn} } from './${fn.module}';\n\n`
-    + `const result = ${fn.fn}(${args});\nconsole.log(result);\n`;
+    + `const result = ${fn.fn}(${args.join(', ')});\nconsole.log(result);\n`;
 }
 
 function run(code, term, button) {
@@ -128,8 +132,9 @@ function build(fn, body) {
   const fields = el('div', { class: 'fn-args' });
   const inputs = fn.params.map((param) => {
     const input = el('input', { type: 'text', value: defaultFor(param), spellcheck: 'false',
-      'aria-label': param.name });
-    fields.append(el('label', {}, el('span', { class: 'arg-name' }, param.name), input));
+      'aria-label': param.optional ? `${param.name}, optional` : param.name });
+    fields.append(el('label', {}, el('span', { class: 'arg-name' }, param.name,
+      param.optional ? el('span', { class: 'arg-opt' }, 'optional') : ''), input));
     return input;
   });
   if (!fn.params.length) fields.append(el('p', { class: 'small muted' }, 'It takes no arguments.'));
@@ -150,7 +155,12 @@ function build(fn, body) {
   runBtn.addEventListener('click', () => {
     // An empty box would be passed as `undefined`, and most of these functions answer that with
     // something confusing rather than an error. Say what is missing instead.
-    const missing = fn.params.filter((p, i) => !values()[i].trim()).map((p) => p.name);
+    //
+    // ONLY THE ONES THAT ARE REQUIRED. A parameter written with a default, and an options bag,
+    // are both things the caller may leave out, and demanding all of them left ninety five boxes
+    // across the catalogue that had to be filled before anything would run at all.
+    const missing = fn.params
+      .filter((p, i) => !p.optional && !values()[i].trim()).map((p) => p.name);
     if (missing.length) {
       term.textContent = '';
       line(term, 'err', `give it a value for ${missing.join(' and ')}, then press Run`);
@@ -181,8 +191,11 @@ function areaSection(area, i) {
   const wrap = el('div', { class: 'wrap' });
   section.append(wrap);
 
-  wrap.append(el('p', { class: 'kicker' }, `${area.capabilities.length} command${
-    area.capabilities.length === 1 ? '' : 's'} · ${area.functions.length} function${
+  // A CAPABILITY IS NOT A COMMAND. These are the records at the top of `sharables/`, each one a
+  // thing the toolkit can be asked for; the commands are the thirty files in `bin/`. Calling both
+  // "commands" put two different counts under one word on two pages that link to each other.
+  wrap.append(el('p', { class: 'kicker' }, `${area.capabilities.length} capabilit${
+    area.capabilities.length === 1 ? 'y' : 'ies'} · ${area.functions.length} function${
     area.functions.length === 1 ? '' : 's'}`));
   const title = el('h2', { class: 'measure' }, area.title);
   wrap.append(title);

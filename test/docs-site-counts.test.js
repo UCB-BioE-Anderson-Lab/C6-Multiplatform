@@ -56,14 +56,27 @@ describe('the counts on the project page', () => {
     expect(index, `expected "${shown}"`).toContain(shown);
   });
 
-  // THEY ARE CAPABILITIES, NOT COMMANDS. The page called the evidence area's 23 entries commands
-  // while also saying there are thirty commands, which are the files in bin/. A reviewer read the
-  // two sentences together and reported them as a contradiction. The index's own word is used.
-  it('the image capabilities link states the number in the index', () => {
-    const area = tools.areas.find((a) => a.id === 'evidence');
-    expect(index).toContain(`The ${area.capabilities.length} capabilities, including`);
-    expect(index, 'the evidence link must not call capabilities commands')
-      .not.toContain(`The ${area.capabilities.length} commands,`);
+  // THEY ARE CAPABILITIES, NOT COMMANDS. The page called each area's entries commands while also
+  // saying there are thirty commands, which are the files in bin/. Two reviewers read the two
+  // sentences together and reported them as a contradiction, one of them naming the pair ("Thirty
+  // commands today" against "The 4 commands"). The index's own word is used, everywhere.
+  it('every "The N capabilities" link matches the index', () => {
+    const rows = [...index.matchAll(/The (\d+) capabilities[^<]*<\/a>/g)];
+    expect(rows.length).toBeGreaterThan(3);
+    const counts = tools.areas.map((a) => a.capabilities.length);
+    for (const [, n] of rows) expect(counts, `no area has ${n} capabilities`).toContain(Number(n));
+    expect(index, 'an area\'s capabilities must not be called commands')
+      .not.toMatch(/The \d+ commands/);
+  });
+
+  // The tool page's own description carries the totals and nothing generated it.
+  it('the tools page description matches the index', () => {
+    const page = fs.readFileSync(path.join(ROOT, 'tools.html'), 'utf8');
+    const caps = tools.areas.reduce((t, a) => t + a.capabilities.length, 0);
+    const fns = tools.areas.reduce((t, a) => t + a.functions.length, 0);
+    const runnable = tools.areas.reduce((t, a) => t + a.functions.filter((f) => f.runnable).length, 0);
+    expect(page).toContain(`${caps} capabilities that do a whole job`);
+    expect(page).toContain(`${fns} functions, ${runnable} of which run here`);
   });
 
   it('the published agent runs are counted correctly in both pages', () => {

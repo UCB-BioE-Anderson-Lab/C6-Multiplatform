@@ -6,7 +6,7 @@
 <title>C6-Multiplatform: design, simulate and manage recombinant DNA experiments</title>
 <meta name="description" content="Design, simulate and manage recombinant DNA experiments. An open source toolkit for the computational work around a wetlab synthetic biology experiment: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and sequencing verification. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="docs/site/site.css?v=261213104342">
+<link rel="stylesheet" href="docs/site/site.css?v=261213112445">
 </head>
 <body>
 
@@ -17,13 +17,13 @@
     <nav>
       <a href="#llm">With an agent</a>
       <a href="#run">Simulate</a>
-      <a href="#design" class="optional">Design</a>
-      <a href="#see" class="optional">See</a>
-      <a href="#bench" class="optional">Plan</a>
-      <a href="#freezer" class="optional">Freezer</a>
+      <a href="#design">Design</a>
+      <a href="#see">See</a>
+      <a href="#bench">Plan</a>
+      <a href="#freezer">Freezer</a>
       <a href="#plate">Plates</a>
       <a href="tools.html">Every function</a>
-      <a href="prompts.html" class="optional">Prompt runs</a>
+      <a href="prompts.html">Prompt runs</a>
       <a href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">GitHub</a>
     </nav>
   </div>
@@ -68,9 +68,9 @@
         promoter.&rdquo;</p>
       <div id="film-host"></div>
       <figcaption id="film-cap" class="film-cap"></figcaption>
-      <p class="film-foot">The workflow, in order. The gel and the plate are photographs from this
-        repository&rsquo;s own test sets, of other builds; the trace is the sequence C6 designed,
-        drawn as a sequencer would hand it back.</p>
+      <p class="film-foot">The workflow, in order. Gel and plate: real photographs from this
+        repository&rsquo;s test sets, of other builds. Trace: the sequence C6 designed, drawn as a
+        sequencer would hand it back.</p>
     </figure>
   </div>
 </div>
@@ -363,7 +363,7 @@ for (const [name, product] of simCF(parseCF(cf))) {
       <div class="learn-more">
         <span class="label">Learn more</span>
         <a href="tools.html#simulation">All 13 functions in design and simulation</a>
-        <a href="tools.html#simulation">The 4 commands</a>
+        <a href="tools.html#simulation">The 4 capabilities</a>
         <a href="prompts.html#simulate">Agent run: simulate a plan</a>
         <a href="prompts.html#fails">Agent run: diagnose a failure</a>
       </div>
@@ -456,7 +456,7 @@ for (const [standard, design] of [
       <div class="learn-more">
         <span class="label">Learn more</span>
         <a href="tools.html#design">All 47 functions in genetic design</a>
-        <a href="tools.html#design">The 3 commands</a>
+        <a href="tools.html#design">The 3 capabilities</a>
         <a href="prompts.html#design">Agent run: design oligos</a>
       </div>
   </div>
@@ -773,7 +773,7 @@ for (const p of plan.problems) console.log(&#x27;problem: &#x27; + p);</textarea
       <div class="learn-more">
         <span class="label">Learn more</span>
         <a href="tools.html#planning">All 209 functions in bench planning</a>
-        <a href="tools.html#planning">The 7 commands</a>
+        <a href="tools.html#planning">The 7 capabilities</a>
         <a href="prompts.html#plan">Agent run: plan the bench work</a>
       </div>
   </div>
@@ -1096,6 +1096,9 @@ git clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform.git
 cd C6-Multiplatform
 npm install
 
+<span class="c"># only for the plate and gel tools, which are Python</span>
+python3 -m pip install -r requirements.txt
+
 <span class="c"># simulate a construction file, or say why it fails</span>
 ./bin/c6-sim my-construction.cf
 
@@ -1111,14 +1114,17 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
     <div class="note-box">
       <h3>Your sequences stay on your computer</h3>
       <p>Every demo on this page but one is JavaScript running in your browser, and the page is
-        static files: there is no server behind it, and nothing you type, paste or edit here leaves
-        the machine you are reading this on. The page fetches two kinds of thing of its own:
-        example files out of this repository, and the public feature library the annotation demo
-        matches against. Visits are counted, as pages are, along with which demo was pressed and
-        which prompt was copied; the counter never sees your sequences, because nothing hands them
-        to it. Cloned locally and used without an LLM, C6 needs no network at all. An LLM you
-        paste a prompt into is somebody else's service with its own policy, and this page cannot
-        speak for it.</p>
+        static files: there is no server behind it, and nothing the demos do with what you type or
+        paste leaves the machine you are reading this on. The page fetches two kinds of thing of
+        its own: example files out of this repository, and the public feature library the
+        annotation demo matches against. <span id="counting">No counter is loaded on this
+        deployment: this page measures nothing about your visit.</span> Cloned locally and used
+        without an LLM, C6 needs no network at all. An LLM you paste a prompt into is somebody
+        else's service with its own policy, and this page cannot speak for it.</p>
+      <p class="small muted" style="margin:0.6rem 0 0">The script boxes are the exception worth
+        stating. A script you edit there is your own JavaScript, run in a worker on this page, and
+        it can reach the network exactly as any other script in a browser tab can. What ships in
+        those boxes calls C6 and prints the answer. What you put in them is up to you.</p>
     </div>
 
     <p class="small muted measure" style="margin-top:1.5rem">What it does not do: it will not
@@ -1155,7 +1161,7 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=261213104342"></script>
-<script type="module" src="docs/site/film.js?v=261213104342"></script>
+<script type="module" src="docs/site/app.js?v=261213112445"></script>
+<script type="module" src="docs/site/film.js?v=261213112445"></script>
 </body>
 </html>

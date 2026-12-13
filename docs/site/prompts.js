@@ -70,7 +70,9 @@ function runSection(run, i, total) {
   section.append(wrap);
 
   wrap.append(el('p', { class: 'kicker' },
-    `Run ${i + 1} of 8 · ${run.calls.length} tool call${run.calls.length === 1 ? '' : 's'}`));
+    // `total` is passed in from the records and was being ignored for a literal 8, which stayed
+    // 8 when a run was taken out and the page then advertised eight and showed seven.
+    `Run ${i + 1} of ${total} · ${run.calls.length} tool call${run.calls.length === 1 ? '' : 's'}`));
   wrap.append(el('h2', { class: 'measure' }, run.title));
 
   const prompt = el('pre', {}, run.prompt);

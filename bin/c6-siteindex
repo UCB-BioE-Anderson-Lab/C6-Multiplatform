@@ -78,10 +78,27 @@ function paramsFrom(note, fn) {
   if (!m) return null;
   const inside = m[1].trim();
   if (!inside) return [];
-  return inside.split(',').map((raw, i) => {
+  // SPLIT AT DEPTH ZERO. `f(seq, { tolerant, strict })` split on every comma gives three
+  // parameters, the last of them named "strict", and the page then asks for a value for it.
+  const parts = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of inside) {
+    if (ch === '{' || ch === '[') depth += 1;
+    if (ch === '}' || ch === ']') depth -= 1;
+    if (ch === ',' && depth === 0) { parts.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  parts.push(cur);
+  // WHETHER IT MAY BE LEFT OUT IS IN THE SIGNATURE, and it was being thrown away with the
+  // default it was written as. An options bag and a parameter with a default are both things a
+  // caller may omit; the function explorer refused to run until every box had something in it,
+  // so a function with one required argument and two optional ones could not be tried at all.
+  return parts.map((raw, i) => {
     const part = raw.trim();
-    if (part.startsWith('{')) return { name: `options${i ? i : ''}`, object: true };
-    return { name: part.replace(/[=:].*$/, '').replace(/\W/g, '') || `arg${i + 1}`, object: false };
+    if (part.startsWith('{')) return { name: `options${i ? i : ''}`, object: true, optional: true };
+    return { name: part.replace(/[=:].*$/, '').replace(/\W/g, '') || `arg${i + 1}`,
+             object: false, optional: part.includes('=') };
   });
 }
 

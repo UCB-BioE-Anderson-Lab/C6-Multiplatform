@@ -62,7 +62,14 @@ code, kbd, pre { font-family: var(--mono); }
 .topbar nav a { white-space: nowrap; }
 .topbar nav a { color: var(--ink); text-decoration: none; }
 .topbar nav a:hover { color: var(--blue); }
-@media (max-width: 46rem) { .topbar nav { gap: 1rem; } .topbar nav a.optional { display: none; } }
+/* NOTHING IS DROPPED ON A PHONE. Five links used to be set to display:none under 46rem, among
+   them the agent runs, which are the part of this site a visitor is most likely to have been sent
+   to. They scroll sideways instead, which keeps every destination reachable on a small screen. */
+@media (max-width: 46rem) {
+  .topbar nav { gap: 1rem; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .topbar nav::-webkit-scrollbar { display: none; }
+  .topbar .brandname { display: none; }
+}
 
 /* ------------------------------------------------------------------ hero */
 
@@ -427,6 +434,8 @@ ul.key li { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.
 .fn-args { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.6rem; }
 .fn-args label { display: block; }
 .fn-args .arg-name { display: block; font-family: var(--mono); font-size: 0.72rem; color: #55565a; margin-bottom: 0.2rem; }
+.tab-note { margin: 0.3rem 0.9rem 0.6rem; font-size: 0.72rem; }
+.fn-args .arg-opt { font-family: var(--sans); font-style: italic; color: var(--grey); margin-left: 0.4rem; }
 .fn-args input {
   width: 100%; box-sizing: border-box; padding: 0.45rem 0.6rem;
   border: 1px solid var(--line); border-radius: 5px;

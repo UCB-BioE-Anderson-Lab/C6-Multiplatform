@@ -39,6 +39,19 @@ if (MEASUREMENT_ID) {
   const s = document.createElement('script');
   s.async = true;
   s.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
+  // THE PRIVACY NOTE SAYS WHAT IS ACTUALLY RUNNING. It is written for the deployed case, where
+  // there is no measurement ID and nothing is loaded; a reviewer read the page claiming visits
+  // were counted while no counter existed. Turning one on rewrites the sentence with it.
+  const sayCounted = () => {
+    const said = document.getElementById('counting');
+    if (said) {
+      said.textContent = 'Visits are counted, as pages are, along with which demo was pressed and'
+        + ' which prompt was copied; the counter never sees your sequences, because nothing hands'
+        + ' them to it.';
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sayCounted);
+  else sayCounted();
   document.head.appendChild(s);
 }
 
