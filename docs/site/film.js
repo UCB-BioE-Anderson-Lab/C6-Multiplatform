@@ -1,12 +1,11 @@
 /**
  * The hero film: seven panels of one job, shown one at a time.
  *
- * The panels are in `comic.svg`, built by `bin/c6-sitecomic`. Five of the seven are not
- * drawings: the steps come out of the construction file, the oligos are matched against the real
- * template, the cut and the join are what simCF produces, the map is the layout engine's drawing
- * of the simulated product, and the last panel is lines of the GenBank the library writes for it.
- * The first two are artwork, because a person at a desk is not something this library computes.
- * This file decides which panel is showing and what is said about it.
+ * The panels are in `comic.svg`, built by `bin/c6-sitecomic`: seven scenes of one person doing
+ * the work, traced line art, with output composited into three of them. The file she is writing
+ * is on her screen, a real gel and a real plate out of this repository's test sets are inside the
+ * phone she is holding, and the sequence over the junction is on the strip the sequencer hands
+ * back. This file decides which panel is showing and what is said about it.
  *
  * NOTHING HERE DRAWS. A player that nudged a coordinate would be a second answer to "where is
  * this feature", which is the rule the views are built on (C11 § 7.7). It adds and removes
@@ -71,7 +70,7 @@ if (HOST && CAP) {
 
   const hold = (i) => Number(frames[i].dataset.hold) || 2600;
 
-  // Every change is a dissolve now. The hard cut belonged to the bench panels, which are gone.
+  // Every change is a dissolve: one job, carried from the request to the bench and back.
   const go = (next) => show(next);
 
   function tick() {

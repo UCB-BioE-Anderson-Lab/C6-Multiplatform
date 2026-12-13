@@ -36,44 +36,23 @@ const OUT = path.join(ROOT, 'docs/site/comic.svg');
 
 /* ------------------------------------------------- the view's Node variant, from src/views/dna */
 
-const { installDocument, serialise, findNode: find, escapeXml: esc, MiniNode } =
-  await import(path.join(ROOT, 'src/views/dna/dom.js'));
-installDocument();
+const { escapeXml: esc } = await import(path.join(ROOT, 'src/views/dna/dom.js'));
 
 /* ------------------------------------------------------------------------- drawing primitives */
 
 const ln = (x1, y1, x2, y2, cls = 'ink') =>
   `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" class="${cls}"/>`;
 const pa = (d, cls = 'ink') => `<path d="${d}" class="${cls}"/>`;
-const ci = (cx, cy, r, cls = 'ink') => `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" class="${cls}"/>`;
-const rc = (x, y, w, h, cls = 'fill-ink') =>
-  `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" class="${cls}"/>`;
 const tx = (x, y, t, cls = 'lb') => `<text x="${f(x)}" y="${f(y)}" class="${cls}">${esc(t)}</text>`;
-// A GenBank line is a COLUMN format, so its spaces are the data: SVG collapses them unless told.
-const txm = (x, y, t, cls = 'mono start') =>
-  `<text x="${f(x)}" y="${f(y)}" class="${cls}" xml:space="preserve">${esc(t)}</text>`;
 const f = (v) => Number(v).toFixed(1);
-
-/**
- * The 3 prime end of a strand is marked with a HALF BARB, never an arrowhead: an arrowhead on a
- * strand is the convention for a promoter, and two different things must not share one glyph.
- */
-const barb = (x, y, dir, up = true) =>
-  pa(`M${f(x)},${f(y)} L${f(x - dir * 11)},${f(y + (up ? -7 : 7))}`, 'ink bold');
 
 /* ------------------------------------------------------------------------------- the material */
 
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
-const { moleculeFrom } = await import(path.join(ROOT, 'src/views/dna/input.js'));
-const { layout } = await import(path.join(ROOT, 'src/views/dna/layout.js'));
-const { renderDna } = await import(path.join(ROOT, 'src/views/dna/render.js'));
-const { annotateSequence } = await import(path.join(ROOT, 'src/C6-Annotator.js'));
 const { parseCF, simCF } = await import(path.join(ROOT, 'src/C6-Sim.js'));
 const { revcomp } = await import(path.join(ROOT, 'src/C6-Seq.js'));
-const { toGenbank } = await import(path.join(ROOT, 'src/models/genbank/write.js'));
 const { annotateCircular } = await import(path.join(ROOT, 'src/verbs/annotate.js'));
-const { parseGenbank } = await import(path.join(ROOT, 'src/models/genbank/read.js'));
 
 const CACHE = path.join(ROOT, 'docs/site/examples/features.cache.txt');
 if (process.argv.includes('--check') && !fs.existsSync(CACHE)) {
@@ -124,57 +103,7 @@ const STEP_WORDS = new Set(['PCR', 'GoldenGate', 'Transform', 'Digest', 'Ligate'
 
 const TEMPLATE = PART.p20N31 || '';
 
-// Only the LOCUS line carries it, and this film does not draw the LOCUS line. It is fixed so
-// that two builds of the same sources produce the same file, which is what `--check` compares.
-const GB_DATE = '01-JAN-2026';
-
-/**
- * Where an oligo anneals, and how much of it does not: the longest 3 prime suffix that is in the
- * template, on either strand. Read off the sequences rather than written down here, so an edit to
- * the construction file moves the drawing.
- */
-function oligoFacts(name) {
-  const seq = PART[name] || '';
-  for (let len = seq.length; len >= 8; len--) {
-    const suffix = seq.slice(seq.length - len);
-    const at = TEMPLATE.indexOf(suffix);
-    const rev = at < 0 ? TEMPLATE.indexOf(revcomp(suffix)) : -1;
-    if (at >= 0 || rev >= 0) {
-      return { name, len: seq.length, anneal: len, tail: seq.length - len,
-               at: at >= 0 ? at : rev, strand: at >= 0 ? 1 : -1 };
-    }
-  }
-  return { name, len: seq.length, anneal: 0, tail: seq.length, at: -1, strand: 1 };
-}
-const CSC7 = oligoFacts('csc7');
-const CSC8 = oligoFacts('csc8');
-
-/**
- * Where the two cuts fall in the PCR product, in bases from each end: found by looking for the
- * assembled product inside the piece it was cut from, which is what a Golden Gate leaves. Nothing
- * here assumes an overhang length or how far BsmBI reaches; the simulator decided that already.
- */
-const CUTS = (() => {
-  const piece = SIM.fcsc3 || '', made = SIM.pCSC3_gg || SIM.pCSC3 || '';
-  const left = piece.indexOf(made);
-  if (left < 0) return { left: 0, right: piece.length, lost: 0 };
-  return { left, right: left + made.length, lost: piece.length - made.length };
-})();
-
 const FEATURES = SIM.pCSC3 ? annotateCircular(SIM.pCSC3, db, true) : [];
-
-/**
- * The feature block for the gene the request named, as `toGenbank` writes it for this build:
- * two real lines out of 128, columns untouched. The map panel carries them because the map and
- * the file are one beat, not two: the library annotates the bases and writes them down.
- */
-const GB_AMIL = (() => {
-  if (!SIM.pCSC3) return [];
-  const lines = toGenbank({ name: 'pCSC3', sequence: SIM.pCSC3, isCircular: true,
-    features: FEATURES, date: GB_DATE }).split('\n');
-  const i = lines.findIndex((l) => l.includes('/label="amilGFP"'));
-  return i > 0 ? [lines[i - 1], lines[i]] : [];
-})();
 
 /**
  * WHAT THE EXPERIMENT ACTUALLY CHANGES, found by comparing the product against the plasmid it
@@ -218,277 +147,140 @@ const JOIN = (() => {
 /* ------------------------------------------------------------------------------ the fillings */
 
 
-/**
- * A molecule laid out by the library and drawn by the page's own renderer, fitted to a hole.
- *
- * The renderer paints each feature in the colour the feature library gives it, which is a legacy
- * table from another tool and not a vocabulary: on this page colour is an attention ladder, so the
- * feature this panel is ABOUT is marked here and the stylesheet puts it on blue, with the rest in
- * ink. The mark is made by walking the rendered nodes in the order the payload lists its features,
- * which is the order the renderer drew them; no geometry is touched.
- */
-function map(mol, w, h, subject) {
-  const host = new MiniNode('div');
-  const payload = layout(mol, { level: 'circular' });
-  renderDna(payload, host);
-  if (subject) {
-    const names = (payload.drawing.features || []).map((ft) => String(ft.name || ''));
-    const seen = [];
-    (function walk(n) {
-      if (n.attrs && n.attrs.class === 'dv-feature') seen.push(n);
-      n.kids.forEach(walk);
-    }(find(host, 'svg')));
-    // A restriction site is a speck on a 2,924 bp ring and it is not what the panel is about, so
-    // it goes one rung down the ladder to grey rather than competing with the parts.
-    const sites = mol.sites || new Set();
-    seen.forEach((n, i) => {
-      if (names[i] && names[i].startsWith(subject)) n.attrs.class = 'dv-feature is-subject';
-      else if (sites.has(names[i])) n.attrs.class = 'dv-feature is-site';
-    });
-    // AND IT SAYS WHICH ONE IT IS. The ring hides its labels at this size, which leaves the one
-    // feature the panel is about as a blue arc with nothing to say what it is. The renderer
-    // already placed a label for it, so that label and its leader are let through, and no label
-    // is written here that the layout did not put somewhere.
-    const labels = [];
-    const leaders = [];
-    (function walk(n) {
-      if (n.attrs && n.attrs.class === 'dv-label') labels.push(n);
-      if (n.attrs && n.attrs.class === 'dv-leader') leaders.push(n);
-      n.kids.forEach(walk);
-    }(find(host, 'svg')));
-    const i = labels.findIndex((n) => String(n.text || '').startsWith(subject));
-    if (i >= 0) {
-      labels[i].attrs.class = 'dv-label is-subject';
-      if (leaders[i]) leaders[i].attrs.class = 'dv-leader is-subject';
-    }
-  }
-  const inner = find(host, 'svg').kids.map(serialise).join('');
-  // the ring is drawn around (380, 320) in a 760 by 640 field: fit the ring, not the field
-  const s = Math.min(w, h) / 620;
-  return `<g class="map" transform="translate(${f(w / 2 - 380 * s)},${f(h / 2 - 320 * s)})`
-       + ` scale(${s.toFixed(4)})">${inner}</g>`;
-}
-
-/**
- * A bare sequence made into a molecule the layout can draw: annotate the circle, write the
- * GenBank, read it back, lay it out. That is what C6 does when it is asked for a map of a
- * sequence, so the panel is drawn by the path a user's own map goes through, and not beside it.
- *
- * This round trip is where the writer's column bug showed itself: `restriction_site` is exactly
- * 16 characters, the key field was padded to 16, and the location had nowhere to start, so four
- * of p20N31's eighteen features were lost and the labels after the first restriction site slid
- * onto the wrong features. `test/plasmids-write-genbank.test.js` now fails if that comes back.
- */
-const molFromSequence = (name, seq) => {
-  const features = annotateCircular(seq, db, true);
-  const gb = toGenbank({ name, sequence: seq, isCircular: true, features, date: GB_DATE });
-  const sites = new Set(features.filter((ft) => ft.type === 'restriction_site').map((ft) => ft.label));
-  return { ...moleculeFrom(parseGenbank(gb), { genbank: true, origin: 'file' }), name, sites };
-};
-
 /* ----------------------------------------------------------------------- the drawn panels */
 
 /**
- * Panels 03 to 07 are drawn here rather than traced from the storyboard, because each one is a
- * piece of output and output has to be the thing itself. Every number in them is read off the
- * construction file, the simulator or the annotator at build time.
+ * Everything composited into a scene is drawn here from output, never sketched: the file on the
+ * screen, the toolkit's reading of a photograph, the sequence over the junction. Every number is
+ * read off the construction file, the simulator or the annotator at build time.
  */
-const PANEL_W = 366;
-const PANEL_H = 291;
-const PAD = 26;
 
 /** A comma-grouped integer, the way the rest of the page writes a length. */
 const num = (v) => Number(v).toLocaleString('en-US');
 
-/** The heading of a panel that shows a file or a list: a name, and a rule under it. */
-const head = (w, name) => tx(PAD, 36, name, 'mono xs start') + ln(PAD, 48, w - PAD, 48, 'rail');
-
-/** "Becomes": a plain arrow. Not a strand, so no barb. */
-const arrow = (x, y, len = 30) =>
-  ln(x, y, x + len, y, 'ink') + pa(`M${f(x + len)},${f(y)} L${f(x + len - 8)},${f(y - 4.5)}`
-    + ` L${f(x + len - 8)},${f(y + 4.5)} Z`, 'fill-ink');
-
 /* --- 03 ------------------------------------------------------------- the construction file */
 
-/** The file the agent writes: one line per step, each naming what it takes and what it makes. */
-function plan(w, h) {
-  const steps = CF.split('\n').map((l) => l.split('\t')).filter((c) => STEP_WORDS.has(c[0]));
-  let out = head(w, 'pCSC3.cf');
-  let y = 96;
-  for (const cols of steps) {
-    const verb = cols[0] === 'GoldenGate' ? 'Golden Gate' : cols[0];
-    const made = cols[cols.length - 1];
-    out += tx(PAD, y, verb, 'sm start')
-         + tx(PAD, y + 19, cols.slice(1, -1).join('  '), 'mono xs start')
-         + arrow(w / 2 + 22, y - 5)
-         + tx(w - PAD, y, made, 'sm end hl')
-         + tx(w - PAD, y + 19, SIM[made] ? `${num(SIM[made].length)} bp` : '', 'xs end');
-    y += 64;
+/**
+ * The file the agent writes, as it stands on her screen while the packet prints: one line per
+ * step, in the file's own words. It is read out of `pCSC3.cf` at build time rather than typed
+ * here, so an edit to the experiment moves what the monitor says.
+ */
+const PLAN_LINES = CF.split('\n').map((l) => l.split('\t'))
+  .filter((c) => STEP_WORDS.has(c[0]))
+  .map((c) => c.join(' '));
+
+/* --- 05, 06 ----------------------------------------------- a photograph, inside the screen */
+
+/**
+ * The width and height a JPEG declares, read off its own SOF marker. The nested `<svg>` that
+ * crops the photograph needs the picture's coordinate system, and a size written down here would
+ * be a second copy of a fact the file already carries.
+ */
+function jpegSize(buf) {
+  for (let i = 2; i + 9 < buf.length;) {
+    if (buf[i] !== 0xff) { i += 1; continue; }
+    const marker = buf[i + 1];
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
+    }
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  throw new Error('not a JPEG');
+}
+
+/**
+ * A REAL PHOTOGRAPH, FITTED INTO THE SCREEN THE DRAWING PUT IN HER HANDS.
+ *
+ * The two bench panels are the only ones where the thing being shown is not a sequence, and a
+ * drawn gel or a drawn plate is a drawing of data. These are photographs out of this repository's
+ * own test sets, carried in as data URIs so that `comic.svg` is one file and does not depend on
+ * where the page that lifts it happens to live. `crop` is the region of the photograph worth
+ * seeing, in the photograph's own pixels; `slice` fills the screen with it rather than letterboxing
+ * a phone.
+ *
+ * `lines` are what the toolkit got from that photograph, set as live text over the picture.
+ */
+const photo = (file, crop, lines = []) => (w, h) => {
+  const buf = fs.readFileSync(path.join(ROOT, file));
+  const { w: iw, h: ih } = jpegSize(buf);
+  const href = `data:image/jpeg;base64,${buf.toString('base64')}`;
+  let out = `<svg x="0" y="0" width="${f(w)}" height="${f(h)}"`
+    + ` viewBox="${crop.join(' ')}" preserveAspectRatio="xMidYMid slice">`
+    + `<image width="${iw}" height="${ih}" href="${href}"/></svg>`;
+  if (lines.length) {
+    const bar = lines.length * 13 + 5;
+    out += `<rect x="0" y="${f(h - bar)}" width="${f(w)}" height="${f(bar)}" fill="#111111"`
+         + ` fill-opacity="0.72"/>`;
+    let y = h - bar + 13;
+    for (const line of lines) {
+      out += `<text x="6" y="${f(y)}" class="mono on-blue start" style="font-size:9px">`
+           + `${esc(line)}</text>`;
+      y += 13;
+    }
   }
   return out;
-}
-
-/* --- 04 ------------------------------------------------------------------------ the oligos */
-
-/**
- * Where the two oligos sit on the template and what their tails add.
- *
- * They anneal back to back and run in opposite directions, so the product is the whole plasmid
- * read the long way round, plus the tails. The template is drawn as the circle it is: on a
- * straight line the two oligos look like they are amplifying the 44 bases between them.
- */
-function oligos(w, h) {
-  const cx = w / 2, cy = 142, r = 62;
-  const rad = (deg) => (deg - 90) * Math.PI / 180;
-  const at = (deg, rr = r) => [cx + rr * Math.cos(rad(deg)), cy + rr * Math.sin(rad(deg))];
-  const arc = (a, b, rr, cls) => {
-    const [x1, y1] = at(a, rr), [x2, y2] = at(b, rr);
-    const big = Math.abs(b - a) > 180 ? 1 : 0;
-    return pa(`M${f(x1)},${f(y1)} A${f(rr)},${f(rr)} 0 ${big} ${b > a ? 1 : 0} ${f(x2)},${f(y2)}`, cls);
-  };
-  // A HALF BARB at the 3 prime end, never an arrowhead: an arrowhead on a strand is a promoter.
-  const barbOn = (deg, dir) => {
-    const a = rad(deg);
-    const [x, y] = at(deg);
-    const tanx = -Math.sin(a) * dir, tany = Math.cos(a) * dir;
-    return pa(`M${f(x)},${f(y)} L${f(x - tanx * 16 + Math.cos(a) * 10)},`
-            + `${f(y - tany * 16 + Math.sin(a) * 10)}`, 'ink bold');
-  };
-  // the part of the oligo that does not anneal: it stands off the template, carrying the site
-  const tailAt = (deg, label) => {
-    const [x1, y1] = at(deg), [x2, y2] = at(deg * 3.2, r + 34);
-    return ln(x1, y1, x2, y2, 'ink bold')
-      + `<rect x="${f(x2 - 25)}" y="${f(y2 - 10)}" width="50" height="19" rx="2" class="fill-blue"/>`
-      + tx(x2, y2 + 4, 'BsmBI', 'xs on-blue')
-      + tx(x2, y2 - 17, label, 'sm');
-  };
-  const leg = (x, o, label, align) =>
-    tx(x, h - 54, `${label}  ${o.len} nt`, `sm ${align}`)
-    + tx(x, h - 36, `${o.tail} nt tail`, `xs ${align}`)
-    + tx(x, h - 18, `${o.anneal} nt annealing`, `xs ${align}`);
-
-  let out = ci(cx, cy, r, 'rail');
-  out += tx(cx, cy - 2, 'p20N31', 'sm') + tx(cx, cy + 17, `${num(TEMPLATE.length)} bp`, 'xs');
-  out += arc(9, 150, r, 'ink bold') + barbOn(150, 1);
-  out += arc(-9, -150, r, 'ink bold') + barbOn(-150, -1);
-  out += tailAt(11, 'csc7');
-  out += tailAt(-11, 'csc8');
-  out += leg(PAD, CSC8, 'csc8', 'start');
-  out += leg(w - PAD, CSC7, 'csc7', 'end');
-  return out;
-}
-
-/* --- 05 ----------------------------------------------------------- the cut and the circle */
-
-/**
- * What Golden Gate does to that product, to the base: BsmBI cuts outside its own site, so both
- * sites leave with the ends, and what is left closes on overhangs that match.
- */
-function assembly(w, h) {
-  const piece = (SIM.fcsc3 || '').length;
-  const made = (SIM.pCSC3 || '').length;
-  const lostL = CUTS.left, lostR = piece - CUTS.right;
-  const x0 = PAD, x1 = w - PAD, y = 74;
-  const endW = 34;                       // the two ends are 12 and 16 bp: drawn to be legible
-  const gap = 9;
-
-  let out = tx(w / 2, 38, `fcsc3  ${num(piece)} bp`, 'sm');
-  // the middle, which survives
-  out += ln(x0 + endW + gap, y, x1 - endW - gap, y, 'ink bold');
-  // the two ends, which leave with both sites on them
-  out += ln(x0, y, x0 + endW, y, 'rail') + ln(x1 - endW, y, x1, y, 'rail');
-  for (const x of [x0 + endW + gap / 2, x1 - endW - gap / 2]) out += ln(x, y - 14, x, y + 14, 'hl');
-  out += tx(x0 + endW / 2, y - 22, `${lostL} bp`, 'xs') + tx(x1 - endW / 2, y - 22, `${lostR} bp`, 'xs');
-  out += tx(x0 + endW / 2, y + 30, 'BsmBI', 'xs hl') + tx(x1 - endW / 2, y + 30, 'BsmBI', 'xs hl');
-  out += tx(w / 2, y + 30, 'the cuts fall outside the sites', 'xs');
-
-  out += ln(w / 2, 126, w / 2, 148, 'ink')
-       + pa(`M${f(w / 2)},${f(155)} L${f(w / 2 - 5.5)},${f(146)} L${f(w / 2 + 5.5)},${f(146)} Z`, 'fill-ink');
-
-  const cx = w / 2, cy = 218, r = 56;
-  out += ci(cx, cy, r, 'ink bold');
-  out += ln(cx, cy - r - 9, cx, cy - r + 9, 'hl')
-       + tx(cx + r + 4, cy - r + 6, 'the ends match', 'xs hl start');
-  out += tx(cx, cy - 1, 'pCSC3', 'sm') + tx(cx, cy + 18, `${num(made)} bp`, 'xs');
-  return out;
-}
-
-/* --- 06 ------------------------------------------------------- the map, and where it lands */
-
-/**
- * The annotated ring, with the two lines the writer puts on disk for the gene that was asked for.
- * The map and the file were two panels until the file panel turned out to be a listing with
- * nothing happening in it; the ring had empty corners and the file had one idea, so they are one.
- */
-function annotated(w, h) {
-  const slab = 64;
-  let out = map(molFromSequence('pCSC3', SIM.pCSC3 || ''), w, h - slab, 'amilGFP');
-  out += ln(PAD, h - slab + 4, w - PAD, h - slab + 4, 'rail')
-       + tx(w - PAD, h - slab + 20, 'pCSC3.gb', 'xs end');
-  let y = h - slab + 22;
-  for (const line of GB_AMIL) { out += txm(PAD, y, line, 'mono xs start'); y += 17; }
-  return out;
-}
+};
 
 /* --- 07 ------------------------------------------------------------------ what she asked for */
 
 /**
- * THE ANSWER TO THE REQUEST, which is the one thing the film never showed: a ring with amilGFP
- * marked on it does not say the gene ended up under the promoter she asked for. It did, and the
- * whole of the change is short enough to print, so this panel prints it: the parent above, the
- * product below, and the insert between the promoter and the ribosome binding site.
+ * THE READ, OVER THE ONE PLACE THE EXPERIMENT CHANGED.
  *
- * Both rows are drawn to the same scale, one pixel block per base of the window, so the insert
- * is as wide on the page as it is long in the plasmid.
+ * The answer to her request is not the ring and not the file: it is that amilGFP ended up behind
+ * the promoter, and the whole of that change is a short insert that `JOIN` finds by comparing the
+ * product against the plasmid it was amplified from. This panel puts that stretch on the strip the
+ * instrument is feeding out, with the bases the parent did not have standing up in blue.
+ *
+ * THE PEAKS ARE DRAWN FROM THE DESIGNED SEQUENCE, NOT FROM AN INSTRUMENT. This repository holds
+ * no chromatogram and no read, so there is no trace here to show; what is honest to draw is the
+ * sequence the build itself computed, in the form a sequencing facility would hand back. The peak
+ * heights and widths are even, because nothing here knows a real peak's shape.
  */
-function junction(w, h) {
+function chromatogram(w, h) {
   if (!JOIN) return tx(w / 2, h / 2, 'no junction found', 'xs');
-  const { win, insert, head: lead, carrier, prom } = JOIN;
-  const sc = w / win.length;                      // one scale, and both rows run off both edges
-  const jx = lead * sc;                           // where the parent's two halves used to meet
-  const bar = 15;
-  const yA = 66;
-  const yB = 128;
-
-  let out = tx(PAD, yA - 12, 'p20N31', 'xs start')
-          + rc(0, yA, w, bar)
-          + ln(jx, yA - 6, jx, yA + bar + 6, 'hl');
-
-  out += tx(PAD, yB - 12, 'pCSC3', 'xs start')
-       + rc(0, yB, jx, bar)
-       + rc(jx, yB, insert.length * sc, bar, 'fill-blue')
-       + rc(jx + insert.length * sc, yB, w - jx - insert.length * sc, bar);
-
-  // the parent was opened at one point and the two halves went to the two edges of the insert
-  out += ln(jx, yA + bar + 6, jx, yB - 6, 'hl')
-       + ln(jx, yA + bar + 6, jx + insert.length * sc, yB - 6, 'hl');
-
-  out += tx(PAD, yB + bar + 20, prom ? prom.label : 'promoter', 'xs start')
-       + tx(w - PAD, yB + bar + 20, 'and the start of amilGFP', 'xs end');
-
-  out += txm(jx, yB + bar + 50, insert, 'mono hl start')
-       + tx(jx, yB + bar + 68, `${insert.length} bases p20N31 did not have`, 'xs start')
-       + tx(jx, yB + bar + 84, carrier ? `${carrier} carried them in on its tail` : '', 'xs start');
+  const { win, insert, head: lead } = JOIN;
+  const FLANK = 6;
+  const from = Math.max(0, lead - FLANK);
+  const to = Math.min(win.length, lead + insert.length + FLANK);
+  const bases = win.slice(from, to);
+  const pitch = w / bases.length;
+  const base = h - 5;                                  // where the trace sits
+  const tall = h - 16;                                 // and how high a peak stands
+  let out = ln(0, base, w, base, 'rail');
+  bases.split('').forEach((b, i) => {
+    const x = (i + 0.5) * pitch;
+    const inside = from + i >= lead && from + i < lead + insert.length;
+    // one bell per base: up at the base's place, down again before the next one
+    out += pa(`M${f(x - pitch / 2)},${f(base)} C${f(x - pitch / 4)},${f(base)}`
+      + ` ${f(x - pitch / 4)},${f(base - tall)} ${f(x)},${f(base - tall)}`
+      + ` C${f(x + pitch / 4)},${f(base - tall)} ${f(x + pitch / 4)},${f(base)}`
+      + ` ${f(x + pitch / 2)},${f(base)}`, inside ? 'hl' : 'ink thin');
+    out += tx(x, 9, b, inside ? 'mono hl' : 'mono xs');
+  });
   return out;
 }
 
 /* ------------------------------------------------------------------------------- the panels */
 
 /**
- * Seven panels: two drawn by hand, five drawn from output.
+ * SEVEN BEATS, AND SHE IS IN EVERY ONE OF THEM.
  *
- * ONE JOB, ONE FILE. The request in panel 02 is what `docs/site/examples/pCSC3.cf` sets out to do,
- * and every panel after it is that file read by a different part of the library: the steps, the
- * oligos in it, the simulated product, the annotated map, the one change it makes. An
- * earlier cut took its maps from one plasmid, its oligos from a second project, its plate from a
- * third and its freezer box from a fourth. Each caption was true and the sequence of them was not.
+ * An earlier cut kept the first two scenes and then became five diagrams, and a diagram is not a
+ * beat: the film stopped being about a person doing an experiment and became a lecture about a
+ * plasmid. This cut is the work itself, in order, with the output living inside the scene rather
+ * than replacing it: the file on her screen while the packet prints, a real gel inside the phone
+ * she is holding over it, a real plate inside the phone over the dish, the junction on the strip
+ * the sequencer hands back.
  *
- * WHAT IS NOT HERE. This repository holds no plate photograph for this build and no freezer
- * record for it, so the film stops where the output stops. Drawing a plate of colonies for it
- * would be drawing data.
+ * WHERE THE PICTURES COME FROM. The scenes are traced line art, `art/trace-panel.js` over the
+ * frames in `art/`: beats 1, 2, 4 and 6 from the twelve panel storyboard, beats 3, 5 and 7 drawn
+ * later because the storyboard never had them. Nothing in a scene is evidence; everything that
+ * claims to be a result is composited into it at build time from this repository's own records.
  *
- * Panels 01 and 02 are the storyboard, traced; the words on the screen are live text over
- * lettering the trace painted out.
+ * WHAT IS NOT ONE EXPERIMENT. Beats 1 to 4 and beat 7 are pCSC3, the build in
+ * `docs/site/examples/pCSC3.cf`. The gel and the plate are photographs of OTHER experiments, pP6
+ * and Tlib3, because no gel or plate of pCSC3 is in this repository. The film is the workflow and
+ * says so; it is not one construct followed from end to end, and the captions do not pretend it is.
  */
 const PANELS = [
   { id: '01', title: 'She has an experiment in mind.',
@@ -498,25 +290,34 @@ const PANELS = [
     note: '“Put amilGFP under a sucrose promoter.”',
     text: [{ x: 0.345, y: 0.30, size: 22, lead: 27, cls: 'say',
       lines: ['Put amilGFP', 'under a sucrose', 'promoter.'] }] },
-  { id: '03', title: 'The agent writes the construction file: three steps.',
-    stage: 'the plan', demo: '#run', hold: 4000, draw: plan },
-  { id: '04', title: 'The oligos point apart, so the product is the whole plasmid.'
-    + ' Their tails add the BsmBI sites.',
-    stage: 'the design', demo: '#design', hold: 4600, draw: oligos },
-  { id: '05', title: 'Both cuts fall outside the sites, so 28 bases leave and the ends'
-    + ' that remain match.',
-    stage: 'the assembly', demo: '#run', hold: 4400, draw: assembly },
-  { id: '06', title: 'Annotated from its bases alone, and written to disk as GenBank.',
-    stage: 'the map', demo: '#see', hold: 4200, draw: annotated },
-  { id: '07', title: `The change is ${JOIN ? JOIN.insert.length : 0} bases from P_cscA, between the promoter and the gene.`,
-    stage: 'the answer', demo: '#annotate', hold: 4600, draw: junction },
+  { id: '03', title: 'C6 writes the construction file, and the packet comes off the printer.',
+    stage: 'the plan', demo: '#run', hold: 4200,
+    note: `${num((SIM.pCSC3 || '').length)} bp, from two oligos and one PCR off p20N31.`,
+    text: [{ x: 0.396, y: 0.123, size: 8, lead: 11, cls: 'mono say', lines: PLAN_LINES }] },
+  { id: '04', title: 'She works the packet at the bench.',
+    stage: 'the bench', hold: 3400,
+    note: `The PCR should give fcsc3, ${num((SIM.fcsc3 || '').length)} bp.` },
+  { id: '05', title: 'She photographs the gel, and C6 reads the lanes off the photograph.',
+    stage: 'the gel', demo: '#tools', hold: 4400,
+    note: 'A pP6 gel: five lanes, the marker in lane 1. Sizes off this set are not trusted yet,'
+      + ' because the ladder lane is picked automatically and gets it wrong.',
+    fill: photo('docs/site/art/gel-02.jpg', [0, 52, 236, 108], ['5 lanes  rms 0.9%']) },
+  { id: '06', title: 'She photographs the plate, and C6 counts it and writes the count down.',
+    stage: 'the plate', demo: '#tools', hold: 4400,
+    note: 'A Tlib3 plate under blue light: 23 green, 1 intermediate. The satellites around them'
+      + ' are not counted, by design.',
+    fill: photo('docs/site/art/plate-02.jpg', [52, 158, 222, 96], ['green 23']) },
+  { id: '07', title: `The sequence over the junction: the ${JOIN ? JOIN.insert.length : 0} bases`
+    + ' that put amilGFP behind the promoter.',
+    stage: 'the answer', demo: '#annotate', hold: 5000,
+    note: JOIN ? `${JOIN.insert.length} bases of P_cscA, carried in on ${JOIN.carrier}'s tail.`
+      + ' Drawn from the designed sequence: this repository holds no read.' : '',
+    fill: chromatogram },
 ];
 
 const GAP = 16;
 const panels = PANELS.map((p) => {
-  // a drawn panel is its own artwork, at the size the traced ones were drawn at
-  if (p.draw) return { ...p, w: PANEL_W, h: PANEL_H, body: p.draw(PANEL_W, PANEL_H) };
-  const art = fs.readFileSync(path.join(ART, `panel-${p.id}.svg`), 'utf8');
+  const art = fs.readFileSync(path.join(ART, `beat-${p.id}.svg`), 'utf8');
   const vb = art.match(/viewBox="0 0 (\d+) (\d+)"/).map(Number);
   const hole = (art.match(/data-hole="([^"]+)"/) || [])[1];
   const body = art.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
@@ -549,7 +350,7 @@ const groups = panels.map((p, i) => {
   // the real drawing goes UNDER the art, so a hand or a tube in front of it still occludes it
   const words = (p.text || []).map((t) => t.lines.map((lineText, i) =>
     `<text x="${f(t.x * p.w)}" y="${f(t.y * p.h + i * (t.lead || t.size * 1.15))}"`
-    + ` class="${t.cls}" font-size="${t.size}">${esc(lineText)}</text>`).join('')).join('');
+    + ` class="${t.cls}" style="font-size:${t.size}px">${esc(lineText)}</text>`).join('')).join('');
   // the page lifts each panel out of this sheet and gives it its own frame, so every panel
   // carries the box it was drawn in
   return `<g class="pn" id="pn-${p.id}" transform="translate(${x},${y})"`
@@ -575,5 +376,5 @@ if (process.argv.includes('--check')) {
   process.exit(1);
 }
 fs.writeFileSync(OUT, svg);
-console.log(`  docs/site/comic.svg: ${panels.length} panels, ${panels.filter((p) => p.draw).length} drawn`
-          + ` from output, ${(svg.length / 1024).toFixed(1)} KB`);
+console.log(`  docs/site/comic.svg: ${panels.length} panels, ${panels.filter((p) => p.fill).length}`
+          + ` carrying output, ${(svg.length / 1024).toFixed(1)} KB`);
