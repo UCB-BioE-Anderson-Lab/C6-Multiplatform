@@ -14,9 +14,14 @@ WHAT IT RUNS, in the order the section explains:
      and then one region enlarged. This is what a vision model is given. It sees colonies well and
      states positions badly unaided; on the grid it reads them off the lines.
   2. the reading, docs/site/examples/pp6-495.reading.json, which a model wrote looking at those
-     two pictures: every colony's centre and class, the air bubble that is not a colony, the ink
-     to leave alone, and the conditions of the plate. It is an input to this script, not an output
-     of it, and plate.read records its sha256 with every run.
+     pictures: every colony's centre and class, the air bubble that is not a colony, the ink to
+     leave alone, and the conditions of the plate. It is an input to this script, not an output of
+     it, and plate.read records its sha256 with every run. It was made the way plate.grid's own
+     record says to: the whole photo at step 100 for the dish, the ink and how crowded it is; the
+     agar's edge read off four ruled strips across the rim (--ruler), because plate.read's record
+     says a dish taken from anywhere else makes the rim glint and the finder count the glints; and
+     each cluster of colonies at step 10, a step about a colony's width, because a coarser step
+     drifts the reads by about 15 pixels. It was checked with plate.grid --read before counting.
   3. plate.read on the photo and that reading: each read colony measured, the colour cut found,
      the overlay and the two panel picture.
   4. plate.colonies on 02/03_tlib3-crowded blue and white, under the tuned preset tlib3-plate:
@@ -88,8 +93,8 @@ def main():
 
     # ---- 1. the grid, whole and enlarged ---------------------------------------------------
     whole = run("plate/grid.py", [os.path.join(ROOT, PP6), "--step", "100"])
-    close = run("plate/grid.py", [os.path.join(ROOT, PP6), "--region", "900,780,1140,1020",
-                                  "--step", "20"])
+    close = run("plate/grid.py", [os.path.join(ROOT, PP6), "--region", "995,830,1110,940",
+                                  "--step", "10"])
     g1 = save(Image.open(os.path.join(whole, os.listdir(whole)[0])), "grid-plate-whole.jpg")
     g2 = save(Image.open(os.path.join(close, os.listdir(close)[0])), "grid-plate-close.jpg")
 
@@ -110,15 +115,16 @@ def main():
     figures.append({
         "id": "grid-close",
         "title": "The same plate, one region enlarged",
-        "note": "A region 240 pixels across, with a line every 20. At this step one square is "
-                "about the width of a colony, which is what the skill asks for before anything is "
-                "written down. The colony here is at x 1030, y 902; the red arrow above it is ink "
-                "on the lid.",
+        "note": "A region 115 pixels across, with a line every 10. The skill asks for a step "
+                "about the width of a colony before anything is written down, because a step much "
+                "larger than that drifts the reads by about 15 pixels. The green colony here is "
+                "at x 1028, y 902, and its radius is 15; the dark red shape above it is ink on "
+                "the lid, and the two faint spots to the right are white colonies.",
         "layers": [dict(g2, label="enlarged",
-                        alt="An enlarged region of the plate photo under a grid every 20 pixels, "
+                        alt="An enlarged region of the plate photo under a grid every 10 pixels, "
                             "showing one bright green colony, the tip of a red marker arrow and "
                             "two faint pale spots.")],
-        "facts": [["region", "900,780 to 1140,1020"], ["tool", "plate.grid, step 20"]],
+        "facts": [["region", "995,830 to 1110,940"], ["tool", "plate.grid, step 10"]],
     })
 
     # ---- 2 and 3. the reading, and plate.read on it -----------------------------------------
@@ -139,7 +145,7 @@ def main():
     figures.append({
         "id": "pp6",
         "title": "pP6-495, read by eye and measured by the tools",
-        "note": "The model's reading has eleven colonies on it, the bubble marked as not a "
+        "note": "The model's reading has twelve colonies on it, the bubble marked as not a "
                 "colony, the two arrows and the lid writing marked as ink to leave alone, and the "
                 "bright rectangle across the middle noted as the light box reflected in the lid. "
                 "plate.read then measured every one of them: the ring you see is the colony's "

@@ -111,6 +111,21 @@ describe('the reading that one of those counts was made from', () => {
     }
   });
 
+  it('is the whole of that count, since no finder ran on this plate', () => {
+    const counts = figures.find((f) => f.id === 'pp6').counts;
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    expect(total, 'the count and the reading have come apart').toBe(reading.colonies.length);
+  });
+
+  it('reads the dish off the grid, inside the photograph', () => {
+    const [cx, cy, r] = reading.dish;
+    expect(r).toBeGreaterThan(100);
+    expect(cx - r).toBeGreaterThan(0);
+    expect(cy - r).toBeGreaterThan(0);
+    expect(cx + r).toBeLessThan(W);
+    expect(cy + r).toBeLessThan(H);
+  });
+
   it('says why each spot is not a colony, which is what teaches the finder', () => {
     expect(reading.exclude.length).toBeGreaterThan(0);
     for (const e of reading.exclude) expect(e.why, 'an exclusion with no reason').toBeTruthy();

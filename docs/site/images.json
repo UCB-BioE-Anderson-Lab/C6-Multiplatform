@@ -33,31 +33,31 @@
   {
    "id": "grid-close",
    "title": "The same plate, one region enlarged",
-   "note": "A region 240 pixels across, with a line every 20. At this step one square is about the width of a colony, which is what the skill asks for before anything is written down. The colony here is at x 1030, y 902; the red arrow above it is ink on the lid.",
+   "note": "A region 115 pixels across, with a line every 10. The skill asks for a step about the width of a colony before anything is written down, because a step much larger than that drifts the reads by about 15 pixels. The green colony here is at x 1028, y 902, and its radius is 15; the dark red shape above it is ink on the lid, and the two faint spots to the right are white colonies.",
    "layers": [
     {
      "src": "docs/site/art/images/grid-plate-close.jpg",
      "w": 900,
-     "h": 900,
+     "h": 864,
      "label": "enlarged",
-     "alt": "An enlarged region of the plate photo under a grid every 20 pixels, showing one bright green colony, the tip of a red marker arrow and two faint pale spots."
+     "alt": "An enlarged region of the plate photo under a grid every 10 pixels, showing one bright green colony, the tip of a red marker arrow and two faint pale spots."
     }
    ],
    "facts": [
     [
      "region",
-     "900,780 to 1140,1020"
+     "995,830 to 1110,940"
     ],
     [
      "tool",
-     "plate.grid, step 20"
+     "plate.grid, step 10"
     ]
    ]
   },
   {
    "id": "pp6",
    "title": "pP6-495, read by eye and measured by the tools",
-   "note": "The model's reading has eleven colonies on it, the bubble marked as not a colony, the two arrows and the lid writing marked as ink to leave alone, and the bright rectangle across the middle noted as the light box reflected in the lid. plate.read then measured every one of them: the ring you see is the colony's measured radius, not a fixed mark. Switch the overlay off and the photo underneath is untouched.",
+   "note": "The model's reading has twelve colonies on it, the bubble marked as not a colony, the two arrows and the lid writing marked as ink to leave alone, and the bright rectangle across the middle noted as the light box reflected in the lid. plate.read then measured every one of them: the ring you see is the colony's measured radius, not a fixed mark. Switch the overlay off and the photo underneath is untouched.",
    "layers": [
     {
      "src": "docs/site/art/images/plate-pp6-photo.jpg",
@@ -107,7 +107,7 @@
    "counts": {
     "green": 2,
     "intermediate": 0,
-    "white": 8,
+    "white": 9,
     "satellite": 1,
     "contamination": 0
    },
