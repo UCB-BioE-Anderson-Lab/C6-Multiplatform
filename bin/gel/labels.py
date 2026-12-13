@@ -322,6 +322,7 @@ def assign(bands, sizes, bright=None):
 
 
 POOLED_SIGMA_LOG10 = 0.032   # 7.7%: each ladder band read from the others, 71 bands inside 13 clean ladders (2026-12-13)
+CUBE_SHIFT_MAX = 0.05     # of the well spacing: the most the cube may move a band from where it was read
 
 
 def size_sigma(rows, deg):
@@ -786,7 +787,14 @@ def ideal(L, im=None, ladder=None, ug=None, expected_bp=None):
             for b in tight:
                 others = [o["v"] - b["v"] for o in bands if o is not b and o["n"] == b["n"] and o["kind"] != "in_well"]
                 b["aura"] = aura(rgb, *b["_m"][:2], F[3], best, T, others)
-                b["v_cube"] = round(b["v"] + b["aura"]["centre_offset_px"], 1)
+                # the cube refines where a band was read by a few pixels, never moves it: on an overloaded block
+                # (DNA trailing up from a bright leading edge) its middle sits far above the edge the eye read,
+                # and the size is the edge's (pP6-481 lane 3, 2026-12-12: 34 px, 3.5 kb read as 6.0 kb)
+                off = b["aura"]["centre_offset_px"]
+                if abs(off) <= CUBE_SHIFT_MAX * F[3]:
+                    b["v_cube"] = round(b["v"] + off, 1)
+                else:
+                    b["cube_not_used_px"] = round(off, 1)
     for b in bands:
         b.pop("_m", None)
         b.pop("_reach", None)
