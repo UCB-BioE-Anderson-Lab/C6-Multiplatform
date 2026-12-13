@@ -54,7 +54,8 @@ VOCAB = {
     "lane": ("a lane's path: from its well down the middle of the lane to the last DNA seen in it",
              {"points": "polyline"},
              {"n": "int", "row": "int", "kind": ["marker", "single_product", "multi_band", "smear", "empty", "unclear"],
-              "ladder": ["neb-1kb", "neb-1kb-plus", "neb-100bp", "lambda-bsteii", "generuler-1kb", "unreadable"]}),
+              "ladder": ["neb-1kb", "neb-1kb-plus", "neb-100bp", "lambda-bsteii", "generuler-1kb", "unreadable"],
+              "expected_bp": "int"}),
     "band": ("a band: its two ends across the lane, along its brightest line",
              {"ends": "segment"},
              {"n": "int", "row": "int", "kind": ["tight", "smeary", "smear", "primer_dimer", "in_well", "faint"],
@@ -320,6 +321,25 @@ def assign(bands, sizes, bright=None):
     return best
 
 
+POOLED_SIGMA_LOG10 = 0.032   # 7.7%: each ladder band read from the others, 71 bands inside 13 clean ladders (2026-12-13)
+
+
+def size_sigma(rows, deg):
+    """How far a size read off this ladder may be from the truth (log10, one sd): each band inside the ladder
+    read from the others (leave one out), shrunk toward the pooled figure from many gels, more so the fewer
+    bands this ladder has. Measured on clean gels: no bias, sd 7.7%; beyond the end bands, 27%."""
+    v = np.array([r_["v"] for r_ in rows], float); y = np.log10([r_["bp"] for r_ in rows])
+    e = []
+    for i in range(len(v)):
+        if v[i] in (v.min(), v.max()):
+            continue
+        k = np.ones(len(v), bool); k[i] = False
+        cc = np.polyfit(v[k], y[k], min(deg, 2 if k.sum() >= 5 else 1))
+        e.append(float(np.polyval(cc, v[i]) - y[i]))
+    n0 = 6
+    return float(np.sqrt((sum(x * x for x in e) + n0 * POOLED_SIGMA_LOG10 ** 2) / (len(e) + n0)))
+
+
 def quantify(I, Ld, ug):
     """Sizes and amounts from the marker: each marker lane's bands matched to the ladder (assign), log10(bp)
     fitted against v; the ladder's known ng per band (scaled to ug loaded) against their measured volume,
@@ -411,6 +431,7 @@ def quantify(I, Ld, ug):
         m = {"lane": ln["n"], "ladder": ln.get("ladder"), "bands": rows, "fit": [float(x) for x in c], "rms_log10": round(rms, 4),
              "size_error_pct": round(100 * (10 ** rms - 1), 1), "v_range": [min(r_["v"] for r_ in rows), max(r_["v"] for r_ in rows)],
              "unassigned": len(bs) - len(pairs) - (len(anc) - len([1 for b, _ in pairs if b.get("anchor")]) if mode.startswith("anchored") else 0), "read": mode}
+        m["sigma_log10"] = round(size_sigma(rows, len(c) - 1), 4)
         if len(cal) >= 2:
             ngs = np.array([r_["ng"] for r_ in cal]); vol = np.array([r_["volume"] for r_ in cal])
             k = float((vol * ngs).sum() / (ngs ** 2).sum())
@@ -445,6 +466,14 @@ def quantify(I, Ld, ug):
         lo, hi = mk["v_range"]
         vb = b.get("v_cube", b["v"])
         b["extrapolated"] = not (lo - 0.05 * (hi - lo) <= vb <= hi + 0.05 * (hi - lo))
+        # the size's error: the ladder's own (size_sigma) and where along the lane the band's middle is, a
+        # quarter of its thickness either way, turned into size by the fit's slope there
+        slope = abs(float(np.polyval(np.polyder(c), vb)))
+        w = b.get("intensity", {}).get("fwhm_px") or 0
+        sg = float(np.hypot(mk["sigma_log10"], slope * 0.25 * w))
+        b["sigma_log10"] = round(sg, 4)
+        b["bp_range95"] = [int(round(b["bp"] / 10 ** (2 * sg))), int(round(b["bp"] * 10 ** (2 * sg)))]
+        b["ladder_bp_range"] = [int(round(10 ** float(np.polyval(c, hi)))), int(round(10 ** float(np.polyval(c, lo))))]
         if b.get("span"):
             b["bp_span"] = [int(round(10 ** float(np.polyval(c, v)))) for v in b["span"]]
         if mk.get("volume_per_ng") and "intensity" in b:
@@ -548,6 +577,32 @@ def aura(rgb, ends, t, step, ch, T=None, others=()):
             "dark_centre": bool(q[ci] < 0.6 * P and lo < ci < hi)}
 
 
+def expected_test(n, E, bs, main_):
+    """Is a band of the expected size (E bp, from the construction file) in lane n, within the error of the
+    sizes read? Each band's size has an error (sigma_log10); a band is consistent with E if E lies within two
+    of them (95%). An expected size beyond the ladder cannot be tested from this gel: say so."""
+    lo, hi = main_["ladder_bp_range"]
+    if not lo * 0.95 <= E <= hi * 1.05:
+        side = "above" if E > hi else "below"
+        return ("Lane %d: the expected %s is %s the ladder's range (%s to %s), so this gel cannot test its size." % (
+            n, _kb(E), side, _kb(lo), _kb(hi)), {"verdict": "untestable", "expected_bp": E})
+    z = {id(b): (math.log10(b["bp"]) - math.log10(E)) / b["sigma_log10"] for b in bs if not b["extrapolated"]}
+    if not z:
+        return ("Lane %d: no band in it can be sized against the expected %s." % (n, _kb(E)), {"verdict": "no_band", "expected_bp": E})
+    best = min((b for b in bs if id(b) in z), key=lambda b: abs(z[id(b)]))
+    zb = z[id(best)]
+    if abs(zb) <= 2:
+        who = "its main band" if best is main_ else "a band"
+        return ("Lane %d: %s at %s (%s to %s) is consistent with the expected %s." % (
+            n, who, _kb(best["bp"]), _kb(best["bp_range95"][0]), _kb(best["bp_range95"][1]), _kb(E)),
+            {"verdict": "consistent", "expected_bp": E, "bp": best["bp"], "z": round(zb, 2), "main": best is main_})
+    zm = z.get(id(main_))
+    big = main_["bp"] > E
+    return ("Lane %d: no band is consistent with the expected %s; the main band, %s (%s to %s), is %s." % (
+        n, _kb(E), _kb(main_["bp"]), _kb(main_["bp_range95"][0]), _kb(main_["bp_range95"][1]), "larger" if big else "smaller"),
+        {"verdict": "too_large" if big else "too_small", "expected_bp": E, "bp": main_["bp"], "z": round(zm if zm is not None else zb, 2)})
+
+
 def findings(L, I, F):
     """What the labels say about how the gel was run, in words a student can act on, each with its numbers."""
     out = []
@@ -556,6 +611,7 @@ def findings(L, I, F):
     origin, e, d, step = F
     items = L["items"]
     lanes = [it for it in items if it["label"] == "lane" and it.get("row", 1) == 1]
+    lanes_by_n = {l["n"]: l for l in I.get("lanes", [])}
     dna = [it for it in lanes if it["kind"] != "empty"]
     slants, bends = [], []
     for it in dna:
@@ -642,12 +698,14 @@ def findings(L, I, F):
         if "ng" in main_:
             amt = (", under 1 ng" if main_["ng"] < 1 and not main_["ng_lower_bound"] else
                    ", %s%.0f ng" % ("at least " if main_["ng_lower_bound"] else "about ", main_["ng"]))
-        exp = ""
-        if I.get("expected_bp"):
-            dev = 100 * (main_["bp"] / I["expected_bp"] - 1)
-            exp = "; the expected product is %s, this is %.0f%% %s" % (_kb(I["expected_bp"]), abs(dev), "above" if dev > 0 else "below")
-        say("product", "Lane %d: main band about %s%s%s%s." % (n, _kb(main_["bp"]), amt,
-            " (beyond the ladder, so the size is a guess)" if main_["extrapolated"] else "", exp), lane=n, bp=main_["bp"], ng=main_.get("ng"))
+        rng = "" if main_["extrapolated"] else " (%s to %s)" % (_kb(main_["bp_range95"][0]), _kb(main_["bp_range95"][1]))
+        say("product", "Lane %d: main band about %s%s%s%s." % (n, _kb(main_["bp"]), rng, amt,
+            " (beyond the ladder, so the size is a guess)" if main_["extrapolated"] else ""), lane=n, bp=main_["bp"], ng=main_.get("ng"),
+            bp_range95=main_.get("bp_range95"))
+        E = lanes_by_n.get(n, {}).get("expected_bp") or (I.get("expected_bp") if lanes_by_n.get(n, {}).get("kind") != "empty" else None)
+        if E:
+            t, kv = expected_test(n, E, bs, main_)
+            say("expected", t, lane=n, **kv)
     sat = sorted({b["n"] for b in I["bands"] if b.get("intensity", {}).get("saturated", 0) > 0.05})
     if sat:
         say("saturated", "The photo is saturated on bands in lane%s %s: their brightness cannot be measured, only bounded. "
@@ -682,6 +740,8 @@ def ideal(L, im=None, ladder=None, ug=None, expected_bp=None):
                               "length": round(float(np.sum(np.hypot(*np.diff(pts, axis=0).T))), 1)}
             if it.get("ladder"):
                 lanes[it["n"]]["ladder"] = it["ladder"]   # which marker, judged by eye from its pattern
+            if it.get("expected_bp"):
+                lanes[it["n"]]["expected_bp"] = it["expected_bp"]   # the size simulated from its construction file
     bands = []
     for it in items:
         if it["label"] != "band" or it.get("row", 1) != 1:

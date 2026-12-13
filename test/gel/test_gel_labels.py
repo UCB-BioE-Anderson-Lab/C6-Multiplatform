@@ -191,3 +191,26 @@ def test_a_marker_lane_may_name_its_ladder(tmp_path):
     I = json.load(open(json.loads(r.stdout)["files"]["ideal_json"]))
     assert I["markers"][0]["ladder"] == "lambda-bsteii"
     assert [(round(b["v"]), b.get("bp")) for b in I["bands"] if b["n"] == 2] == [(150, 3675), (220, 2323), (245, 1929), (300, 1318)]
+
+
+def test_expected_size_is_tested_within_the_error_of_the_read(tmp_path):
+    """Lane 3's band reads between 3 and 4 kb off the ladder named by eye. Expected 3.5 kb: consistent, with a
+    95% range that holds the read size. Expected 9 kb, inside the ladder: no band is consistent, the band is
+    smaller. Expected 20 kb, above the ladder: the gel cannot test it."""
+    L = labels()
+    it = [i for i in L["items"] if not (i["label"] == "band" and i["n"] == 2)]
+    for v, bp in ((60, 10002), (100, 8001), (140, 5001), (175, 4001), (240, 3001), (320, 2000)):
+        it.append({"label": "band", "n": 2, "kind": "tight", "ends": [at(1.7, v), at(2.3, v)], "bp": bp})
+    L["items"] = it
+    def verdict(E):
+        for i in L["items"]:
+            if i["label"] == "lane" and i["n"] == 3:
+                i["expected_bp"] = E
+        r, out = run(tmp_path, L, "--ladder", "neb-1kb")
+        assert r.returncode == 0, r.stderr
+        I = json.load(open(json.loads(r.stdout)["files"]["ideal_json"]))
+        return [f for f in I["findings"] if f["what"] == "expected"][0], [b for b in I["bands"] if b["n"] == 3][0]
+    f, b = verdict(3500)
+    assert f["verdict"] == "consistent" and b["bp_range95"][0] < b["bp"] < b["bp_range95"][1]
+    assert verdict(9000)[0]["verdict"] == "too_small"
+    assert verdict(20000)[0]["verdict"] == "untestable"
