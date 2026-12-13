@@ -943,6 +943,59 @@ def colony_radius(lum, x, y, rmax):
     return float(max(1.0, below[0] if len(below) else rmax / 2))
 
 
+def _flood(on, seed, lim):
+    seen = np.zeros_like(on)
+    q = deque([seed])
+    seen[seed] = True
+    pts = []
+    while q:
+        cy, cx = q.popleft()
+        pts.append((cy, cx))
+        for ny, nx in ((cy + 1, cx), (cy - 1, cx), (cy, cx + 1), (cy, cx - 1)):
+            if 0 <= ny < on.shape[0] and 0 <= nx < on.shape[1] and not seen[ny, nx] and on[ny, nx] and lim[ny, nx]:
+                seen[ny, nx] = True
+                q.append((ny, nx))
+    return np.array(pts, dtype=float)
+
+
+def colony_measure(rgb, x, y, rmax, near=8, zmin=3.0):
+    """(cx, cy, r, channel) of the colony under a mark, or None: the blob of pixels above half the colony's
+    contrast against the agar round it, its centroid and the radius of a disc of its area. Measured in
+    brightness and in green share, whichever stand out; the smaller blob is the colony. A saturated colony's
+    white core is less green than its glow, so its green blob is the glow; a green colony on yellow agar
+    is no brighter than the agar, and its brightness blob runs into its neighbours (Chris 2026-12-12: the
+    idealized plate drew greens far too big; the old half-height radius read pP6-337's greens at 23 to 32
+    px for about 10, and 481's at 33 for 12)."""
+    h, w, _ = rgb.shape
+    R = int(math.ceil(1.5 * rmax)) + 2
+    x0, x1, y0, y1 = max(0, int(x) - R), min(w, int(x) + R + 1), max(0, int(y) - R), min(h, int(y) + R + 1)
+    sub = rgb[y0:y1, x0:x1].astype(np.float32)
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    d = np.hypot(xx - x, yy - y)
+    out = []
+    for name, a in (("brightness", (sub[..., 0] + sub[..., 1]) / 2),
+                    ("green", sub[..., 1] / (sub[..., 0] + sub[..., 1] + 1e-3))):
+        s = _blur(a, 1.0)
+        ring = s[(d >= 0.7 * rmax) & (d <= 1.4 * rmax)]
+        if ring.size < 8:
+            continue
+        bg = float(np.median(ring))
+        mad = 1.4826 * float(np.median(np.abs(ring - bg))) + 1e-6
+        py, px = np.unravel_index(np.argmax(np.where(d <= near, s, -np.inf)), s.shape)
+        if (s[py, px] - bg) / mad < zmin:
+            continue
+        core = float(np.percentile(s[np.hypot(xx - x0 - px, yy - y0 - py) <= 3], 90))
+        on = s >= bg + 0.5 * (core - bg)
+        sy, sx = int(y) - y0, int(x) - x0
+        seed = (sy, sx) if 0 <= sy < on.shape[0] and 0 <= sx < on.shape[1] and on[sy, sx] else (int(py), int(px))
+        p = _flood(on, seed, np.hypot(xx - x0 - seed[1], yy - y0 - seed[0]) <= rmax)
+        out.append((math.sqrt(len(p) / math.pi), float(x0 + p[:, 1].mean()), float(y0 + p[:, 0].mean()), name))
+    if not out:
+        return None
+    r, cx, cy, name = min(out)
+    return cx, cy, max(1.0, r), name
+
+
 def green_vs_agar(rgb, x, y, r):
     """The colony's green share G/(R+G) over its middle, minus the agar's in a ring 2 to 3.5 radii out:
     relative colour, which holds across photos where absolute colour does not (Cortex log/plate-golden
@@ -1177,11 +1230,19 @@ def read_plate(rgb, reading, light, P):
     rmax = max(8.0, max(h, w) / 40)
     cols = []
     for c in reading["colonies"]:
-        r = float(c["r"]) if c.get("r") else colony_radius(lum, c["x"], c["y"], rmax)
-        cols.append({"x": float(c["x"]), "y": float(c["y"]), "radius": round(r, 1), "class": c["c"],
+        x, y = float(c["x"]), float(c["y"])
+        m = None if c.get("r") else colony_measure(rgb, x, y, rmax)
+        if c.get("r"):
+            r = float(c["r"])
+        elif m:
+            x, y, r = m[0], m[1], m[2]
+        else:
+            r = colony_radius(lum, x, y, rmax)
+        cols.append({"x": round(x, 1), "y": round(y, 1), "x_read": c["x"], "y_read": c["y"], "radius": round(r, 1),
+                     "radius_from": "reading" if c.get("r") else (m[3] if m else "half height"), "class": c["c"],
                      "phenotype": READ_PHENOTYPE[c["c"]], "source": "eye", "sure": c.get("sure", True),
-                     "note": c.get("note", ""), "green_vs_agar": green_vs_agar(rgb, c["x"], c["y"], r),
-                     "features": colony_features(rgb, c["x"], c["y"], r)})
+                     "note": c.get("note", ""), "green_vs_agar": green_vs_agar(rgb, x, y, r),
+                     "features": colony_features(rgb, x, y, r)})
     gc, wc = colour_cuts(cols)
     for c in cols:
         v = c["green_vs_agar"]
@@ -1269,6 +1330,9 @@ def read_plate(rgb, reading, light, P):
     out = (zs > t - 1e-9) & ~np.array([inbox(x, y) for x, y in zip(xs, ys)], dtype=bool)   # boxes: from the reading
     for i in np.nonzero(out)[0].tolist():
         x, y, rr, f = float(xs[i]), float(ys[i]), float(rs[i]), feats[i]
+        m = colony_measure(rgb, x, y, rmax, near=max(2, int(rr)))
+        if m and m[2] <= 2.5 * rr:                         # the finder's scale is coarse: measure the colony
+            rr = m[2]
         v = None if f is None else f[0]
         cls = match[i] if isinstance(match[i], str) else colour_class(v, gc, wc)
         c = {"x": x, "y": y, "radius": round(rr, 1), "class": cls, "phenotype": READ_PHENOTYPE[cls],
@@ -1479,6 +1543,9 @@ def draw_plate_pair(im, cols, reading, rec, dish, counts, title=None, side=900):
         d.text((tx, cyk - 10), "%s  %d" % (k_, len(mine)), fill=(255, 255, 255), font=f1, anchor="lm")
         subs = ["read by eye"] if n_eye == len(mine) else ["%d read by eye (solid)" % n_eye,
                                                           "%d found by the tool (pale)" % (len(mine) - n_eye)]
+        rads = sorted(c["radius"] for c in mine)
+        subs.append("mean radius %.1f px%s" % (float(np.mean(rads)), "" if len(rads) < 2 else
+                                                  " (%.0f to %.0f)" % (rads[0], rads[-1])))
         for j, sub in enumerate(subs):
             d.text((tx, cyk + 16 + 22 * j), sub, fill=(190, 190, 190), font=f2, anchor="lm")
         ky += rowh + 10 + 22 * (len(subs) - 1)

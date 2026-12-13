@@ -330,6 +330,13 @@ there (Cortex log/plate-golden/2026-12-12-demo/calibration):
   than 0.45 of its neighbourhood's median within 3 radii is not counted. On pP6-337 (17 arrows) this
   removed 139 of 307 finder spots; none were inside the boxes read by eye. A colony the reader reads by
   eye beside ink is still counted.
+- Each colony's size is measured, not guessed (Chris 2026-12-12: "you are exaggerating the size of green
+  colonies"). colony_measure keeps the blob of pixels above half the colony's contrast against the agar
+  round it, takes its centroid as the colony's centre and the radius of a disc of its area. It is measured
+  in brightness and in green share and the smaller blob is kept: a saturated colony's white core is less
+  green than its glow, and a green colony on yellow agar is no brighter than the agar. The old half-height
+  radius read pP6-337's bright greens at 23 to 32 px; they measure 7 to 12. The finder's colonies are
+  measured the same way, and the key gives each phenotype's mean radius.
 - A reading may carry "title" to name the picture when the plate has no writing (pP6-481 has only the
   number moulded into the dish).
 - The plate in two panels, as for gels (Chris 2026-12-12): plate.read writes plate_<photo>.png, the photo
