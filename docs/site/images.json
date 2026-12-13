@@ -1,0 +1,230 @@
+{
+ "what": "Real runs of the plate and gel tools on photographs in this repository, made by docs/site/examples/make-image-examples.py. The page shows these runs; it does not redo them in the browser, and says so.",
+ "panels": {
+  "src": "docs/site/art/images/plate-pp6-panels.jpg",
+  "w": 1400,
+  "h": 844
+ },
+ "figures": [
+  {
+   "id": "grid",
+   "title": "The photo under a grid",
+   "note": "What the model is given. The lines are drawn every 100 pixels of the photo and the numbers sit in the margins, never on the plate, so a colony's centre is read off the lines rather than guessed. Zoom in: the two bright spots are the colonies, the red marks are a student's arrows, and the ring left of centre is an air bubble in the agar.",
+   "layers": [
+    {
+     "src": "docs/site/art/images/grid-plate-whole.jpg",
+     "w": 900,
+     "h": 893,
+     "label": "on the grid",
+     "alt": "A petri dish photographed under blue light, under a faint grid numbered in the margins. Two small bright green colonies, two red marker arrows and handwriting on the lid."
+    }
+   ],
+   "facts": [
+    [
+     "photo",
+     "test/plates/set/24_pp6-two-green-arrows.jpg"
+    ],
+    [
+     "tool",
+     "plate.grid, step 100"
+    ]
+   ]
+  },
+  {
+   "id": "grid-close",
+   "title": "The same plate, one region enlarged",
+   "note": "A region 240 pixels across, with a line every 20. At this step one square is about the width of a colony, which is what the skill asks for before anything is written down. The colony here is at x 1030, y 902; the red arrow above it is ink on the lid.",
+   "layers": [
+    {
+     "src": "docs/site/art/images/grid-plate-close.jpg",
+     "w": 900,
+     "h": 900,
+     "label": "enlarged",
+     "alt": "An enlarged region of the plate photo under a grid every 20 pixels, showing one bright green colony, the tip of a red marker arrow and two faint pale spots."
+    }
+   ],
+   "facts": [
+    [
+     "region",
+     "900,780 to 1140,1020"
+    ],
+    [
+     "tool",
+     "plate.grid, step 20"
+    ]
+   ]
+  },
+  {
+   "id": "pp6",
+   "title": "pP6-495, read by eye and measured by the tools",
+   "note": "The model's reading has eleven colonies on it, the bubble marked as not a colony, the two arrows and the lid writing marked as ink to leave alone, and the bright rectangle across the middle noted as the light box reflected in the lid. plate.read then measured every one of them: the ring you see is the colony's measured radius, not a fixed mark. Switch the overlay off and the photo underneath is untouched.",
+   "layers": [
+    {
+     "src": "docs/site/art/images/plate-pp6-photo.jpg",
+     "w": 900,
+     "h": 893,
+     "label": "the photograph",
+     "alt": "A petri dish under blue light with two bright green colonies, red marker arrows and handwriting on the lid."
+    },
+    {
+     "src": "docs/site/art/images/plate-pp6-overlay.jpg",
+     "w": 900,
+     "h": 893,
+     "label": "what the tools made of it",
+     "alt": "The same dish with a coloured ring drawn round each colony the model read, a dashed ring on the air bubble, and the noted zones outlined."
+    }
+   ],
+   "key": [
+    {
+     "colour": "#00e600",
+     "text": "green, read by eye"
+    },
+    {
+     "colour": "#ff00ff",
+     "text": "white, read by eye"
+    },
+    {
+     "colour": "#3ca0ff",
+     "text": "satellite, read by eye"
+    },
+    {
+     "colour": "#ffd200",
+     "text": "not a colony (reader's note)"
+    },
+    {
+     "colour": "#78b9ff",
+     "text": "zone: satellites"
+    },
+    {
+     "colour": "#8cffff",
+     "text": "zone: bubbles, not counted"
+    },
+    {
+     "colour": "#ffffff",
+     "text": "zone: other"
+    }
+   ],
+   "counts": {
+    "green": 2,
+    "intermediate": 0,
+    "white": 8,
+    "satellite": 1,
+    "contamination": 0
+   },
+   "facts": [
+    [
+     "photo",
+     "test/plates/set/24_pp6-two-green-arrows.jpg"
+    ],
+    [
+     "reading",
+     "docs/site/examples/pp6-495.reading.json"
+    ],
+    [
+     "green colour cut",
+     "0.060 green against the agar"
+    ],
+    [
+     "toolkit commit",
+     "b0fa90734248"
+    ]
+   ]
+  },
+  {
+   "id": "tlib3",
+   "title": "pTlib3U, counted without a reading",
+   "note": "The other path. This plate's type has a preset that was tuned against a count by eye, so plate.colonies ran the whole chain in one call: dish found, the blue light photo registered onto the white light one, background flattened, colonies detected and each one called on how much it glows. Nothing was read by eye. The red rings are what it refused to count, and on this plate they are the writing across the top of the dish and glare at the rim.",
+   "layers": [
+    {
+     "src": "docs/site/art/images/plate-tlib3-photo.jpg",
+     "w": 900,
+     "h": 1200,
+     "label": "the photograph",
+     "alt": "A crowded petri dish under blue light with glowing green colonies and marker writing across the top."
+    },
+    {
+     "src": "docs/site/art/images/plate-tlib3-overlay.jpg",
+     "w": 900,
+     "h": 1200,
+     "label": "what the tools made of it",
+     "alt": "The same dish with a green ring round each colony counted and red rings round the writing and the rim glare, which were not counted."
+    }
+   ],
+   "key": [
+    {
+     "colour": "#00e600",
+     "text": "green colony: glows under blue light"
+    },
+    {
+     "colour": "#00e600",
+     "text": "green colony seen only under blue light: no colony found there in the white-light photo; counted green"
+    },
+    {
+     "colour": "#ff9600",
+     "text": "intermediate: glows weakly"
+    },
+    {
+     "colour": "#ff00ff",
+     "text": "white colony: does not glow"
+    },
+    {
+     "colour": "#ff0000",
+     "text": "not counted: irregular or oversized blob (glare, ink, condensation or contamination)"
+    },
+    {
+     "colour": "#aaaaaa",
+     "text": "colony not classified: no blue-light photo to read it against"
+    },
+    {
+     "colour": "#00e600",
+     "text": "thinner ring: one piece of a blob split into touching colonies"
+    }
+   ],
+   "counts": {
+    "green": 23,
+    "intermediate": 1,
+    "white": 0,
+    "unresolved": 18
+   },
+   "quality": "possible contamination: 18 irregular or oversized blob(s), not counted; glare, ink and condensation look the same to this tool, so the photo decides",
+   "facts": [
+    [
+     "photos",
+     "test/plates/set/02_tlib3-crowded-blue.jpg and test/plates/set/03_tlib3-crowded-white.jpg"
+    ],
+    [
+     "preset",
+     "tlib3-plate (bin/plate/presets/tlib3-plate.json)"
+    ],
+    [
+     "toolkit commit",
+     "b0fa90734248"
+    ]
+   ]
+  },
+  {
+   "id": "gel",
+   "title": "A gel, on the same grid",
+   "note": "Which lane is the marker, and what was loaded in each of the others, is written by hand on a sticky note in the frame and in white numbers on the slab. No algorithm reads that note. A model reads it, writes down each well's centre and the lane names, and hands gel.lanes and gel.ladder a gel whose lanes already have names.",
+   "layers": [
+    {
+     "src": "docs/site/art/images/grid-gel.jpg",
+     "w": 711,
+     "h": 1192,
+     "label": "on the grid",
+     "alt": "A photograph of an agarose gel under blue light, lanes numbered one to five, with a pink sticky note below listing what was loaded in each lane."
+    }
+   ],
+   "facts": [
+    [
+     "photo",
+     "test/gels/set/02_clean-blue-labelled-note.jpg"
+    ],
+    [
+     "tool",
+     "gel.grid, step 100"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "light": "blue",
+ "title": "pP6-495, under blue light with an amber filter",
+ "dish": [749, 769, 615],
+ "colonies": [
+  {"x": 660, "y": 797, "c": "green", "sure": true, "note": "bright, round, hard edge; the upper arrow points at it"},
+  {"x": 1030, "y": 902, "c": "green", "sure": true, "note": "bright, round; the lower arrow points at it"},
+  {"x": 639, "y": 827, "c": "satellite", "note": "dimmer and irregular, inside the green colony's glow"},
+  {"x": 668, "y": 851, "c": "white", "note": "small, pale"},
+  {"x": 1051, "y": 861, "c": "white"},
+  {"x": 1077, "y": 878, "c": "white", "note": "small"},
+  {"x": 960, "y": 1011, "c": "white", "note": "faint"},
+  {"x": 947, "y": 1043, "c": "white", "note": "small"},
+  {"x": 907, "y": 1070, "c": "white"},
+  {"x": 962, "y": 1086, "c": "white", "note": "the largest of the pale ones"},
+  {"x": 972, "y": 1157, "c": "white", "note": "small"}
+ ],
+ "exclude": [
+  {"x": 390, "y": 877, "r": 20, "why": "air bubble in the agar: a bright ring with a dark middle, not a colony"}
+ ],
+ "ignore": [
+  [615, 685, 695, 775, "red marker arrow"],
+  [895, 775, 1042, 893, "red marker arrow"],
+  [1140, 330, 1400, 800, "marker writing on the lid"],
+  [1060, 1120, 1340, 1320, "marker writing on the lid"]
+ ],
+ "conditions": [
+  {"kind": "satellites", "zone": [610, 775, 700, 870], "note": "one satellite beside the upper green colony, and no others on the plate"},
+  {"kind": "bubbles", "zone": [360, 847, 420, 907], "note": "one air bubble in the agar, left of centre, read as not a colony"},
+  {"kind": "other", "zone": [560, 520, 1010, 1130], "note": "a brighter rectangular patch across the middle, the light box reflected in the lid, not fog"},
+  {"kind": "other", "zone": "whole", "note": "the writing on the lid is turned sideways and I could not read it in this photo"}
+ ],
+ "examined": true
+}

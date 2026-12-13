@@ -623,3 +623,71 @@ pre.install, .fn-script, .term { overflow-x: auto; }
 
 @media (max-width: 900px) { .comic-sheet { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .comic-sheet { grid-template-columns: 1fr; } }
+
+/* ---- image analysis: the plate and gel figures ------------------------------------------------
+   One picture at a time, zoomable, with the tool's overlay switchable over the plain photograph.
+   The two layers are the same size pixel for pixel, so they are stacked and the top one is simply
+   hidden; nothing is scaled against anything else. */
+.viewer-pick { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.2rem 0 0.8rem; }
+.chip-btn {
+  border: 1px solid var(--line); border-radius: 100px; background: var(--paper);
+  padding: 0.35rem 0.9rem; font-size: 0.82rem; font-family: inherit; cursor: pointer;
+  color: var(--ink); min-height: 28px;
+}
+.chip-btn:hover { border-color: var(--blue); color: var(--blue); }
+.chip-btn[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--paper); }
+
+.viewer { margin: 0; border: 1px solid var(--line); background: var(--paper); }
+/* --ar and --nat are the picture's own shape and width, taken from images.json: the frame keeps
+   the photograph's proportions, never grows past the pixels there actually are, and is capped by
+   the height of the window so a tall gel does not push everything else off the screen. */
+.viewer-stage {
+  position: relative; overflow: hidden; background: var(--wash); cursor: zoom-in;
+  aspect-ratio: var(--ar, 1); max-width: min(100%, calc(74vh * var(--ar, 1)), var(--nat, 100%));
+  margin: 0 auto;
+}
+.viewer-stage.is-zoomed { cursor: grab; }
+.viewer-stage.is-zoomed:active { cursor: grabbing; }
+.viewer-zoom { position: absolute; inset: 0; transform-origin: 0 0; }
+.viewer-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.viewer-over[hidden] { display: none; }
+
+.viewer-tools {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+  padding: 0.6rem 0.9rem; border-top: 1px solid var(--line); background: var(--wash);
+}
+.viewer-tools .spacer { margin-left: auto; }
+/* 2.5.8 wants 24 px of target, and a bare + or a minus sign is narrower than that on its own */
+.viewer-tools .btn-quiet { min-width: 32px; min-height: 28px; }
+.viewer-tools .btn-quiet[disabled] { opacity: 0.45; cursor: default; border-color: var(--line); }
+.viewer-tools .btn-quiet[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); }
+
+.viewer-note { padding: 0.9rem 0.9rem 0; font-size: 0.9rem; line-height: 1.6; color: #41413e; }
+.viewer-counts { padding: 0.6rem 0.9rem 0; margin: 0; font-size: 0.9rem; }
+.viewer-counts[hidden] { display: none; }
+.viewer-key {
+  list-style: none; margin: 0.6rem 0 0; padding: 0 0.9rem;
+  font-size: 0.82rem; color: #41413e; line-height: 1.7;
+}
+.viewer-key[hidden] { display: none; }
+.viewer-swatch {
+  display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid currentColor; vertical-align: middle; margin-right: 0.45rem;
+}
+.viewer-facts {
+  display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 0.8rem;
+  margin: 0.9rem 0 0; padding: 0.7rem 0.9rem; border-top: 1px solid var(--line);
+  font-size: 0.78rem; color: var(--grey);
+}
+.viewer-facts dt { color: var(--grey); }
+.viewer-facts dd { margin: 0; }
+.viewer-facts code { font-size: 0.95em; overflow-wrap: anywhere; }
+
+.panels { margin: 1.6rem 0 0; }
+.panels img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+.panels figcaption { margin-top: 0.6rem; font-size: 0.85rem; color: var(--grey); line-height: 1.6; }
+
+@media (max-width: 52rem) {
+  .viewer-facts { grid-template-columns: 1fr; }
+  .viewer-facts dt { font-weight: 600; margin-top: 0.4rem; }
+}

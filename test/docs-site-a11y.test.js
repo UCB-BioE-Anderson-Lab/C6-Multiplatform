@@ -69,4 +69,27 @@ describe('the project pages, for a reader who is not using a mouse or a large sc
     expect(read('docs/site/app.js')).toMatch(/role',\s*'status'/);
     expect(read('docs/site/demos/_ui.js')).toContain('demo-live');
   });
+
+  // 2.5.8 again: a zoom control labelled with a bare + or minus sign is as wide as the sign.
+  it('the image viewer\'s buttons are at least 24 px either way', () => {
+    for (const sel of [/\.chip-btn\s*\{([^}]*)\}/, /\.viewer-tools \.btn-quiet\s*\{([^}]*)\}/]) {
+      const rule = sel.exec(css);
+      expect(rule, `no rule matching ${sel}`).toBeTruthy();
+      const h = /min-height:\s*(\d+)px/.exec(rule[1]);
+      expect(Number(h && h[1]), `${sel} sets no usable min-height`).toBeGreaterThanOrEqual(24);
+    }
+    const w = /min-width:\s*(\d+)px/.exec(/\.viewer-tools \.btn-quiet\s*\{([^}]*)\}/.exec(css)[1]);
+    expect(Number(w && w[1])).toBeGreaterThanOrEqual(24);
+  });
+
+  // 2.1.1 and 4.1.2: zoom and pan are a mouse idiom, and the pictures are the point of the
+  // section, so the same moves have to be on the keyboard and the state has to be announced.
+  it('the image viewer can be worked without a mouse, and says what it did', () => {
+    const js = read('docs/site/images.js');
+    expect(js, 'the picture frame must be focusable').toMatch(/tabindex:\s*'0'/);
+    expect(js, 'no arrow key panning').toContain('ArrowLeft');
+    expect(js, 'the overlay button must report whether it is on').toMatch(/aria-pressed/);
+    expect(js, 'no live region').toMatch(/role:\s*'status'/);
+    expect(js, 'the frame stands for the picture, so it needs a name').toMatch(/aria-label/);
+  });
 });

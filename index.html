@@ -6,7 +6,7 @@
 <title>C6-Multiplatform: design, simulate and manage recombinant DNA experiments</title>
 <meta name="description" content="Design, simulate and manage recombinant DNA experiments. An open source toolkit for the computational work around a wetlab synthetic biology experiment: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and sequencing verification. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="docs/site/site.css?v=261213114238">
+<link rel="stylesheet" href="docs/site/site.css?v=261213154500">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the content</a>
@@ -22,7 +22,7 @@
       <a href="#see">See</a>
       <a href="#bench">Plan</a>
       <a href="#freezer">Freezer</a>
-      <a href="#plate">Plates</a>
+      <a href="#images">Images</a>
       <a href="tools.html">Every function</a>
       <a href="prompts.html">Prompt runs</a>
       <a href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">GitHub</a>
@@ -146,7 +146,7 @@
         <dd>Freezer boxes drawn as the grids they physically are, the tube a reaction should be set
           up from chosen and justified, and holds on the wells a planned experiment will fill.</dd>
 
-        <dt><a href="#plate">Image analysis and verification</a></dt>
+        <dt><a href="#images">Image analysis and verification</a></dt>
         <dd>Colony counts off a photo of a plate, band sizes off a photo of a gel, sequencing reads
           against the intended map, and the evidence behind every claim the toolkit makes about
           its own behavior.</dd>
@@ -277,7 +277,7 @@ one holding it up.</pre>
 <!-- ============================================================ 1. simulate -->
 <section id="run" data-demo="cf">
   <div class="wrap">
-    <p class="kicker">Demo 1 of 8 &middot; runs in your browser as you reach it</p>
+    <p class="kicker">Demo 1 of 7 &middot; runs in your browser as you reach it</p>
     <h2 class="measure">Simulate a construction file.</h2>
     <p class="lede measure">A <strong>construction file</strong> is the plan: one line per step,
       then the sequences it refers to. C6 reads it, carries out each step on the actual bases, and
@@ -376,7 +376,7 @@ for (const [name, product] of simCF(parseCF(cf))) {
 <!-- ============================================================= 2. oligos -->
 <section class="alt" id="design" data-demo="oligos">
   <div class="wrap">
-    <p class="kicker">Demo 2 of 8 &middot; genetic design</p>
+    <p class="kicker">Demo 2 of 7 &middot; genetic design</p>
     <h2 class="measure">Design the oligos for a standard assembly.</h2>
     <p class="lede measure">Give C6 a part and a scheme; it returns the primers that put that part
       into that scheme, with the sites, scars and fusion sites the standard requires. One call,
@@ -468,7 +468,7 @@ for (const [standard, design] of [
 <!-- ================================================================ 3. see -->
 <section id="see" data-demo="dna">
   <div class="wrap">
-    <p class="kicker">Demo 3 of 8 &middot; views</p>
+    <p class="kicker">Demo 3 of 7 &middot; views</p>
     <h2 class="measure">Draw a molecule at four levels of detail.</h2>
     <p class="lede measure">The whole plasmid with its annotations, a stretch of it, the letters of
       both strands, or the sugars, phosphates and base pairs themselves. One molecule, four levels
@@ -568,7 +568,7 @@ console.log(&#x27;zoomed to 1..300: level &#x27; + zoom.level + &#x27;, &#x27; +
 <!-- =========================================================== 3. annotate -->
 <section class="alt" id="annotate" data-demo="annotate">
   <div class="wrap">
-    <p class="kicker">Demo 4 of 8 &middot; annotation</p>
+    <p class="kicker">Demo 4 of 7 &middot; annotation</p>
     <h2 class="measure">Annotate a bare sequence and work out what it would express.</h2>
     <p class="lede measure">The input is that same real plasmid with its annotation thrown away:
       3,910 bases and nothing else. C6 finds the parts again by matching a library of known ones,
@@ -671,7 +671,7 @@ for (const s of silent) console.log(&#x27;  present but not expressed: &#x27; + 
 <!-- =========================================================== 4. labsheets -->
 <section id="bench" data-demo="labsheets">
   <div class="wrap">
-    <p class="kicker">Demo 5 of 8 &middot; bench planning</p>
+    <p class="kicker">Demo 5 of 7 &middot; bench planning</p>
     <h2 class="measure">Turn a construction file into labsheets.</h2>
     <p class="lede measure">Two files and a freezer go in: what to build, what happens to it
       afterwards, and what is in the boxes. Out comes the sequence of sessions somebody actually
@@ -786,7 +786,7 @@ for (const p of plan.problems) console.log(&#x27;problem: &#x27; + p);</textarea
 <!-- ============================================================ 5. freezer -->
 <section class="alt" id="freezer" data-demo="freezer">
   <div class="wrap">
-    <p class="kicker">Demo 6 of 8 &middot; inventory</p>
+    <p class="kicker">Demo 6 of 7 &middot; inventory</p>
     <h2 class="measure">Track the freezer, box by box and well by well.</h2>
     <p class="lede measure">Hover any well to see what is in it. The two buttons answer the two
       questions an experiment asks of a freezer: which tube a given reaction should be set up from,
@@ -886,141 +886,10 @@ console.log(&#x27;  ...and &#x27; + (result.assignments.length - 5) + &#x27; mor
   </div>
 </section>
 
-<!-- ============================================================== 6. plate -->
-<section id="plate" data-demo="plate">
-  <div class="wrap">
-    <p class="kicker">Demo 7 of 8 &middot; plate image analysis</p>
-    <h2 class="measure">Count colonies on a photo of a plate.</h2>
-    <p class="lede measure">A real transformation plate from a teaching lab, photographed under
-      blue light, with the student's own writing on the lid. Counting it is a model and a toolkit
-      working together. The model looks at the photo under a numbered grid and writes down what it
-      sees: each colony's centre, whether it is green or white, which bright spots are lid
-      reflections rather than colonies, where the lid has fogged. C6 is the other half. Its tools
-      measure every colony the model marked, calibrate a spot finder on the patches it read in
-      full, and count the rest of the dish by that calibration. Every number the tools decide with
-      is a named dial, so a person can set it by hand in exactly the way the model does.</p>
-
-    <p class="small muted measure" style="margin:0 0 1rem"><strong>This is the one demo that does
-      not run in your browser.</strong> The plate tools are Python working on pixels, and a
-      JavaScript reimplementation would be a second answer to how many colonies are on this plate.
-      So the page draws a real run and hands you one of the dials. The run is the toolkit's
-      automatic path, <code>bin/plate/colonies.py</code> on two photographs in this repository
-      under the saved preset <code>tlib3-plate</code>, which is what you use once a preset fits the
-      plate type and nobody needs to read the plate by eye. The sliders apply the rule in
-      <code>platekit.classify</code>, green at fluorescence z above HI and white below LO, to each
-      colony's recorded fluorescence, live. Eighteen objects that run would not call are reported
-      as unresolved rather than counted. Ring size is drawn for visibility and is not a
-      measurement. The run was made by
-      <code>docs/site/examples/make-plate-example.py</code>.</p>
-
-    <div class="demo">
-      <div class="demo-bar">
-        <span class="small muted">pTlib3U transform, 2026-10-16 &middot; <strong id="plate-running">0</strong> counted</span>
-        <span class="spacer"></span>
-        <button type="button" class="btn-quiet" data-shows="prompt-plate" data-show="A prompt for your LLM">A prompt for your LLM</button>
-        <button type="button" class="btn-quiet" data-shows="code-plate" data-show="Code" data-hide="Hide the script">Code</button>
-        <button type="button" class="btn-run" data-run data-again="Count them again">Count the colonies</button>
-      </div>
-      <div id="plate-controls" class="demo-bar" hidden>
-        <label for="plate-hi">green at fluorescence z of <strong id="plate-hi-val">8.0</strong> and up</label>
-        <input type="range" id="plate-hi" min="1" max="40" step="0.5" value="8">
-        <label for="plate-lo">white below <strong id="plate-lo-val">3.0</strong></label>
-        <input type="range" id="plate-lo" min="0" max="20" step="0.5" value="3">
-      </div>
-      <div class="demo-body">
-        <div class="demo-in" id="plate-host">
-          <p class="out out-pending">Press Count the colonies.</p>
-        </div>
-        <div class="demo-out" id="plate-out" data-out>
-          <p class="out out-pending">The rings are drawn one at a time, as they are counted.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="prompt" id="prompt-plate" data-prompt="plate" hidden>
-      <div class="prompt-head">
-        <h3>Do this with your own photographs</h3>
-        <span class="spacer"></span>
-        <button type="button" class="btn-quiet copy">Copy</button>
-      </div>
-      <p class="why">The dials are the point: tune them against plates you have counted by eye, save the settings, and every count after that names the preset it came from.</p>
-      <pre>Clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform and
-read sharables/skills/plate-image-analysis.json, then follow it.
-
-Here are the blue light and white light photos of my plate. Read it on
-a grid first: mark every colony you can see, what colour each one is,
-and which spots are not colonies. Then count it with the tools, show me
-the overlay, and tell me where you think you are wrong. Tune the
-parameters against my own count and save the preset, so the next plate
-is read the same way.</pre>
-    </div>
-
-    <div class="prompt codepanel" id="code-plate" data-code="plate" hidden>
-      <div class="prompt-head">
-        <h3>The same call as a script</h3>
-        <span class="spacer"></span>
-        <button type="button" class="btn-quiet" data-code-copy>Copy</button>
-        <button type="button" class="btn-quiet" data-code-reset>Reset</button>
-        <button type="button" class="btn-run" data-code-run>Run</button>
-      </div>
-      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
-        site&rsquo;s copy of <code>src/</code>. Saved as <code>plate.mjs</code> at the root of a
-        clone of the repository, the same text runs under <code>node</code>.</p>
-      <textarea class="code" spellcheck="false" aria-label="Script">// Re-apply the colony call to a recorded plate run.
-//
-// The counting itself is Python, because it needs numpy and PIL:
-//   ./bin/plate/colonies.py --preset tlib3-plate \
-//       test/plates/set/pTlib3U-491-blue.jpg test/plates/set/pTlib3U-491-white.jpg
-// That run wrote the JSON this script reads: one record per colony, with its position, its
-// size, and its fluorescence as a z score against the plate&#x27;s own background.
-import { readFileSync } from &#x27;node:fs&#x27;;
-
-const data = JSON.parse(readFileSync(&#x27;docs/site/examples/plate-tlib3u.json&#x27;, &#x27;utf8&#x27;));
-
-/** The rule in platekit.classify. Move HI and LO and the plate is counted again. */
-function phenotype(colony, HI, LO) {
-  if (colony.phenotype === &#x27;unresolved&#x27;) return &#x27;unresolved&#x27;;   // shape, not fluorescence
-  if (colony.fluorescence_z &gt;= HI) return &#x27;green&#x27;;
-  return colony.fluorescence_z &lt; LO ? &#x27;white&#x27; : &#x27;intermediate&#x27;;
-}
-
-function count(HI, LO) {
-  const c = { green: 0, intermediate: 0, white: 0, unresolved: 0 };
-  for (const colony of data.colonies) c[phenotype(colony, HI, LO)] += 1;
-  return c;
-}
-
-console.log(data.colonies.length + &#x27; objects detected, preset &#x27; + data.preset
-  + &#x27;, toolkit at commit &#x27; + data.commit);
-for (const [HI, LO] of [[data.thresholds.HI, data.thresholds.LO], [4, 2], [12, 6]]) {
-  const c = count(HI, LO);
-  console.log(&#x27;HI &#x27; + HI + &#x27;, LO &#x27; + LO + &#x27;: &#x27;
-    + c.green + &#x27; green, &#x27; + c.intermediate + &#x27; intermediate, &#x27;
-    + c.white + &#x27; white, &#x27; + c.unresolved + &#x27; unresolved&#x27;);
-}
-console.log(data.quality_line.trim());</textarea>
-      <pre class="term" data-term>Press Run.</pre>
-    </div>
-
-    <p class="small muted measure">Why split the work this way: a model asked to look at a plate
-      and say a number gives one nobody can check or redo. So its eye is used for what it is
-      genuinely good at, seeing which spot is a colony and what colour it is, and what it saw is
-      written to a file kept beside the run. The measuring, the calibration and the counting belong
-      to the tools, with every threshold named, overridable, and written into a
-      <code>settings.json</code> beside every run. This plate's counts were checked against a
-      person counting by eye, over four rounds.</p>
-      <div class="learn-more">
-        <span class="label">Learn more</span>
-        <a href="tools.html#evidence">The 23 capabilities, including the Python image tools</a>
-        <a href="prompts.html#plate">Agent run: count a plate</a>
-      </div>
-  </div>
-</section>
-
 <!-- =========================================================== 7. low tools -->
 <section class="alt" id="low" data-demo="bench">
   <div class="wrap">
-    <p class="kicker">Demo 8 of 8 &middot; sequence utilities</p>
+    <p class="kicker">Demo 7 of 7 &middot; sequence utilities</p>
     <h2 class="measure">Sequence utilities, on whatever you type.</h2>
     <p class="lede measure">Press it once and every row recomputes on every keystroke. There is no
       service behind this: these are exported functions, called in the page.</p>
@@ -1076,6 +945,108 @@ console.log(&#x27;translation        &#x27; + translate(seq));</textarea>
       <div class="learn-more">
         <span class="label">Learn more</span>
         <a href="tools.html#sequence">All 29 functions in sequence utilities</a>
+      </div>
+  </div>
+</section>
+
+<!-- ========================================================= image analysis -->
+<section id="images">
+  <div class="wrap">
+    <p class="kicker">Image analysis &middot; plates and gels</p>
+    <h2 class="measure">The model looks. The toolkit measures.</h2>
+    <p class="lede measure">Counting colonies on a plate and reading bands off a gel are the two
+      jobs here that no amount of JavaScript does well, because the hard part is not arithmetic,
+      it is seeing. These tools are Python working on pixels, driven by a coding agent rather than
+      by a page, and they are built around that division of labour: a vision model says what is in
+      the photograph, and C6's functions turn what it said into a number anybody can redo.</p>
+
+    <div class="three">
+      <div>
+        <h3>1. A grid, so the eye can point</h3>
+        <p><code>plate.grid</code> and <code>gel.grid</code> draw the photo under faint lines every
+          so many of its own pixels, numbered in the margins and never over the plate. A model sees
+          a colony perfectly well and states its position badly; given the lines, it reads the
+          position off them. The whole photo first, then regions enlarged until one square is about
+          the width of a colony.</p>
+      </div>
+      <div>
+        <h3>2. A reading, written down</h3>
+        <p>What it saw becomes a file: every colony's centre and whether it is green, weak or
+          white; the spots that are <em>not</em> colonies, with the reason, a lid reflection, a
+          glint, an air bubble; the ink to leave alone; and the state of the plate, fogged,
+          blurred, streaked, overgrown. The reading is kept beside the run and its checksum written
+          into the run's settings, so the count has an input and not just an answer.</p>
+      </div>
+      <div>
+        <h3>3. Functions, configured from it</h3>
+        <p><code>plate.read</code> measures every colony that was marked, finds the colour cut that
+          best separates the greens from the rest, and, where a plate is too crowded to mark,
+          calibrates a spot finder on the few patches read in full and counts the remainder at that
+          setting. How well it did on those patches is reported with the count, as its error bar.
+          Every number it decides with is a named dial a person can set by hand.</p>
+      </div>
+    </div>
+
+    <p class="small muted measure" style="margin:1.6rem 0 0.8rem"><strong>Nothing in this section
+      runs in your browser.</strong> These are photographs in this repository, put through the
+      tools in this repository, and the pictures are what came out. Pick one, switch the overlay
+      on and off, and zoom in: on the grid pictures you can read a colony's position off the lines
+      exactly as the model does.</p>
+
+    <div id="imageviewer" class="viewerbox">
+      <p class="out out-pending">Loading the runs&hellip;</p>
+    </div>
+
+    <figure class="panels">
+      <img src="docs/site/art/images/plate-pp6-panels.jpg" width="1400" height="844" loading="lazy"
+        alt="Two panels. On the left the plate photograph cropped to the dish, with a ring round
+        every colony and the noted zones outlined. On the right the same plate drawn from the
+        reading alone: a plain circle for the dish and a disc for each colony at its measured size,
+        coloured by what it was called. Beside them, the counts: green 2, white 8, satellite 1.">
+      <figcaption class="measure">What <code>plate.read</code> writes for pP6-495: the photograph
+        as marked up, and beside it the plate as the reading describes it, each colony a disc of
+        its measured size. The two panels disagreeing is how you find a bad reading.</figcaption>
+    </figure>
+
+    <p class="small muted measure">Where the gels stand, plainly: the grid and the reading work the
+      same way, and the lane names on that sticky note are a thing only a reader can supply. The
+      arithmetic after it is not finished. The toolkit's own benchmark over twenty four gels, in
+      <code>test/gels/RESULTS.md</code>, reports that on every gel whose overlay has been checked
+      by a person the slab was found wrongly or the ladder lane was picked wrongly, and says the
+      sizes are not trustworthy until both are fixed. That file is published with those results in
+      it.</p>
+
+    <div class="prompt" data-prompt="plate">
+      <div class="prompt-head">
+        <h3>Do this with your own photographs</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet copy">Copy</button>
+      </div>
+      <p class="why">You will need Python with numpy and Pillow, and an agent that can look at a
+        picture. The dials are the point: tune them against plates you have counted yourself, save
+        the settings, and every count after that names the preset it came from.</p>
+      <pre>Clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform and
+read sharables/skills/plate-image-analysis.json, then follow it.
+
+Here are the blue light and white light photos of my plate. Read it on
+a grid first: mark every colony you can see, what colour each one is,
+and which spots are not colonies. Then count it with the tools, show me
+the overlay, and tell me where you think you are wrong. Tune the
+parameters against my own count and save the preset, so the next plate
+is read the same way.</pre>
+    </div>
+
+    <p class="small muted measure">Why split the work this way: a model asked to look at a plate
+      and say a number gives one nobody can check or redo. So its eye is used for what it is
+      genuinely good at, seeing which spot is a colony and what colour it is, and what it saw is
+      written to a file kept beside the run. The measuring, the calibration and the counting belong
+      to the tools, with every threshold named, overridable, and written into a
+      <code>settings.json</code> beside every run.</p>
+
+      <div class="learn-more">
+        <span class="label">Learn more</span>
+        <a href="tools.html#evidence">The 23 capabilities, including the Python image tools</a>
+        <a href="prompts.html#plate">Agent run: count a plate</a>
       </div>
   </div>
 </section>
@@ -1177,7 +1148,8 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=261213114238"></script>
-<script type="module" src="docs/site/film.js?v=261213114238"></script>
+<script type="module" src="docs/site/app.js?v=261213154500"></script>
+<script type="module" src="docs/site/film.js?v=261213154500"></script>
+<script type="module" src="docs/site/images.js?v=261213154500"></script>
 </body>
 </html>

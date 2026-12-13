@@ -2,9 +2,9 @@
  * The front page's wiring. The demos themselves are in `docs/site/demos/`, one file each, and
  * every one of them runs this repository's own source in the reader's browser: the imports are
  * the same files Node and the `bin/c6-*` commands load, served straight from the checkout by
- * GitHub Pages. Nothing reimplements C6 and there is no bundle to fall out of date. The one
- * exception is the plate demo, which draws a recorded run of a Python tool and says so on the
- * page, in its section and in its own source.
+ * GitHub Pages. Nothing reimplements C6 and there is no bundle to fall out of date. The plate and
+ * gel tools are Python working on pixels and have no demo here at all: the image analysis section
+ * near the foot of the page shows recorded runs of them, wired by `docs/site/images.js`.
  *
  * A DEMO RUNS WHEN IT IS SCROLLED TO, NOT BEFORE. For a long time nothing ran until a button was
  * pressed, because a page that opens with eight finished results reads as a screenshot: a reader
@@ -12,8 +12,7 @@
  * eight empty output boxes do not show what the software does either. So a demo runs the moment
  * it comes into view, in front of the reader, with its strokes and counts arriving as they are
  * computed, and its button becomes "Run it again". A reader who never scrolls past the first
- * screen still downloads nothing, and the plate section, which draws a recorded run rather than
- * computing one, says so in its own text as it always did.
+ * screen still downloads nothing.
  *
  * C6's functions are pure, which is the only reason any of this works: no server, no database,
  * no key. The page hands text to a function and prints what comes back.
