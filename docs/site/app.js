@@ -164,6 +164,26 @@ function wireDisclosures() {
   }
 }
 
+/**
+ * ONE PLACE PER DEMO WHERE A RESULT IS ANNOUNCED.
+ *
+ * Pressing Simulate rewrites a panel of tables, and a screen reader says nothing at all: the
+ * result is a change in content, not a message anyone is told about (WCAG 4.1.3). Reading the
+ * whole panel aloud on every press would be worse than silence, so each demo gets one empty
+ * live region that exists from the start, and `badge()` in demos/_ui.js writes the one line the
+ * demo already shows as its summary: "simulated, 2 products", "counted, 24 colonies".
+ */
+function wireStatus() {
+  for (const section of $$('[data-demo]')) {
+    if (section.querySelector('.demo-live')) continue;
+    const live = document.createElement('p');
+    live.className = 'demo-live sr-only';
+    live.setAttribute('role', 'status');
+    section.append(live);
+  }
+}
+
+wireStatus();
 wireDemos();
 wireCopy();
 wireDisclosures();

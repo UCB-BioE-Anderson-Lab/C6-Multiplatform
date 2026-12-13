@@ -6,9 +6,10 @@
 <title>C6-Multiplatform: design, simulate and manage recombinant DNA experiments</title>
 <meta name="description" content="Design, simulate and manage recombinant DNA experiments. An open source toolkit for the computational work around a wetlab synthetic biology experiment: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and sequencing verification. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="docs/site/site.css?v=261213112445">
+<link rel="stylesheet" href="docs/site/site.css?v=261213114238">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to the content</a>
 
 <header class="topbar">
   <div class="wrap">
@@ -28,6 +29,8 @@
     </nav>
   </div>
 </header>
+
+<main id="main">
 
 <div class="hero">
   <div class="wrap hero-grid">
@@ -488,7 +491,8 @@ for (const [standard, design] of [
     </div>
     <div class="demo" style="margin-top:1rem">
       <div class="demo-body demo-wide">
-        <textarea id="dna-in" spellcheck="false" style="min-height:7rem"
+        <textarea id="dna-in" spellcheck="false" aria-label="Sequence or GenBank record to draw"
+          style="min-height:7rem"
           placeholder="Paste a GenBank file or a bare sequence here, then press Draw what I pasted below."></textarea>
       </div>
     </div>
@@ -1148,11 +1152,13 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
       are using C6 for something, please tell us: that is the only way we find
       out what to build next.</p>
     <div class="cta">
-      <a class="btn btn-primary" href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform/issues">Open an issue</a>
-      <a class="btn btn-ghost" href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">Browse the source</a>
+      <a class="btn btn-solid" href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform/issues">Open an issue</a>
+      <a class="btn btn-outline" href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">Browse the source</a>
     </div>
   </div>
 </section>
+
+</main>
 
 <footer>
   <div class="wrap">
@@ -1161,7 +1167,7 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=261213112445"></script>
-<script type="module" src="docs/site/film.js?v=261213112445"></script>
+<script type="module" src="docs/site/app.js?v=261213114238"></script>
+<script type="module" src="docs/site/film.js?v=261213114238"></script>
 </body>
 </html>

@@ -175,7 +175,7 @@ function capabilityCard(cap) {
   const card = el('div', { class: 'cap' });
   card.append(el('div', { class: 'cap-head' },
     el('code', {}, cap.command || cap.id),
-    cap.language === 'python' ? el('span', { class: 'chip' }, 'python') : ''));
+    cap.language === 'python' ? el('span', { class: 'chip-mark' }, 'python') : ''));
   card.append(el('p', { class: 'cap-desc' }, cap.description));
   if (cap.phrases.length) {
     const list = el('ul', { class: 'cap-phrases' });

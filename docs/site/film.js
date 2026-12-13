@@ -29,13 +29,15 @@ const CAP = document.getElementById('film-cap');
 
 if (HOST && CAP) {
   const version = new URL(import.meta.url).search;
-  const quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let quiet = motionQ.matches;
   const NS = 'http://www.w3.org/2000/svg';
   const frames = [];
   const dots = [];
   let at = 0;
   let timer = null;
   let done = false;
+  let paused = false;
 
   const el = (name, attrs = {}, text) => {
     const n = document.createElement(name);
@@ -79,12 +81,41 @@ if (HOST && CAP) {
     timer = setTimeout(tick, hold(at));
   }
 
-  const play = () => { if (!quiet && !done && !timer) timer = setTimeout(tick, hold(at)); };
+  const play = () => {
+    if (!quiet && !done && !paused && !timer) timer = setTimeout(tick, hold(at));
+  };
   const stop = () => { clearTimeout(timer); timer = null; };
 
+  // A READER MUST BE ABLE TO STOP IT. The film starts itself and runs for about twenty five
+  // seconds beside text somebody is trying to read, which is exactly what WCAG 2.2.2 is about.
+  // Pressing a panel's button stopped it before, but nothing said so and nothing offered it: the
+  // control has to be there, named, and reachable from the keyboard.
+  const pause = el('button', { type: 'button', class: 'film-pause' }, 'Pause');
   const replay = el('button', { type: 'button', class: 'film-replay', hidden: 'hidden' },
     'Play it again');
-  replay.addEventListener('click', () => { done = false; replay.hidden = true; show(0); play(); });
+
+  function sync() {
+    pause.hidden = done || quiet;
+    pause.textContent = paused ? 'Play' : 'Pause';
+    pause.setAttribute('aria-label', paused ? 'Play the film' : 'Pause the film');
+    replay.hidden = !done || quiet;
+  }
+
+  pause.addEventListener('click', () => {
+    paused = !paused;
+    if (paused) stop(); else play();
+    sync();
+  });
+  replay.addEventListener('click', () => {
+    done = false; paused = false; show(0); play(); sync();
+  });
+
+  // Asking for less motion part way through is answered, not only on the way in.
+  motionQ.addEventListener('change', (e) => {
+    quiet = e.matches;
+    if (quiet) { stop(); done = true; }
+    sync();
+  });
 
   fetch(new URL(`comic.svg${version}`, import.meta.url))
     .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`comic.svg: ${r.status}`))))
@@ -116,21 +147,28 @@ if (HOST && CAP) {
         frames.push(fr);
       }
 
-      const bar = el('div', { class: 'film-stages', role: 'tablist',
-        'aria-label': 'panels of the experiment' });
+      // A GROUP OF BUTTONS, NOT TABS. They carried role="tab" without a tabpanel, without
+      // aria-selected and without the arrow keys that role promises, so a screen reader
+      // announced a tab strip that behaves like nothing of the kind. They are what they look
+      // like: seven buttons that go to a panel, with the current one marked.
+      const bar = el('div', { class: 'film-stages', role: 'group',
+        'aria-label': 'the seven panels' });
       frames.forEach((f, i) => {
-        const d = el('button', { type: 'button', class: 'film-dot', role: 'tab',
+        const d = el('button', { type: 'button', class: 'film-dot',
           title: f.dataset.title || `panel ${i + 1}` });
         d.append(el('span', { class: 'sr-only' }, f.dataset.title || `panel ${i + 1}`));
-        d.addEventListener('click', () => { stop(); done = true; replay.hidden = false; show(i); });
+        d.addEventListener('click', () => { stop(); done = true; show(i); sync(); });
         bar.append(d);
         dots.push(d);
       });
       CAP.after(bar);
-      bar.after(replay);
+      const controls = el('div', { class: 'film-controls' });
+      controls.append(pause, replay);
+      bar.after(controls);
 
-      if (quiet) { show(2, { still: true }); done = true; return; }
+      if (quiet) { show(2, { still: true }); done = true; sync(); return; }
       show(0);
+      sync();
       play();
       document.addEventListener('visibilitychange', () => (document.hidden ? stop() : play()));
     })

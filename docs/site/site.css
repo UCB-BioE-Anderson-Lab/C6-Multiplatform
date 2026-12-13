@@ -8,7 +8,7 @@
   --blue: #004373;
   --red: #ba3a13;
   --yellow: #a99011;
-  --grey: #767676;
+  --grey: #6e6e6e;          /* 4.9:1 on paper, 4.6:1 on the wash; the old grey missed both */
   --paper: #ffffff;
   --wash: #f7f6f3;          /* warm off-white: the ground, not a colour */
   --line: #e2e0da;
@@ -26,6 +26,10 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
+  /* A primer, a plasmid path or a long URL is one word with nowhere to break, and a phone is
+     320 px wide. Without this the page itself scrolls sideways, which 1.4.10 does not allow;
+     break-word only breaks a word that will not fit on a line of its own. */
+  overflow-wrap: break-word;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--text);
@@ -59,7 +63,7 @@ code, kbd, pre { font-family: var(--mono); }
 .topbar img { width: 44px; height: 44px; display: block; }
 .topbar .brandname { font-size: 1.25rem; letter-spacing: 0.02em; margin-right: 0.75rem; }
 .topbar nav { margin-left: auto; display: flex; flex-wrap: nowrap; gap: 1.4rem; font-size: 0.9rem; }
-.topbar nav a { white-space: nowrap; }
+.topbar nav a { white-space: nowrap; padding: 0.25rem 0; }
 .topbar nav a { color: var(--ink); text-decoration: none; }
 .topbar nav a:hover { color: var(--blue); }
 /* NOTHING IS DROPPED ON A PHONE. Five links used to be set to display:none under 46rem, among
@@ -87,6 +91,10 @@ code, kbd, pre { font-family: var(--mono); }
   border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 100px;
   padding: 0.25rem 0.9rem; font-size: 0.85rem; color: #e6eef6;
 }
+.chip-mark {
+  border: 1px solid var(--line); border-radius: 100px; background: var(--wash);
+  padding: 0.1rem 0.6rem; font-size: 0.72rem; color: var(--grey);
+}
 .cta { display: flex; flex-wrap: wrap; gap: 0.8rem; }
 .btn {
   display: inline-block; padding: 0.6rem 1.3rem; border-radius: 3px;
@@ -95,8 +103,12 @@ code, kbd, pre { font-family: var(--mono); }
 }
 .btn-primary { background: #fff; color: var(--blue); }
 .btn-primary:hover { background: #e9f0f6; }
-.btn-ghost { border-color: rgba(255, 255, 255, 0.5); color: #fff; }
+.btn-ghost { border-color: rgba(255, 255, 255, 0.6); color: #fff; }
 .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+.btn-solid { background: var(--blue); color: #fff; }
+.btn-solid:hover { background: #00314f; }
+.btn-outline { border-color: var(--blue); color: var(--blue); }
+.btn-outline:hover { background: var(--blue-wash); }
 @media (max-width: 46rem) {
   .hero { padding: 3rem 0; }
 }
@@ -149,6 +161,9 @@ textarea {
   display: block; min-height: 15rem; tab-size: 8;
 }
 textarea:focus, select:focus, button:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+a:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.hero a:focus-visible, .film-dot:focus-visible, .film-replay:focus-visible,
+.film-pause:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 select { font-family: var(--text); font-size: 0.85rem; padding: 0.25rem 0.4rem; }
 
 .btn-run {
@@ -410,7 +425,8 @@ ul.key li { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.
 }
 .tools-bar input[type="search"]:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 
-.caps { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 1rem; margin-top: 1.4rem; }
+.caps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+  gap: 1rem; margin-top: 1.4rem; }
 .cap { border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; background: #fff; }
 .cap-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
 .cap-head code { font-size: 0.85rem; color: var(--blue); font-weight: 500; }
@@ -429,9 +445,10 @@ ul.key li { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.
 .fn.is-open .fn-head { background: #eef3f8; }
 .fn-name { font-family: var(--mono); font-size: 0.85rem; color: var(--blue); flex: 0 0 auto; }
 .fn-desc { flex: 1 1 auto; font-size: 0.85rem; color: #41413e; }
-.fn-mod { flex: 0 0 auto; font-family: var(--mono); font-size: 0.72rem; color: #8b8d92; }
+.fn-mod { flex: 0 0 auto; font-family: var(--mono); font-size: 0.72rem; color: var(--grey); }
 .fn-body { padding: 0.9rem; border-top: 1px dashed var(--line); background: #fbfcfd; }
-.fn-args { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.6rem; }
+.fn-args { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 0.6rem; }
 .fn-args label { display: block; }
 .fn-args .arg-name { display: block; font-family: var(--mono); font-size: 0.72rem; color: #55565a; margin-bottom: 0.2rem; }
 .tab-note { margin: 0.3rem 0.9rem 0.6rem; font-size: 0.72rem; }
@@ -462,12 +479,13 @@ ul.key li { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.
 .prompt-shown { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 0.9rem 1rem; margin: 1rem 0 1.4rem; }
 .prompt-shown pre { margin: 0.5rem 0 0; white-space: pre-wrap; font-size: 0.85rem; line-height: 1.55; }
 
-table.calls { width: 100%; border-collapse: collapse; margin: 0.6rem 0 1rem; background: #fff;
+table.calls { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0.6rem 0 1rem; background: #fff;
   border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 table.calls th { text-align: left; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
-  color: #8b8d92; font-weight: 500; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--line); }
-table.calls td { padding: 0.5rem 0.7rem; vertical-align: top; border-top: 1px solid #f0f0ee; font-size: 0.82rem; }
-table.calls .call-n { color: #a7a9ad; width: 2rem; }
+  color: var(--grey); font-weight: 500; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--line); }
+table.calls td { padding: 0.5rem 0.7rem; vertical-align: top; border-top: 1px solid #f0f0ee;
+  font-size: 0.82rem; overflow-wrap: anywhere; }
+table.calls .call-n { color: var(--grey); width: 2rem; }
 table.calls .call-tool { color: var(--blue); width: 4.5rem; }
 table.calls .call-cmd code { font-size: 0.76rem; line-height: 1.5; word-break: break-word; white-space: pre-wrap; display: block; }
 table.calls .call-why { color: #55565a; width: 12rem; }
@@ -479,7 +497,7 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 
 /* The row of ways into an area, under each demo on the front page. */
 .learn-more { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1rem; }
-.learn-more .label { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: #8b8d92; }
+.learn-more .label { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--grey); }
 .learn-more a { font-size: 0.85rem; padding: 0.35rem 0.7rem; border: 1px solid var(--line);
   border-radius: 999px; text-decoration: none; color: var(--ink); background: #fff; }
 .learn-more a:hover { border-color: var(--blue); color: var(--blue); }
@@ -508,31 +526,43 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 
 .film-cap { margin: 1rem 0 0; text-align: center; min-height: 4.1rem; }
 .film-step { margin: 0 0 0.3rem; font-size: 0.72rem; letter-spacing: 0.1em;
-  text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
+  text-transform: uppercase; color: rgba(255, 255, 255, 0.72); }
 /* The request stays while the artefacts change: a person says what they want, an agent runs the
    tools, C6 computes and keeps the records. No chat window, no robot. */
 .film-request { margin: 0 0 0.6rem; text-align: center; font-size: 0.92rem; color: #dce8f3; }
-.film-request span { color: rgba(255, 255, 255, 0.55); display: block; font-size: 0.72rem;
+.film-request span { color: rgba(255, 255, 255, 0.72); display: block; font-size: 0.72rem;
   letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.25rem; }
 .film-title { margin: 0; font-size: 0.95rem; line-height: 1.45; color: #eaf2f9; }
-.film-title a { color: rgba(255, 255, 255, 0.62); text-decoration-color: rgba(255, 255, 255, 0.3);
+.film-title a { color: rgba(255, 255, 255, 0.78); text-decoration-color: rgba(255, 255, 255, 0.5);
   white-space: nowrap; }
 .film-title a:hover { color: #fff; }
 /* WHAT THE FILM IS, SAID ONCE. The panels are the workflow and not one construct carried end to
    end: two of them hold photographs of other experiments and the last holds a drawn trace. The
    captions stay one line each, so the standing qualification lives here instead of in all seven. */
 .film-foot { margin: 0.9rem auto 0; max-width: 46ch; text-align: center; font-size: 0.72rem;
-  line-height: 1.5; color: rgba(255, 255, 255, 0.45); }
-.film-stages { display: flex; gap: 0.5rem; justify-content: center; margin-top: 0.9rem; }
-.film-dot { width: 26px; height: 4px; padding: 0; border: 0; border-radius: 2px; cursor: pointer;
-  background: rgba(255, 255, 255, 0.28); transition: background 200ms ease; }
-.film-dot:hover { background: rgba(255, 255, 255, 0.55); }
-.film-dot.is-current { background: #fff; }
-.film-replay[hidden] { display: none; }
-.film-replay { display: block; margin: 0.8rem auto 0; background: none; cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.45); color: #fff; border-radius: 3px;
-  padding: 0.3rem 0.9rem; font: inherit; font-size: 0.82rem; }
-.film-replay:hover { background: rgba(255, 255, 255, 0.12); }
+  line-height: 1.5; color: rgba(255, 255, 255, 0.72); }
+.film-stages { display: flex; gap: 0.5rem; justify-content: center; margin-top: 0.4rem; }
+.film-dot { width: 26px; height: 24px; padding: 10px 0; border: 0; border-radius: 2px;
+  cursor: pointer; background: rgba(255, 255, 255, 0.5); background-clip: content-box;
+  transition: background-color 200ms ease; }
+.film-dot:hover { background-color: rgba(255, 255, 255, 0.75); }
+.film-dot.is-current { background-color: #fff; }
+.film-replay[hidden], .film-pause[hidden] { display: none; }
+.film-replay, .film-pause { display: block; margin: 0.8rem auto 0; background: none;
+  cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.6); color: #fff; border-radius: 3px;
+  padding: 0.4rem 0.9rem; font: inherit; font-size: 0.82rem; min-height: 24px; }
+.film-replay:hover, .film-pause:hover { background: rgba(255, 255, 255, 0.12); }
+.film-controls { display: flex; gap: 0.6rem; justify-content: center; }
+.prompt pre, .prompt-shown pre { overflow-wrap: anywhere; }
+pre.install, .fn-script, .term { overflow-x: auto; }
+
+/* The first thing in the tab order, seen only once it has focus: every page here opens with the
+   same bar and the same hero, and without this there is no way past them from the keyboard. */
+.skip-link { position: absolute; left: 0.5rem; top: -3rem; z-index: 100; background: var(--blue);
+  color: #fff; padding: 0.5rem 0.9rem; border-radius: 0 0 3px 3px; text-decoration: none;
+  transition: top 120ms ease; }
+.skip-link:focus { top: 0; }
+
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
   white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {

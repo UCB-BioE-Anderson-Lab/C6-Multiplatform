@@ -22,12 +22,20 @@ export function el(name, attrs = {}, text) {
   return n;
 }
 
-/** `tag-ok` / `tag-bad` with a word beside it. */
+/**
+ * `tag-ok` / `tag-bad` with a word beside it: the one line that says what a run produced.
+ *
+ * It is also what gets said out loud. The demo's live region is put in place by `wireStatus()`
+ * in app.js before anything runs, because a region that arrives with its own text is announced
+ * by some screen readers and not by others. Writing the same words there is the whole of it.
+ */
 export function badge(host, kind, word, aside = '') {
   const row = el('div', { class: 'badge-row' });
   row.appendChild(el('span', { class: `tag tag-${kind}` }, word));
   if (aside) row.appendChild(el('span', { class: 'muted small' }, aside));
   host.appendChild(row);
+  const live = host.closest('[data-demo]')?.querySelector('.demo-live');
+  if (live) live.textContent = aside ? `${word}, ${aside}` : word;
   return row;
 }
 
