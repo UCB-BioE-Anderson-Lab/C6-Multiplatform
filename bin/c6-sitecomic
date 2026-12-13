@@ -13,12 +13,16 @@
  *   03  the three steps in the file, with the size the simulator gives each product
  *   04  csc7 and csc8 on p20N31: real tails, real annealing lengths, pointing apart
  *   05  simCF on that file: a 2,952 bp piece, two cuts, 28 bp gone, a 2,924 bp circle
- *   06  the product annotated from its bases and laid out by src/views/dna/layout.js
- *   07  lines out of the GenBank `toGenbank` writes for that product
+ *   06  the product annotated from its bases, with the lines `toGenbank` writes for the gene
+ *   07  the answer to the request: the product against its parent at the promoter
  *
- * WHERE THE FILM STOPS. The request asks for a plasmid and the film ends with the file on disk.
- * This repository holds no plate photograph and no freezer record for this build, so there is
- * nothing true to show of the bench, and a drawn plate would be a drawing of data.
+ * WHERE THE FILM STOPS, AND WHAT IT ENDS ON. This repository holds no plate photograph and no
+ * freezer record for this build, so there is nothing true to show of the bench, and a drawn plate
+ * would be a drawing of data. It used to end on a listing of the GenBank file, which answers a
+ * question nobody in the film asked: the request was to put a gene under a promoter, and a ring
+ * with the gene marked on it does not show that it ended up there. Panel 07 shows it, by the only
+ * honest means available, which is the difference between the product and the plasmid it came
+ * from. The file is still in the film; it is in panel 06, under the map it holds.
  *
  * Captions are not in the artwork. They are data on each panel, set as live text by the page.
  */
@@ -42,10 +46,12 @@ const ln = (x1, y1, x2, y2, cls = 'ink') =>
   `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" class="${cls}"/>`;
 const pa = (d, cls = 'ink') => `<path d="${d}" class="${cls}"/>`;
 const ci = (cx, cy, r, cls = 'ink') => `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" class="${cls}"/>`;
+const rc = (x, y, w, h, cls = 'fill-ink') =>
+  `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" class="${cls}"/>`;
 const tx = (x, y, t, cls = 'lb') => `<text x="${f(x)}" y="${f(y)}" class="${cls}">${esc(t)}</text>`;
 // A GenBank line is a COLUMN format, so its spaces are the data: SVG collapses them unless told.
-const txm = (x, y, t) =>
-  `<text x="${f(x)}" y="${f(y)}" class="mono start" xml:space="preserve">${esc(t)}</text>`;
+const txm = (x, y, t, cls = 'mono start') =>
+  `<text x="${f(x)}" y="${f(y)}" class="${cls}" xml:space="preserve">${esc(t)}</text>`;
 const f = (v) => Number(v).toFixed(1);
 
 /**
@@ -158,27 +164,54 @@ const CUTS = (() => {
 const FEATURES = SIM.pCSC3 ? annotateCircular(SIM.pCSC3, db, true) : [];
 
 /**
- * The map as it goes to disk: six real lines out of the 128 `toGenbank` returns for this build.
- * The block naming the feature the request asked for, the block a reader looks for next, and the
- * first line of bases. Nothing is reflowed; the one line cut to fit says so with an ellipsis.
+ * The feature block for the gene the request named, as `toGenbank` writes it for this build:
+ * two real lines out of 128, columns untouched. The map panel carries them because the map and
+ * the file are one beat, not two: the library annotates the bases and writes them down.
  */
-const GB_LINES = (() => {
+const GB_AMIL = (() => {
   if (!SIM.pCSC3) return [];
   const lines = toGenbank({ name: 'pCSC3', sequence: SIM.pCSC3, isCircular: true,
     features: FEATURES, date: GB_DATE }).split('\n');
-  const blockOf = (label) => {
-    const i = lines.findIndex((l) => l.includes(`/label="${label}"`));
-    return i > 0 ? [lines[i - 1], lines[i]] : [];
-  };
-  const origin = lines.findIndex((l) => l.startsWith('ORIGIN'));
-  return [
-    lines[lines.findIndex((l) => l.startsWith('FEATURES'))],
-    ...blockOf('amilGFP'),
-    ...blockOf('KnR'),
-    '',                                                 // drawn as an ellipsis: lines left out
-    lines[origin],
-    `${(lines[origin + 1] || '').slice(0, 44)}…`,
-  ];
+  const i = lines.findIndex((l) => l.includes('/label="amilGFP"'));
+  return i > 0 ? [lines[i - 1], lines[i]] : [];
+})();
+
+/**
+ * WHAT THE EXPERIMENT ACTUALLY CHANGES, found by comparing the product against the plasmid it
+ * was amplified from. `pCSC3.cf` calls its product "a synthetic sucrose promoter driving amilGFP,
+ * variant with exact repressor region of P_cscA", and the whole of that is a short insert sitting
+ * between the promoter and the ribosome binding site: the rest of the 2,924 bp is the parent.
+ *
+ * Nothing about the insert is written down here. A window of the product ending just past the
+ * start codon is anchored to the parent at both of its ends, and what the two do not share is the
+ * insert. Which oligo carried it is found the same way, by looking for it in the two tails.
+ */
+const JOIN = (() => {
+  const made = SIM.pCSC3 || '';
+  const gene = FEATURES.find((ft) => String(ft.label).startsWith('amilGFP'));
+  if (!made || !gene || !TEMPLATE) return null;
+  const L = made.length;
+  const WIN = 56;
+  const at = (i) => made[((i % L) + L) % L];
+  const win = Array.from({ length: WIN }, (_, k) => at(gene.start - (WIN - 3) + k)).join('');
+  const i = TEMPLATE.indexOf(win.slice(0, 14));
+  const j = TEMPLATE.indexOf(win.slice(-14));
+  if (i < 0 || j < 0) return null;
+  const parent = TEMPLATE.slice(i, j + 14);
+  let head = 0;
+  while (head < parent.length && win[head] === parent[head]) head++;
+  let tail = 0;
+  while (tail < parent.length - head
+         && win[win.length - 1 - tail] === parent[parent.length - 1 - tail]) tail++;
+  const insert = win.slice(head, win.length - tail);
+  if (!insert || insert.length !== win.length - parent.length) return null;
+  const carrier = ['csc7', 'csc8'].find((n) => (PART[n] || '').includes(insert)
+    || (PART[n] || '').includes(revcomp(insert)));
+  // the promoter the annotator puts closest in front of the gene, which is the one being modified
+  const proms = FEATURES.filter((ft) => ft.type === 'promoter').sort((a, b) => a.start - b.start);
+  const prom = proms[proms.length - 1];
+  return { win, parent, head, tail, insert, carrier, prom,
+           rbs: win.length - tail - (head + insert.length) - 3 };
 })();
 
 
@@ -380,19 +413,64 @@ function assembly(w, h) {
   return out;
 }
 
-/* --- 07 -------------------------------------------------------------- the file it writes */
+/* --- 06 ------------------------------------------------------- the map, and where it lands */
 
-/** Lines out of the GenBank this build actually writes, at the size they are written. */
-function genbank(w, h) {
-  let out = head(w, 'pCSC3.gb');
-  let y = 84;
-  for (const line of GB_LINES) {
-    out += line === '' ? tx(PAD + 8, y, '⋮', 'mono start') : txm(PAD, y, line);
-    y += 26;
-  }
+/**
+ * The annotated ring, with the two lines the writer puts on disk for the gene that was asked for.
+ * The map and the file were two panels until the file panel turned out to be a listing with
+ * nothing happening in it; the ring had empty corners and the file had one idea, so they are one.
+ */
+function annotated(w, h) {
+  const slab = 64;
+  let out = map(molFromSequence('pCSC3', SIM.pCSC3 || ''), w, h - slab, 'amilGFP');
+  out += ln(PAD, h - slab + 4, w - PAD, h - slab + 4, 'rail')
+       + tx(w - PAD, h - slab + 20, 'pCSC3.gb', 'xs end');
+  let y = h - slab + 22;
+  for (const line of GB_AMIL) { out += txm(PAD, y, line, 'mono xs start'); y += 17; }
   return out;
 }
 
+/* --- 07 ------------------------------------------------------------------ what she asked for */
+
+/**
+ * THE ANSWER TO THE REQUEST, which is the one thing the film never showed: a ring with amilGFP
+ * marked on it does not say the gene ended up under the promoter she asked for. It did, and the
+ * whole of the change is short enough to print, so this panel prints it: the parent above, the
+ * product below, and the insert between the promoter and the ribosome binding site.
+ *
+ * Both rows are drawn to the same scale, one pixel block per base of the window, so the insert
+ * is as wide on the page as it is long in the plasmid.
+ */
+function junction(w, h) {
+  if (!JOIN) return tx(w / 2, h / 2, 'no junction found', 'xs');
+  const { win, insert, head: lead, carrier, prom } = JOIN;
+  const sc = w / win.length;                      // one scale, and both rows run off both edges
+  const jx = lead * sc;                           // where the parent's two halves used to meet
+  const bar = 15;
+  const yA = 66;
+  const yB = 128;
+
+  let out = tx(PAD, yA - 12, 'p20N31', 'xs start')
+          + rc(0, yA, w, bar)
+          + ln(jx, yA - 6, jx, yA + bar + 6, 'hl');
+
+  out += tx(PAD, yB - 12, 'pCSC3', 'xs start')
+       + rc(0, yB, jx, bar)
+       + rc(jx, yB, insert.length * sc, bar, 'fill-blue')
+       + rc(jx + insert.length * sc, yB, w - jx - insert.length * sc, bar);
+
+  // the parent was opened at one point and the two halves went to the two edges of the insert
+  out += ln(jx, yA + bar + 6, jx, yB - 6, 'hl')
+       + ln(jx, yA + bar + 6, jx + insert.length * sc, yB - 6, 'hl');
+
+  out += tx(PAD, yB + bar + 20, prom ? prom.label : 'promoter', 'xs start')
+       + tx(w - PAD, yB + bar + 20, 'and the start of amilGFP', 'xs end');
+
+  out += txm(jx, yB + bar + 50, insert, 'mono hl start')
+       + tx(jx, yB + bar + 68, `${insert.length} bases p20N31 did not have`, 'xs start')
+       + tx(jx, yB + bar + 84, carrier ? `${carrier} carried them in on its tail` : '', 'xs start');
+  return out;
+}
 
 /* ------------------------------------------------------------------------------- the panels */
 
@@ -401,13 +479,13 @@ function genbank(w, h) {
  *
  * ONE JOB, ONE FILE. The request in panel 02 is what `docs/site/examples/pCSC3.cf` sets out to do,
  * and every panel after it is that file read by a different part of the library: the steps, the
- * oligos in it, the simulated product, the annotated map, the GenBank written back out. An
+ * oligos in it, the simulated product, the annotated map, the one change it makes. An
  * earlier cut took its maps from one plasmid, its oligos from a second project, its plate from a
  * third and its freezer box from a fourth. Each caption was true and the sequence of them was not.
  *
  * WHAT IS NOT HERE. This repository holds no plate photograph for this build and no freezer
- * record for it, so the film stops where the output stops, at the file on disk. Drawing a plate
- * of colonies for it would be drawing data.
+ * record for it, so the film stops where the output stops. Drawing a plate of colonies for it
+ * would be drawing data.
  *
  * Panels 01 and 02 are the storyboard, traced; the words on the screen are live text over
  * lettering the trace painted out.
@@ -428,11 +506,10 @@ const PANELS = [
   { id: '05', title: 'Both cuts fall outside the sites, so 28 bases leave and the ends'
     + ' that remain match.',
     stage: 'the assembly', demo: '#run', hold: 4400, draw: assembly },
-  { id: '06', title: 'The product, annotated from its bases alone.',
-    stage: 'the map', demo: '#see', hold: 4000,
-    draw: (w, h) => map(molFromSequence('pCSC3', SIM.pCSC3 || ''), w, h, 'amilGFP') },
-  { id: '07', title: 'The map goes to disk as GenBank, which is what the next tool reads.',
-    stage: 'the file', demo: '#annotate', hold: 4200, draw: genbank },
+  { id: '06', title: 'Annotated from its bases alone, and written to disk as GenBank.',
+    stage: 'the map', demo: '#see', hold: 4200, draw: annotated },
+  { id: '07', title: `The change is ${JOIN ? JOIN.insert.length : 0} bases from P_cscA, between the promoter and the gene.`,
+    stage: 'the answer', demo: '#annotate', hold: 4600, draw: junction },
 ];
 
 const GAP = 16;
