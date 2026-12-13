@@ -175,7 +175,7 @@ def test_ladder_anchored_on_its_bright_pair_counts_out(tmp_path):
 def test_a_marker_lane_may_name_its_ladder(tmp_path):
     """Older lab gels used lambda BstEII. A marker lane labelled ladder lambda-bsteii, its bright pair
     anchored, is read with that ladder whatever --ladder says: the pair is 2323 and 1929, the band above is
-    3675, the one below 1371."""
+    3675, the one below the 1371 and 1264 pair, which run as one (1318, their mean)."""
     L = labels()
     it = [i for i in L["items"] if not (i["label"] == "band" and i["n"] == 2)]
     for i in it:
@@ -190,4 +190,4 @@ def test_a_marker_lane_may_name_its_ladder(tmp_path):
     assert r.returncode == 0, r.stderr
     I = json.load(open(json.loads(r.stdout)["files"]["ideal_json"]))
     assert I["markers"][0]["ladder"] == "lambda-bsteii"
-    assert [(round(b["v"]), b.get("bp")) for b in I["bands"] if b["n"] == 2] == [(150, 3675), (220, 2323), (245, 1929), (300, 1371)]
+    assert [(round(b["v"]), b.get("bp")) for b in I["bands"] if b["n"] == 2] == [(150, 3675), (220, 2323), (245, 1929), (300, 1318)]

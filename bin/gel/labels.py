@@ -54,7 +54,7 @@ VOCAB = {
     "lane": ("a lane's path: from its well down the middle of the lane to the last DNA seen in it",
              {"points": "polyline"},
              {"n": "int", "row": "int", "kind": ["marker", "single_product", "multi_band", "smear", "empty", "unclear"],
-              "ladder": ["neb-1kb", "neb-1kb-plus", "neb-100bp", "lambda-bsteii", "generuler-1kb"]}),
+              "ladder": ["neb-1kb", "neb-1kb-plus", "neb-100bp", "lambda-bsteii", "generuler-1kb", "unreadable"]}),
     "band": ("a band: its two ends across the lane, along its brightest line",
              {"ends": "segment"},
              {"n": "int", "row": "int", "kind": ["tight", "smeary", "smear", "primer_dimer", "in_well", "faint"],
@@ -275,9 +275,10 @@ def intensity(rgb, ends, t, step, span=None, reach=None, ch=1):
 def ladder_bands(Ld):
     """The ladder's bands as they run on a gel, largest first: (name, bp, ng at Ld['ng_at_ug'])."""
     out, ng = [], Ld.get("ng", {})
+    one = ["+".join(str(x) for x in g) for g in Ld.get("runs_as_one", [])]   # bands too close to part on a gel
     seen = set()
     for bp in Ld["bp"]:
-        key = next((k for k in ng if str(bp) in k.split("+")), str(bp))
+        key = next((k for k in list(ng) + one if str(bp) in k.split("+")), str(bp))
         if key in seen:
             continue
         seen.add(key)
@@ -331,6 +332,8 @@ def quantify(I, Ld, ug):
             continue
         # a marker lane may name its ladder (lab gels use more than one: Chris 2026-12-12, "historically, we
         # have some times used bsteii ... They look quite different"); otherwise the --ladder given
+        if ln.get("ladder") == "unreadable":
+            continue                                          # ladder DNA, but no band can be named: no sizes from it
         Ld = json.load(open(gk.LADDERS_FILE))["ladders"][ln["ladder"]] if ln.get("ladder") else Ld0
         sizes = ladder_bands(Ld)
         scale = ug / Ld["ng_at_ug"] if Ld.get("ng") else None
