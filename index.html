@@ -892,21 +892,26 @@ console.log(&#x27;  ...and &#x27; + (result.assignments.length - 5) + &#x27; mor
     <p class="kicker">Demo 7 of 8 &middot; plate image analysis</p>
     <h2 class="measure">Count colonies on a photo of a plate.</h2>
     <p class="lede measure">A real transformation plate from a teaching lab, photographed under
-      blue light, with the student's own writing on the lid. The toolkit finds the dish, finds the
-      colonies, reads each one's fluorescence against the white-light photo, and calls each one
-      green, white or intermediate. Eighteen objects it will not call are reported as unresolved
-      rather than counted.</p>
+      blue light, with the student's own writing on the lid. Counting it is a model and a toolkit
+      working together. The model looks at the photo under a numbered grid and writes down what it
+      sees: each colony's centre, whether it is green or white, which bright spots are lid
+      reflections rather than colonies, where the lid has fogged. C6 is the other half. Its tools
+      measure every colony the model marked, calibrate a spot finder on the patches it read in
+      full, and count the rest of the dish by that calibration. Every number the tools decide with
+      is a named dial, so a person can set it by hand in exactly the way the model does.</p>
 
     <p class="small muted measure" style="margin:0 0 1rem"><strong>This is the one demo that does
       not run in your browser.</strong> The plate tools are Python working on pixels, and a
       JavaScript reimplementation would be a second answer to how many colonies are on this plate.
-      So what you are moving is the call on each colony, not the detection: the sliders apply the
-      rule in <code>platekit.classify</code>, green at fluorescence z above HI and white below LO,
-      to each colony's recorded fluorescence, live. The detections are a real run of
-      <code>bin/plate/colonies.py</code> on two photographs in this repository with the preset
-      <code>tlib3-plate</code>, made by
-      <code>docs/site/examples/make-plate-example.py</code>. Ring size is drawn for visibility and
-      is not a measurement.</p>
+      So the page draws a real run and hands you one of the dials. The run is the toolkit's
+      automatic path, <code>bin/plate/colonies.py</code> on two photographs in this repository
+      under the saved preset <code>tlib3-plate</code>, which is what you use once a preset fits the
+      plate type and nobody needs to read the plate by eye. The sliders apply the rule in
+      <code>platekit.classify</code>, green at fluorescence z above HI and white below LO, to each
+      colony's recorded fluorescence, live. Eighteen objects that run would not call are reported
+      as unresolved rather than counted. Ring size is drawn for visibility and is not a
+      measurement. The run was made by
+      <code>docs/site/examples/make-plate-example.py</code>.</p>
 
     <div class="demo">
       <div class="demo-bar">
@@ -942,10 +947,12 @@ console.log(&#x27;  ...and &#x27; + (result.assignments.length - 5) + &#x27; mor
       <pre>Clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform and
 read sharables/skills/plate-image-analysis.json, then follow it.
 
-Here are the blue-light and white-light photos of my plate. Count the
-colonies, show me the overlay, and tell me where you think you are
-wrong. Then tune the parameters against my own count and save the
-preset, so the next plate is read the same way.</pre>
+Here are the blue light and white light photos of my plate. Read it on
+a grid first: mark every colony you can see, what colour each one is,
+and which spots are not colonies. Then count it with the tools, show me
+the overlay, and tell me where you think you are wrong. Tune the
+parameters against my own count and save the preset, so the next plate
+is read the same way.</pre>
     </div>
 
     <div class="prompt codepanel" id="code-plate" data-code="plate" hidden>
@@ -995,10 +1002,13 @@ console.log(data.quality_line.trim());</textarea>
       <pre class="term" data-term>Press Run.</pre>
     </div>
 
-    <p class="small muted measure">Why dials at all: a model asked to read a plate gives a number
-      nobody can audit, and a toolchain of logical tools gives one anybody can. So the thresholds
-      are named, overridable, and written into a <code>settings.json</code> beside every run, and
-      this plate's counts were checked against a person counting by eye, over four rounds.</p>
+    <p class="small muted measure">Why split the work this way: a model asked to look at a plate
+      and say a number gives one nobody can check or redo. So its eye is used for what it is
+      genuinely good at, seeing which spot is a colony and what colour it is, and what it saw is
+      written to a file kept beside the run. The measuring, the calibration and the counting belong
+      to the tools, with every threshold named, overridable, and written into a
+      <code>settings.json</code> beside every run. This plate's counts were checked against a
+      person counting by eye, over four rounds.</p>
       <div class="learn-more">
         <span class="label">Learn more</span>
         <a href="tools.html#evidence">The 23 capabilities, including the Python image tools</a>
