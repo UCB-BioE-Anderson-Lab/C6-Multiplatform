@@ -53,7 +53,8 @@ VOCAB = {
              {"xy": "point"}, {"n": "int", "row": "int", "partial": "bool"}),
     "lane": ("a lane's path: from its well down the middle of the lane to the last DNA seen in it",
              {"points": "polyline"},
-             {"n": "int", "row": "int", "kind": ["marker", "single_product", "multi_band", "smear", "empty", "unclear"]}),
+             {"n": "int", "row": "int", "kind": ["marker", "single_product", "multi_band", "smear", "empty", "unclear"],
+              "ladder": ["neb-1kb", "neb-1kb-plus", "neb-100bp", "lambda-bsteii", "generuler-1kb"]}),
     "band": ("a band: its two ends across the lane, along its brightest line",
              {"ends": "segment"},
              {"n": "int", "row": "int", "kind": ["tight", "smeary", "smear", "primer_dimer", "in_well", "faint"],
@@ -323,12 +324,16 @@ def quantify(I, Ld, ug):
     fitted against v; the ladder's known ng per band (scaled to ug loaded) against their measured volume,
     through zero, from the bands not saturated; then every product band read off the nearest marker lane:
     bp, and ng where the band is not saturated (a lower bound where it is)."""
-    sizes = ladder_bands(Ld)
-    scale = ug / Ld["ng_at_ug"] if Ld.get("ng") else None
+    Ld0 = Ld
     markers = {}
     for ln in I["lanes"]:
         if ln["kind"] != "marker":
             continue
+        # a marker lane may name its ladder (lab gels use more than one: Chris 2026-12-12, "historically, we
+        # have some times used bsteii ... They look quite different"); otherwise the --ladder given
+        Ld = json.load(open(gk.LADDERS_FILE))["ladders"][ln["ladder"]] if ln.get("ladder") else Ld0
+        sizes = ladder_bands(Ld)
+        scale = ug / Ld["ng_at_ug"] if Ld.get("ng") else None
         bs = sorted([b for b in I["bands"] if b["n"] == ln["n"] and b["kind"] in ("tight", "smeary", "faint")], key=lambda b: b["v"])
         if len(bs) < 3:
             continue
@@ -400,7 +405,7 @@ def quantify(I, Ld, ug):
                 b["ng"] = row["ng"]
             rows.append(row)
         cal = [r_ for r_ in rows if "ng" in r_ and r_["saturated"] <= 0.02 and r_["volume"] > 0]
-        m = {"lane": ln["n"], "bands": rows, "fit": [float(x) for x in c], "rms_log10": round(rms, 4),
+        m = {"lane": ln["n"], "ladder": ln.get("ladder"), "bands": rows, "fit": [float(x) for x in c], "rms_log10": round(rms, 4),
              "size_error_pct": round(100 * (10 ** rms - 1), 1), "v_range": [min(r_["v"] for r_ in rows), max(r_["v"] for r_ in rows)],
              "unassigned": len(bs) - len(pairs) - (len(anc) - len([1 for b, _ in pairs if b.get("anchor")]) if mode.startswith("anchored") else 0), "read": mode}
         if len(cal) >= 2:
@@ -672,6 +677,8 @@ def ideal(L, im=None, ladder=None, ug=None, expected_bp=None):
             pts = np.asarray(it["points"], float)
             lanes[it["n"]] = {"n": it["n"], "kind": it["kind"], "path": pts,
                               "length": round(float(np.sum(np.hypot(*np.diff(pts, axis=0).T))), 1)}
+            if it.get("ladder"):
+                lanes[it["n"]]["ladder"] = it["ladder"]   # which marker, judged by eye from its pattern
     bands = []
     for it in items:
         if it["label"] != "band" or it.get("row", 1) != 1:

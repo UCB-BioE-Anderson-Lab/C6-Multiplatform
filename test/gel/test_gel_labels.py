@@ -170,3 +170,24 @@ def test_ladder_anchored_on_its_bright_pair_counts_out(tmp_path):
         [(80, 6001), (120, 5001), (165, 4001), (232, 3001), (248, None), (290, 2000), (330, 1500)]
     b3 = [b for b in I["bands"] if b["n"] == 3][0]
     assert 3001 < b3["bp"] < 4001, b3["bp"]
+
+
+def test_a_marker_lane_may_name_its_ladder(tmp_path):
+    """Older lab gels used lambda BstEII. A marker lane labelled ladder lambda-bsteii, its bright pair
+    anchored, is read with that ladder whatever --ladder says: the pair is 2323 and 1929, the band above is
+    3675, the one below 1371."""
+    L = labels()
+    it = [i for i in L["items"] if not (i["label"] == "band" and i["n"] == 2)]
+    for i in it:
+        if i["label"] == "lane" and i["n"] == 2:
+            i["ladder"] = "lambda-bsteii"
+    for v in (150, 300):
+        it.append({"label": "band", "n": 2, "kind": "tight", "ends": [at(1.7, v), at(2.3, v)]})
+    for v in (220, 245):
+        it.append({"label": "band", "n": 2, "kind": "tight", "ends": [at(1.7, v), at(2.3, v)], "anchor": True})
+    L["items"] = it
+    r, out = run(tmp_path, L, "--ladder", "neb-1kb")
+    assert r.returncode == 0, r.stderr
+    I = json.load(open(json.loads(r.stdout)["files"]["ideal_json"]))
+    assert I["markers"][0]["ladder"] == "lambda-bsteii"
+    assert [(round(b["v"]), b.get("bp")) for b in I["bands"] if b["n"] == 2] == [(150, 3675), (220, 2323), (245, 1929), (300, 1371)]
