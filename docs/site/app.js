@@ -26,6 +26,7 @@ import { wireCode } from './runner.js';
 const VERSION = new URL(import.meta.url).search;
 
 const $ = (sel, root = document) => root.querySelector(sel);
+const quiet = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 /** Demos another demo can hand work to, once they have been loaded. */
@@ -40,7 +41,7 @@ const ctx = {
     if (!section) return;
     if (!live.has('dna')) await start(section, { silent: true });
     live.get('dna').show(req);
-    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    section.scrollIntoView({ behavior: quiet() ? 'auto' : 'smooth', block: 'start' });
   },
 };
 
@@ -48,7 +49,8 @@ const ctx = {
 async function load(section) {
   const name = section.dataset.demo;
   if (!loaded.has(name)) {
-    loaded.set(name, import(`./demos/${name}.js${VERSION}`).then((m) => m.init(section, ctx)));
+    loaded.set(name, import(`./demos/${name}.js${VERSION}`).then((m) => m.init(section, ctx))
+      .catch((err) => { loaded.delete(name); throw err; }));
   }
   return loaded.get(name);
 }
@@ -145,11 +147,16 @@ function wireCopy() {
 /** The prompt that belongs to a demo stays folded away until somebody asks for it. */
 function wireDisclosures() {
   for (const btn of $$('[data-shows]')) {
+    const target = document.getElementById(btn.dataset.shows);
+    if (target) {
+      btn.setAttribute('aria-controls', btn.dataset.shows);
+      btn.setAttribute('aria-expanded', String(!target.hidden));
+    }
     btn.addEventListener('click', () => {
-      const target = document.getElementById(btn.dataset.shows);
       if (!target) return;
       const opening = target.hidden;
       target.hidden = !opening;
+      btn.setAttribute('aria-expanded', String(opening));
       btn.textContent = opening ? (btn.dataset.hide || 'Hide the prompt')
         : (btn.dataset.show || 'A prompt for your LLM');
       if (opening) track('prompt_opened', { prompt: target.dataset.prompt || target.id });

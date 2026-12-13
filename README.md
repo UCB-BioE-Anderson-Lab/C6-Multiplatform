@@ -7,8 +7,9 @@
 
 **[ucb-bioe-anderson-lab.github.io/C6-Multiplatform](https://ucb-bioe-anderson-lab.github.io/C6-Multiplatform/)**
 is the project page. It has eight demos, one per area in the table below. Each runs this
-repository's own code in your browser when you press its button, and each comes with a prompt
-you can copy into an LLM to do the same thing on your own constructs.
+repository's own code in your browser, starting itself as you reach it and running again
+whenever you press its button, and each comes with a prompt you can copy into an LLM to do the
+same thing on your own constructs.
 
 ---
 
@@ -92,8 +93,10 @@ The LLM then runs the `bin/c6-*` commands, which take text input and produce tex
 ./bin/c6-labplan my-project/       # write those sessions out as a workbook
 ```
 
-There are 28 commands. `./bin/c6-commands` prints the full list with all options, generated
-directly from `bin/`. The options are described in [`docs/LABPLANNER-API.md`](docs/LABPLANNER-API.md) § 3.3.
+There are 30 commands. `./bin/c6-commands` prints the full list with all options, generated
+directly from `bin/`, and its `--check` fails if either that table or the number in the sentence
+you just read has fallen behind. The options are described in
+[`docs/LABPLANNER-API.md`](docs/LABPLANNER-API.md) § 3.3.
 
 C6 also works with a general chatbot. It has been run in ChatGPT, where the model clones the
 repository, reads its instructions, and runs the tools.
@@ -125,8 +128,10 @@ plasmid Template TTCAAGTGGGAACGCGTAATGAATTTTGAAGATGGTGGTGCCGTGACCG
 console.log(C6.simCF(cf));
 ```
 
-Each of the 128 functions can be called on its own, for example `C6.revcomp`, `C6.translate`,
-`C6.gccontent`, `C6.annotateSequence`, and `C6.findanneal`. The Eugene rule engine is under
+Each of the 128 names on `C6` can be called on its own, for example `C6.revcomp`,
+`C6.translate`, `C6.gccontent`, `C6.annotateSequence`, and `C6.findanneal`. That is the bundle's
+own surface; the project page counts 430, which is every exported function in `src/`, most of
+them reached through one of the namespaces below rather than off `C6` itself. The Eugene rule engine is under
 `C6.Eugene` and the inventory functions are under `C6.Inventory`.
 
 ## Using C6 in a web page

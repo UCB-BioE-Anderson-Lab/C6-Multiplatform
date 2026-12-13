@@ -49,6 +49,11 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
 const DOC = path.join(ROOT, 'docs', 'LABPLANNER-API.md');
+// THE COUNT IN PROSE IS ALSO A GENERATED FACT. The README said 28 commands for as long as it
+// took somebody to add two, and a figure in a sentence drifts exactly as a table does, with
+// nothing to catch it. There is one sentence that carries it, so the check carries it too.
+const README = path.join(ROOT, 'README.md');
+const COUNT_RE = /There are (\d+) commands\./;
 const argv = process.argv.slice(2);
 
 /** The markers § 3.2's table sits between. Prose above and below them is nobody's business here. */
@@ -141,8 +146,16 @@ if (argv.includes('--check') || argv.includes('--write')) {
     process.exit(2);
   }
   const have = doc.slice(at, to + CLOSE.length);
+  const n = everyCommand().length;
+  const readme = fs.readFileSync(README, 'utf8');
+  const said = (readme.match(COUNT_RE) || [])[1];
   if (argv.includes('--check')) {
-    if (have === want) { console.log(`  in sync: ${everyCommand().length} command(s)`); process.exit(0); }
+    if (said !== String(n)) {
+      console.error(`  c6-commands: README.md says ${said ?? 'nothing'} where bin/ has ${n}.\n`
+        + '  Run `node bin/c6-commands --write`.');
+      process.exit(1);
+    }
+    if (have === want) { console.log(`  in sync: ${n} command(s)`); process.exit(0); }
     // WHAT CHANGED, NOT THAT SOMETHING DID. A drift report naming no line is one somebody
     // regenerates without reading, which is how a check stops being one.
     const a = have.split('\n'); const b = want.split('\n');
@@ -153,7 +166,8 @@ if (argv.includes('--check') || argv.includes('--write')) {
     process.exit(1);
   }
   fs.writeFileSync(DOC, doc.slice(0, at) + want + doc.slice(to + CLOSE.length));
-  console.log(`  wrote § 3.2: ${everyCommand().length} command(s)`);
+  if (said !== String(n)) fs.writeFileSync(README, readme.replace(COUNT_RE, `There are ${n} commands.`));
+  console.log(`  wrote § 3.2: ${n} command(s)`);
   process.exit(0);
 }
 

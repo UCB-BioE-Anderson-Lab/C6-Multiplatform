@@ -6,7 +6,7 @@
 <title>C6-Multiplatform: design, simulate and manage recombinant DNA experiments</title>
 <meta name="description" content="Design, simulate and manage recombinant DNA experiments. An open source toolkit for the computational work around a wetlab synthetic biology experiment: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and sequencing verification. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="docs/site/site.css?v=261212003409">
+<link rel="stylesheet" href="docs/site/site.css?v=261213104342">
 </head>
 <body>
 
@@ -90,7 +90,7 @@
       <div>
         <span class="num">1</span>
         <h3>It checks designs as well as drawing them</h3>
-        <p>Given a construction file, C6 works out what the steps actually produce and compares
+        <p>Given a construction file, C6 works out what the steps should produce and compares
           that to the plasmid you said you were building. Given a sequencing read, it says whether
           the read matches the intended map. Given a plan and a freezer, it says whether the tube
           in the box is the one the plan called for.</p>
@@ -565,7 +565,7 @@ console.log(&#x27;zoomed to 1..300: level &#x27; + zoom.level + &#x27;, &#x27; +
 <section class="alt" id="annotate" data-demo="annotate">
   <div class="wrap">
     <p class="kicker">Demo 4 of 8 &middot; annotation</p>
-    <h2 class="measure">Annotate a bare sequence and infer what it expresses.</h2>
+    <h2 class="measure">Annotate a bare sequence and work out what it would express.</h2>
     <p class="lede measure">The input is that same real plasmid with its annotation thrown away:
       3,910 bases and nothing else. C6 finds the parts again by matching a library of known ones,
       works out what each promoter transcribes, and then says which proteins that implies and
@@ -893,6 +893,17 @@ console.log(&#x27;  ...and &#x27; + (result.assignments.length - 5) + &#x27; mor
       green, white or intermediate. Eighteen objects it will not call are reported as unresolved
       rather than counted.</p>
 
+    <p class="small muted measure" style="margin:0 0 1rem"><strong>This is the one demo that does
+      not run in your browser.</strong> The plate tools are Python working on pixels, and a
+      JavaScript reimplementation would be a second answer to how many colonies are on this plate.
+      So what you are moving is the call on each colony, not the detection: the sliders apply the
+      rule in <code>platekit.classify</code>, green at fluorescence z above HI and white below LO,
+      to each colony's recorded fluorescence, live. The detections are a real run of
+      <code>bin/plate/colonies.py</code> on two photographs in this repository with the preset
+      <code>tlib3-plate</code>, made by
+      <code>docs/site/examples/make-plate-example.py</code>. Ring size is drawn for visibility and
+      is not a measurement.</p>
+
     <div class="demo">
       <div class="demo-bar">
         <span class="small muted">pTlib3U transform, 2026-10-16 &middot; <strong id="plate-running">0</strong> counted</span>
@@ -980,23 +991,13 @@ console.log(data.quality_line.trim());</textarea>
       <pre class="term" data-term>Press Run.</pre>
     </div>
 
-    <p class="small muted measure" style="margin-top:0.8rem"><strong>This is the one demo that does
-      not run in your browser.</strong> The plate tools are Python working on pixels, and a
-      JavaScript reimplementation would be a second answer to how many colonies are on this plate.
-      So what you are moving is the call on each colony, not the detection: the sliders apply the
-      rule in <code>platekit.classify</code>, green at fluorescence z above HI and white below LO,
-      to each colony's recorded fluorescence, live. The detections are a real run of
-      <code>bin/plate/colonies.py</code> on two photographs in this repository with the preset
-      <code>tlib3-plate</code>, made by
-      <code>docs/site/examples/make-plate-example.py</code>. Ring size is drawn for visibility and
-      is not a measurement.</p>
     <p class="small muted measure">Why dials at all: a model asked to read a plate gives a number
       nobody can audit, and a toolchain of logical tools gives one anybody can. So the thresholds
       are named, overridable, and written into a <code>settings.json</code> beside every run, and
       this plate's counts were checked against a person counting by eye, over four rounds.</p>
       <div class="learn-more">
         <span class="label">Learn more</span>
-        <a href="tools.html#evidence">The 23 commands, including the Python image tools</a>
+        <a href="tools.html#evidence">The 23 capabilities, including the Python image tools</a>
         <a href="prompts.html#plate">Agent run: count a plate</a>
       </div>
   </div>
@@ -1092,7 +1093,8 @@ console.log(&#x27;translation        &#x27; + translate(seq));</textarea>
 
 <pre class="install"><span class="c"># clone it next to the repository that holds your experiment</span>
 git clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform.git
-npm install --prefix C6-Multiplatform
+cd C6-Multiplatform
+npm install
 
 <span class="c"># simulate a construction file, or say why it fails</span>
 ./bin/c6-sim my-construction.cf
@@ -1114,7 +1116,9 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
         example files out of this repository, and the public feature library the annotation demo
         matches against. Visits are counted, as pages are, along with which demo was pressed and
         which prompt was copied; the counter never sees your sequences, because nothing hands them
-        to it. Cloned locally and used without an LLM, C6 needs no network at all.</p>
+        to it. Cloned locally and used without an LLM, C6 needs no network at all. An LLM you
+        paste a prompt into is somebody else's service with its own policy, and this page cannot
+        speak for it.</p>
     </div>
 
     <p class="small muted measure" style="margin-top:1.5rem">What it does not do: it will not
@@ -1151,7 +1155,7 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=261212003409"></script>
-<script type="module" src="docs/site/film.js?v=261213100953"></script>
+<script type="module" src="docs/site/app.js?v=261213104342"></script>
+<script type="module" src="docs/site/film.js?v=261213104342"></script>
 </body>
 </html>

@@ -56,9 +56,14 @@ describe('the counts on the project page', () => {
     expect(index, `expected "${shown}"`).toContain(shown);
   });
 
-  it('the image commands link states the number in the index', () => {
+  // THEY ARE CAPABILITIES, NOT COMMANDS. The page called the evidence area's 23 entries commands
+  // while also saying there are thirty commands, which are the files in bin/. A reviewer read the
+  // two sentences together and reported them as a contradiction. The index's own word is used.
+  it('the image capabilities link states the number in the index', () => {
     const area = tools.areas.find((a) => a.id === 'evidence');
-    expect(index).toContain(`The ${area.capabilities.length} commands, including`);
+    expect(index).toContain(`The ${area.capabilities.length} capabilities, including`);
+    expect(index, 'the evidence link must not call capabilities commands')
+      .not.toContain(`The ${area.capabilities.length} commands,`);
   });
 
   it('the published agent runs are counted correctly in both pages', () => {
