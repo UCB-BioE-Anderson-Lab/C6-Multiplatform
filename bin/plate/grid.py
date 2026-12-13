@@ -26,7 +26,8 @@ is not a colony (lid reflection, glint, ink, droplet): plate.read drops spots th
 than like any colony read. Five well chosen ones do the work of drawing ignore boxes (plate 238). "boxes" are regions in which EVERY colony was
 read: on a crowded plate read a few boxes and plate.read counts the rest. "dish" is the agar's centre
 and radius as read off the grid (to the rim's inner edge); plate.read needs it whenever there are boxes.
-"text" is what is written on the plate, each with its box: read it, it names the plate. "conditions" are
+"text" is what is written on the plate, each with its box: read it, it names the plate ("title", optional, names
+it instead, for a plate with no writing). "conditions" are
 the reader's comments on the plate as examined, each a kind with a zone (a box, or "whole") and a note:
 fog (lid condensation), blur, streak (smeared colonies: outline the zone of streakiness), contamination,
 satellites, overgrown, dried_out, bubbles, other. Colonies in a fog, streak, contamination, overgrown or

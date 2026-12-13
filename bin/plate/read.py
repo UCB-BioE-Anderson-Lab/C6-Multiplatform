@@ -73,7 +73,7 @@ def main(argv=None):
     pk.draw_read(im, cols, reading, rec).save(ov)
     dish = pk.plate_dish(reading, cols, rgb, light, P)
     pair = os.path.join(a.out, "plate_%s.png" % _cli.stem(a.photo))
-    pk.draw_plate_pair(im, cols, reading, rec, dish, cnt).save(pair)
+    pk.draw_plate_pair(im, cols, reading, rec, dish, cnt, title=reading.get("title")).save(pair)
     rec["text"] = reading["text"]
     rec["conditions"] = reading["conditions"]
     cal = rec["calibration"]

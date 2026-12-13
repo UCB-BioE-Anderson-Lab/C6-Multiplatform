@@ -325,6 +325,13 @@ there (Cortex log/plate-golden/2026-12-12-demo/calibration):
   same at the photo's resolution (his note: "condensation on this plate that is obstructing the zone
   from 3 to 6 o'clock"). There the reader marks the zone ignored and the count says so. His note on 18
   says he tagged only some of the colonies, so its extras are partly real colonies.
+- Spots beside ink are dropped (READ_INK, on). Students arrow the colonies they pick and write across the
+  agar; the bright gaps between pen strokes look like colonies to the finder. A spot with a pixel darker
+  than 0.45 of its neighbourhood's median within 3 radii is not counted. On pP6-337 (17 arrows) this
+  removed 139 of 307 finder spots; none were inside the boxes read by eye. A colony the reader reads by
+  eye beside ink is still counted.
+- A reading may carry "title" to name the picture when the plate has no writing (pP6-481 has only the
+  number moulded into the dish).
 - The plate in two panels, as for gels (Chris 2026-12-12): plate.read writes plate_<photo>.png, the photo
   cropped to the dish and marked up on the left, and on the right the plate idealized from the reading
   (the dish a circle, each colony a disc of its measured size in its phenotype's colour, the finder's

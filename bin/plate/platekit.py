@@ -109,6 +109,11 @@ PARAMS = {
                                   # spot nearer one of them (size, green, brightness) than to any colony is dropped
     "READ_NOT_COLONY_RATIO": 1.0, # ... dropped when its distance to the nearest colony example exceeds this many
                                   # times its distance to the nearest non-colony example
+    "READ_INK": 1,                # 1: a spot with ink beside it is dropped. Ink is a pixel darker than READ_INK_FRAC of
+                                  # the median within READ_INK_RADII radii of the spot (3rd percentile). On pP6-337
+                                  # (2026-12-12) 116 of 286 finder spots lay along the student's 17 arrows and writing
+    "READ_INK_FRAC": 0.45,
+    "READ_INK_RADII": 3.0,
 }
 CHOICES = {"PLATE_FIT": ("bbox", "circle"), "FLATTEN": ("box", "gaussian", "median"),
            "EDGE_METHOD": ("sobel", "canny")}
@@ -133,7 +138,7 @@ STAGE_DIALS = {
     "read": ["WORK", "PLATE_FIT", "READ_DOG_SMALL_RADII", "READ_DOG_LARGE_RADII", "READ_PEAK_RADII",
              "READ_MATCH_RADII", "READ_CLEAR_RADII", "READ_RIM", "READ_SCALE_STEP", "READ_Z_FLOOR",
              "READ_PATTERNS", "READ_PATTERN_MARGIN", "READ_EXAMPLE_Z_FRAC",
-             "READ_NOT_COLONY", "READ_NOT_COLONY_RATIO"],
+             "READ_NOT_COLONY", "READ_NOT_COLONY_RATIO", "READ_INK", "READ_INK_FRAC", "READ_INK_RADII"],
 }
 COLOURS = {"green": (0, 230, 0), "white": (255, 0, 255), "intermediate": (255, 150, 0),
            "other": (255, 255, 255), "unresolved": (255, 0, 0), "unclassified": (170, 170, 170)}
@@ -1229,6 +1234,14 @@ def read_plate(rgb, reading, light, P):
             if keep[i] and not ntest(rr, f):
                 keep[i] = False
                 rejected += 1
+    inked = 0
+    if P["READ_INK"]:
+        for i, (x, y, rr) in enumerate(zip(xs.tolist(), ys.tolist(), rs.tolist())):
+            R = int(round(P["READ_INK_RADII"] * max(rr, 2.0)))
+            win = lum[max(0, int(y) - R):int(y) + R + 1, max(0, int(x) - R):int(x) + R + 1]
+            if keep[i] and win.size and np.percentile(win, 3) < P["READ_INK_FRAC"] * np.median(win):
+                keep[i] = False
+                inked += 1
     S = (xs[keep], ys[keep], zs[keep], rs[keep])
     feats = [f for f, k in zip(feats, keep) if k]
     match = [m for m, k in zip(match, keep) if k]
@@ -1270,6 +1283,7 @@ def read_plate(rgb, reading, light, P):
                           "dish": [round(v, 1) for v in dish], "rim": P["READ_RIM"],
                           "finder_spots": int(out.sum()), "patterns": pats, "spots_matching_no_pattern": unmatched,
                           "not_colony_examples": n_neg, "candidates_like_not_colony": rejected,
+                          "spots_beside_ink": inked,
                           "mode": "boxes" if boxes else "examples", "tried": table}
     return cols, rec
 
