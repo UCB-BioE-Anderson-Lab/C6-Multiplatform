@@ -145,9 +145,16 @@ const index = {
 const text = `${JSON.stringify(index)}\n`;
 
 if (process.argv.includes('--check')) {
+  // THE DATE IS NOT CONTENT. `built` moves at UTC midnight whether or not a record changed, so a
+  // check that compares the whole file reports the index as out of date every single day, and a
+  // check that cries wolf is one a reader learns to run past. The records are compared and the
+  // date is not; writing the file still stamps it with the day it was written.
+  const bare = (s) => {
+    try { const { built, ...rest } = JSON.parse(s); return JSON.stringify(rest); } catch { return s; }
+  };
   let current = '';
   try { current = readFileSync(OUT, 'utf8'); } catch { /* not built yet */ }
-  if (current !== text) {
+  if (bare(current) !== bare(text)) {
     console.error('docs/site/tools.json is out of date: run node bin/c6-siteindex');
     process.exit(1);
   }
