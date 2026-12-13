@@ -989,7 +989,11 @@ def colony_measure(rgb, x, y, rmax, near=8, zmin=3.0):
         sy, sx = int(y) - y0, int(x) - x0
         seed = (sy, sx) if 0 <= sy < on.shape[0] and 0 <= sx < on.shape[1] and on[sy, sx] else (int(py), int(px))
         p = _flood(on, seed, np.hypot(xx - x0 - seed[1], yy - y0 - seed[0]) <= rmax)
-        out.append((math.sqrt(len(p) / math.pi), float(x0 + p[:, 1].mean()), float(y0 + p[:, 0].mean()), name))
+        ra = math.sqrt(len(p) / math.pi)
+        far = float(np.max(np.hypot(p[:, 0] - p[:, 0].mean(), p[:, 1] - p[:, 1].mean())))
+        if far > 1.8 * ra + 1.5:                           # not round: the rim, a reflection or ink's edge
+            continue
+        out.append((ra, float(x0 + p[:, 1].mean()), float(y0 + p[:, 0].mean()), name))
     if not out:
         return None
     r, cx, cy, name = min(out)
@@ -1237,12 +1241,22 @@ def read_plate(rgb, reading, light, P):
         elif m:
             x, y, r = m[0], m[1], m[2]
         else:
-            r = colony_radius(lum, x, y, rmax)
-        cols.append({"x": round(x, 1), "y": round(y, 1), "x_read": c["x"], "y_read": c["y"], "radius": round(r, 1),
-                     "radius_from": "reading" if c.get("r") else (m[3] if m else "half height"), "class": c["c"],
+            r = None                                       # not measurable: given its phenotype's median below
+        cols.append({"x": round(x, 1), "y": round(y, 1), "x_read": c["x"], "y_read": c["y"], "radius": None if r is None else round(r, 1),
+                     "radius_from": "reading" if c.get("r") else (m[3] if m else "median of its phenotype"), "class": c["c"],
                      "phenotype": READ_PHENOTYPE[c["c"]], "source": "eye", "sure": c.get("sure", True),
-                     "note": c.get("note", ""), "green_vs_agar": green_vs_agar(rgb, x, y, r),
-                     "features": colony_features(rgb, x, y, r)})
+                     "note": c.get("note", "")})
+    # a colony too faint or too crowded to outline gets the median size of its phenotype on this plate
+    for c in cols:
+        if c["radius"] is None:
+            same = [o["radius"] for o in cols if o["radius"] is not None and o["class"] == c["class"]]
+            alls = [o["radius"] for o in cols if o["radius"] is not None]
+            c["radius"] = round(float(np.median(same or alls)) if (same or alls) else
+                                colony_radius(lum, c["x"], c["y"], rmax), 1)
+            if not (same or alls):
+                c["radius_from"] = "half height"
+        c["green_vs_agar"] = green_vs_agar(rgb, c["x"], c["y"], c["radius"])
+        c["features"] = colony_features(rgb, c["x"], c["y"], c["radius"])
     gc, wc = colour_cuts(cols)
     for c in cols:
         v = c["green_vs_agar"]
