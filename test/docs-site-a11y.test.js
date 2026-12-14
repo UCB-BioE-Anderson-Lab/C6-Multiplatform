@@ -100,18 +100,24 @@ describe('the project pages, for a reader who is not using a mouse or a large sc
       .toMatch(/\.pn-step\s*\{[^}]*animation:\s*none/);
   });
 
-  // THE DRAWING MUST NOT COST ANYBODY A WAIT. A panel is drawn a part at a time, and the last
-  // part lands after the frame's dissolve has finished, which is what makes it read as drawn
-  // rather than switched on. What must hold is that it is long finished before the panel turns:
-  // a quarter of the hold leaves the panel still for three times as long as it took to draw.
-  // Each panel is measured on its own, so a slower beat or a longer part list in
-  // `beat-NN.parts.json` says here whether the panel it belongs to still has the room for it.
-  it('every panel is drawn well inside its own hold', () => {
+  // 2.3.3 again: the wash the panel points with must go too, and it is a separate element.
+  it('a reader who asked for less motion is not lit at either', () => {
+    const quiet = /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\n\}/.exec(css);
+    expect(quiet[1], 'the wash is motion, so it must be switched off with the rest')
+      .toMatch(/\.fr-spot\s*\{[^}]*display:\s*none/);
+  });
+
+  // NOTHING MAY STILL BE HAPPENING WHEN THE PANEL TURNS. A panel is drawn in about half a second
+  // and then spends the rest of its hold pointing: at the scientist, then at her hands on the
+  // keys. A wash still coming up as the panel dissolves away is a panel talking over itself, and
+  // a part that has not landed by then was never seen at all. Each panel is measured on its own
+  // against its own hold, so a time moved in `beat-NN.parts.json` says here whether it still fits.
+  it('every panel has finished what it is doing before it turns over', () => {
     const comic = read('docs/site/comic.svg');
     const step = /#film-host \.fr\.is-on \.pn-step \{([^}]*)\}/.exec(css);
     expect(step, 'no .pn-step rule').toBeTruthy();
     const dur = Number(/animation:[^;]*?(\d+)ms/.exec(step[1])[1]);
-    const gap = Number(/var\(--beat[^)]*\)\s*\*\s*(\d+)ms/.exec(step[1])[1]);
+    const wash = Number(/#film-host \.fr-spot \{[^}]*transition:\s*opacity\s*(\d+)ms/s.exec(css)[1]);
 
     const panels = [...comic.matchAll(/<g class="pn" id="pn-(\d+)"[^>]*data-hold="(\d+)"/g)];
     expect(panels, 'no panels in comic.svg').toHaveLength(7);
@@ -119,13 +125,16 @@ describe('the project pages, for a reader who is not using a mouse or a large sc
       const from = comic.indexOf(`<g class="pn" id="pn-${id}"`);
       const next = comic.indexOf('<g class="pn" id="pn-', from + 1);
       const body = comic.slice(from, next < 0 ? undefined : next);
-      const beats = [...body.matchAll(/data-beat="(\d+)"/g)].map((m) => Number(m[1]));
-      // a panel nobody has named is still drawn, by its layers, which film.js numbers in order
-      const last = beats.length ? Math.max(...beats)
-        : panelLayers(body)[0].length - 1;
-      expect(dur + last * gap,
-        `panel ${id} takes longer to draw than a quarter of its ${hold}ms hold`)
-        .toBeLessThanOrEqual(Number(hold) / 4);
+      const times = [...body.matchAll(/data-at="(\d+)"/g)].map((m) => Number(m[1]));
+      // a panel nobody has named is still drawn, by its layers, which film.js spaces by 45 ms
+      const drawn = (times.length ? Math.max(...times)
+        : (panelLayers(body)[0].length - 1) * 45) + dur;
+      const plan = JSON.parse((/data-accents="([^"]*)"/.exec(body) || [, '[]'])[1]
+        .replace(/&quot;/g, '"'));
+      const said = plan.reduce((t, a) => Math.max(t, a.at + a.for + wash), 0);
+      expect(Math.max(drawn, said),
+        `panel ${id} is still going when its ${hold}ms hold runs out`)
+        .toBeLessThanOrEqual(Number(hold) - 200);
     }
   });
 

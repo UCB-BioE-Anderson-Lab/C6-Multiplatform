@@ -284,13 +284,14 @@ function chromatogram(w, h) {
  * says so; it is not one construct followed from end to end, and the captions do not pretend it is.
  */
 const PANELS = [
+  // it now draws itself and then points twice, which does not fit in the 2,400 ms it held when
+  // it only had to appear
   { id: '01', title: 'She has an experiment in mind.',
-    stage: 'the question', hold: 2400 },
+    stage: 'the question', hold: 2800 },
   { id: '02', title: 'She says what she wants in ordinary words.',
     stage: 'the request', hold: 3200,
     note: '“Put amilGFP under a sucrose promoter.”',
     text: [{ x: 0.345, y: 0.30, size: 22, lead: 27, cls: 'say',
-      beat: 6,
       lines: ['Put amilGFP', 'under a sucrose', 'promoter.'] }] },
   { id: '03', title: 'C6 writes the construction file, and the packet comes off the printer.',
     stage: 'the plan', demo: '#run', hold: 4200,
@@ -355,6 +356,8 @@ function strokes(art) {
   return out;
 }
 
+const PLAN = new Map();   // what each exploded panel does with its hold, for the page to carry
+
 function explode(id, art) {
   const file = path.join(ART, `beat-${id}.parts.json`);
   if (!fs.existsSync(file)) return null;
@@ -386,6 +389,7 @@ function explode(id, art) {
   });
   if (seen.size !== all.length) throw new Error(`beat ${id}: ${all.length - seen.size} strokes unnamed`);
   parts.sort((a, b) => a.rank - b.rank || Math.min(...a.strokes) - Math.min(...b.strokes));
+  PLAN.set(id, { accents: spec.accents || [], said: spec.said || {} });
 
   return parts.map((pt) => {
     const lines = [0, 1, 2, 3, 4].map((r) => {
@@ -394,7 +398,7 @@ function explode(id, art) {
       return FILL[r] ? `<path fill="${FILL[r]}" fill-rule="evenodd" d="${d}"/>`
         : `<path class="pn-hole" fill-rule="evenodd" d="${d}"/>`;
     }).join('');
-    return `<g class="pt" data-part="${esc(pt.name)}" data-beat="${pt.beat}">${lines}</g>`;
+    return `<g class="pt" data-part="${esc(pt.name)}" data-at="${pt.at}">${lines}</g>`;
   }).join('');
 }
 
@@ -432,12 +436,16 @@ const groups = panels.map((p, i) => {
       + `${p.fill(hw, hh)}</g>`;
   }
   // the real drawing goes UNDER the art, so a hand or a tube in front of it still occludes it
-  // A LINE OF HER REQUEST IS A PART OF THE PANEL TOO. Where the panel says which beat its words
-  // arrive on, each line takes the next one, so they land in the order she typed them.
+  // A LINE OF HER REQUEST IS A PART OF THE PANEL TOO, and it is timed where the rest of the
+  // panel is timed: `beat-NN.parts.json` gives each line the millisecond it appears on, so the
+  // three of them can wait for her hands to reach the keys and then arrive in the time it takes
+  // to type them.
+  const said = (PLAN.get(p.id) || {}).said || {};
   const words = (p.text || []).map((t) => t.lines.map((lineText, i) =>
     `<text x="${f(t.x * p.w)}" y="${f(t.y * p.h + i * (t.lead || t.size * 1.15))}"`
     + ` class="${t.cls}" style="font-size:${t.size}px"`
-    + `${t.beat === undefined ? '' : ` data-part="said-${i + 1}" data-beat="${t.beat + i}"`}`
+    + `${said[`said-${i + 1}`] === undefined ? ''
+      : ` data-part="said-${i + 1}" data-at="${said[`said-${i + 1}`]}"`}`
     + `>${esc(lineText)}</text>`).join('')).join('');
   // the page lifts each panel out of this sheet and gives it its own frame, so every panel
   // carries the box it was drawn in
@@ -446,6 +454,12 @@ const groups = panels.map((p, i) => {
     + ` data-hold="${p.hold || 2600}"${p.stage ? ` data-stage="${esc(p.stage)}"` : ''}`
     + `${p.demo ? ` data-demo="${esc(p.demo)}"` : ''}`
     + `${p.motion ? ` data-motion="${esc(p.motion)}"` : ''}${p.cut ? ` data-cut="${p.cut}"` : ''}`
+    // WHAT THE PANEL DOES WITH THE REST OF ITS HOLD. The drawing is up in half a second and the
+    // panel is on screen for two and a half, so the time after it is drawn is the narration: the
+    // panel says this is the scientist, pauses, then says this is her reaching the keys. It
+    // rides on the panel so that the page and the bench both read the same plan.
+    + `${(PLAN.get(p.id) || {}).accents?.length
+      ? ` data-accents="${esc(JSON.stringify(PLAN.get(p.id).accents))}"` : ''}`
     + ` data-title="${esc(p.title)}"${p.sub ? ` data-sub="${esc(p.sub)}"` : ''}`
     + `${p.source ? ` data-source="${esc(p.source)}"` : ''}${p.note ? ` data-note="${esc(p.note)}"` : ''}>`
     + `<rect class="pn-bg" width="${p.w}" height="${p.h}"/>${filled}${p.body}${words}</g>`;

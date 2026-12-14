@@ -83,21 +83,58 @@ describe('the panels the film draws a piece at a time', () => {
   // her face because she is the one having the idea, panel 02 on the words she typed.
   it('panel 01 is drawn last at her eye and her mouth', () => {
     const spec = NAMED.find((n) => n.file.includes('01')).spec;
-    const last = spec.parts.reduce((a, b) => (b.beat > a.beat ? b : a));
+    const last = spec.parts.reduce((a, b) => (b.at > a.at ? b : a));
     expect(last.name).toBe('her-look');
-    expect(spec.parts.filter((p) => p.beat === last.beat)).toHaveLength(1);
+    expect(spec.parts.filter((p) => p.at === last.at)).toHaveLength(1);
   });
 
-  it('panel 02 is drawn last at the third line she typed', () => {
-    const panel = comic.slice(comic.indexOf('id="pn-02"'),
+  it('panel 02 waits for her hands before the words she typed, and types them in order', () => {
+    const spec = NAMED.find((n) => n.file.includes('02')).spec;
+    const hands = spec.parts.find((p) => p.name === 'her-hands').at;
+    const said = Object.entries(spec.said).sort();
+    expect(said.map(([k]) => k)).toEqual(['said-1', 'said-2', 'said-3']);
+    expect(said[0][1], 'the words arrive before her hands are on the keys')
+      .toBeGreaterThan(hands);
+    expect(said[1][1]).toBeGreaterThan(said[0][1]);
+    expect(said[2][1]).toBeGreaterThan(said[1][1]);
+    const panel = comic.slice(comic.indexOf('<g class="pn" id="pn-02"'),
       comic.indexOf('<g class="pn" id="pn-03"'));
-    const said = [...panel.matchAll(/data-part="(said-\d)" data-beat="(\d+)"/g)]
-      .map((m) => [m[1], Number(m[2])]);
-    expect(said.map((s) => s[0])).toEqual(['said-1', 'said-2', 'said-3']);
-    expect(said[1][1]).toBe(said[0][1] + 1);
-    expect(said[2][1]).toBe(said[1][1] + 1);
-    const beats = [...panel.matchAll(/data-beat="(\d+)"/g)].map((m) => Number(m[1]));
-    expect(Math.max(...beats), 'the words must be the last thing in the panel').toBe(said[2][1]);
+    const times = [...panel.matchAll(/data-at="(\d+)"/g)].map((m) => Number(m[1]));
+    expect(Math.max(...times), 'the words must be the last thing drawn').toBe(said[2][1]);
+  });
+
+  // THE PANEL NARRATES AFTER IT IS DRAWN, and what it points at is the story in that order: the
+  // scientist, then her hands at the keyboard. A wash that opened on the keys first would be
+  // telling it backwards, and nothing in the drawing could say so.
+  it.each(NAMED)('$file points at the scientist before it points at the keys', ({ spec }) => {
+    expect(spec.accents.length, 'a named panel with nothing to say in its hold')
+      .toBeGreaterThan(1);
+    for (const [i, a] of spec.accents.entries()) {
+      expect(a.on.every((n) => spec.parts.some((p) => p.name === n) || n.startsWith('said-')),
+        `${a.on} is not a part of this panel`).toBe(true);
+      if (i) expect(a.at, 'two accents overlap').toBeGreaterThanOrEqual(
+        spec.accents[i - 1].at + spec.accents[i - 1].for);
+      expect(a.at, 'the panel points at something before it has drawn it')
+        .toBeGreaterThan(Math.max(...a.on.map((n) =>
+          (spec.parts.find((p) => p.name === n) || { at: spec.said?.[n] ?? 0 }).at)));
+    }
+    const first = spec.accents[0].on;
+    expect(first.some((n) => n.startsWith('her-')), 'the first look is not at her').toBe(true);
+    expect(first).not.toContain('keys');
+    expect(spec.accents[1].on, 'the second look is not at the keyboard').toContain('keys');
+  });
+
+  // The wash the panel points with is paper laid on top, because the panel is a silhouette with
+  // its holes painted back in paper: fade the rest to point at one part and the black underneath
+  // comes through the holes, and her face goes grey.
+  it('points with a wash of paper, and not by dimming the rest', () => {
+    const css = read('docs/site/site.css');
+    const rule = /#film-host \.fr-spot \{([^}]*)\}/.exec(css);
+    expect(rule, 'no wash').toBeTruthy();
+    expect(rule[1]).toMatch(/radial-gradient/);
+    expect(rule[1], 'the wash must end in the sheet\'s own colour').toMatch(/var\(--paper\)/);
+    expect(css, 'nothing may fade the parts to point at one of them')
+      .not.toMatch(/\.pt:not\(/);
   });
 
   // The holes stopped being carved when the panel was taken to pieces: they are paper painted

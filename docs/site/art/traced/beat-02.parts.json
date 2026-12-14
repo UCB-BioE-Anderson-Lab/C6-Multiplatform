@@ -2,7 +2,7 @@
  "of": "beat-02.svg",
  "sha256": "b15b15434fd13bfa3043fcff5aef9d7da45b43602ea46e4a26b27beee7ec9f2f",
  "strokes": 54,
- "note": "She says what she wants in ordinary words. The room lands, the keys carve out, she appears, her hands reach the keyboard, and after a beat of nothing the three lines she typed arrive in the order she typed them, so the panel leaves you reading them.",
+ "note": "She says what she wants in ordinary words. The room and she arrive, the panel holds on her, then on her hands at the keyboard, and only then do the three lines appear, one after another, in the time it takes to type them. The last look is at what she wrote.",
  "ink": {
   "solid": [
    0,
@@ -58,7 +58,7 @@
  "parts": [
   {
    "name": "edge",
-   "beat": 0,
+   "at": 0,
    "strokes": [
     0,
     1,
@@ -82,14 +82,14 @@
   },
   {
    "name": "room",
-   "beat": 0,
+   "at": 0,
    "strokes": [
     11
    ]
   },
   {
    "name": "desk",
-   "beat": 1,
+   "at": 45,
    "strokes": [
     23,
     31
@@ -97,7 +97,7 @@
   },
   {
    "name": "keys",
-   "beat": 1,
+   "at": 45,
    "strokes": [
     27,
     29,
@@ -119,7 +119,7 @@
   },
   {
    "name": "her-hair",
-   "beat": 2,
+   "at": 90,
    "strokes": [
     12,
     13,
@@ -137,7 +137,7 @@
   },
   {
    "name": "her-top",
-   "beat": 3,
+   "at": 135,
    "strokes": [
     24,
     52,
@@ -146,11 +146,43 @@
   },
   {
    "name": "her-hands",
-   "beat": 4,
+   "at": 180,
    "strokes": [
     26,
     28
    ]
   }
- ]
+ ],
+ "accents": [
+  {
+   "on": [
+    "her-hair",
+    "her-top"
+   ],
+   "at": 480,
+   "for": 520
+  },
+  {
+   "on": [
+    "keys",
+    "her-hands"
+   ],
+   "at": 1060,
+   "for": 420
+  },
+  {
+   "on": [
+    "said-1",
+    "said-2",
+    "said-3"
+   ],
+   "at": 1700,
+   "for": 900
+  }
+ ],
+ "said": {
+  "said-1": 1150,
+  "said-2": 1330,
+  "said-3": 1510
+ }
 }

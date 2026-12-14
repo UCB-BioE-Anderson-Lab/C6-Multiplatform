@@ -2,7 +2,7 @@
  "of": "beat-01.svg",
  "sha256": "b8a9238f44ffdc52ddd3ec2b508e9fb1a4b21184a5efe3db13fb4eea11b7b3d0",
  "strokes": 100,
- "note": "She has an experiment in mind. The room lands, the furniture carves out of it, she becomes a person, the desk fills, the plant takes the first colour and the mug answers it across the frame, then her hands, then the blue of her top brings the eye back to her, and her own eye and mouth are the last two marks: that is where the panel leaves you, because she is the one having the idea.",
+ "note": "She has an experiment in mind. The drawing arrives in half a second: the room, the furniture carving out of it, her, the desk, the plant taking the first colour, the mug answering it across the frame, her hands, the blue of her top, and her eye and her mouth last. Then the panel says it twice more, with the rest of the room washed back: this is the scientist, and this is her reaching the keys.",
  "ink": {
   "solid": [
    0,
@@ -93,7 +93,7 @@
  "parts": [
   {
    "name": "edge",
-   "beat": 0,
+   "at": 0,
    "strokes": [
     0,
     1,
@@ -109,21 +109,21 @@
   },
   {
    "name": "room",
-   "beat": 0,
+   "at": 0,
    "strokes": [
     6
    ]
   },
   {
    "name": "wall",
-   "beat": 0,
+   "at": 0,
    "strokes": [
     5
    ]
   },
   {
    "name": "chair",
-   "beat": 1,
+   "at": 45,
    "strokes": [
     31,
     47
@@ -131,7 +131,7 @@
   },
   {
    "name": "desk",
-   "beat": 1,
+   "at": 45,
    "strokes": [
     35,
     55,
@@ -141,14 +141,14 @@
   },
   {
    "name": "sill",
-   "beat": 1,
+   "at": 45,
    "strokes": [
     34
    ]
   },
   {
    "name": "her-face",
-   "beat": 2,
+   "at": 90,
    "strokes": [
     11,
     28
@@ -156,7 +156,7 @@
   },
   {
    "name": "her-hair",
-   "beat": 2,
+   "at": 90,
    "strokes": [
     7,
     8,
@@ -172,14 +172,14 @@
   },
   {
    "name": "book",
-   "beat": 3,
+   "at": 135,
    "strokes": [
     39
    ]
   },
   {
    "name": "keys",
-   "beat": 3,
+   "at": 135,
    "strokes": [
     45,
     48,
@@ -215,7 +215,7 @@
   },
   {
    "name": "laptop",
-   "beat": 3,
+   "at": 135,
    "strokes": [
     40,
     46
@@ -223,14 +223,14 @@
   },
   {
    "name": "pot",
-   "beat": 3,
+   "at": 135,
    "strokes": [
     33
    ]
   },
   {
    "name": "plant",
-   "beat": 4,
+   "at": 180,
    "strokes": [
     9,
     10,
@@ -257,7 +257,7 @@
   },
   {
    "name": "mug",
-   "beat": 5,
+   "at": 225,
    "strokes": [
     41,
     43,
@@ -268,14 +268,14 @@
   },
   {
    "name": "her-hands",
-   "beat": 6,
+   "at": 270,
    "strokes": [
     38
    ]
   },
   {
    "name": "her-top",
-   "beat": 7,
+   "at": 315,
    "strokes": [
     32,
     36,
@@ -287,11 +287,31 @@
   },
   {
    "name": "her-look",
-   "beat": 8,
+   "at": 360,
    "strokes": [
     17,
     26
    ]
+  }
+ ],
+ "accents": [
+  {
+   "on": [
+    "her-hair",
+    "her-face",
+    "her-top",
+    "her-look"
+   ],
+   "at": 760,
+   "for": 620
+  },
+  {
+   "on": [
+    "keys",
+    "her-hands"
+   ],
+   "at": 1560,
+   "for": 620
   }
  ]
 }

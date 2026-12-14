@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Film bench: what each panel does with its hold</title>
+<!--
+  A BENCH, NOT A PAGE OF THE SITE. Nothing links here and nothing ships it: the film runs at
+  speed, in the corner of a hero, and at that size a choreography is a thing you either believe
+  or do not. This shows one panel at a time, as slowly as you like, with its own timeline under
+  it and every part named, so the order can be judged rather than guessed at.
+
+  IT READS THE SAME PLAN THE PAGE DOES, out of `comic.svg`: `data-at` on each part, and
+  `data-accents` on the panel. It owns no times of its own, so a panel that looks right here
+  looks the same on the page. What it does NOT share is film.js, which plays panels in sequence;
+  this drives one panel's clock by hand.
+-->
+<link rel="stylesheet" href="../site.css">
+<style>
+  body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--text);
+    margin: 0; padding: 1.4rem clamp(1rem, 4vw, 3rem) 3rem; }
+  h1 { font-size: 1.15rem; margin: 0 0 0.2rem; }
+  .sub { color: var(--grey); margin: 0 0 1.4rem; max-width: 62ch; }
+  .bench { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.6rem;
+    align-items: start; }
+  .stage { position: relative; background: var(--paper); border: 1px solid var(--line);
+    border-radius: 3px; overflow: hidden; width: fit-content; max-width: 100%;
+    margin: 0 auto; }
+  /* the svg carries a viewBox and no intrinsic size, so one side has to be said out loud */
+  .stage svg { display: block; height: 54vh; width: auto; max-width: 100%; }
+  .spot { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    transition: opacity 320ms ease;
+    background: radial-gradient(ellipse var(--rx, 30%) var(--ry, 30%)
+      at var(--cx, 50%) var(--cy, 50%),
+      rgba(255,255,255,0) 0%, rgba(255,255,255,0) 55%, var(--paper) 100%); }
+  .spot.is-on { opacity: 0.66; }
+  .bar { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0.8rem 0; }
+  button, select { font: inherit; padding: 0.35rem 0.7rem; border: 1px solid var(--line);
+    background: var(--paper); border-radius: 3px; cursor: pointer; min-height: 32px; }
+  button.go { background: var(--blue); color: var(--paper); border-color: var(--blue); }
+  input[type=range] { flex: 1 1 14rem; min-width: 10rem; }
+  .clock { font-family: var(--mono); font-size: 0.85rem; min-width: 6.5rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.84rem; }
+  th { text-align: left; font-weight: 600; border-bottom: 1px solid var(--line);
+    padding: 0.3rem 0.4rem; }
+  td { padding: 0.22rem 0.4rem; border-bottom: 1px solid var(--wash); }
+  td.t { font-family: var(--mono); color: var(--grey); text-align: right; width: 5rem; }
+  tr.lit td { background: var(--wash); }
+  tr.up td.n { font-weight: 600; }
+  tr:not(.up) td.n { color: var(--grey); }
+  .note { font-size: 0.84rem; color: var(--grey); margin: 1rem 0 0; max-width: 62ch; }
+  .track { position: relative; height: 26px; border: 1px solid var(--line); border-radius: 3px;
+    margin: 0.4rem 0 0.2rem; background: var(--paper); }
+  .track i { position: absolute; top: 0; bottom: 0; background: var(--wash); }
+  .track b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
+  .track u { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  @media (max-width: 860px) { .bench { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>Film bench</h1>
+<p class="sub">One panel, its own clock, and the plan it is playing. The times come from
+  <code>comic.svg</code>, which gets them from <code>beat-NN.parts.json</code>: nothing here has
+  a time of its own. Slow it down to see the order; the shaded bands on the track are the
+  moments the panel points at something.</p>
+
+<div class="bench">
+  <div>
+    <div class="stage"><div id="art"></div><div class="spot" id="spot"></div></div>
+    <div class="track" id="track"></div>
+    <div class="bar">
+      <button class="go" id="play">Play</button>
+      <button id="back">To the start</button>
+      <label>Panel <select id="panel"></select></label>
+      <label>Speed <select id="speed">
+        <option value="1">full</option>
+        <option value="0.5">half</option>
+        <option value="0.25" selected>quarter</option>
+        <option value="0.1">a tenth</option>
+      </select></label>
+      <span class="clock" id="clock">0 ms</span>
+    </div>
+    <input type="range" id="scrub" min="0" max="2400" value="0" step="10" style="width:100%">
+    <p class="note" id="note"></p>
+  </div>
+  <div>
+    <table><thead><tr><th>part</th><th class="t">at</th></tr></thead><tbody id="parts"></tbody></table>
+  </div>
+</div>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const sheet = new DOMParser().parseFromString(
+  await (await fetch('../comic.svg')).text(), 'image/svg+xml');
+const panels = [...sheet.querySelectorAll('g.pn')];
+const NS = 'http://www.w3.org/2000/svg';
+
+for (const [i, p] of panels.entries()) {
+  const o = document.createElement('option');
+  o.value = String(i);
+  o.textContent = `${i + 1}. ${p.dataset.stage || ''}`;
+  $('panel').append(o);
+}
+
+let plan = [], accents = [], hold = 2400, t = 0, playing = false, raf = 0, last = 0;
+
+function load(i) {
+  const p = panels[i];
+  hold = Number(p.dataset.hold) || 2600;
+  accents = JSON.parse(p.dataset.accents || '[]');
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${p.dataset.w} ${p.dataset.h}`);
+  svg.setAttribute('class', 'comic');
+  const g = p.cloneNode(true);
+  g.removeAttribute('transform');
+  svg.append(g);
+  $('art').replaceChildren(svg);
+  plan = [...svg.querySelectorAll('[data-at]')]
+    .map((el) => ({ el, name: el.dataset.part || el.tagName, at: Number(el.dataset.at) }))
+    .sort((a, b) => a.at - b.at);
+  if (!plan.length) {                       // a panel nobody has named: its drawing layers
+    let n = 0;
+    for (const layer of g.children) {
+      if (layer.tagName.toLowerCase() === 'clippath' || layer.classList.contains('pn-bg')) continue;
+      plan.push({ el: layer, name: layer.getAttribute('class') || layer.tagName, at: n * 45 });
+      n += 1;
+    }
+  }
+  $('note').textContent = p.dataset.title || '';
+  $('scrub').max = String(hold);
+  $('parts').replaceChildren(...plan.map((s) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="n"></td><td class="t"></td>`;
+    tr.children[0].textContent = s.name;
+    tr.children[1].textContent = `${s.at} ms`;
+    s.row = tr;
+    return tr;
+  }));
+  $('track').replaceChildren(
+    ...accents.map((a) => {
+      const band = document.createElement('i');
+      band.style.left = `${100 * a.at / hold}%`;
+      band.style.width = `${100 * a.for / hold}%`;
+      return band;
+    }),
+    ...plan.map((s) => {
+      const tick = document.createElement('u');
+      tick.style.left = `${100 * s.at / hold}%`;
+      return tick;
+    }),
+    Object.assign(document.createElement('b'), { id: 'head' }));
+  draw();
+}
+
+function draw() {
+  $('clock').textContent = `${Math.round(t)} ms of ${hold}`;
+  $('scrub').value = String(Math.round(t));
+  const head = $('track').querySelector('b');
+  if (head) head.style.left = `${100 * t / hold}%`;
+  for (const s of plan) {
+    const u = Math.min(1, Math.max(0, (t - s.at) / 200));
+    s.el.style.opacity = String(u);
+    s.row.classList.toggle('up', u > 0);
+    s.row.classList.toggle('lit', u > 0 && u < 1);
+  }
+  const live = accents.find((a) => t >= a.at && t < a.at + a.for);
+  const spot = $('spot');
+  if (!live) { spot.classList.remove('is-on'); return; }
+  const svg = $('art').querySelector('svg');
+  const box = svg.viewBox.baseVal;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const name of live.on) {
+    const el = svg.querySelector(`[data-part="${name}"]`);
+    if (!el) continue;
+    const b = el.getBBox();
+    x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y);
+    x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+  }
+  if (!(x1 > x0)) return;
+  const pc = (v, of_) => `${(100 * v / of_).toFixed(1)}%`;
+  spot.style.setProperty('--cx', pc((x0 + x1) / 2, box.width));
+  spot.style.setProperty('--cy', pc((y0 + y1) / 2, box.height));
+  spot.style.setProperty('--rx', pc((x1 - x0) * 0.78, box.width));
+  spot.style.setProperty('--ry', pc((y1 - y0) * 0.78, box.height));
+  spot.classList.add('is-on');
+}
+
+function tick(now) {
+  if (!playing) return;
+  const dt = (now - last) * Number($('speed').value);
+  last = now;
+  t = Math.min(hold, t + dt);
+  draw();
+  if (t >= hold) { playing = false; $('play').textContent = 'Play'; return; }
+  raf = requestAnimationFrame(tick);
+}
+
+$('play').addEventListener('click', () => {
+  playing = !playing;
+  $('play').textContent = playing ? 'Pause' : 'Play';
+  if (!playing) { cancelAnimationFrame(raf); return; }
+  if (t >= hold) t = 0;
+  last = performance.now();
+  raf = requestAnimationFrame(tick);
+});
+$('back').addEventListener('click', () => { t = 0; draw(); });
+$('scrub').addEventListener('input', (e) => {
+  playing = false; $('play').textContent = 'Play';
+  cancelAnimationFrame(raf); t = Number(e.target.value); draw();
+});
+$('panel').addEventListener('change', (e) => {
+  playing = false; $('play').textContent = 'Play';
+  cancelAnimationFrame(raf); t = 0; load(Number(e.target.value));
+});
+
+load(0);
+</script>
+</body>
+</html>

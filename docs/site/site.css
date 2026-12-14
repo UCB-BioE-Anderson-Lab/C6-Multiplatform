@@ -524,19 +524,29 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 /* THE PANEL IS DRAWN, NOT SWITCHED ON. Its parts (the chair, the plant, the mug, her hands, the
    lines she typed) come up one beat apart, in an order written down beside the artwork in
    `beat-NN.parts.json` and carried here by `film.js` as `--beat`.
-   THE ARITHMETIC IS THE WHOLE DECISION. Nine beats at most, 45 ms apart, 200 ms each: the last
-   part is up at 560 ms, against a hold of 2,400 ms on the shortest panel. The frame's own
-   dissolve is 420 ms, so the drawing is still settling for about a sixth of a second after the
-   panel has arrived, which is what makes it read as drawn rather than switched on. Nobody waits:
-   the panel is whole long before it changes, and `tests/docs-site-a11y` holds that ratio.
+   THE ARITHMETIC IS THE WHOLE DECISION. The drawing is up in about half a second, against a
+   hold of 2,400 ms on the shortest panel. The frame's own dissolve is 420 ms, so the drawing is
+   still settling for a sixth of a second after the panel has arrived, which is what makes it
+   read as drawn rather than switched on. Nobody waits: the panel is whole long before it
+   changes, and `tests/docs-site-a11y` holds every part's time against its own panel's hold.
    IT IS AN ANIMATION AND NOT A TRANSITION, so that the off state carries no rule of its own. A
    part transitioned to opacity 0 on the way out would snap away the moment the panel lost
    `is-on`, and the outgoing picture would disappear instead of dissolving. With no animation to
    apply, each part sits at its own opacity and the frame fades out whole. */
 @keyframes film-layer-in { from { opacity: 0; } to { opacity: 1; } }
-#film-host .fr.is-on .pn-step {
-  animation: film-layer-in 200ms ease both calc(var(--beat, 0) * 45ms);
-}
+#film-host .fr.is-on .pn-step { animation: film-layer-in 200ms ease both var(--at, 0ms); }
+
+/* THE PANEL'S NARRATION, once it is drawn: a wash the colour of the sheet over everything but
+   the thing being pointed at. It is paper laid on top and not a dimming of the rest, because the
+   panel is a silhouette with its holes painted back in paper: fade the rest and the black comes
+   through the holes, and her face goes grey. `film.js` aims it from the parts' own bounding
+   boxes, which is why the shape is given in percentages of the panel. */
+#film-host .fr-spot { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  transition: opacity 320ms ease; border-radius: 2px;
+  background: radial-gradient(ellipse var(--rx, 30%) var(--ry, 30%)
+    at var(--cx, 50%) var(--cy, 50%),
+    rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 55%, var(--paper) 100%); }
+#film-host .fr-spot.is-on { opacity: 0.66; }
 #film-host .fr svg.comic { width: 100%; height: 100%; display: block; background: var(--paper);
   border-radius: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
 
@@ -584,6 +594,7 @@ pre.install, .fn-script, .term { overflow-x: auto; }
 @media (prefers-reduced-motion: reduce) {
   #film-host .fr { transition: none; }
   #film-host .fr.is-on .pn-step { animation: none; }
+  #film-host .fr-spot { display: none; }
 }
 @media (max-width: 880px) {
   .hero-grid { grid-template-columns: 1fr; gap: 1.6rem; }

@@ -38,8 +38,10 @@ if (HOST && CAP) {
   const dots = [];
   let at = 0;
   let timer = null;
+  let spots = [];
   let done = false;
   let paused = false;
+  const clearSpots = () => { spots.forEach(clearTimeout); spots = []; };
 
   const el = (name, attrs = {}, text) => {
     const n = document.createElement(name);
@@ -70,6 +72,55 @@ if (HOST && CAP) {
       line.append(el('a', { href: f.dataset.demo }, 'Run it'));
     }
     CAP.append(line);
+    narrate(f);
+  }
+
+  // WHAT THE PANEL DOES ONCE IT IS DRAWN. The drawing is up in half a second and the panel is on
+  // screen for two and a half, so the rest of the hold is the narration: the panel says this is
+  // the scientist, pauses, then says this is her reaching the keys, and only then turns over.
+  // The plan is the artwork's, carried on the panel as `data-accents` from `beat-NN.parts.json`.
+  //
+  // IT IS A WASH OF PAPER AND NOT A DIMMING OF THE REST. The panel is built as a silhouette with
+  // its holes painted back in paper, so fading everything but the subject would take the paper
+  // down with it and the black underneath would come through: her face would go grey. A wash the
+  // colour of the sheet, laid over everything and cut away around the subject, carries the same
+  // meaning and cannot muddy a drawing it is painted on top of.
+  //
+  // THESE ARE THE ONLY TIMERS BESIDES THE ONE THAT TURNS THE PANEL, and `stop` clears them, so a
+  // reader who presses Pause is not lit at from the panel they stopped on.
+  function narrate(f) {
+    clearSpots();
+    const spot = f.querySelector('.fr-spot');
+    if (!spot) return;
+    spot.classList.remove('is-on');
+    if (quiet || paused) return;
+    for (const a of JSON.parse(f.dataset.accents || '[]')) {
+      spots.push(setTimeout(() => aim(f, spot, a.on), a.at));
+      spots.push(setTimeout(() => spot.classList.remove('is-on'), a.at + a.for));
+    }
+  }
+
+  /** Open the wash around the named parts, in the panel's own coordinates. */
+  function aim(f, spot, names) {
+    const svg = f.querySelector('svg.comic');
+    const box = svg && svg.viewBox.baseVal;
+    if (!box) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const name of names) {
+      const g = f.querySelector(`[data-part="${name}"]`);
+      if (!g) continue;
+      const b = g.getBBox();
+      x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y);
+      x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+    }
+    if (!(x1 > x0)) return;
+    const pc = (v, of_) => `${(100 * v / of_).toFixed(1)}%`;
+    spot.style.setProperty('--cx', pc((x0 + x1) / 2, box.width));
+    spot.style.setProperty('--cy', pc((y0 + y1) / 2, box.height));
+    // the clear middle covers the subject, and the wash reaches full strength a little beyond it
+    spot.style.setProperty('--rx', pc((x1 - x0) * 0.78, box.width));
+    spot.style.setProperty('--ry', pc((y1 - y0) * 0.78, box.height));
+    spot.classList.add('is-on');
   }
 
   const hold = (i) => Number(frames[i].dataset.hold) || 2600;
@@ -86,7 +137,7 @@ if (HOST && CAP) {
   const play = () => {
     if (!quiet && !done && !paused && !timer) timer = setTimeout(tick, hold(at));
   };
-  const stop = () => { clearTimeout(timer); timer = null; };
+  const stop = () => { clearTimeout(timer); timer = null; clearSpots(); };
 
   // A READER MUST BE ABLE TO STOP IT. The film starts itself and runs for about twenty five
   // seconds beside text somebody is trying to read, which is exactly what WCAG 2.2.2 is about.
@@ -105,7 +156,13 @@ if (HOST && CAP) {
 
   pause.addEventListener('click', () => {
     paused = !paused;
-    if (paused) stop(); else play();
+    if (paused) {
+      stop();
+      frames[at].querySelector('.fr-spot')?.classList.remove('is-on');
+    } else {
+      play();
+      narrate(frames[at]);
+    }
     sync();
   });
   replay.addEventListener('click', () => {
@@ -133,7 +190,7 @@ if (HOST && CAP) {
       for (const p of panels) {
         const w = Number(p.dataset.w), h = Number(p.dataset.h);
         const fr = el('div', { class: 'fr' });
-        for (const k of ['title', 'demo', 'stage', 'hold']) {
+        for (const k of ['title', 'demo', 'stage', 'hold', 'accents']) {
           if (p.dataset[k]) fr.dataset[k] = p.dataset[k];
         }
         const svg = document.createElementNS(NS, 'svg');
@@ -153,13 +210,14 @@ if (HOST && CAP) {
         // the line art, then the blue subject, then the vermillion, then the lettering. It is a
         // weaker version of the same idea and it costs nothing, so the film does not wait for
         // every panel to be named before any of them can be drawn.
-        // THE DELAYS ARE SPENT IN CSS. A timer per part would be fifteen more timers racing the
-        // one that changes the panel, and they would carry on after a reader pressed Pause.
-        const parts = g.querySelectorAll('[data-beat]');
+        // THE DELAYS ARE SPENT IN CSS, in milliseconds off the artwork's own timeline. A timer
+        // per part would be fifteen more timers racing the one that changes the panel, and they
+        // would carry on after a reader pressed Pause.
+        const parts = g.querySelectorAll('[data-at]');
         if (parts.length) {
           for (const part of parts) {
             part.classList.add('pn-step');
-            part.style.setProperty('--beat', part.dataset.beat);
+            part.style.setProperty('--at', `${part.dataset.at}ms`);
           }
         } else {
           let beat = 0;
@@ -167,12 +225,12 @@ if (HOST && CAP) {
             if (layer.tagName.toLowerCase() === 'clippath') continue;
             if (layer.classList.contains('pn-bg')) continue;
             layer.classList.add('pn-step');
-            layer.style.setProperty('--beat', String(beat));
+            layer.style.setProperty('--at', `${beat * 45}ms`);
             beat += 1;
           }
         }
         svg.appendChild(g);
-        fr.append(svg);
+        fr.append(svg, el('div', { class: 'fr-spot', 'aria-hidden': 'true' }));
         HOST.append(fr);
         frames.push(fr);
       }
