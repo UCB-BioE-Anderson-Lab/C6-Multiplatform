@@ -46,6 +46,21 @@
     padding: 0.3rem 0.4rem; }
   td { padding: 0.22rem 0.4rem; border-bottom: 1px solid var(--wash); }
   td.t { font-family: var(--mono); color: var(--grey); text-align: right; width: 5rem; }
+  th.x, td.x { width: 1.4rem; padding-right: 0; }
+  td.n { cursor: pointer; }
+  tr.aim td { background: #e8f0f7; }
+  tr.out td.n { color: var(--line); text-decoration: line-through; }
+  .insp { display: inline-flex; gap: 0.35rem; align-items: center; cursor: pointer; }
+  .mark { position: absolute; border: 1.5px dashed var(--blue); pointer-events: none;
+    display: none; border-radius: 2px; }
+  .mark.is-on { display: block; }
+  /* MOST PARTS ARE PAPER. They are holes cut in the silhouette, so on their own, over the sheet,
+     they are white on white: taking the room away leaves an empty frame. Shapes gives each part
+     a colour of its own and a grey sheet to sit on, which is the view the naming was written
+     from in the first place. */
+  .stage.flat { background: #9aa0a6; }
+  td.sw span { display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+    vertical-align: -1px; }
   tr.lit td { background: var(--wash); }
   tr.up td.n { font-weight: 600; }
   tr:not(.up) td.n { color: var(--grey); }
@@ -67,7 +82,8 @@
 
 <div class="bench">
   <div>
-    <div class="stage"><div id="art"></div><div class="spot" id="spot"></div></div>
+    <div class="stage"><div id="art"></div><div class="spot" id="spot"></div>
+      <div class="mark" id="mark"></div></div>
     <div class="track" id="track"></div>
     <div class="bar">
       <button class="go" id="play">Play</button>
@@ -80,12 +96,22 @@
         <option value="0.1">a tenth</option>
       </select></label>
       <span class="clock" id="clock">0 ms</span>
+      <label class="insp"><input type="checkbox" id="inspect"> Inspect</label>
+      <label class="insp"><input type="checkbox" id="shapes"> Shapes</label>
     </div>
     <input type="range" id="scrub" min="0" max="2400" value="0" step="10" style="width:100%">
     <p class="note" id="note"></p>
   </div>
   <div>
-    <table><thead><tr><th>part</th><th class="t">at</th></tr></thead><tbody id="parts"></tbody></table>
+    <div class="bar">
+      <button id="allon">All on</button>
+      <button id="alloff">All off</button>
+    </div>
+    <table><thead><tr><th class="x"></th><th>part</th><th class="t">at</th></tr></thead>
+      <tbody id="parts"></tbody></table>
+    <p class="note">A part is a named group of strokes in the artwork. <code>room</code> is the
+      silhouette everything is cut out of, <code>edge</code> is the slivers the trace left along
+      the top, and <code>her-look</code> is her eye and her mouth.</p>
   </div>
 </div>
 
@@ -104,6 +130,16 @@ for (const [i, p] of panels.entries()) {
 }
 
 let plan = [], accents = [], hold = 2400, t = 0, playing = false, raf = 0, last = 0;
+// INSPECT HANDS THE PANEL TO THE LIST. The clock decides what is up while the panel is playing,
+// and that is no way to find out what `sill` is: it is up for two seconds and it is a pale strip
+// behind a pot. Here time stops, every part that is ticked is fully drawn, and the rest are not
+// there at all, so a part can be taken out of the picture and put back.
+const off = new Set();
+const inspecting = () => $('inspect').checked;
+const flat = () => $('shapes').checked;
+const HUES = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#008080', '#f032e6',
+  '#9a6324', '#800000', '#808000', '#000075', '#bcf60c', '#fabebe', '#aaffc3', '#ffd8b1',
+  '#469990', '#dcbeff'];
 
 function load(i) {
   const p = panels[i];
@@ -129,11 +165,27 @@ function load(i) {
   }
   $('note').textContent = p.dataset.title || '';
   $('scrub').max = String(hold);
+  off.clear();
   $('parts').replaceChildren(...plan.map((s) => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td class="n"></td><td class="t"></td>`;
-    tr.children[0].textContent = s.name;
-    tr.children[1].textContent = `${s.at} ms`;
+    tr.innerHTML = '<td class="x"><input type="checkbox" checked></td>'
+      + '<td class="n"></td><td class="t"></td>';
+    s.hue = HUES[plan.indexOf(s) % HUES.length];
+    tr.querySelector('input').addEventListener('change', (e) => {
+      if (e.target.checked) off.delete(s.name); else off.add(s.name);
+      draw();
+    });
+    const name = tr.children[1];
+    name.textContent = s.name;
+    name.insertAdjacentHTML('afterbegin',
+      `<span style="display:inline-block;width:9px;height:9px;border-radius:2px;`
+      + `margin-right:6px;background:${s.hue}"></span>`);
+    name.title = 'click to leave only this one up';
+    // POINT AT IT RATHER THAN DESCRIBE IT. Half these names are two strokes wide.
+    tr.addEventListener('mouseenter', () => { if (!playing) markPart(s); });
+    tr.addEventListener('mouseleave', () => $('mark').classList.remove('is-on'));
+    name.addEventListener('click', () => solo(s.name));
+    tr.children[2].textContent = `${s.at} ms`;
     s.row = tr;
     return tr;
   }));
@@ -153,18 +205,62 @@ function load(i) {
   draw();
 }
 
+/** Draw a dashed box round one part, in the stage's own pixels. */
+function markPart(s) {
+  const svg = $('art').querySelector('svg');
+  if (!svg || off.has(s.name)) return;
+  const box = svg.viewBox.baseVal;
+  const b = s.el.getBBox();
+  const at = svg.getBoundingClientRect();
+  const stage = svg.parentElement.parentElement.getBoundingClientRect();
+  const m = $('mark');
+  m.style.left = `${at.left - stage.left + at.width * b.x / box.width - 2}px`;
+  m.style.top = `${at.top - stage.top + at.height * b.y / box.height - 2}px`;
+  m.style.width = `${at.width * b.width / box.width + 4}px`;
+  m.style.height = `${at.height * b.height / box.height + 4}px`;
+  m.classList.add('is-on');
+}
+
+function solo(name) {
+  const alone = off.size === plan.length - 1 && !off.has(name);
+  off.clear();
+  if (!alone) for (const s of plan) if (s.name !== name) off.add(s.name);
+  for (const s of plan) s.row.querySelector('input').checked = !off.has(s.name);
+  if (!inspecting()) { $('inspect').checked = true; stopClock(); }
+  // a part on its own is paper on paper unless it is given a colour to be seen in
+  if (!alone) $('shapes').checked = true;
+  draw();
+}
+
+function stopClock() {
+  playing = false;
+  $('play').textContent = 'Play';
+  cancelAnimationFrame(raf);
+}
+
 function draw() {
-  $('clock').textContent = `${Math.round(t)} ms of ${hold}`;
+  $('clock').textContent = inspecting() ? `inspecting, ${plan.length - off.size} of ${plan.length}`
+    : `${Math.round(t)} ms of ${hold}`;
   $('scrub').value = String(Math.round(t));
   const head = $('track').querySelector('b');
   if (head) head.style.left = `${100 * t / hold}%`;
+  $('art').parentElement.classList.toggle('flat', flat());
+  // the sheet is not a part, so it has to be told to get out of the way for the grey
+  const bg = $('art').querySelector('.pn-bg');
+  if (bg) bg.style.opacity = flat() ? '0' : '';
   for (const s of plan) {
-    const u = Math.min(1, Math.max(0, (t - s.at) / 200));
+    for (const node of s.el.querySelectorAll ? s.el.querySelectorAll('path, text') : []) {
+      node.style.fill = flat() ? s.hue : '';
+    }
+    if (s.el.tagName === 'text') s.el.style.fill = flat() ? s.hue : '';
+    const u = off.has(s.name) ? 0
+      : inspecting() ? 1 : Math.min(1, Math.max(0, (t - s.at) / 200));
     s.el.style.opacity = String(u);
     s.row.classList.toggle('up', u > 0);
-    s.row.classList.toggle('lit', u > 0 && u < 1);
+    s.row.classList.toggle('lit', !inspecting() && u > 0 && u < 1);
+    s.row.classList.toggle('out', off.has(s.name));
   }
-  const live = accents.find((a) => t >= a.at && t < a.at + a.for);
+  const live = inspecting() ? null : accents.find((a) => t >= a.at && t < a.at + a.for);
   const spot = $('spot');
   if (!live) { spot.classList.remove('is-on'); return; }
   const svg = $('art').querySelector('svg');
@@ -197,6 +293,7 @@ function tick(now) {
 }
 
 $('play').addEventListener('click', () => {
+  if (inspecting()) { $('inspect').checked = false; draw(); }
   playing = !playing;
   $('play').textContent = playing ? 'Pause' : 'Play';
   if (!playing) { cancelAnimationFrame(raf); return; }
@@ -205,6 +302,18 @@ $('play').addEventListener('click', () => {
   raf = requestAnimationFrame(tick);
 });
 $('back').addEventListener('click', () => { t = 0; draw(); });
+$('inspect').addEventListener('change', () => { stopClock(); draw(); });
+$('shapes').addEventListener('change', draw);
+$('allon').addEventListener('click', () => {
+  off.clear();
+  for (const s of plan) s.row.querySelector('input').checked = true;
+  draw();
+});
+$('alloff').addEventListener('click', () => {
+  for (const s of plan) { off.add(s.name); s.row.querySelector('input').checked = false; }
+  if (!inspecting()) { $('inspect').checked = true; stopClock(); }
+  draw();
+});
 $('scrub').addEventListener('input', (e) => {
   playing = false; $('play').textContent = 'Play';
   cancelAnimationFrame(raf); t = Number(e.target.value); draw();
