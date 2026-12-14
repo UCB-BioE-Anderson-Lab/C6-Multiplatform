@@ -2,7 +2,7 @@
  "of": "beat-01.svg",
  "sha256": "b8a9238f44ffdc52ddd3ec2b508e9fb1a4b21184a5efe3db13fb4eea11b7b3d0",
  "strokes": 100,
- "note": "She has an experiment in mind. The room and everything in it tumbles in from the back forwards in half a second and settles out of the way just as fast. Then a held beat, and she arrives on her own and stays warm, because she is what the panel is about. A shorter beat, her hands, and the keyboard last, which is still lit when the panel turns: that is where panel 02 starts.",
+ "note": "She has an experiment in mind. The room and everything in it lands in a third of a second and is out of the way just as fast. A short catch, and she arrives on her own and stays lit, because she is what the panel is about. Her hands, and then the keyboard, which is still blue when the panel turns: that is where panel 02 starts.",
  "ink": {
   "solid": [
    0,
@@ -285,7 +285,7 @@
     "edge"
    ],
    "at": 0,
-   "warm": 400
+   "warm": 250
   },
   {
    "of": [
@@ -293,15 +293,15 @@
     "pot",
     "plant"
    ],
-   "at": 150,
-   "warm": 400
+   "at": 80,
+   "warm": 250
   },
   {
    "of": [
     "chair"
    ],
-   "at": 300,
-   "warm": 400
+   "at": 160,
+   "warm": 250
   },
   {
    "of": [
@@ -309,15 +309,15 @@
     "book",
     "mug"
    ],
-   "at": 450,
-   "warm": 500
+   "at": 240,
+   "warm": 300
   },
   {
    "of": [
     "laptop"
    ],
-   "at": 620,
-   "warm": 500
+   "at": 330,
+   "warm": 300
   },
   {
    "of": [
@@ -326,22 +326,22 @@
     "her-look",
     "her-top"
    ],
-   "at": 1120,
-   "warm": 1500
+   "at": 620,
+   "warm": 800
   },
   {
    "of": [
     "her-hands"
    ],
-   "at": 1800,
-   "warm": 900
+   "at": 980,
+   "warm": 500
   },
   {
    "of": [
     "keys"
    ],
-   "at": 2200,
-   "warm": 2200
+   "at": 1200,
+   "warm": 2400
   }
  ]
 }

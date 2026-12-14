@@ -284,12 +284,11 @@ function chromatogram(w, h) {
  * says so; it is not one construct followed from end to end, and the captions do not pretend it is.
  */
 const PANELS = [
-  // the room in half a second, a held beat, her, then the keyboard, and a moment to rest on
-  // it: it held 2,400 ms when all it had to do was appear
   { id: '01', title: 'She has an experiment in mind.',
-    stage: 'the question', hold: 3400 },
+    stage: 'the question', hold: 2400 },
   { id: '02', title: 'She says what she wants in ordinary words.',
-    stage: 'the request', hold: 3200,
+    // longer than 01 by the time it takes to read three lines, which is the only reason
+    stage: 'the request', hold: 2800,
     note: '“Put amilGFP under a sucrose promoter.”',
     text: [{ x: 0.345, y: 0.30, size: 22, lead: 27, cls: 'say',
       lines: ['Put amilGFP', 'under a sucrose', 'promoter.'] }] },

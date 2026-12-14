@@ -104,7 +104,9 @@ describe('the panels the film draws a piece at a time', () => {
     // the setting tumbles in and settles out of the way, then the panel waits, and then it
     // shows you what it is about. A panel re-timed to an even spacing fails here.
     const gaps = spec.scene.slice(1).map((s, i) => s.at - spec.scene[i].at);
-    for (const g of gaps) expect(g, 'two objects arrive together').toBeGreaterThanOrEqual(100);
+    // 60 ms is about four frames: below that the two are one event, and the order stops being
+    // something a reader can see, which is the whole reason the order was written down
+    for (const g of gaps) expect(g, 'two objects arrive together').toBeGreaterThanOrEqual(60);
     expect(Math.max(...gaps), 'the panel is spaced like a metronome, so it holds nothing back')
       .toBeGreaterThanOrEqual(2.5 * Math.min(...gaps));
     const warms = spec.scene.map((s) => s.warm);
