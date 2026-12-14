@@ -100,24 +100,33 @@ describe('the project pages, for a reader who is not using a mouse or a large sc
       .toMatch(/\.pn-step\s*\{[^}]*animation:\s*none/);
   });
 
-  // THE STAGGER MUST NOT COST ANYBODY A WAIT. It is spent inside the dissolve the frame is
-  // already doing, so the panel is whole no later than it was before the layers were staggered.
-  // Panel 7 carries the most layers, so the sum is measured against the panels themselves: add
-  // a layer to a panel in `bin/c6-sitecomic` and this says whether the beats still fit.
-  it('every panel is fully drawn by the time the dissolve ends', () => {
-    const layers = panelLayers(read('docs/site/comic.svg'));
-    expect(layers.length, 'no panels in comic.svg').toBe(7);
-
+  // THE DRAWING MUST NOT COST ANYBODY A WAIT. A panel is drawn a part at a time, and the last
+  // part lands after the frame's dissolve has finished, which is what makes it read as drawn
+  // rather than switched on. What must hold is that it is long finished before the panel turns:
+  // a quarter of the hold leaves the panel still for three times as long as it took to draw.
+  // Each panel is measured on its own, so a slower beat or a longer part list in
+  // `beat-NN.parts.json` says here whether the panel it belongs to still has the room for it.
+  it('every panel is drawn well inside its own hold', () => {
+    const comic = read('docs/site/comic.svg');
     const step = /#film-host \.fr\.is-on \.pn-step \{([^}]*)\}/.exec(css);
     expect(step, 'no .pn-step rule').toBeTruthy();
     const dur = Number(/animation:[^;]*?(\d+)ms/.exec(step[1])[1]);
-    const beat = Number(/var\(--beat[^)]*\)\s*\*\s*(\d+)ms/.exec(step[1])[1]);
-    const fade = Number(/#film-host \.fr \{[^}]*transition:\s*opacity\s*(\d+)ms/s.exec(css)[1]);
+    const gap = Number(/var\(--beat[^)]*\)\s*\*\s*(\d+)ms/.exec(step[1])[1]);
 
-    const most = Math.max(...layers.map((l) => l.length));
-    expect(dur + (most - 1) * beat,
-      `${most} layers at ${beat}ms apart outlast the ${fade}ms dissolve`)
-      .toBeLessThanOrEqual(fade);
+    const panels = [...comic.matchAll(/<g class="pn" id="pn-(\d+)"[^>]*data-hold="(\d+)"/g)];
+    expect(panels, 'no panels in comic.svg').toHaveLength(7);
+    for (const [, id, hold] of panels) {
+      const from = comic.indexOf(`<g class="pn" id="pn-${id}"`);
+      const next = comic.indexOf('<g class="pn" id="pn-', from + 1);
+      const body = comic.slice(from, next < 0 ? undefined : next);
+      const beats = [...body.matchAll(/data-beat="(\d+)"/g)].map((m) => Number(m[1]));
+      // a panel nobody has named is still drawn, by its layers, which film.js numbers in order
+      const last = beats.length ? Math.max(...beats)
+        : panelLayers(body)[0].length - 1;
+      expect(dur + last * gap,
+        `panel ${id} takes longer to draw than a quarter of its ${hold}ms hold`)
+        .toBeLessThanOrEqual(Number(hold) / 4);
+    }
   });
 
   // 4.1.3: pressing a button rewrote a panel of tables and said nothing.

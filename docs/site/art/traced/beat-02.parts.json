@@ -1,0 +1,156 @@
+{
+ "of": "beat-02.svg",
+ "sha256": "b15b15434fd13bfa3043fcff5aef9d7da45b43602ea46e4a26b27beee7ec9f2f",
+ "strokes": 54,
+ "note": "She says what she wants in ordinary words. The room lands, the keys carve out, she appears, her hands reach the keyboard, and after a beat of nothing the three lines she typed arrive in the order she typed them, so the panel leaves you reading them.",
+ "ink": {
+  "solid": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "hole": [
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44
+  ],
+  "mark": []
+ },
+ "parts": [
+  {
+   "name": "edge",
+   "beat": 0,
+   "strokes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+   ]
+  },
+  {
+   "name": "room",
+   "beat": 0,
+   "strokes": [
+    11
+   ]
+  },
+  {
+   "name": "desk",
+   "beat": 1,
+   "strokes": [
+    23,
+    31
+   ]
+  },
+  {
+   "name": "keys",
+   "beat": 1,
+   "strokes": [
+    27,
+    29,
+    30,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44
+   ]
+  },
+  {
+   "name": "her-hair",
+   "beat": 2,
+   "strokes": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    25
+   ]
+  },
+  {
+   "name": "her-top",
+   "beat": 3,
+   "strokes": [
+    24,
+    52,
+    53
+   ]
+  },
+  {
+   "name": "her-hands",
+   "beat": 4,
+   "strokes": [
+    26,
+    28
+   ]
+  }
+ ]
+}

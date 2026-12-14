@@ -26,6 +26,7 @@
  *
  * Captions are not in the artwork. They are data on each panel, set as live text by the page.
  */
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -289,6 +290,7 @@ const PANELS = [
     stage: 'the request', hold: 3200,
     note: '“Put amilGFP under a sucrose promoter.”',
     text: [{ x: 0.345, y: 0.30, size: 22, lead: 27, cls: 'say',
+      beat: 6,
       lines: ['Put amilGFP', 'under a sucrose', 'promoter.'] }] },
   { id: '03', title: 'C6 writes the construction file, and the packet comes off the printer.',
     stage: 'the plan', demo: '#run', hold: 4200,
@@ -315,12 +317,94 @@ const PANELS = [
     fill: chromatogram },
 ];
 
+/* ----------------------------------------------------------------- the panel, taken to pieces
+ *
+ * A TRACED BEAT HAS NO OBJECTS IN IT. `art/trace-panel.js` returns one filled path per colour,
+ * and the ink path of beat 01 is a single region covering the chair, the desk, the monitor's
+ * frame, her hair and the pot, with sixty eight holes punched in it: her face, the keycaps, the
+ * gaps between her fingers. Nothing in that file knows what a mug is. So the film could only ever
+ * bring a whole colour up at once, which is not a drawing appearing, it is a colour appearing.
+ *
+ * SO THE NAMING IS DATA. `beat-NN.parts.json` says which stroke belongs to which part of the
+ * scene and when that part arrives; it was written by looking at the strokes drawn out in
+ * distinguishable colours and labelled, which is the only way to know that stroke 38 is her hand.
+ * The file records the traced file's sha256, and this build refuses a parts file written against
+ * a different trace rather than animating a scene whose numbers have moved under it.
+ *
+ * THE HOLES BECOME SHAPES. A hole is carved by evenodd, and a carve cannot be faded: it belongs
+ * to the path it is cut in, and the only thing that could arrive late is the whole silhouette. So
+ * an exploded panel paints the silhouette solid and then paints each hole back in paper, which is
+ * the same picture by the same arithmetic, in pieces that can be timed one at a time. The order
+ * is the ink, then the paper holes, then the few marks cut back into those holes (her eye, her
+ * mouth, the line on the mug), then the blue, then the vermillion: a part is placed by the last
+ * rank it holds, so her eye cannot land before the face it is drawn on.
+ */
+const RANK = { solid: 0, hole: 1, mark: 2, 'ly-blue': 3, 'ly-verm': 4 };
+const FILL = ['#111111', null, '#111111', '#004373', '#ba3a13'];  // null: the paper, by class
+
+/** Every stroke of a traced beat, in the order `beat-NN.parts.json` numbers them. */
+function strokes(art) {
+  const out = [];
+  for (const g of art.matchAll(/<g class="(ly-[a-z]+)"[^>]*>([\s\S]*?)<\/g>/g)) {
+    for (const d of g[2].matchAll(/<path d="([^"]+)"/g)) {
+      for (const sp of d[1].trim().split(/(?=M )/)) {
+        if (sp.trim()) out.push({ layer: g[1], d: sp.trim() });
+      }
+    }
+  }
+  return out;
+}
+
+function explode(id, art) {
+  const file = path.join(ART, `beat-${id}.parts.json`);
+  if (!fs.existsSync(file)) return null;
+  const spec = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const sha = crypto.createHash('sha256').update(fs.readFileSync(path.join(ART, spec.of))).digest('hex');
+  if (sha !== spec.sha256) {
+    console.error(`  c6-sitecomic: ${spec.of} has been traced again since ${path.basename(file)}`
+      + ' was written, so its stroke numbers no longer mean what it says they mean.\n'
+      + '  Name the strokes of the new trace, or restore the old one.');
+    process.exit(1);
+  }
+  const all = strokes(art);
+  if (all.length !== spec.strokes) {
+    console.error(`  c6-sitecomic: ${spec.of} splits into ${all.length} strokes,`
+      + ` and ${path.basename(file)} names ${spec.strokes}.`);
+    process.exit(1);
+  }
+  const rank = new Map();
+  for (const [kind, list] of Object.entries(spec.ink)) for (const i of list) rank.set(i, RANK[kind]);
+  all.forEach((s, i) => { if (!rank.has(i)) rank.set(i, RANK[s.layer]); });
+
+  const seen = new Set();
+  const parts = spec.parts.map((pt) => {
+    for (const i of pt.strokes) {
+      if (seen.has(i)) throw new Error(`beat ${id}: stroke ${i} is in two parts`);
+      seen.add(i);
+    }
+    return { ...pt, rank: Math.max(...pt.strokes.map((i) => rank.get(i))) };
+  });
+  if (seen.size !== all.length) throw new Error(`beat ${id}: ${all.length - seen.size} strokes unnamed`);
+  parts.sort((a, b) => a.rank - b.rank || Math.min(...a.strokes) - Math.min(...b.strokes));
+
+  return parts.map((pt) => {
+    const lines = [0, 1, 2, 3, 4].map((r) => {
+      const d = pt.strokes.filter((i) => rank.get(i) === r).map((i) => all[i].d).join(' ');
+      if (!d) return '';
+      return FILL[r] ? `<path fill="${FILL[r]}" fill-rule="evenodd" d="${d}"/>`
+        : `<path class="pn-hole" fill-rule="evenodd" d="${d}"/>`;
+    }).join('');
+    return `<g class="pt" data-part="${esc(pt.name)}" data-beat="${pt.beat}">${lines}</g>`;
+  }).join('');
+}
+
 const GAP = 16;
 const panels = PANELS.map((p) => {
   const art = fs.readFileSync(path.join(ART, `beat-${p.id}.svg`), 'utf8');
   const vb = art.match(/viewBox="0 0 (\d+) (\d+)"/).map(Number);
   const hole = (art.match(/data-hole="([^"]+)"/) || [])[1];
-  const body = art.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+  const body = explode(p.id, art)
+    || art.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
   return { ...p, w: vb[1], h: vb[2], hole, body };
 });
 
@@ -348,9 +432,13 @@ const groups = panels.map((p, i) => {
       + `${p.fill(hw, hh)}</g>`;
   }
   // the real drawing goes UNDER the art, so a hand or a tube in front of it still occludes it
+  // A LINE OF HER REQUEST IS A PART OF THE PANEL TOO. Where the panel says which beat its words
+  // arrive on, each line takes the next one, so they land in the order she typed them.
   const words = (p.text || []).map((t) => t.lines.map((lineText, i) =>
     `<text x="${f(t.x * p.w)}" y="${f(t.y * p.h + i * (t.lead || t.size * 1.15))}"`
-    + ` class="${t.cls}" style="font-size:${t.size}px">${esc(lineText)}</text>`).join('')).join('');
+    + ` class="${t.cls}" style="font-size:${t.size}px"`
+    + `${t.beat === undefined ? '' : ` data-part="said-${i + 1}" data-beat="${t.beat + i}"`}`
+    + `>${esc(lineText)}</text>`).join('')).join('');
   // the page lifts each panel out of this sheet and gives it its own frame, so every panel
   // carries the box it was drawn in
   return `<g class="pn" id="pn-${p.id}" transform="translate(${x},${y})"`

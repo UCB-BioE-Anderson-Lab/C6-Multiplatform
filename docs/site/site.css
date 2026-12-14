@@ -521,18 +521,21 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 #film-host .fr { position: absolute; inset: 0; opacity: 0; visibility: hidden;
   transition: opacity 420ms ease; }
 #film-host .fr.is-on { opacity: 1; visibility: visible; }
-/* THE PANEL IS DRAWN, NOT SWITCHED ON. Its layers (the line art, the blue subject, the
-   vermillion, the data, the lettering) come up one beat apart, in the order they were drawn in,
-   which `film.js` numbers as `--beat`. The arithmetic is the whole decision: five layers at most,
-   45 ms apart, 240 ms each, so the last of them is up at 420 ms, which is the dissolve the frame
-   is already doing. The stagger is free: it is noticed, and it is never waited for.
+/* THE PANEL IS DRAWN, NOT SWITCHED ON. Its parts (the chair, the plant, the mug, her hands, the
+   lines she typed) come up one beat apart, in an order written down beside the artwork in
+   `beat-NN.parts.json` and carried here by `film.js` as `--beat`.
+   THE ARITHMETIC IS THE WHOLE DECISION. Nine beats at most, 45 ms apart, 200 ms each: the last
+   part is up at 560 ms, against a hold of 2,400 ms on the shortest panel. The frame's own
+   dissolve is 420 ms, so the drawing is still settling for about a sixth of a second after the
+   panel has arrived, which is what makes it read as drawn rather than switched on. Nobody waits:
+   the panel is whole long before it changes, and `tests/docs-site-a11y` holds that ratio.
    IT IS AN ANIMATION AND NOT A TRANSITION, so that the off state carries no rule of its own. A
-   layer transitioned to opacity 0 on the way out would snap away the moment the panel lost
+   part transitioned to opacity 0 on the way out would snap away the moment the panel lost
    `is-on`, and the outgoing picture would disappear instead of dissolving. With no animation to
-   apply, each layer sits at its own opacity and the frame fades out whole. */
+   apply, each part sits at its own opacity and the frame fades out whole. */
 @keyframes film-layer-in { from { opacity: 0; } to { opacity: 1; } }
 #film-host .fr.is-on .pn-step {
-  animation: film-layer-in 240ms ease both calc(var(--beat, 0) * 45ms);
+  animation: film-layer-in 200ms ease both calc(var(--beat, 0) * 45ms);
 }
 #film-host .fr svg.comic { width: 100%; height: 100%; display: block; background: var(--paper);
   border-radius: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
@@ -601,6 +604,10 @@ pre.install, .fn-script, .term { overflow-x: auto; }
 .cx-sub { display: block; font-weight: 500; color: var(--ink); }
 .cx-src { display: block; color: var(--grey); font-size: 0.76rem; margin-top: 0.1rem; }
 .comic .pn-bg { fill: var(--paper); }
+/* An exploded panel (see `explode` in bin/c6-sitecomic) paints its silhouette solid and paints
+   the holes back in paper, so each hole is a piece the film can time. The paper is the panel's
+   own background, so a hole is the sheet showing through, exactly as a carved one was. */
+.comic .pn-hole { fill: var(--paper); }
 .comic .ink { stroke: var(--ink); stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .comic .ink.bold { stroke-width: 2.6; }
 .comic .ink.thin { stroke-width: 1; }
