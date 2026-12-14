@@ -166,6 +166,7 @@ spreadsheets call the simulator. See [`docs/INSTALLATION.md`](docs/INSTALLATION.
 - [`docs/GEL-IMAGE-ANALYSIS.md`](docs/GEL-IMAGE-ANALYSIS.md): sizing bands from a photograph of an agarose gel, with the same shape as the plate tools: named dials, a preset per gel type, and settings recorded beside every run. The tools are in `bin/gel/`
 - [`docs/RBS-LIBRARIES.md`](docs/RBS-LIBRARIES.md): design of expression-level libraries, using either a degenerate RBS pattern or a RedLibs-based reduction against predicted or measured values
 - [`docs/OLIGOPOOL-SPEC.md`](docs/OLIGOPOOL-SPEC.md) and [`docs/PACKAGING-SPEC.md`](docs/PACKAGING-SPEC.md): file formats
+- [`docs/SITE-GUIDE-PLAN.md`](docs/SITE-GUIDE-PLAN.md): the plan for the guide, the reader-facing explanation of each area of the toolkit that the project page's vignettes link into
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): design decisions and their rationale; [`docs/TOOLKIT-PLAN.md`](docs/TOOLKIT-PLAN.md): planned work
 - [`docs/C11-CONNECTOR.md`](docs/C11-CONNECTOR.md): mounting C6 in a C11 installation; [`docs/INSTALLATION.md`](docs/INSTALLATION.md): installing C6
 - [`docs/CLEANING-A-DATA-RESOURCE.md`](docs/CLEANING-A-DATA-RESOURCE.md) and [`docs/FOR-REVIEW.md`](docs/FOR-REVIEW.md)
