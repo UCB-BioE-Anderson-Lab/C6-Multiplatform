@@ -2,7 +2,7 @@
  "of": "beat-01.svg",
  "sha256": "b8a9238f44ffdc52ddd3ec2b508e9fb1a4b21184a5efe3db13fb4eea11b7b3d0",
  "strokes": 100,
- "note": "She has an experiment in mind. The scene arrives from the back of the room forwards, one object every half second: the room, the plant on its shelf, the chair, her, the desk, the laptop, her hands, and the keyboard last. Each one comes in hot and cools to its own colour over the next second. The keyboard cools slowly enough that it is still warm when the panel turns, so the eye is left on the thing she is about to use.",
+ "note": "She has an experiment in mind. The room and everything in it tumbles in from the back forwards in half a second and settles out of the way just as fast. Then a held beat, and she arrives on her own and stays warm, because she is what the panel is about. A shorter beat, her hands, and the keyboard last, which is still lit when the panel turns: that is where panel 02 starts.",
  "ink": {
   "solid": [
    0,
@@ -164,6 +164,38 @@
    ]
   },
   {
+   "name": "book",
+   "strokes": [
+    39
+   ]
+  },
+  {
+   "name": "desk",
+   "strokes": [
+    35,
+    55,
+    60,
+    76
+   ]
+  },
+  {
+   "name": "mug",
+   "strokes": [
+    41,
+    43,
+    44,
+    98,
+    99
+   ]
+  },
+  {
+   "name": "laptop",
+   "strokes": [
+    40,
+    46
+   ]
+  },
+  {
    "name": "her-face",
    "strokes": [
     11,
@@ -201,38 +233,6 @@
     94,
     95,
     96
-   ]
-  },
-  {
-   "name": "book",
-   "strokes": [
-    39
-   ]
-  },
-  {
-   "name": "desk",
-   "strokes": [
-    35,
-    55,
-    60,
-    76
-   ]
-  },
-  {
-   "name": "mug",
-   "strokes": [
-    41,
-    43,
-    44,
-    98,
-    99
-   ]
-  },
-  {
-   "name": "laptop",
-   "strokes": [
-    40,
-    46
    ]
   },
   {
@@ -284,7 +284,8 @@
     "wall",
     "edge"
    ],
-   "at": 0
+   "at": 0,
+   "warm": 400
   },
   {
    "of": [
@@ -292,13 +293,31 @@
     "pot",
     "plant"
    ],
-   "at": 500
+   "at": 150,
+   "warm": 400
   },
   {
    "of": [
     "chair"
    ],
-   "at": 1000
+   "at": 300,
+   "warm": 400
+  },
+  {
+   "of": [
+    "desk",
+    "book",
+    "mug"
+   ],
+   "at": 450,
+   "warm": 500
+  },
+  {
+   "of": [
+    "laptop"
+   ],
+   "at": 620,
+   "warm": 500
   },
   {
    "of": [
@@ -307,34 +326,22 @@
     "her-look",
     "her-top"
    ],
-   "at": 1500
-  },
-  {
-   "of": [
-    "desk",
-    "book",
-    "mug"
-   ],
-   "at": 2000
-  },
-  {
-   "of": [
-    "laptop"
-   ],
-   "at": 2500
+   "at": 1120,
+   "warm": 1500
   },
   {
    "of": [
     "her-hands"
    ],
-   "at": 3000
+   "at": 1800,
+   "warm": 900
   },
   {
    "of": [
     "keys"
    ],
-   "at": 3500,
-   "warm": 3200
+   "at": 2200,
+   "warm": 2200
   }
  ]
 }

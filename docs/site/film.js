@@ -17,8 +17,10 @@
  *
  * MOTION STILL CARRIES THE MEANING. The panels dissolve into each other: one job, carried from
  * the request to the file on disk, with nothing cutting across it. Inside the panel the scene
- * builds from the back forwards, an object every half second, each arriving hot and cooling to
- * its own colour, so the brightest thing in the panel is always the thing that just landed.
+ * builds from the back forwards, each object arriving hot and cooling to its own colour, so the
+ * brightest thing in the panel is always the thing that just landed. The spacing and the cooling
+ * are a rhythm, not a beat: the setting tumbles in and settles, and then the panel waits before
+ * it shows you what it is about.
  *
  * IT ENDS. A loop says the work goes round for ever; the sequence is question, design, evidence,
  * record, and it should arrive somewhere, so the last panel holds and a replay control appears.

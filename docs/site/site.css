@@ -521,17 +521,18 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 #film-host .fr { position: absolute; inset: 0; opacity: 0; visibility: hidden;
   transition: opacity 420ms ease; }
 #film-host .fr.is-on { opacity: 1; visibility: visible; }
-/* THE SCENE ARRIVES FROM THE BACK OF THE ROOM FORWARDS, one object every half second: in panel
-   01 the room, then the plant on its shelf, the chair, her, the desk, the laptop, her hands, and
-   the keyboard last. The order and the times are the artwork's, written in `beat-NN.parts.json`
-   and carried here by `film.js` as `--at`; which strokes are one object is written there too,
-   because her hair, her face, her eye and her top are four groups of strokes and one woman.
+/* THE SCENE ARRIVES FROM THE BACK OF THE ROOM FORWARDS, and the order and the spacing are the
+   narration. Panel 01: the room, the plant on its shelf, the chair, the desk, the laptop, all
+   inside half a second and all out of the way; a held beat; her, on her own; her hands; the
+   keyboard. The times are the artwork's, written in `beat-NN.parts.json` and carried here by
+   `film.js` as `--at` and `--warm`; which strokes are one object is written there too, because
+   her hair, her face, her eye and her top are four groups of strokes and one woman.
 
    EACH OBJECT COMES IN HOT. It arrives in a saturated cousin of its own colour and cools to the
-   colour over `--warm`, which is a second for most things. That is what points the eye: the
-   thing that just landed is the brightest thing in the panel for about as long as it takes to
-   look at it. The last object in cools slowly enough to still be warm when the panel turns, so
-   the panel hands you over to it: the keyboard in 01, the words she typed in 02.
+   colour over `--warm`, and how long that takes is the other half of the narration: the room
+   settles out of the way in 400 ms, she stays lit for a second and a half because she is what
+   the panel is about, and the last object in never finishes cooling before the panel turns, so
+   the panel hands the reader to it: the keyboard in 01, the words she typed in 02.
 
    THE HOT STARTS ARE THE LADDER'S OWN COLOURS WITH THE LIGHTS ON, not other colours: the paper
    goes to a pale blue, the ink to a deep one, the blue brightens, the vermillion warms. A panel
@@ -540,10 +541,19 @@ table.calls .call-why { color: #55565a; width: 12rem; }
    The rules are not tied to `#film-host`, because `docs/site/dev/film-lab.html` plays the same
    animation at a tenth of the speed, and a bench that imitates the effect proves nothing. */
 @keyframes film-layer-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes film-cool-hole { from { fill: #bfdcf0; } to { fill: var(--paper); } }
-@keyframes film-cool-ink { from { fill: #17465f; } to { fill: var(--ink); } }
-@keyframes film-cool-blue { from { fill: #2491dd; } to { fill: var(--blue); } }
-@keyframes film-cool-red { from { fill: #f2672f; } to { fill: var(--red); } }
+/* The middle stop is what makes `--warm` mean anything. A straight fade from hot to cold spends
+   most of its time within a shade or two of cold, so an object given twice the cooling time of
+   another does not look lit for twice as long, it just looks slightly less white at the start:
+   the keyboard was all but white a second before panel 01 turned. Holding most of the colour to
+   the midpoint and dropping it after makes the time read. */
+@keyframes film-cool-hole {
+  from { fill: #bfdcf0; } 55% { fill: #cde4f4; } to { fill: var(--paper); } }
+@keyframes film-cool-ink {
+  from { fill: #17465f; } 55% { fill: #16303e; } to { fill: var(--ink); } }
+@keyframes film-cool-blue {
+  from { fill: #2491dd; } 55% { fill: #1877b8; } to { fill: var(--blue); } }
+@keyframes film-cool-red {
+  from { fill: #f2672f; } 55% { fill: #e05324; } to { fill: var(--red); } }
 
 #film-host .fr.is-on .pn-step, .is-drawing .pn-step {
   animation: film-layer-in 220ms ease both var(--at, 0ms);

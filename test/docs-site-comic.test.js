@@ -99,9 +99,19 @@ describe('the panels the film draws a piece at a time', () => {
     for (const p of spec.parts) {
       expect(placed.has(p.name), `${p.name} is in no part of the scene`).toBe(true);
     }
-    // half a second apart: close enough to read as one movement, far enough to be one thing
+    // THE SPACING AND THE COOLING ARE THE NARRATION, so neither may be a metronome. An even
+    // beat says every object matters the same, which is the one thing the panel does not mean:
+    // the setting tumbles in and settles out of the way, then the panel waits, and then it
+    // shows you what it is about. A panel re-timed to an even spacing fails here.
     const gaps = spec.scene.slice(1).map((s, i) => s.at - spec.scene[i].at);
-    for (const g of gaps) expect(g).toBeGreaterThanOrEqual(250);
+    for (const g of gaps) expect(g, 'two objects arrive together').toBeGreaterThanOrEqual(100);
+    expect(Math.max(...gaps), 'the panel is spaced like a metronome, so it holds nothing back')
+      .toBeGreaterThanOrEqual(2.5 * Math.min(...gaps));
+    const warms = spec.scene.map((s) => s.warm);
+    expect(Math.max(...warms), 'everything cools alike, so nothing is said by what stays lit')
+      .toBeGreaterThanOrEqual(2.5 * Math.min(...warms));
+    // and nothing may be left arriving: the run has to be over with the panel still up
+    expect(spec.scene[spec.scene.length - 1].at).toBeLessThan(2600);
   });
 
   // The last object in is the one the panel is handing the reader to, and it says so by staying
@@ -125,10 +135,15 @@ describe('the panels the film draws a piece at a time', () => {
     const css = read('docs/site/site.css');
     for (const [kind, token] of [['hole', '--paper'], ['ink', '--ink'],
       ['blue', '--blue'], ['red', '--red']]) {
-      const k = new RegExp(`@keyframes film-cool-${kind} \\{([^}]*\\}[^}]*)\\}`).exec(css);
+      const k = new RegExp(`@keyframes film-cool-${kind} \\{((?:[^{}]*\\{[^{}]*\\})*[^{}]*)\\}`)
+        .exec(css);
       expect(k, `no cool for ${kind}`).toBeTruthy();
       expect(k[1], `${kind} must end at its own token and not at a colour typed here`)
         .toMatch(new RegExp(`to \\{ fill: var\\(${token}\\)`));
+      // without a stop in the middle the colour is nearly gone by a third of the way through,
+      // and `warm` stops meaning anything: twice the time does not look twice as lit
+      expect(k[1], `${kind} fades straight through, so a long warm reads like a short one`)
+        .toMatch(/\d+% \{ fill: #/);
     }
     expect(css, 'the bench must run the page\'s rule, not a copy of it')
       .toMatch(/\.is-drawing \.pn-step/);

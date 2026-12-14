@@ -284,12 +284,12 @@ function chromatogram(w, h) {
  * says so; it is not one construct followed from end to end, and the captions do not pretend it is.
  */
 const PANELS = [
-  // eight objects at half a second apart, and then a moment to rest on the last of them: it
-  // held 2,400 ms when all it had to do was appear
+  // the room in half a second, a held beat, her, then the keyboard, and a moment to rest on
+  // it: it held 2,400 ms when all it had to do was appear
   { id: '01', title: 'She has an experiment in mind.',
-    stage: 'the question', hold: 4800 },
+    stage: 'the question', hold: 3400 },
   { id: '02', title: 'She says what she wants in ordinary words.',
-    stage: 'the request', hold: 4600,
+    stage: 'the request', hold: 3200,
     note: '“Put amilGFP under a sucrose promoter.”',
     text: [{ x: 0.345, y: 0.30, size: 22, lead: 27, cls: 'say',
       lines: ['Put amilGFP', 'under a sucrose', 'promoter.'] }] },
@@ -381,10 +381,13 @@ function explode(id, art) {
   for (const [kind, list] of Object.entries(spec.ink)) for (const i of list) rank.set(i, RANK[kind]);
   all.forEach((s, i) => { if (!rank.has(i)) rank.set(i, RANK[s.layer]); });
 
-  // WHEN EACH OBJECT ARRIVES is the scene's business, not the part's: her hair, her face, her
-  // eye and her top are four groups of strokes and one thing in the room, and they come in
-  // together. `warm` is how long that object takes to cool to its own colour; the last one in
-  // cools slowly enough to still be warm when the panel turns.
+  // WHEN EACH OBJECT ARRIVES, AND HOW LONG IT STAYS LIT, is the scene's business and not the
+  // part's: her hair, her face, her eye and her top are four groups of strokes and one thing in
+  // the room, and they come in together. Both numbers are narration. The spacing is a rhythm
+  // and not a beat: the setting tumbles in at 150 ms a step and is done, then a held half
+  // second, then the subject. `warm` says how long an object takes to cool to its own colour,
+  // so the room settles out of the way in 400 ms while she stays lit for a second and a half,
+  // and the last object in never finishes cooling before the panel turns.
   const when = new Map();
   for (const step of spec.scene || []) {
     for (const name of step.of) when.set(name, { at: step.at, warm: step.warm || 900 });

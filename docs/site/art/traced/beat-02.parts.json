@@ -2,7 +2,7 @@
  "of": "beat-02.svg",
  "sha256": "b15b15434fd13bfa3043fcff5aef9d7da45b43602ea46e4a26b27beee7ec9f2f",
  "strokes": 54,
- "note": "She says what she wants in ordinary words. The room, her, the desk, her hands, the keyboard: back to front, half a second apart. Then the three lines she typed, which stay warm, because they are what the panel is about.",
+ "note": "She says what she wants in ordinary words. The room, the desk, her, her hands, the keyboard: the same run, quicker, because this panel has already been set up. Then the three lines she typed, a quarter second apart as if typed, and they stay warm, because they are the whole point of the panel.",
  "ink": {
   "solid": [
    0,
@@ -86,6 +86,13 @@
    ]
   },
   {
+   "name": "desk",
+   "strokes": [
+    23,
+    31
+   ]
+  },
+  {
    "name": "her-hair",
    "strokes": [
     12,
@@ -108,13 +115,6 @@
     24,
     52,
     53
-   ]
-  },
-  {
-   "name": "desk",
-   "strokes": [
-    23,
-    31
    ]
   },
   {
@@ -152,53 +152,58 @@
     "room",
     "edge"
    ],
-   "at": 0
+   "at": 0,
+   "warm": 400
+  },
+  {
+   "of": [
+    "desk"
+   ],
+   "at": 160,
+   "warm": 400
   },
   {
    "of": [
     "her-hair",
     "her-top"
    ],
-   "at": 500
-  },
-  {
-   "of": [
-    "desk"
-   ],
-   "at": 1000
+   "at": 420,
+   "warm": 1200
   },
   {
    "of": [
     "her-hands"
    ],
-   "at": 1500
+   "at": 840,
+   "warm": 700
   },
   {
    "of": [
     "keys"
    ],
-   "at": 2000
+   "at": 1120,
+   "warm": 900
   },
   {
    "of": [
     "said-1"
    ],
-   "at": 2600,
-   "warm": 2600
+   "at": 1620,
+   "warm": 1800
   },
   {
    "of": [
     "said-2"
    ],
-   "at": 2900,
-   "warm": 2600
+   "at": 1870,
+   "warm": 1800
   },
   {
    "of": [
     "said-3"
    ],
-   "at": 3200,
-   "warm": 2600
+   "at": 2120,
+   "warm": 2400
   }
  ]
 }
