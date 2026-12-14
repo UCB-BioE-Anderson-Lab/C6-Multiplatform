@@ -1,0 +1,379 @@
+{
+ "of": "beat-03.svg",
+ "sha256": "d7c4385d2d746888be52b686ea92836b9c3728b5b50b8601f7ff361952b57c84",
+ "strokes": 112,
+ "note": "C6 writes the construction file, and the packet comes off the printer. The workstation lands in under three tenths of a second, she takes it over, and then the panel does one thing at a time: the construction file a line at a time, and then the printed sheets coming off it in succession. The stack is still lit when the panel turns, because the point of this panel is that a design on a screen became paper she can carry.",
+ "ink": {
+  "solid": [
+   0,
+   41,
+   44,
+   58,
+   97,
+   99,
+   107
+  ],
+  "hole": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   10,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   26,
+   27,
+   28,
+   30,
+   34,
+   35,
+   36,
+   38,
+   39,
+   40,
+   42,
+   43,
+   45,
+   47,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   83,
+   84,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   98,
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106
+  ],
+  "mark": [
+   7,
+   9,
+   11,
+   25,
+   29,
+   31,
+   32,
+   33,
+   37,
+   46,
+   48,
+   49,
+   82,
+   85
+  ]
+ },
+ "parts": [
+  {
+   "name": "room",
+   "strokes": [
+    0,
+    41,
+    44,
+    58,
+    97,
+    99,
+    107
+   ]
+  },
+  {
+   "name": "keys",
+   "strokes": [
+    68,
+    69,
+    70,
+    72,
+    74,
+    75,
+    77,
+    80,
+    81,
+    83
+   ]
+  },
+  {
+   "name": "her-top",
+   "strokes": [
+    79,
+    108,
+    109,
+    110
+   ]
+  },
+  {
+   "name": "her",
+   "strokes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    8,
+    10,
+    25,
+    26,
+    28,
+    30,
+    34,
+    39,
+    42,
+    50
+   ]
+  },
+  {
+   "name": "her-hands",
+   "strokes": [
+    55,
+    66,
+    84,
+    88,
+    100,
+    101,
+    102
+   ]
+  },
+  {
+   "name": "paper-1",
+   "strokes": [
+    6,
+    7,
+    9,
+    11,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18,
+    20,
+    21
+   ]
+  },
+  {
+   "name": "paper-2",
+   "strokes": [
+    15,
+    19,
+    22,
+    23,
+    24,
+    27,
+    29,
+    31,
+    32,
+    33,
+    35,
+    36,
+    37,
+    38,
+    40
+   ]
+  },
+  {
+   "name": "paper-3",
+   "strokes": [
+    43,
+    45,
+    46,
+    47,
+    48,
+    49,
+    51,
+    52,
+    53,
+    54,
+    56,
+    57,
+    59,
+    60,
+    62,
+    63,
+    64,
+    65,
+    67,
+    73,
+    82
+   ]
+  },
+  {
+   "name": "stack",
+   "strokes": [
+    61,
+    71,
+    76,
+    78,
+    85,
+    86,
+    87,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    98,
+    103,
+    104,
+    105,
+    106,
+    111
+   ]
+  }
+ ],
+ "scene": [
+  {
+   "of": [
+    "room"
+   ],
+   "at": 0,
+   "warm": 250,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "keys"
+   ],
+   "at": 90,
+   "warm": 250,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "her-top"
+   ],
+   "at": 180,
+   "warm": 300,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "her"
+   ],
+   "at": 480,
+   "warm": 800,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "her-hands"
+   ],
+   "at": 700,
+   "warm": 600,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "said-1"
+   ],
+   "at": 900,
+   "warm": 900,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "said-2"
+   ],
+   "at": 1050,
+   "warm": 900,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "said-3"
+   ],
+   "at": 1200,
+   "warm": 1100,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "paper-1"
+   ],
+   "at": 1520,
+   "warm": 900,
+   "stage": "reveal"
+  },
+  {
+   "of": [
+    "paper-2"
+   ],
+   "at": 1680,
+   "warm": 900,
+   "stage": "reveal"
+  },
+  {
+   "of": [
+    "paper-3"
+   ],
+   "at": 1840,
+   "warm": 1100,
+   "stage": "reveal"
+  },
+  {
+   "of": [
+    "stack"
+   ],
+   "at": 2020,
+   "warm": 2600,
+   "stage": "reveal"
+  }
+ ]
+}

@@ -2,7 +2,7 @@
  "of": "beat-01.svg",
  "sha256": "b8a9238f44ffdc52ddd3ec2b508e9fb1a4b21184a5efe3db13fb4eea11b7b3d0",
  "strokes": 100,
- "note": "She has an experiment in mind. The room and everything in it lands in a third of a second and is out of the way just as fast. A short catch, and she arrives on her own and stays lit, because she is what the panel is about. Her hands, and then the keyboard, which is still blue when the panel turns: that is where panel 02 starts.",
+ "note": "She has an experiment in mind. The workspace lands in under four tenths of a second and settles out of the way. Then she arrives, then her face and her eye a beat later, which is the panel saying look at her and then at what she is thinking. Her hands reach, and the keyboard lands last and is still lit when the panel turns: that is where panel 02 starts.",
  "ink": {
   "solid": [
    0,
@@ -94,11 +94,6 @@
   {
    "name": "edge",
    "strokes": [
-    0,
-    1,
-    2,
-    3,
-    4,
     42,
     79,
     80,
@@ -109,13 +104,13 @@
   {
    "name": "room",
    "strokes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
     6
-   ]
-  },
-  {
-   "name": "wall",
-   "strokes": [
-    5
    ]
   },
   {
@@ -196,13 +191,6 @@
    ]
   },
   {
-   "name": "her-face",
-   "strokes": [
-    11,
-    28
-   ]
-  },
-  {
    "name": "her-hair",
    "strokes": [
     7,
@@ -218,13 +206,6 @@
    ]
   },
   {
-   "name": "her-look",
-   "strokes": [
-    17,
-    26
-   ]
-  },
-  {
    "name": "her-top",
    "strokes": [
     32,
@@ -233,6 +214,20 @@
     94,
     95,
     96
+   ]
+  },
+  {
+   "name": "her-face",
+   "strokes": [
+    11,
+    28
+   ]
+  },
+  {
+   "name": "her-look",
+   "strokes": [
+    17,
+    26
    ]
   },
   {
@@ -281,11 +276,11 @@
   {
    "of": [
     "room",
-    "wall",
     "edge"
    ],
    "at": 0,
-   "warm": 250
+   "warm": 250,
+   "stage": "establish"
   },
   {
    "of": [
@@ -293,15 +288,17 @@
     "pot",
     "plant"
    ],
-   "at": 80,
-   "warm": 250
+   "at": 90,
+   "warm": 250,
+   "stage": "establish"
   },
   {
    "of": [
     "chair"
    ],
-   "at": 160,
-   "warm": 250
+   "at": 180,
+   "warm": 250,
+   "stage": "establish"
   },
   {
    "of": [
@@ -309,39 +306,51 @@
     "book",
     "mug"
    ],
-   "at": 240,
-   "warm": 300
+   "at": 270,
+   "warm": 300,
+   "stage": "establish"
   },
   {
    "of": [
     "laptop"
    ],
-   "at": 330,
-   "warm": 300
+   "at": 360,
+   "warm": 300,
+   "stage": "establish"
   },
   {
    "of": [
     "her-hair",
-    "her-face",
-    "her-look",
     "her-top"
    ],
-   "at": 620,
-   "warm": 800
+   "at": 640,
+   "warm": 700,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "her-face",
+    "her-look"
+   ],
+   "at": 840,
+   "warm": 900,
+   "stage": "act"
   },
   {
    "of": [
     "her-hands"
    ],
-   "at": 980,
-   "warm": 500
+   "at": 1100,
+   "warm": 600,
+   "stage": "act"
   },
   {
    "of": [
     "keys"
    ],
-   "at": 1200,
-   "warm": 2400
+   "at": 1380,
+   "warm": 2800,
+   "stage": "reveal"
   }
  ]
 }

@@ -17,7 +17,10 @@
   nothing, because what is being judged is exactly the thing it would have re-implemented. The
   times come from `comic.svg`, which gets them from `beat-NN.parts.json`.
 -->
-<link rel="stylesheet" href="../site.css">
+<!-- NEVER A CACHED STYLESHEET. This page exists to judge rules in ../site.css that were edited
+     a moment ago, and a browser that serves the copy it had before the edit makes it lie. -->
+<link rel="stylesheet" href="../site.css" id="sheet">
+<script>document.getElementById('sheet').href = `../site.css?t=${Date.now()}`;</script>
 <style>
   body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--text);
     margin: 0; padding: 1.4rem clamp(1rem, 4vw, 3rem) 3rem; }
@@ -152,20 +155,30 @@ function load(i) {
   g.removeAttribute('transform');
   svg.append(g);
   $('art').replaceChildren(svg);
-  // the page's rules are written for `.pn-step`, which film.js puts on; so does this
-  for (const el of svg.querySelectorAll('[data-at]')) el.classList.add('pn-step');
-  plan = [...svg.querySelectorAll('[data-at]')]
-    .map((el) => ({ el, name: el.dataset.part || el.tagName, at: Number(el.dataset.at),
-      warm: Number(el.dataset.warm) || 900,
-      paint: [...el.querySelectorAll('.pn-hole, .pn-ink, .pn-blue, .pn-red')]
-        .concat(el.classList.contains('pn-hole') ? [el] : []) }))
-    .sort((a, b) => a.at - b.at);
+  // AN OBJECT CAN BE IN THE PANEL TWICE, once for its paper and once for the ink drawn over
+  // it, because the photograph a panel is showing has to sit between the two. They carry the
+  // same name and the same times, so the list shows one row and drives both.
+  const found = new Map();
+  for (const el of svg.querySelectorAll('[data-at]')) {
+    el.classList.add('pn-step');
+    const name = el.dataset.part || el.tagName;
+    const got = found.get(name) || { els: [], name, at: Number(el.dataset.at),
+      warm: Number(el.dataset.warm) || 900, paint: [] };
+    got.els.push(el);
+    // every node the page animates has to be scrubbed, or it keeps its own clock: the four
+    // paints, and the children of a part that takes its colour late
+    got.paint.push(...el.querySelectorAll('.pn-hole, .pn-ink, .pn-blue, .pn-red'));
+    if (/pn-turn-/.test(el.className.baseVal || '')) got.paint.push(...el.querySelectorAll('.hl'));
+    if (el.classList.contains('pn-hole')) got.paint.push(el);
+    found.set(name, got);
+  }
+  plan = [...found.values()].sort((a, b) => a.at - b.at);
   if (!plan.length) {                       // a panel nobody has named: its drawing layers
     let n = 0;
     for (const layer of g.children) {
       if (layer.tagName.toLowerCase() === 'clippath' || layer.classList.contains('pn-bg')) continue;
       layer.classList.add('pn-step');
-      plan.push({ el: layer, name: layer.getAttribute('class') || layer.tagName, at: n * 45,
+      plan.push({ els: [layer], name: layer.getAttribute('class') || layer.tagName, at: n * 45,
         warm: 900, paint: [] });
       n += 1;
     }
@@ -217,7 +230,13 @@ function markPart(s) {
   const svg = $('art').querySelector('svg');
   if (!svg || off.has(s.name)) return;
   const box = svg.viewBox.baseVal;
-  const b = s.el.getBBox();
+  // an object in two groups has two boxes, and the one worth drawing is round both of them
+  const bs = s.els.map((el) => el.getBBox()).filter((q) => q.width || q.height);
+  if (!bs.length) return;
+  const x0 = Math.min(...bs.map((q) => q.x)), y0 = Math.min(...bs.map((q) => q.y));
+  const b = { x: x0, y: y0,
+    width: Math.max(...bs.map((q) => q.x + q.width)) - x0,
+    height: Math.max(...bs.map((q) => q.y + q.height)) - y0 };
   const at = svg.getBoundingClientRect();
   const stage = svg.parentElement.parentElement.getBoundingClientRect();
   const m = $('mark');
@@ -259,16 +278,20 @@ function draw() {
   if (bg) bg.style.opacity = flat() ? '0' : '';
   for (const s of plan) {
     const hidden = off.has(s.name);
-    s.el.style.setProperty('--at', `${s.at}ms`);
-    s.el.style.setProperty('--warm', `${s.warm}ms`);
+    for (const el of s.els) {
+      el.style.setProperty('--at', `${s.at}ms`);
+      el.style.setProperty('--warm', `${s.warm}ms`);
+    }
     // SCRUBBING IS A PAUSED ANIMATION WITH ITS DELAY MOVED, so what plays here is the page's
     // own rule and not a copy of it. Inspect turns the animations off and sets opacity by hand,
     // which is also what lets Shapes paint over the fills the animation would otherwise own.
-    for (const node of [s.el, ...s.paint]) {
+    for (const node of [...s.els, ...s.paint]) {
       node.style.animationPlayState = inspecting() ? '' : 'paused';
       node.style.animationDelay = inspecting() ? '' : `${s.at - t}ms`;
     }
-    s.el.style.opacity = inspecting() ? (hidden ? '0' : '1') : (hidden ? '0' : '');
+    for (const el of s.els) {
+      el.style.opacity = inspecting() ? (hidden ? '0' : '1') : (hidden ? '0' : '');
+    }
     for (const node of s.paint) node.style.fill = flat() ? s.hue : '';
     const up = hidden ? false : inspecting() || t >= s.at;
     s.row.classList.toggle('up', up);

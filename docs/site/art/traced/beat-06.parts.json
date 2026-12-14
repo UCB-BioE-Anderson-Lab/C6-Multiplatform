@@ -1,0 +1,208 @@
+{
+ "of": "beat-06.svg",
+ "sha256": "ff42d054d36c964262c0dfa0b0bc2269956d70c82015e382492de16f435a524c",
+ "strokes": 45,
+ "note": "She photographs the plate, and C6 counts it and writes the count down. The plate, then her and the phone, then the photograph; the colonies turn green where the drawing had them in ink, and the count lands last. Green is only ever fluorescence.",
+ "ink": {
+  "solid": [
+   0,
+   1
+  ],
+  "hole": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   18,
+   19,
+   30,
+   31,
+   32,
+   33,
+   34,
+   36
+  ],
+  "mark": [
+   10,
+   17,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   35
+  ]
+ },
+ "parts": [
+  {
+   "name": "room",
+   "strokes": [
+    0,
+    1,
+    3,
+    21,
+    31,
+    36,
+    38,
+    43,
+    44
+   ]
+  },
+  {
+   "name": "her-top",
+   "strokes": [
+    19,
+    32,
+    35,
+    40,
+    41,
+    42
+   ]
+  },
+  {
+   "name": "plate",
+   "strokes": [
+    25,
+    34
+   ]
+  },
+  {
+   "name": "her",
+   "strokes": [
+    2,
+    4,
+    5,
+    6,
+    7,
+    10,
+    14,
+    15,
+    17,
+    37,
+    39
+   ]
+  },
+  {
+   "name": "her-hands",
+   "strokes": [
+    8,
+    9
+   ]
+  },
+  {
+   "name": "phone",
+   "strokes": [
+    11,
+    12,
+    13
+   ]
+  },
+  {
+   "name": "colonies",
+   "strokes": [
+    16,
+    18,
+    20,
+    22,
+    23,
+    24,
+    26,
+    27,
+    28,
+    29,
+    30,
+    33
+   ]
+  }
+ ],
+ "scene": [
+  {
+   "of": [
+    "room"
+   ],
+   "at": 0,
+   "warm": 250,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "her-top"
+   ],
+   "at": 100,
+   "warm": 250,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "plate"
+   ],
+   "at": 200,
+   "warm": 400,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "her"
+   ],
+   "at": 520,
+   "warm": 800,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "her-hands"
+   ],
+   "at": 760,
+   "warm": 600,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "phone"
+   ],
+   "at": 940,
+   "warm": 500,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "data"
+   ],
+   "at": 1220,
+   "warm": 1000,
+   "stage": "reveal"
+  },
+  {
+   "of": [
+    "colonies"
+   ],
+   "at": 1560,
+   "warm": 900,
+   "stage": "reveal",
+   "turn": "green"
+  },
+  {
+   "of": [
+    "lines"
+   ],
+   "at": 1860,
+   "warm": 2600,
+   "stage": "reveal"
+  }
+ ]
+}

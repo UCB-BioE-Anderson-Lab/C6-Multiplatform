@@ -7,6 +7,8 @@
   --ink: #111111;
   --blue: #004373;
   --red: #ba3a13;
+  /* fluorescence, and nothing else: see the film's colour rules further down */
+  --green: #2f9e44;
   --yellow: #a99011;
   --grey: #6e6e6e;          /* 4.9:1 on paper, 4.6:1 on the wash; the old grey missed both */
   --paper: #ffffff;
@@ -555,6 +557,24 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 @keyframes film-cool-red {
   from { fill: #f2672f; } 55% { fill: #e05324; } to { fill: var(--red); } }
 
+/* COLOUR IS SAVED FOR WHAT IT MEANS. The room is ink and paper, blue is her and the toolkit's
+   own work, vermillion is a thing worth a glance, and green is fluorescence and nothing else:
+   it appears once in the film, on the colonies of panel 06, and it appears late. An element
+   that carries meaning is drawn in the ink of the scene around it and takes its colour at the
+   moment the panel is about it, so the colour itself is the reveal and the panel needs no
+   spotlight. `--warm` is how long that takes. */
+@keyframes film-turn-green {
+  from { fill: var(--ink); } 35% { fill: var(--ink); } to { fill: var(--green); } }
+@keyframes film-turn-blue {
+  from { fill: var(--ink); } 35% { fill: var(--ink); } to { fill: var(--blue); } }
+
+/* AND SOMETHING LONG DRAWS ITSELF. A sequencing instrument hands back a trace from one end to
+   the other, so the trace over the junction arrives that way rather than fading up as a block:
+   the panel is uncovered from the left over `--warm`, which is the one place in the film where
+   the shape of the motion is the shape of the thing. */
+@keyframes film-wipe {
+  from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
 #film-host .fr.is-on .pn-step, .is-drawing .pn-step {
   animation: film-layer-in 220ms ease both var(--at, 0ms);
 }
@@ -567,6 +587,19 @@ table.calls .call-why { color: #55565a; width: 12rem; }
   animation: film-cool-blue var(--warm, 900ms) ease both var(--at, 0ms); }
 #film-host .fr.is-on .pn-step .pn-red, .is-drawing .pn-step .pn-red {
   animation: film-cool-red var(--warm, 900ms) ease both var(--at, 0ms); }
+/* the ink of the object only: the paper it is drawn on is paper whatever the object means, and
+   these have to outrank the cooling rules above, which otherwise take the same paths back to
+   the colour they were drawn in */
+#film-host .fr.is-on .pn-step.pn-turn-green .pn-ink,
+#film-host .fr.is-on .pn-step.pn-turn-green .hl,
+.is-drawing .pn-step.pn-turn-green .pn-ink, .is-drawing .pn-step.pn-turn-green .hl {
+  animation: film-turn-green var(--warm, 900ms) ease both var(--at, 0ms); }
+#film-host .fr.is-on .pn-step.pn-turn-blue .pn-ink,
+#film-host .fr.is-on .pn-step.pn-turn-blue .hl,
+.is-drawing .pn-step.pn-turn-blue .pn-ink, .is-drawing .pn-step.pn-turn-blue .hl {
+  animation: film-turn-blue var(--warm, 900ms) ease both var(--at, 0ms); }
+#film-host .fr.is-on .pn-wipe, .is-drawing .pn-wipe {
+  animation: film-wipe var(--warm, 900ms) linear both var(--at, 0ms); }
 #film-host .fr svg.comic { width: 100%; height: 100%; display: block; background: var(--paper);
   border-radius: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
 
@@ -613,7 +646,9 @@ pre.install, .fn-script, .term { overflow-x: auto; }
   white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   #film-host .fr { transition: none; }
-  #film-host .fr.is-on .pn-step, #film-host .fr.is-on .pn-step * { animation: none; }
+  #film-host .fr.is-on .pn-step, #film-host .fr.is-on .pn-step *,
+  #film-host .fr.is-on .pn-wipe, #film-host .fr.is-on [class*="pn-turn-"] .pn-ink,
+  #film-host .fr.is-on [class*="pn-turn-"] .hl { animation: none; }
 }
 @media (max-width: 880px) {
   .hero-grid { grid-template-columns: 1fr; gap: 1.6rem; }

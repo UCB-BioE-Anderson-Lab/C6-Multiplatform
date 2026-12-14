@@ -1,0 +1,226 @@
+{
+ "of": "beat-05.svg",
+ "sha256": "ea15963919a3c574d4749e91a1dad697b7a3b84f24b14946dca3e27705352cf1",
+ "strokes": 79,
+ "note": "She photographs the gel, and C6 reads the lanes off the photograph. The bench and the gel box, then her and her hands around the phone, and only then the photograph itself, arriving inside the screen as though the phone had just taken it. What the toolkit read off it lands last and stays lit.",
+ "ink": {
+  "solid": [
+   0,
+   44
+  ],
+  "hole": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   11,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   24,
+   26,
+   27,
+   28,
+   29,
+   30,
+   32,
+   33,
+   39,
+   40,
+   41,
+   42,
+   43,
+   45,
+   46,
+   47
+  ],
+  "mark": [
+   10,
+   12,
+   21,
+   22,
+   23,
+   25,
+   31,
+   34,
+   35,
+   36,
+   37,
+   38
+  ]
+ },
+ "parts": [
+  {
+   "name": "room",
+   "strokes": [
+    0,
+    23,
+    25,
+    27,
+    44,
+    45,
+    46,
+    47,
+    67,
+    78
+   ]
+  },
+  {
+   "name": "coat",
+   "strokes": [
+    29
+   ]
+  },
+  {
+   "name": "gel-box",
+   "strokes": [
+    18,
+    19,
+    28,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    49,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77
+   ]
+  },
+  {
+   "name": "her",
+   "strokes": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    7,
+    10,
+    17,
+    20,
+    21,
+    22,
+    24,
+    26,
+    48
+   ]
+  },
+  {
+   "name": "her-hands",
+   "strokes": [
+    3,
+    8,
+    9,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    30,
+    50
+   ]
+  }
+ ],
+ "scene": [
+  {
+   "of": [
+    "room"
+   ],
+   "at": 0,
+   "warm": 250,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "coat"
+   ],
+   "at": 100,
+   "warm": 250,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "gel-box"
+   ],
+   "at": 200,
+   "warm": 400,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "her"
+   ],
+   "at": 520,
+   "warm": 800,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "her-hands"
+   ],
+   "at": 760,
+   "warm": 600,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "data"
+   ],
+   "at": 1160,
+   "warm": 1200,
+   "stage": "reveal"
+  },
+  {
+   "of": [
+    "lines"
+   ],
+   "at": 1620,
+   "warm": 2800,
+   "stage": "reveal"
+  }
+ ]
+}

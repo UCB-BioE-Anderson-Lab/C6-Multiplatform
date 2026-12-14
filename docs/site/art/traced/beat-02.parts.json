@@ -2,7 +2,7 @@
  "of": "beat-02.svg",
  "sha256": "b15b15434fd13bfa3043fcff5aef9d7da45b43602ea46e4a26b27beee7ec9f2f",
  "strokes": 54,
- "note": "She says what she wants in ordinary words. The room, the desk, her, her hands, the keyboard in two thirds of a second, since this panel has already been set up. Then the three lines she typed, which stay warm while they are read, because they are the whole point of the panel.",
+ "note": "She says what she wants in ordinary words. Her at the computer, her hands on the keys, and then the request itself, a line at a time as if typed. The three lines stay warm while they are read, because they are the whole point of the panel, and the gene and the promoter are what the reader is left holding.",
  "ink": {
   "solid": [
    0,
@@ -59,17 +59,6 @@
   {
    "name": "edge",
    "strokes": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
     45,
     46,
     47,
@@ -82,6 +71,17 @@
   {
    "name": "room",
    "strokes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
     11
    ]
   },
@@ -153,57 +153,65 @@
     "edge"
    ],
    "at": 0,
-   "warm": 250
+   "warm": 250,
+   "stage": "establish"
   },
   {
    "of": [
     "desk"
    ],
-   "at": 80,
-   "warm": 250
+   "at": 90,
+   "warm": 250,
+   "stage": "establish"
   },
   {
    "of": [
     "her-hair",
     "her-top"
    ],
-   "at": 240,
-   "warm": 700
+   "at": 360,
+   "warm": 800,
+   "stage": "act"
   },
   {
    "of": [
     "her-hands"
    ],
-   "at": 480,
-   "warm": 400
+   "at": 640,
+   "warm": 600,
+   "stage": "act"
   },
   {
    "of": [
     "keys"
    ],
-   "at": 640,
-   "warm": 600
+   "at": 840,
+   "warm": 700,
+   "stage": "act"
   },
   {
    "of": [
     "said-1"
    ],
-   "at": 900,
-   "warm": 2000
+   "at": 1180,
+   "warm": 2200,
+   "stage": "reveal"
   },
   {
    "of": [
     "said-2"
    ],
-   "at": 1050,
-   "warm": 2000
+   "at": 1420,
+   "warm": 2200,
+   "stage": "reveal"
   },
   {
    "of": [
     "said-3"
    ],
-   "at": 1200,
-   "warm": 3000
+   "at": 1660,
+   "warm": 3000,
+   "stage": "reveal"
   }
  ]
 }

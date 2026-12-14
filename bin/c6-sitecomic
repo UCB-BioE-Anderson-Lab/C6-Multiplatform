@@ -170,6 +170,22 @@ const PLAN_LINES = CF.split('\n').map((l) => l.split('\t'))
   .filter((c) => STEP_WORDS.has(c[0]))
   .map((c) => c.join(' '));
 
+/**
+ * THE PART A PANEL DRAWS FOR ITSELF.
+ *
+ * The photograph in the phone, the toolkit's reading of it and the trace over the junction are
+ * not in the traced artwork: the builder draws them. They are still objects in the scene, and in
+ * panels 05 to 07 they are the objects the panel is ABOUT, so they are timed from the same
+ * `beat-NN.parts.json` as the chair and the mug. `part('data', ...)` wraps generated markup in a
+ * part if the scene asks for one by that name, and leaves it alone if it does not.
+ */
+const partOf = (id) => (name, inner, extra = '') => {
+  const w = (PLAN.get(id) || {}).when?.get(name);
+  if (!w) return inner;
+  return `<g class="pt${extra ? ` ${extra}` : ''}${w.turn ? ` pn-turn-${w.turn}` : ''}"`
+    + ` data-part="${esc(name)}" data-at="${w.at}" data-warm="${w.warm}">${inner}</g>`;
+};
+
 /* --- 05, 06 ----------------------------------------------- a photograph, inside the screen */
 
 /**
@@ -201,25 +217,26 @@ function jpegSize(buf) {
  *
  * `lines` are what the toolkit got from that photograph, set as live text over the picture.
  */
-const photo = (file, crop, lines = []) => (w, h) => {
+const photo = (file, crop, lines = []) => (w, h, part = (n, x) => x) => {
   const buf = fs.readFileSync(path.join(ROOT, file));
   const { w: iw, h: ih } = jpegSize(buf);
   const href = `data:image/jpeg;base64,${buf.toString('base64')}`;
   let out = `<svg x="0" y="0" width="${f(w)}" height="${f(h)}"`
     + ` viewBox="${crop.join(' ')}" preserveAspectRatio="xMidYMid slice">`
     + `<image width="${iw}" height="${ih}" href="${href}"/></svg>`;
-  if (lines.length) {
-    const bar = lines.length * 13 + 5;
-    out += `<rect x="0" y="${f(h - bar)}" width="${f(w)}" height="${f(bar)}" fill="#111111"`
-         + ` fill-opacity="0.72"/>`;
-    let y = h - bar + 13;
-    for (const line of lines) {
-      out += `<text x="6" y="${f(y)}" class="mono on-blue start" style="font-size:9px">`
-           + `${esc(line)}</text>`;
-      y += 13;
-    }
+  if (!lines.length) return out;
+  const bar = lines.length * 13 + 5;
+  let read = `<rect x="0" y="${f(h - bar)}" width="${f(w)}" height="${f(bar)}" fill="#111111"`
+    + ` fill-opacity="0.72"/>`;
+  let y = h - bar + 13;
+  for (const line of lines) {
+    read += `<text x="6" y="${f(y)}" class="mono on-blue start" style="font-size:9px">`
+      + `${esc(line)}</text>`;
+    y += 13;
   }
-  return out;
+  // the photograph is one object and what the toolkit read off it is another: the panel shows
+  // the picture arriving, and only then what was made of it
+  return out + part('lines', read);
 };
 
 /* --- 07 ------------------------------------------------------------------ what she asked for */
@@ -237,7 +254,7 @@ const photo = (file, crop, lines = []) => (w, h) => {
  * sequence the build itself computed, in the form a sequencing facility would hand back. The peak
  * heights and widths are even, because nothing here knows a real peak's shape.
  */
-function chromatogram(w, h) {
+function chromatogram(w, h, part = (n, x) => x) {
   if (!JOIN) return tx(w / 2, h / 2, 'no junction found', 'xs');
   const { win, insert, head: lead } = JOIN;
   const FLANK = 6;
@@ -247,18 +264,25 @@ function chromatogram(w, h) {
   const pitch = w / bases.length;
   const base = h - 5;                                  // where the trace sits
   const tall = h - 16;                                 // and how high a peak stands
-  let out = ln(0, base, w, base, 'rail');
+  let out = '';
+  let mark = '';
   bases.split('').forEach((b, i) => {
     const x = (i + 0.5) * pitch;
     const inside = from + i >= lead && from + i < lead + insert.length;
     // one bell per base: up at the base's place, down again before the next one
-    out += pa(`M${f(x - pitch / 2)},${f(base)} C${f(x - pitch / 4)},${f(base)}`
+    const peak = pa(`M${f(x - pitch / 2)},${f(base)} C${f(x - pitch / 4)},${f(base)}`
       + ` ${f(x - pitch / 4)},${f(base - tall)} ${f(x)},${f(base - tall)}`
       + ` C${f(x + pitch / 4)},${f(base - tall)} ${f(x + pitch / 4)},${f(base)}`
-      + ` ${f(x + pitch / 2)},${f(base)}`, inside ? 'hl' : 'ink thin');
-    out += tx(x, 9, b, inside ? 'mono hl' : 'mono xs');
+      + ` ${f(x + pitch / 2)},${f(base)}`, inside ? 'hl' : 'ink thin')
+      + tx(x, 9, b, inside ? 'mono hl' : 'mono xs');
+    // the bases the parent did not have are held back from the trace and come in afterwards,
+    // on their own, in the blue that has meant the toolkit's own work all the way through
+    if (inside) mark += peak; else out += peak;
   });
-  return out;
+  // THE TRACE DRAWS ITSELF, left to right, the way an instrument hands one back; then the panel
+  // waits, and the junction arrives into a drawing where nothing else is moving.
+  return part('trace', ln(0, base, w, base, 'rail') + out, 'pn-wipe')
+    + part('junction', mark);
 }
 
 /* ------------------------------------------------------------------------------- the panels */
@@ -285,33 +309,33 @@ function chromatogram(w, h) {
  */
 const PANELS = [
   { id: '01', title: 'She has an experiment in mind.',
-    stage: 'the question', hold: 2400 },
+    stage: 'the question', hold: 2700 },
   { id: '02', title: 'She says what she wants in ordinary words.',
     // longer than 01 by the time it takes to read three lines, which is the only reason
-    stage: 'the request', hold: 2800,
+    stage: 'the request', hold: 2900,
     note: '“Put amilGFP under a sucrose promoter.”',
     text: [{ x: 0.345, y: 0.30, size: 22, lead: 27, cls: 'say',
       lines: ['Put amilGFP', 'under a sucrose', 'promoter.'] }] },
   { id: '03', title: 'C6 writes the construction file, and the packet comes off the printer.',
-    stage: 'the plan', demo: '#run', hold: 4200,
+    stage: 'the plan', demo: '#run', hold: 3100,
     note: `${num((SIM.pCSC3 || '').length)} bp, from two oligos and one PCR off p20N31.`,
     text: [{ x: 0.396, y: 0.123, size: 8, lead: 11, cls: 'mono say', lines: PLAN_LINES }] },
   { id: '04', title: 'She works the packet at the bench.',
-    stage: 'the bench', hold: 3400,
+    stage: 'the bench', hold: 2800,
     note: `The PCR should give fcsc3, ${num((SIM.fcsc3 || '').length)} bp.` },
   { id: '05', title: 'She photographs the gel, and C6 reads the lanes off the photograph.',
-    stage: 'the gel', demo: '#images', hold: 4400,
+    stage: 'the gel', demo: '#images', hold: 2900,
     note: 'A pP6 gel: five lanes, the marker in lane 1. Sizes off this set are not trusted yet,'
       + ' because the ladder lane is picked automatically and gets it wrong.',
     fill: photo('docs/site/art/gel-02.jpg', [0, 52, 236, 108], ['5 lanes  rms 0.9%']) },
   { id: '06', title: 'She photographs the plate, and C6 counts it and writes the count down.',
-    stage: 'the plate', demo: '#images', hold: 4400,
+    stage: 'the plate', demo: '#images', hold: 3100,
     note: 'A Tlib3 plate under blue light: 23 green, 1 intermediate. The satellites around them'
       + ' are not counted, by design.',
     fill: photo('docs/site/art/plate-02.jpg', [52, 158, 222, 96], ['green 23']) },
   { id: '07', title: `The sequence over the junction: the ${JOIN ? JOIN.insert.length : 0} bases`
     + ' that put amilGFP behind the promoter.',
-    stage: 'the answer', demo: '#annotate', hold: 5000,
+    stage: 'the answer', demo: '#annotate', hold: 3600,
     note: JOIN ? `${JOIN.insert.length} bases of P_cscA, carried in on ${JOIN.carrier}'s tail.`
       + ' Drawn from the designed sequence: this repository holds no read.' : '',
     fill: chromatogram },
@@ -359,7 +383,25 @@ function strokes(art) {
 
 const PLAN = new Map();   // what each exploded panel does with its hold, for the page to carry
 
-function explode(id, art) {
+/**
+ * THE PAPER IS CUT BACK OUT OVER THE DATA.
+ *
+ * A traced panel used to be one path per colour with its holes carved by `evenodd`, so the
+ * photograph behind the art showed through the phone's screen because the screen was a hole and
+ * a hole was nothing. Painting each hole as paper, which is what lets an object be timed on its
+ * own, fills that screen in and hides the photograph under it. This mask takes the data's own
+ * rectangle back out of the paper, and only out of the paper: the silhouette, the ink marks over
+ * it and the blue still paint over the photograph exactly as they did.
+ */
+const paperMask = (id, hole) => {
+  if (!hole) return '';
+  const [x, y, w, h] = hole.split(' ').map(Number);
+  return `<mask id="paper-${id}" maskUnits="userSpaceOnUse">`
+    + `<rect x="-9999" y="-9999" width="19999" height="19999" fill="#ffffff"/>`
+    + `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000000"/></mask>`;
+};
+
+function explode(id, art, hole) {
   const file = path.join(ART, `beat-${id}.parts.json`);
   if (!fs.existsSync(file)) return null;
   const spec = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -389,7 +431,9 @@ function explode(id, art) {
   // and the last object in never finishes cooling before the panel turns.
   const when = new Map();
   for (const step of spec.scene || []) {
-    for (const name of step.of) when.set(name, { at: step.at, warm: step.warm || 900 });
+    for (const name of step.of) {
+      when.set(name, { at: step.at, warm: step.warm || 900, turn: step.turn });
+    }
   }
 
   const seen = new Set();
@@ -402,22 +446,38 @@ function explode(id, art) {
     return { ...pt, ...when.get(pt.name), rank: Math.max(...pt.strokes.map((i) => rank.get(i))) };
   });
   if (seen.size !== all.length) throw new Error(`beat ${id}: ${all.length - seen.size} strokes unnamed`);
-  parts.sort((a, b) => a.rank - b.rank || Math.min(...a.strokes) - Math.min(...b.strokes));
-  PLAN.set(id, { said: Object.fromEntries((spec.scene || [])
+  PLAN.set(id, { when, said: Object.fromEntries((spec.scene || [])
     .filter((step) => step.of.some((n) => n.startsWith('said-')))
     .flatMap((step) => step.of.map((n) => [n, step]))) });
 
-  return parts.map((pt) => {
-    const lines = [0, 1, 2, 3, 4].map((r) => {
-      const d = pt.strokes.filter((i) => rank.get(i) === r).map((i) => all[i].d).join(' ');
-      if (!d) return '';
-      const [cls, fill] = PAINT[r];
-      // the class is what the page animates; the attribute is what the file draws on its own
-      return `<path class="${cls}" fill="${fill}" fill-rule="evenodd" d="${d}"/>`;
+  // AN OBJECT IS CUT IN TWO AT THE SEAM THE DATA SITS IN. The photograph and the trace belong
+  // over the paper of the screen they are shown in and under the ink drawn across them, which is
+  // where a carved hole used to put them. So each object gives up two groups, its paper and its
+  // ink, carrying the same name and the same times: they animate as one object because they are
+  // told the same thing, and the panel can put its photograph between them.
+  // EACH PASS IS ORDERED ON ITS OWN RANKS, not on the part's highest. `room` is the silhouette
+  // and also whatever the naming left over, which in the later panels includes a blue bottle on
+  // a shelf; ordering it by its highest rank put the silhouette last and buried the panel under
+  // its own black.
+  const low = (pt, lo, hi) => Math.min(...pt.strokes
+    .map((i) => rank.get(i)).filter((r) => r >= lo && r <= hi));
+  const cut = (lo, hi) => [...parts]
+    .sort((a, b) => low(a, lo, hi) - low(b, lo, hi)
+      || Math.min(...a.strokes) - Math.min(...b.strokes))
+    .map((pt) => {
+      const lines = [0, 1, 2, 3, 4].filter((r) => r >= lo && r <= hi).map((r) => {
+        const d = pt.strokes.filter((i) => rank.get(i) === r).map((i) => all[i].d).join(' ');
+        if (!d) return '';
+        const [cls, fill] = PAINT[r];
+        // the class is what the page animates; the attribute is what the file draws on its own
+        return `<path class="${cls}" fill="${fill}" fill-rule="evenodd"`
+          + `${cls === 'pn-hole' && hole ? ` mask="url(#paper-${id})"` : ''} d="${d}"/>`;
+      }).join('');
+      if (!lines) return '';
+      return `<g class="pt${pt.turn ? ` pn-turn-${pt.turn}` : ''}"`
+        + ` data-part="${esc(pt.name)}" data-at="${pt.at}" data-warm="${pt.warm}">${lines}</g>`;
     }).join('');
-    return `<g class="pt" data-part="${esc(pt.name)}" data-at="${pt.at}"`
-      + ` data-warm="${pt.warm}">${lines}</g>`;
-  }).join('');
+  return { under: cut(0, 1), over: cut(2, 4) };
 }
 
 const GAP = 16;
@@ -425,9 +485,11 @@ const panels = PANELS.map((p) => {
   const art = fs.readFileSync(path.join(ART, `beat-${p.id}.svg`), 'utf8');
   const vb = art.match(/viewBox="0 0 (\d+) (\d+)"/).map(Number);
   const hole = (art.match(/data-hole="([^"]+)"/) || [])[1];
-  const body = explode(p.id, art)
-    || art.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-  return { ...p, w: vb[1], h: vb[2], hole, body };
+  const taken = explode(p.id, art, hole);
+  const plain = art.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+  return { ...p, w: vb[1], h: vb[2], hole,
+    under: taken ? paperMask(p.id, hole) + taken.under : plain,
+    over: taken ? taken.over : '' };
 });
 
 const COLS = 4;
@@ -451,9 +513,10 @@ const groups = panels.map((p, i) => {
     // rectangle starts at the origin and not at the hole's place in the panel
     filled = `<clipPath id="hole-${p.id}"><rect x="0" y="0" width="${hw}" height="${hh}"/></clipPath>`
       + `<g class="data" clip-path="url(#hole-${p.id})" transform="translate(${hx},${hy})">`
-      + `${p.fill(hw, hh)}</g>`;
+      + `${partOf(p.id)('data', p.fill(hw, hh, partOf(p.id)))}</g>`;
   }
-  // the real drawing goes UNDER the art, so a hand or a tube in front of it still occludes it
+  // the real drawing goes between the paper and the ink, so a hand or a tube drawn in front of
+  // it still occludes it and the screen it sits in does not paint over it
   // A LINE OF HER REQUEST IS A PART OF THE PANEL TOO, and it is timed where the rest of the
   // panel is timed: `beat-NN.parts.json` gives each line the millisecond it appears on, so the
   // three of them can wait for her hands to reach the keys and then arrive in the time it takes
@@ -477,7 +540,9 @@ const groups = panels.map((p, i) => {
     + `${p.motion ? ` data-motion="${esc(p.motion)}"` : ''}${p.cut ? ` data-cut="${p.cut}"` : ''}`
     + ` data-title="${esc(p.title)}"${p.sub ? ` data-sub="${esc(p.sub)}"` : ''}`
     + `${p.source ? ` data-source="${esc(p.source)}"` : ''}${p.note ? ` data-note="${esc(p.note)}"` : ''}>`
-    + `<rect class="pn-bg" width="${p.w}" height="${p.h}"/>${filled}${p.body}${words}</g>`;
+    // the panel's own paper, then what it is showing, then the ink that is drawn over it
+    + `<rect class="pn-bg" width="${p.w}" height="${p.h}"/>`
+    + `${p.under}${filled}${p.over}${words}</g>`;
 }).join('\n');
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="comic" role="img"`

@@ -38,8 +38,12 @@ function strokes(art) {
 }
 
 describe('the panels the film draws a piece at a time', () => {
-  it('has named the two storyboard beats', () => {
-    expect(NAMED.map((n) => n.file).sort()).toEqual(['beat-01.parts.json', 'beat-02.parts.json']);
+  // EVERY PANEL IS CHOREOGRAPHED OR NONE OF THEM IS. Two panels that introduce objects one at a
+  // time, followed by five that put up a whole layer at once, read as two different films; the
+  // inconsistency is the first thing a reader notices.
+  it('has named all seven beats', () => {
+    expect(NAMED.map((n) => n.file).sort()).toEqual(
+      ['01', '02', '03', '04', '05', '06', '07'].map((n) => `beat-${n}.parts.json`));
   });
 
   // The numbers in a parts file are positions in one particular trace. Trace the beat again and
@@ -66,7 +70,11 @@ describe('the panels the film draws a piece at a time', () => {
   it.each(NAMED)('$file reaches the page in an order that cannot paint over itself', ({ spec }) => {
     const beat = spec.of.slice(5, 7);
     const panel = comic.slice(comic.indexOf(`<g class="pn" id="pn-${beat}"`));
-    const order = [...panel.matchAll(/data-part="([^"]+)"/g)].map((m) => m[1]);
+    // only the traced parts: the panel also carries objects the builder draws for itself, the
+    // photograph and the trace, which are not strokes and are not in this order
+    const traced = new Set(spec.parts.map((p) => p.name));
+    const order = [...panel.matchAll(/data-part="([^"]+)"/g)]
+      .map((m) => m[1]).filter((n) => traced.has(n));
     // the same five ranks the build paints in: the ink, the paper holes, the marks cut back
     // into them, then the blue, then the vermillion
     const layers = strokes(fs.readFileSync(path.join(ART, spec.of), 'utf8'));
@@ -74,8 +82,20 @@ describe('the panels the film draws a piece at a time', () => {
     const RANKS = { solid: 0, hole: 1, mark: 2 };
     for (const [kind, list] of Object.entries(spec.ink)) for (const i of list) rank.set(i, RANKS[kind]);
     const of = (p) => Math.max(...p.strokes.map((i) => rank.get(i)));
-    const want = [...spec.parts].sort((a, b) => of(a) - of(b)
-      || Math.min(...a.strokes) - Math.min(...b.strokes)).map((p) => p.name);
+    // each pass is sorted on the ranks IT carries, not on the part's highest: `room` is the
+    // silhouette and also whatever the naming left over, and ordering it by its highest rank
+    // would put the silhouette last and bury the panel under its own black
+    const low = (p, lo, hi) => Math.min(...p.strokes
+      .map((i) => rank.get(i)).filter((r) => r >= lo && r <= hi));
+    const pass = (lo, hi) => [...spec.parts]
+      .filter((p) => p.strokes.some((i) => rank.get(i) >= lo && rank.get(i) <= hi))
+      .sort((a, b) => low(a, lo, hi) - low(b, lo, hi)
+        || Math.min(...a.strokes) - Math.min(...b.strokes))
+      .map((p) => p.name);
+    // AN OBJECT IS IN THE PANEL TWICE, its paper and then its ink, because the photograph the
+    // panel is showing goes between them. Each pass has to be in rank order on its own, or a
+    // later object's paper lands on an earlier object's hole.
+    const want = pass(0, 1).concat(pass(2, 4));
     expect(order.slice(0, want.length)).toEqual(want);
   });
 
@@ -88,8 +108,11 @@ describe('the panels the film draws a piece at a time', () => {
     const placed = new Set();
     for (const [i, step] of spec.scene.entries()) {
       for (const n of step.of) {
-        expect(n.startsWith('said-') || named.has(n), `${n} is in the scene and in no part`)
-          .toBe(true);
+        // `said-N`, the photograph, what was read off it and the trace are drawn by the
+        // builder rather than traced, so they are objects of the scene with no strokes
+        const MADE = ['data', 'lines', 'trace', 'junction'];
+        expect(n.startsWith('said-') || MADE.includes(n) || named.has(n),
+          `${n} is in the scene and in no part`).toBe(true);
         expect(placed.has(n), `${n} arrives twice`).toBe(false);
         placed.add(n);
       }
@@ -122,12 +145,46 @@ describe('the panels the film draws a piece at a time', () => {
     const last = spec.scene[spec.scene.length - 1];
     const hold = Number(/data-hold="(\d+)"/.exec(
       comic.slice(comic.indexOf(`<g class="pn" id="pn-${spec.of.slice(5, 7)}"`)))[1]);
-    expect(last.warm, 'the last object cools like any other, so nothing is left lit')
-      .toBeGreaterThan(900);
-    expect(last.at + last.warm, 'it has gone cold before the panel turns')
-      .toBeGreaterThan(hold);
-    expect(last.of, 'panel 01 ends on the keyboard, panel 02 on what she wrote')
-      .toEqual(file.includes('01') ? ['keys'] : ['said-3']);
+    if (last.turn) {
+      // an object that takes a colour ends IN that colour and keeps it, so what matters is
+      // that it has finished arriving at it with the panel still up
+      expect(last.at + last.warm, 'the junction is still turning blue as the panel goes')
+        .toBeLessThanOrEqual(hold - 400);
+    } else {
+      expect(last.warm, 'the last object cools like any other, so nothing is left lit')
+        .toBeGreaterThan(900);
+      expect(last.at + last.warm, 'it has gone cold before the panel turns')
+        .toBeGreaterThan(hold);
+    }
+    const ends = { '01': ['keys'], '02': ['said-3'], '03': ['stack'], '04': ['tubes'],
+      '05': ['lines'], '06': ['lines'], '07': ['junction'] };
+    expect(last.of, 'the panel does not end on the thing it is about')
+      .toEqual(ends[file.slice(5, 7)]);
+  });
+
+  // ESTABLISH, ACT, REVEAL. A panel is a scene, not an inventory: enough of the room to know
+  // where we are, delivered as one movement; then her and what she is doing; then the thing the
+  // panel is about, alone, with the room already quiet. A panel that runs its objects together
+  // in one undifferentiated run has no argument, however prettily it is spaced.
+  it.each(NAMED)('$file plays in three stages, in order', ({ spec }) => {
+    const stages = spec.scene.map((s) => s.stage);
+    expect(new Set(stages), 'a panel missing a stage').toEqual(
+      new Set(['establish', 'act', 'reveal']));
+    const rank = { establish: 0, act: 1, reveal: 2 };
+    for (let i = 1; i < stages.length; i += 1) {
+      expect(rank[stages[i]], 'the stages are out of order')
+        .toBeGreaterThanOrEqual(rank[stages[i - 1]]);
+    }
+    const at = (name) => spec.scene.filter((s) => s.stage === name).map((s) => s.at);
+    const set = at('establish'), act = at('act'), show = at('reveal');
+    // the room arrives as one movement, not as a parade: nobody waits on a chair
+    expect(Math.max(...set) - Math.min(...set),
+      'the room takes too long to establish').toBeLessThanOrEqual(500);
+    // and the three stages are separated, or the reader cannot tell them apart
+    expect(Math.min(...act) - Math.max(...set),
+      'she arrives before the room has settled').toBeGreaterThanOrEqual(250);
+    expect(Math.min(...show) - Math.max(...act),
+      'the reveal arrives on the heels of the action').toBeGreaterThanOrEqual(250);
   });
 
   // Each object arrives in a saturated cousin of its own colour and settles into it, which is
@@ -153,6 +210,43 @@ describe('the panels the film draws a piece at a time', () => {
 
   // The holes stopped being carved when the panel was taken to pieces: they are paper painted
   // over the silhouette, and paper is the sheet the panel is drawn on.
+  // COLOUR IS SAVED FOR WHAT IT MEANS, and green means fluorescence. If green can be reached
+  // any other way than an object taking it late, it stops being a signal and becomes decoration.
+  it('spends green on fluorescence and on nothing else', () => {
+    const css = read('docs/site/site.css');
+    const uses = [...css.matchAll(/var\(--green\)/g)].length;
+    expect(uses, 'green is used somewhere other than the one turn that means fluorescence')
+      .toBe(1);
+    expect(/@keyframes film-turn-green \{[^@]*var\(--green\)/s.test(css),
+      'the one use of green is not the late turn').toBe(true);
+    const turns = NAMED.flatMap(({ file, spec }) => spec.scene
+      .filter((st) => st.turn).map((st) => [file.slice(5, 7), st.of[0], st.turn]));
+    expect(turns).toEqual([['06', 'colonies', 'green'], ['07', 'junction', 'blue']]);
+  });
+
+  // The rule that gives an object its late colour has to beat the rule that cools it back to
+  // the colour it was drawn in, and it has to leave the paper alone: both are a matter of which
+  // selector wins, which is exactly the kind of thing that breaks silently.
+  it('lets a late colour beat the cooling, and never paints the paper with it', () => {
+    // without the comments: a note above a rule is not one of its selectors
+    const css = read('docs/site/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const kind of ['green', 'blue']) {
+      const rule = new RegExp(`([^{}]*\\.pn-turn-${kind}[^{]*)\\{[^}]*film-turn-${kind}`)
+        .exec(css);
+      expect(rule, `no rule drives film-turn-${kind}`).toBeTruthy();
+      for (const sel of rule[1].split(',').map((q) => q.trim()).filter(Boolean)) {
+        expect(sel, 'the turn would recolour the paper of the object too')
+          .toMatch(/(\.pn-ink|\.hl)$/);
+      }
+      // the cooling rules are written first, so a turn of the same weight must come after them
+      expect(css.indexOf(`film-turn-${kind} var`),
+        'the cooling rule is written after the turn and takes the colour back')
+        .toBeGreaterThan(css.lastIndexOf('film-cool-red var'));
+      expect(rule[1], 'the turn is outranked by the cooling rule it has to beat')
+        .toMatch(/\.pn-step\.pn-turn-/);
+    }
+  });
+
   it('a hole painted over the silhouette is the same paper as the sheet', () => {
     const css = read('docs/site/site.css');
     expect(css).toMatch(/\.comic \.pn-hole \{[^}]*fill:\s*var\(--paper\)/);

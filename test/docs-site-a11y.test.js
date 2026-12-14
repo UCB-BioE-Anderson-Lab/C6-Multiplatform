@@ -98,8 +98,12 @@ describe('the project pages, for a reader who is not using a mouse or a large sc
   it('a reader who asked for less motion gets the panel whole and still', () => {
     const quiet = /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\n\}/.exec(css);
     expect(quiet, 'no reduced motion block').toBeTruthy();
-    expect(quiet[1], 'the building and the cooling must both be switched off')
-      .toMatch(/\.pn-step,[^{]*\.pn-step \*\s*\{[^}]*animation:\s*none/);
+    const off = /\{([\s\S]*?)animation:\s*none/.exec(quiet[1]);
+    expect(off, 'nothing is switched off at all').toBeTruthy();
+    for (const sel of ['.pn-step', '.pn-step *', '.pn-wipe', '[class*="pn-turn-"] .pn-ink']) {
+      expect(quiet[1], `${sel} keeps moving for a reader who asked for less motion`)
+        .toContain(sel);
+    }
   });
 
   // THE LAST OBJECT MUST BE SEEN. A panel builds from the back of the room forwards, and the

@@ -1,0 +1,245 @@
+{
+ "of": "beat-07.svg",
+ "sha256": "76e3a7a599b85e67269a08ae739a04d6e2d22908d3cc246bb3c8ff33dd0b0d8a",
+ "strokes": 74,
+ "note": "The sequence over the junction. The instrument and the tubes, then her, and then the trace draws itself from left to right across the strip the instrument is feeding out. The junction goes blue a beat after the trace has finished, on its own, with nothing else moving: it is the answer to the request in panel 02, and the film ends on it.",
+ "ink": {
+  "solid": [
+   0
+  ],
+  "hole": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57
+  ],
+  "mark": [
+   11,
+   12,
+   27,
+   39,
+   50
+  ]
+ },
+ "parts": [
+  {
+   "name": "room",
+   "strokes": [
+    0,
+    5,
+    8,
+    13,
+    20,
+    30,
+    47,
+    48,
+    49,
+    55,
+    69,
+    71
+   ]
+  },
+  {
+   "name": "instrument",
+   "strokes": [
+    15,
+    23,
+    28,
+    33,
+    37,
+    39,
+    45,
+    46,
+    54,
+    58,
+    62,
+    63,
+    66,
+    68,
+    70
+   ]
+  },
+  {
+   "name": "tubes",
+   "strokes": [
+    16,
+    17,
+    18,
+    59,
+    60,
+    61
+   ]
+  },
+  {
+   "name": "coat",
+   "strokes": [
+    21,
+    24,
+    25,
+    29,
+    34,
+    36,
+    43,
+    44,
+    50,
+    51,
+    52,
+    53,
+    56,
+    57,
+    65,
+    72,
+    73
+   ]
+  },
+  {
+   "name": "her",
+   "strokes": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    9,
+    10,
+    11,
+    12,
+    19,
+    27
+   ]
+  },
+  {
+   "name": "her-hands",
+   "strokes": [
+    14,
+    22,
+    26,
+    31,
+    32,
+    35,
+    38,
+    40,
+    41,
+    42,
+    64,
+    67
+   ]
+  }
+ ],
+ "scene": [
+  {
+   "of": [
+    "room"
+   ],
+   "at": 0,
+   "warm": 250,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "instrument"
+   ],
+   "at": 110,
+   "warm": 300,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "tubes"
+   ],
+   "at": 220,
+   "warm": 250,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "coat"
+   ],
+   "at": 330,
+   "warm": 300,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "her"
+   ],
+   "at": 620,
+   "warm": 800,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "her-hands"
+   ],
+   "at": 860,
+   "warm": 600,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "trace"
+   ],
+   "at": 1150,
+   "warm": 900,
+   "stage": "reveal"
+  },
+  {
+   "of": [
+    "junction"
+   ],
+   "at": 2150,
+   "warm": 900,
+   "stage": "reveal",
+   "turn": "blue"
+  }
+ ]
+}

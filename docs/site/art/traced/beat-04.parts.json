@@ -1,0 +1,303 @@
+{
+ "of": "beat-04.svg",
+ "sha256": "66bf7c18cde34caece58f3f56b6638449ccd732b16c5a94eb75572abe0da5f9a",
+ "strokes": 100,
+ "note": "She works the packet at the bench. The lab, then her and the packet in her hands, then the tubes, which stay lit: the panel moves the attention from the plan to the doing of it, and the tubes are where that happens.",
+ "ink": {
+  "solid": [
+   0
+  ],
+  "hole": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80
+  ],
+  "mark": [
+   20,
+   27
+  ]
+ },
+ "parts": [
+  {
+   "name": "room",
+   "strokes": [
+    0,
+    81
+   ]
+  },
+  {
+   "name": "shelf",
+   "strokes": [
+    1,
+    2,
+    6,
+    8,
+    9,
+    13,
+    14,
+    16,
+    21,
+    82,
+    83
+   ]
+  },
+  {
+   "name": "kit",
+   "strokes": [
+    22,
+    28,
+    32,
+    36,
+    40,
+    84,
+    85,
+    86,
+    87
+   ]
+  },
+  {
+   "name": "her",
+   "strokes": [
+    3,
+    4,
+    5,
+    7,
+    10,
+    11,
+    12,
+    15,
+    17,
+    18,
+    19,
+    20,
+    23,
+    25,
+    26,
+    27,
+    29,
+    30,
+    31,
+    34,
+    37,
+    46,
+    47,
+    55,
+    75,
+    76,
+    88
+   ]
+  },
+  {
+   "name": "her-hands",
+   "strokes": [
+    43,
+    61,
+    64,
+    65,
+    66,
+    67,
+    94,
+    95
+   ]
+  },
+  {
+   "name": "packet",
+   "strokes": [
+    24,
+    33,
+    35,
+    38,
+    39,
+    41,
+    44,
+    45,
+    48,
+    53,
+    60
+   ]
+  },
+  {
+   "name": "bars",
+   "strokes": [
+    89,
+    90,
+    91,
+    93
+   ]
+  },
+  {
+   "name": "tubes",
+   "strokes": [
+    42,
+    49,
+    50,
+    51,
+    52,
+    54,
+    56,
+    57,
+    58,
+    59,
+    62,
+    63,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    77,
+    78,
+    79,
+    80,
+    92,
+    96,
+    97,
+    98,
+    99
+   ]
+  }
+ ],
+ "scene": [
+  {
+   "of": [
+    "room"
+   ],
+   "at": 0,
+   "warm": 250,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "shelf"
+   ],
+   "at": 100,
+   "warm": 250,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "kit"
+   ],
+   "at": 200,
+   "warm": 250,
+   "stage": "establish"
+  },
+  {
+   "of": [
+    "her"
+   ],
+   "at": 580,
+   "warm": 800,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "her-hands"
+   ],
+   "at": 800,
+   "warm": 600,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "packet"
+   ],
+   "at": 980,
+   "warm": 700,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "bars"
+   ],
+   "at": 1160,
+   "warm": 1200,
+   "stage": "act"
+  },
+  {
+   "of": [
+    "tubes"
+   ],
+   "at": 1480,
+   "warm": 2800,
+   "stage": "reveal"
+  }
+ ]
+}
