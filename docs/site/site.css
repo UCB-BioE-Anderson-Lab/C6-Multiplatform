@@ -521,32 +521,42 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 #film-host .fr { position: absolute; inset: 0; opacity: 0; visibility: hidden;
   transition: opacity 420ms ease; }
 #film-host .fr.is-on { opacity: 1; visibility: visible; }
-/* THE PANEL IS DRAWN, NOT SWITCHED ON. Its parts (the chair, the plant, the mug, her hands, the
-   lines she typed) come up one beat apart, in an order written down beside the artwork in
-   `beat-NN.parts.json` and carried here by `film.js` as `--beat`.
-   THE ARITHMETIC IS THE WHOLE DECISION. The drawing is up in about half a second, against a
-   hold of 2,400 ms on the shortest panel. The frame's own dissolve is 420 ms, so the drawing is
-   still settling for a sixth of a second after the panel has arrived, which is what makes it
-   read as drawn rather than switched on. Nobody waits: the panel is whole long before it
-   changes, and `tests/docs-site-a11y` holds every part's time against its own panel's hold.
-   IT IS AN ANIMATION AND NOT A TRANSITION, so that the off state carries no rule of its own. A
-   part transitioned to opacity 0 on the way out would snap away the moment the panel lost
-   `is-on`, and the outgoing picture would disappear instead of dissolving. With no animation to
-   apply, each part sits at its own opacity and the frame fades out whole. */
-@keyframes film-layer-in { from { opacity: 0; } to { opacity: 1; } }
-#film-host .fr.is-on .pn-step { animation: film-layer-in 200ms ease both var(--at, 0ms); }
+/* THE SCENE ARRIVES FROM THE BACK OF THE ROOM FORWARDS, one object every half second: in panel
+   01 the room, then the plant on its shelf, the chair, her, the desk, the laptop, her hands, and
+   the keyboard last. The order and the times are the artwork's, written in `beat-NN.parts.json`
+   and carried here by `film.js` as `--at`; which strokes are one object is written there too,
+   because her hair, her face, her eye and her top are four groups of strokes and one woman.
 
-/* THE PANEL'S NARRATION, once it is drawn: a wash the colour of the sheet over everything but
-   the thing being pointed at. It is paper laid on top and not a dimming of the rest, because the
-   panel is a silhouette with its holes painted back in paper: fade the rest and the black comes
-   through the holes, and her face goes grey. `film.js` aims it from the parts' own bounding
-   boxes, which is why the shape is given in percentages of the panel. */
-#film-host .fr-spot { position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  transition: opacity 320ms ease; border-radius: 2px;
-  background: radial-gradient(ellipse var(--rx, 30%) var(--ry, 30%)
-    at var(--cx, 50%) var(--cy, 50%),
-    rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 55%, var(--paper) 100%); }
-#film-host .fr-spot.is-on { opacity: 0.66; }
+   EACH OBJECT COMES IN HOT. It arrives in a saturated cousin of its own colour and cools to the
+   colour over `--warm`, which is a second for most things. That is what points the eye: the
+   thing that just landed is the brightest thing in the panel for about as long as it takes to
+   look at it. The last object in cools slowly enough to still be warm when the panel turns, so
+   the panel hands you over to it: the keyboard in 01, the words she typed in 02.
+
+   THE HOT STARTS ARE THE LADDER'S OWN COLOURS WITH THE LIGHTS ON, not other colours: the paper
+   goes to a pale blue, the ink to a deep one, the blue brightens, the vermillion warms. A panel
+   half drawn therefore still reads as this drawing, and never as a different palette.
+
+   The rules are not tied to `#film-host`, because `docs/site/dev/film-lab.html` plays the same
+   animation at a tenth of the speed, and a bench that imitates the effect proves nothing. */
+@keyframes film-layer-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes film-cool-hole { from { fill: #bfdcf0; } to { fill: var(--paper); } }
+@keyframes film-cool-ink { from { fill: #17465f; } to { fill: var(--ink); } }
+@keyframes film-cool-blue { from { fill: #2491dd; } to { fill: var(--blue); } }
+@keyframes film-cool-red { from { fill: #f2672f; } to { fill: var(--red); } }
+
+#film-host .fr.is-on .pn-step, .is-drawing .pn-step {
+  animation: film-layer-in 220ms ease both var(--at, 0ms);
+}
+#film-host .fr.is-on .pn-step .pn-hole, .is-drawing .pn-step .pn-hole,
+#film-host .fr.is-on text.pn-step.pn-hole, .is-drawing text.pn-step.pn-hole {
+  animation: film-cool-hole var(--warm, 900ms) ease both var(--at, 0ms); }
+#film-host .fr.is-on .pn-step .pn-ink, .is-drawing .pn-step .pn-ink {
+  animation: film-cool-ink var(--warm, 900ms) ease both var(--at, 0ms); }
+#film-host .fr.is-on .pn-step .pn-blue, .is-drawing .pn-step .pn-blue {
+  animation: film-cool-blue var(--warm, 900ms) ease both var(--at, 0ms); }
+#film-host .fr.is-on .pn-step .pn-red, .is-drawing .pn-step .pn-red {
+  animation: film-cool-red var(--warm, 900ms) ease both var(--at, 0ms); }
 #film-host .fr svg.comic { width: 100%; height: 100%; display: block; background: var(--paper);
   border-radius: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
 
@@ -593,8 +603,7 @@ pre.install, .fn-script, .term { overflow-x: auto; }
   white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   #film-host .fr { transition: none; }
-  #film-host .fr.is-on .pn-step { animation: none; }
-  #film-host .fr-spot { display: none; }
+  #film-host .fr.is-on .pn-step, #film-host .fr.is-on .pn-step * { animation: none; }
 }
 @media (max-width: 880px) {
   .hero-grid { grid-template-columns: 1fr; gap: 1.6rem; }
@@ -619,6 +628,9 @@ pre.install, .fn-script, .term { overflow-x: auto; }
    the holes back in paper, so each hole is a piece the film can time. The paper is the panel's
    own background, so a hole is the sheet showing through, exactly as a carved one was. */
 .comic .pn-hole { fill: var(--paper); }
+.comic .pn-ink { fill: var(--ink); }
+.comic .pn-blue { fill: var(--blue); }
+.comic .pn-red { fill: var(--red); }
 .comic .ink { stroke: var(--ink); stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .comic .ink.bold { stroke-width: 2.6; }
 .comic .ink.thin { stroke-width: 1; }

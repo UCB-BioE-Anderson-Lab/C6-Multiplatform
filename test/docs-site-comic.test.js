@@ -79,62 +79,59 @@ describe('the panels the film draws a piece at a time', () => {
     expect(order.slice(0, want.length)).toEqual(want);
   });
 
-  // The order is the panel's argument, so it is the thing worth holding: panel 01 leaves you on
-  // her face because she is the one having the idea, panel 02 on the words she typed.
-  it('panel 01 is drawn last at her eye and her mouth', () => {
-    const spec = NAMED.find((n) => n.file.includes('01')).spec;
-    const last = spec.parts.reduce((a, b) => (b.at > a.at ? b : a));
-    expect(last.name).toBe('her-look');
-    expect(spec.parts.filter((p) => p.at === last.at)).toHaveLength(1);
-  });
-
-  it('panel 02 waits for her hands before the words she typed, and types them in order', () => {
-    const spec = NAMED.find((n) => n.file.includes('02')).spec;
-    const hands = spec.parts.find((p) => p.name === 'her-hands').at;
-    const said = Object.entries(spec.said).sort();
-    expect(said.map(([k]) => k)).toEqual(['said-1', 'said-2', 'said-3']);
-    expect(said[0][1], 'the words arrive before her hands are on the keys')
-      .toBeGreaterThan(hands);
-    expect(said[1][1]).toBeGreaterThan(said[0][1]);
-    expect(said[2][1]).toBeGreaterThan(said[1][1]);
-    const panel = comic.slice(comic.indexOf('<g class="pn" id="pn-02"'),
-      comic.indexOf('<g class="pn" id="pn-03"'));
-    const times = [...panel.matchAll(/data-at="(\d+)"/g)].map((m) => Number(m[1]));
-    expect(Math.max(...times), 'the words must be the last thing drawn').toBe(said[2][1]);
-  });
-
-  // THE PANEL NARRATES AFTER IT IS DRAWN, and what it points at is the story in that order: the
-  // scientist, then her hands at the keyboard. A wash that opened on the keys first would be
-  // telling it backwards, and nothing in the drawing could say so.
-  it.each(NAMED)('$file points at the scientist before it points at the keys', ({ spec }) => {
-    expect(spec.accents.length, 'a named panel with nothing to say in its hold')
-      .toBeGreaterThan(1);
-    for (const [i, a] of spec.accents.entries()) {
-      expect(a.on.every((n) => spec.parts.some((p) => p.name === n) || n.startsWith('said-')),
-        `${a.on} is not a part of this panel`).toBe(true);
-      if (i) expect(a.at, 'two accents overlap').toBeGreaterThanOrEqual(
-        spec.accents[i - 1].at + spec.accents[i - 1].for);
-      expect(a.at, 'the panel points at something before it has drawn it')
-        .toBeGreaterThan(Math.max(...a.on.map((n) =>
-          (spec.parts.find((p) => p.name === n) || { at: spec.said?.[n] ?? 0 }).at)));
+  // THE SCENE IS THE ARGUMENT, so the scene is what is held: the objects arrive from the back
+  // of the room forwards, evenly spaced, and the thing the panel hands you to is last and still
+  // warm when the panel turns. Nothing in the drawing can say any of that.
+  it.each(NAMED)('$file builds its scene one object at a time, back to front', ({ spec }) => {
+    expect(spec.scene.length, 'a named panel with no scene').toBeGreaterThan(3);
+    const named = new Set(spec.parts.map((p) => p.name));
+    const placed = new Set();
+    for (const [i, step] of spec.scene.entries()) {
+      for (const n of step.of) {
+        expect(n.startsWith('said-') || named.has(n), `${n} is in the scene and in no part`)
+          .toBe(true);
+        expect(placed.has(n), `${n} arrives twice`).toBe(false);
+        placed.add(n);
+      }
+      if (i) expect(step.at, 'two objects arrive at once')
+        .toBeGreaterThan(spec.scene[i - 1].at);
     }
-    const first = spec.accents[0].on;
-    expect(first.some((n) => n.startsWith('her-')), 'the first look is not at her').toBe(true);
-    expect(first).not.toContain('keys');
-    expect(spec.accents[1].on, 'the second look is not at the keyboard').toContain('keys');
+    for (const p of spec.parts) {
+      expect(placed.has(p.name), `${p.name} is in no part of the scene`).toBe(true);
+    }
+    // half a second apart: close enough to read as one movement, far enough to be one thing
+    const gaps = spec.scene.slice(1).map((s, i) => s.at - spec.scene[i].at);
+    for (const g of gaps) expect(g).toBeGreaterThanOrEqual(250);
   });
 
-  // The wash the panel points with is paper laid on top, because the panel is a silhouette with
-  // its holes painted back in paper: fade the rest to point at one part and the black underneath
-  // comes through the holes, and her face goes grey.
-  it('points with a wash of paper, and not by dimming the rest', () => {
+  // The last object in is the one the panel is handing the reader to, and it says so by staying
+  // warm: a default cool would have it the same as everything else by the time the panel turns.
+  it.each(NAMED)('$file leaves the reader on the last thing to arrive', ({ spec, file }) => {
+    const last = spec.scene[spec.scene.length - 1];
+    const hold = Number(/data-hold="(\d+)"/.exec(
+      comic.slice(comic.indexOf(`<g class="pn" id="pn-${spec.of.slice(5, 7)}"`)))[1]);
+    expect(last.warm, 'the last object cools like any other, so nothing is left lit')
+      .toBeGreaterThan(900);
+    expect(last.at + last.warm, 'it has gone cold before the panel turns')
+      .toBeGreaterThan(hold);
+    expect(last.of, 'panel 01 ends on the keyboard, panel 02 on what she wrote')
+      .toEqual(file.includes('01') ? ['keys'] : ['said-3']);
+  });
+
+  // Each object arrives in a saturated cousin of its own colour and settles into it, which is
+  // what points the eye. The hot starts must be the ladder's own colours with the lights on, so
+  // that a panel half built still reads as this drawing and not as a different palette.
+  it('cools each object to its own colour, from a hot start in that same colour', () => {
     const css = read('docs/site/site.css');
-    const rule = /#film-host \.fr-spot \{([^}]*)\}/.exec(css);
-    expect(rule, 'no wash').toBeTruthy();
-    expect(rule[1]).toMatch(/radial-gradient/);
-    expect(rule[1], 'the wash must end in the sheet\'s own colour').toMatch(/var\(--paper\)/);
-    expect(css, 'nothing may fade the parts to point at one of them')
-      .not.toMatch(/\.pt:not\(/);
+    for (const [kind, token] of [['hole', '--paper'], ['ink', '--ink'],
+      ['blue', '--blue'], ['red', '--red']]) {
+      const k = new RegExp(`@keyframes film-cool-${kind} \\{([^}]*\\}[^}]*)\\}`).exec(css);
+      expect(k, `no cool for ${kind}`).toBeTruthy();
+      expect(k[1], `${kind} must end at its own token and not at a colour typed here`)
+        .toMatch(new RegExp(`to \\{ fill: var\\(${token}\\)`));
+    }
+    expect(css, 'the bench must run the page\'s rule, not a copy of it')
+      .toMatch(/\.is-drawing \.pn-step/);
   });
 
   // The holes stopped being carved when the panel was taken to pieces: they are paper painted

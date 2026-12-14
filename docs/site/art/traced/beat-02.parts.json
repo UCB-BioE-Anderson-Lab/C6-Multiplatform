@@ -2,7 +2,7 @@
  "of": "beat-02.svg",
  "sha256": "b15b15434fd13bfa3043fcff5aef9d7da45b43602ea46e4a26b27beee7ec9f2f",
  "strokes": 54,
- "note": "She says what she wants in ordinary words. The room and she arrive, the panel holds on her, then on her hands at the keyboard, and only then do the three lines appear, one after another, in the time it takes to type them. The last look is at what she wrote.",
+ "note": "She says what she wants in ordinary words. The room, her, the desk, her hands, the keyboard: back to front, half a second apart. Then the three lines she typed, which stay warm, because they are what the panel is about.",
  "ink": {
   "solid": [
    0,
@@ -58,7 +58,6 @@
  "parts": [
   {
    "name": "edge",
-   "at": 0,
    "strokes": [
     0,
     1,
@@ -82,22 +81,51 @@
   },
   {
    "name": "room",
-   "at": 0,
    "strokes": [
     11
    ]
   },
   {
+   "name": "her-hair",
+   "strokes": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    25
+   ]
+  },
+  {
+   "name": "her-top",
+   "strokes": [
+    24,
+    52,
+    53
+   ]
+  },
+  {
    "name": "desk",
-   "at": 45,
    "strokes": [
     23,
     31
    ]
   },
   {
+   "name": "her-hands",
+   "strokes": [
+    26,
+    28
+   ]
+  },
+  {
    "name": "keys",
-   "at": 45,
    "strokes": [
     27,
     29,
@@ -116,73 +144,61 @@
     43,
     44
    ]
-  },
-  {
-   "name": "her-hair",
-   "at": 90,
-   "strokes": [
-    12,
-    13,
-    14,
-    15,
-    16,
-    17,
-    18,
-    19,
-    20,
-    21,
-    22,
-    25
-   ]
-  },
-  {
-   "name": "her-top",
-   "at": 135,
-   "strokes": [
-    24,
-    52,
-    53
-   ]
-  },
-  {
-   "name": "her-hands",
-   "at": 180,
-   "strokes": [
-    26,
-    28
-   ]
   }
  ],
- "accents": [
+ "scene": [
   {
-   "on": [
+   "of": [
+    "room",
+    "edge"
+   ],
+   "at": 0
+  },
+  {
+   "of": [
     "her-hair",
     "her-top"
    ],
-   "at": 480,
-   "for": 520
+   "at": 500
   },
   {
-   "on": [
-    "keys",
+   "of": [
+    "desk"
+   ],
+   "at": 1000
+  },
+  {
+   "of": [
     "her-hands"
    ],
-   "at": 1060,
-   "for": 420
+   "at": 1500
   },
   {
-   "on": [
-    "said-1",
-    "said-2",
+   "of": [
+    "keys"
+   ],
+   "at": 2000
+  },
+  {
+   "of": [
+    "said-1"
+   ],
+   "at": 2600,
+   "warm": 2600
+  },
+  {
+   "of": [
+    "said-2"
+   ],
+   "at": 2900,
+   "warm": 2600
+  },
+  {
+   "of": [
     "said-3"
    ],
-   "at": 1700,
-   "for": 900
+   "at": 3200,
+   "warm": 2600
   }
- ],
- "said": {
-  "said-1": 1150,
-  "said-2": 1330,
-  "said-3": 1510
- }
+ ]
 }

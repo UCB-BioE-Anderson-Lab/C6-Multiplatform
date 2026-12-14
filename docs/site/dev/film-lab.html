@@ -11,10 +11,11 @@
   or do not. This shows one panel at a time, as slowly as you like, with its own timeline under
   it and every part named, so the order can be judged rather than guessed at.
 
-  IT READS THE SAME PLAN THE PAGE DOES, out of `comic.svg`: `data-at` on each part, and
-  `data-accents` on the panel. It owns no times of its own, so a panel that looks right here
-  looks the same on the page. What it does NOT share is film.js, which plays panels in sequence;
-  this drives one panel's clock by hand.
+  IT RUNS THE PAGE'S OWN ANIMATION, and does not imitate it: the rules in site.css are written
+  for `.is-drawing .pn-step` as well as for the film, and this scrubs them by holding every
+  animation paused and moving its delay. A bench that re-implemented the fade would prove
+  nothing, because what is being judged is exactly the thing it would have re-implemented. The
+  times come from `comic.svg`, which gets them from `beat-NN.parts.json`.
 -->
 <link rel="stylesheet" href="../site.css">
 <style>
@@ -29,12 +30,6 @@
     margin: 0 auto; }
   /* the svg carries a viewBox and no intrinsic size, so one side has to be said out loud */
   .stage svg { display: block; height: 54vh; width: auto; max-width: 100%; }
-  .spot { position: absolute; inset: 0; pointer-events: none; opacity: 0;
-    transition: opacity 320ms ease;
-    background: radial-gradient(ellipse var(--rx, 30%) var(--ry, 30%)
-      at var(--cx, 50%) var(--cy, 50%),
-      rgba(255,255,255,0) 0%, rgba(255,255,255,0) 55%, var(--paper) 100%); }
-  .spot.is-on { opacity: 0.66; }
   .bar { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0.8rem 0; }
   button, select { font: inherit; padding: 0.35rem 0.7rem; border: 1px solid var(--line);
     background: var(--paper); border-radius: 3px; cursor: pointer; min-height: 32px; }
@@ -67,7 +62,9 @@
   .note { font-size: 0.84rem; color: var(--grey); margin: 1rem 0 0; max-width: 62ch; }
   .track { position: relative; height: 26px; border: 1px solid var(--line); border-radius: 3px;
     margin: 0.4rem 0 0.2rem; background: var(--paper); }
-  .track i { position: absolute; top: 0; bottom: 0; background: var(--wash); }
+  /* a band is one object's arrival and the time it spends cooling to its colour */
+  .track i { position: absolute; top: 0; bottom: 0; background: var(--wash);
+    border-left: 1px solid #cfd6dd; }
   .track b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
   .track u { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
   @media (max-width: 860px) { .bench { grid-template-columns: 1fr; } }
@@ -75,15 +72,19 @@
 </head>
 <body>
 <h1>Film bench</h1>
-<p class="sub">One panel, its own clock, and the plan it is playing. The times come from
-  <code>comic.svg</code>, which gets them from <code>beat-NN.parts.json</code>: nothing here has
-  a time of its own. Slow it down to see the order; the shaded bands on the track are the
-  moments the panel points at something.</p>
+<p class="sub">One panel, its own clock, and the page's own animation, scrubbed. The scene
+  arrives from the back of the room forwards, one object every half second, each one hot and
+  cooling to its own colour; a band on the track is one object arriving and the time it takes to
+  cool. The times come from <code>comic.svg</code>, which gets them from
+  <code>beat-NN.parts.json</code>: nothing here has a time of its own.
+  <b>Inspect</b> stops the clock and hands the panel to the list: tick a part to show or hide it,
+  point at a name to see where it is, click a name to leave only that one up. <b>Shapes</b> gives
+  each part a colour of its own, which is the only way to see one that is a hole cut in the
+  silhouette.</p>
 
 <div class="bench">
   <div>
-    <div class="stage"><div id="art"></div><div class="spot" id="spot"></div>
-      <div class="mark" id="mark"></div></div>
+    <div class="stage is-drawing"><div id="art"></div><div class="mark" id="mark"></div></div>
     <div class="track" id="track"></div>
     <div class="bar">
       <button class="go" id="play">Play</button>
@@ -129,7 +130,7 @@ for (const [i, p] of panels.entries()) {
   $('panel').append(o);
 }
 
-let plan = [], accents = [], hold = 2400, t = 0, playing = false, raf = 0, last = 0;
+let plan = [], hold = 2400, t = 0, playing = false, raf = 0, last = 0;
 // INSPECT HANDS THE PANEL TO THE LIST. The clock decides what is up while the panel is playing,
 // and that is no way to find out what `sill` is: it is up for two seconds and it is a pale strip
 // behind a pot. Here time stops, every part that is ticked is fully drawn, and the rest are not
@@ -144,7 +145,6 @@ const HUES = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#008080', 
 function load(i) {
   const p = panels[i];
   hold = Number(p.dataset.hold) || 2600;
-  accents = JSON.parse(p.dataset.accents || '[]');
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${p.dataset.w} ${p.dataset.h}`);
   svg.setAttribute('class', 'comic');
@@ -152,14 +152,21 @@ function load(i) {
   g.removeAttribute('transform');
   svg.append(g);
   $('art').replaceChildren(svg);
+  // the page's rules are written for `.pn-step`, which film.js puts on; so does this
+  for (const el of svg.querySelectorAll('[data-at]')) el.classList.add('pn-step');
   plan = [...svg.querySelectorAll('[data-at]')]
-    .map((el) => ({ el, name: el.dataset.part || el.tagName, at: Number(el.dataset.at) }))
+    .map((el) => ({ el, name: el.dataset.part || el.tagName, at: Number(el.dataset.at),
+      warm: Number(el.dataset.warm) || 900,
+      paint: [...el.querySelectorAll('.pn-hole, .pn-ink, .pn-blue, .pn-red')]
+        .concat(el.classList.contains('pn-hole') ? [el] : []) }))
     .sort((a, b) => a.at - b.at);
   if (!plan.length) {                       // a panel nobody has named: its drawing layers
     let n = 0;
     for (const layer of g.children) {
       if (layer.tagName.toLowerCase() === 'clippath' || layer.classList.contains('pn-bg')) continue;
-      plan.push({ el: layer, name: layer.getAttribute('class') || layer.tagName, at: n * 45 });
+      layer.classList.add('pn-step');
+      plan.push({ el: layer, name: layer.getAttribute('class') || layer.tagName, at: n * 45,
+        warm: 900, paint: [] });
       n += 1;
     }
   }
@@ -190,10 +197,10 @@ function load(i) {
     return tr;
   }));
   $('track').replaceChildren(
-    ...accents.map((a) => {
+    ...plan.map((s) => {
       const band = document.createElement('i');
-      band.style.left = `${100 * a.at / hold}%`;
-      band.style.width = `${100 * a.for / hold}%`;
+      band.style.left = `${100 * s.at / hold}%`;
+      band.style.width = `${100 * Math.min(s.warm, hold - s.at) / hold}%`;
       return band;
     }),
     ...plan.map((s) => {
@@ -244,42 +251,30 @@ function draw() {
   $('scrub').value = String(Math.round(t));
   const head = $('track').querySelector('b');
   if (head) head.style.left = `${100 * t / hold}%`;
-  $('art').parentElement.classList.toggle('flat', flat());
+  const stage = $('art').parentElement;
+  stage.classList.toggle('flat', flat());
+  stage.classList.toggle('is-drawing', !inspecting());
   // the sheet is not a part, so it has to be told to get out of the way for the grey
   const bg = $('art').querySelector('.pn-bg');
   if (bg) bg.style.opacity = flat() ? '0' : '';
   for (const s of plan) {
-    for (const node of s.el.querySelectorAll ? s.el.querySelectorAll('path, text') : []) {
-      node.style.fill = flat() ? s.hue : '';
+    const hidden = off.has(s.name);
+    s.el.style.setProperty('--at', `${s.at}ms`);
+    s.el.style.setProperty('--warm', `${s.warm}ms`);
+    // SCRUBBING IS A PAUSED ANIMATION WITH ITS DELAY MOVED, so what plays here is the page's
+    // own rule and not a copy of it. Inspect turns the animations off and sets opacity by hand,
+    // which is also what lets Shapes paint over the fills the animation would otherwise own.
+    for (const node of [s.el, ...s.paint]) {
+      node.style.animationPlayState = inspecting() ? '' : 'paused';
+      node.style.animationDelay = inspecting() ? '' : `${s.at - t}ms`;
     }
-    if (s.el.tagName === 'text') s.el.style.fill = flat() ? s.hue : '';
-    const u = off.has(s.name) ? 0
-      : inspecting() ? 1 : Math.min(1, Math.max(0, (t - s.at) / 200));
-    s.el.style.opacity = String(u);
-    s.row.classList.toggle('up', u > 0);
-    s.row.classList.toggle('lit', !inspecting() && u > 0 && u < 1);
-    s.row.classList.toggle('out', off.has(s.name));
+    s.el.style.opacity = inspecting() ? (hidden ? '0' : '1') : (hidden ? '0' : '');
+    for (const node of s.paint) node.style.fill = flat() ? s.hue : '';
+    const up = hidden ? false : inspecting() || t >= s.at;
+    s.row.classList.toggle('up', up);
+    s.row.classList.toggle('lit', !inspecting() && t >= s.at && t < s.at + s.warm);
+    s.row.classList.toggle('out', hidden);
   }
-  const live = inspecting() ? null : accents.find((a) => t >= a.at && t < a.at + a.for);
-  const spot = $('spot');
-  if (!live) { spot.classList.remove('is-on'); return; }
-  const svg = $('art').querySelector('svg');
-  const box = svg.viewBox.baseVal;
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const name of live.on) {
-    const el = svg.querySelector(`[data-part="${name}"]`);
-    if (!el) continue;
-    const b = el.getBBox();
-    x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y);
-    x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
-  }
-  if (!(x1 > x0)) return;
-  const pc = (v, of_) => `${(100 * v / of_).toFixed(1)}%`;
-  spot.style.setProperty('--cx', pc((x0 + x1) / 2, box.width));
-  spot.style.setProperty('--cy', pc((y0 + y1) / 2, box.height));
-  spot.style.setProperty('--rx', pc((x1 - x0) * 0.78, box.width));
-  spot.style.setProperty('--ry', pc((y1 - y0) * 0.78, box.height));
-  spot.classList.add('is-on');
 }
 
 function tick(now) {

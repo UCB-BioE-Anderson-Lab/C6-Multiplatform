@@ -92,32 +92,26 @@ describe('the project pages, for a reader who is not using a mouse or a large sc
     expect(film).not.toContain("role: 'tablist'");
   });
 
-  // 2.3.3: the panel's layers come up a beat apart, which is motion inside an interaction.
-  it('a reader who asked for less motion gets no staggered layers either', () => {
+  // 2.3.3: a panel builds itself object by object, and each object changes colour as it lands.
+  // Both are motion, and the colour one is the easy one to forget, since it is a fill and not a
+  // movement: the rule has to reach the parts inside a step as well as the step itself.
+  it('a reader who asked for less motion gets the panel whole and still', () => {
     const quiet = /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\n\}/.exec(css);
     expect(quiet, 'no reduced motion block').toBeTruthy();
-    expect(quiet[1], 'the stagger must be switched off with the dissolve')
-      .toMatch(/\.pn-step\s*\{[^}]*animation:\s*none/);
+    expect(quiet[1], 'the building and the cooling must both be switched off')
+      .toMatch(/\.pn-step,[^{]*\.pn-step \*\s*\{[^}]*animation:\s*none/);
   });
 
-  // 2.3.3 again: the wash the panel points with must go too, and it is a separate element.
-  it('a reader who asked for less motion is not lit at either', () => {
-    const quiet = /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\n\}/.exec(css);
-    expect(quiet[1], 'the wash is motion, so it must be switched off with the rest')
-      .toMatch(/\.fr-spot\s*\{[^}]*display:\s*none/);
-  });
-
-  // NOTHING MAY STILL BE HAPPENING WHEN THE PANEL TURNS. A panel is drawn in about half a second
-  // and then spends the rest of its hold pointing: at the scientist, then at her hands on the
-  // keys. A wash still coming up as the panel dissolves away is a panel talking over itself, and
-  // a part that has not landed by then was never seen at all. Each panel is measured on its own
-  // against its own hold, so a time moved in `beat-NN.parts.json` says here whether it still fits.
-  it('every panel has finished what it is doing before it turns over', () => {
+  // THE LAST OBJECT MUST BE SEEN. A panel builds from the back of the room forwards, and the
+  // thing that lands last is the thing the panel hands you to: the keyboard, the words she
+  // typed. If it arrives as the panel is already dissolving away, the panel spent four seconds
+  // building an argument and then cut the end off. Each panel is measured against its own hold,
+  // so a time moved in `beat-NN.parts.json` says here whether it still fits.
+  it('every panel is whole, and resting, before it turns over', () => {
     const comic = read('docs/site/comic.svg');
-    const step = /#film-host \.fr\.is-on \.pn-step \{([^}]*)\}/.exec(css);
+    const step = /\.pn-step, \.is-drawing \.pn-step \{([^}]*)\}/.exec(css);
     expect(step, 'no .pn-step rule').toBeTruthy();
     const dur = Number(/animation:[^;]*?(\d+)ms/.exec(step[1])[1]);
-    const wash = Number(/#film-host \.fr-spot \{[^}]*transition:\s*opacity\s*(\d+)ms/s.exec(css)[1]);
 
     const panels = [...comic.matchAll(/<g class="pn" id="pn-(\d+)"[^>]*data-hold="(\d+)"/g)];
     expect(panels, 'no panels in comic.svg').toHaveLength(7);
@@ -126,15 +120,11 @@ describe('the project pages, for a reader who is not using a mouse or a large sc
       const next = comic.indexOf('<g class="pn" id="pn-', from + 1);
       const body = comic.slice(from, next < 0 ? undefined : next);
       const times = [...body.matchAll(/data-at="(\d+)"/g)].map((m) => Number(m[1]));
-      // a panel nobody has named is still drawn, by its layers, which film.js spaces by 45 ms
-      const drawn = (times.length ? Math.max(...times)
+      // a panel nobody has named is still built, by its layers, which film.js spaces by 45 ms
+      const whole = (times.length ? Math.max(...times)
         : (panelLayers(body)[0].length - 1) * 45) + dur;
-      const plan = JSON.parse((/data-accents="([^"]*)"/.exec(body) || [, '[]'])[1]
-        .replace(/&quot;/g, '"'));
-      const said = plan.reduce((t, a) => Math.max(t, a.at + a.for + wash), 0);
-      expect(Math.max(drawn, said),
-        `panel ${id} is still going when its ${hold}ms hold runs out`)
-        .toBeLessThanOrEqual(Number(hold) - 200);
+      expect(whole, `panel ${id} is still arriving when its ${hold}ms hold runs out`)
+        .toBeLessThanOrEqual(Number(hold) - 600);
     }
   });
 
