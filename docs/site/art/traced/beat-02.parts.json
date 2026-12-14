@@ -153,15 +153,15 @@
     "edge"
    ],
    "at": 0,
-   "warm": 250,
+   "warm": 200,
    "stage": "establish"
   },
   {
    "of": [
     "desk"
    ],
-   "at": 90,
-   "warm": 250,
+   "at": 60,
+   "warm": 200,
    "stage": "establish"
   },
   {
@@ -169,48 +169,48 @@
     "her-hair",
     "her-top"
    ],
-   "at": 360,
-   "warm": 800,
+   "at": 320,
+   "warm": 420,
    "stage": "act"
   },
   {
    "of": [
     "her-hands"
    ],
-   "at": 640,
-   "warm": 600,
+   "at": 540,
+   "warm": 380,
    "stage": "act"
   },
   {
    "of": [
     "keys"
    ],
-   "at": 840,
-   "warm": 700,
+   "at": 700,
+   "warm": 300,
    "stage": "act"
   },
   {
    "of": [
     "said-1"
    ],
-   "at": 1180,
-   "warm": 2200,
+   "at": 1000,
+   "warm": 300,
    "stage": "reveal"
   },
   {
    "of": [
     "said-2"
    ],
-   "at": 1420,
-   "warm": 2200,
+   "at": 1140,
+   "warm": 300,
    "stage": "reveal"
   },
   {
    "of": [
     "said-3"
    ],
-   "at": 1660,
-   "warm": 3000,
+   "at": 1280,
+   "warm": 600,
    "stage": "reveal"
   }
  ]

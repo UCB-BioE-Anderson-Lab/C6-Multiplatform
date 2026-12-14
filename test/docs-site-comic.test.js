@@ -99,9 +99,12 @@ describe('the panels the film draws a piece at a time', () => {
     expect(order.slice(0, want.length)).toEqual(want);
   });
 
-  // THE SCENE IS THE ARGUMENT, so the scene is what is held: the objects arrive from the back
-  // of the room forwards, evenly spaced, and the thing the panel hands you to is last and still
-  // warm when the panel turns. Nothing in the drawing can say any of that.
+  // MOST OF A PANEL IS THE FINISHED PICTURE, STANDING STILL. These panels carry a real gel, a
+  // real plate and a real sequence, and none of them can be read while the page is moving: a
+  // panel that spends its hold drawing itself and then cuts away has shown the reader the
+  // drawing and not the thing drawn. So the test is no longer that something is still lit when
+  // the panel turns, which is what it used to be: it is that nothing is, with a clear two and a
+  // half seconds of the panel left to look at.
   it.each(NAMED)('$file builds its scene one object at a time, back to front', ({ spec }) => {
     expect(spec.scene.length, 'a named panel with no scene').toBeGreaterThan(3);
     const named = new Set(spec.parts.map((p) => p.name));
@@ -141,21 +144,18 @@ describe('the panels the film draws a piece at a time', () => {
 
   // The last object in is the one the panel is handing the reader to, and it says so by staying
   // warm: a default cool would have it the same as everything else by the time the panel turns.
-  it.each(NAMED)('$file leaves the reader on the last thing to arrive', ({ spec, file }) => {
+  it.each(NAMED)('$file is drawn quickly and then left alone to be read', ({ spec, file }) => {
     const last = spec.scene[spec.scene.length - 1];
     const hold = Number(/data-hold="(\d+)"/.exec(
       comic.slice(comic.indexOf(`<g class="pn" id="pn-${spec.of.slice(5, 7)}"`)))[1]);
-    if (last.turn) {
-      // an object that takes a colour ends IN that colour and keeps it, so what matters is
-      // that it has finished arriving at it with the panel still up
-      expect(last.at + last.warm, 'the junction is still turning blue as the panel goes')
-        .toBeLessThanOrEqual(hold - 400);
-    } else {
-      expect(last.warm, 'the last object cools like any other, so nothing is left lit')
-        .toBeGreaterThan(900);
-      expect(last.at + last.warm, 'it has gone cold before the panel turns')
-        .toBeGreaterThan(hold);
-    }
+    const still = Math.max(...spec.scene.map((st) => st.at + st.warm));
+    expect(still, 'the panel is still moving when it turns').toBeLessThan(hold);
+    expect(hold - still, 'too little of the panel is the finished picture it drew')
+      .toBeGreaterThanOrEqual(2500);
+    expect(still, 'the drawing takes longer than a reader will give it')
+      .toBeLessThanOrEqual(2400);
+    // the flourish on the last object is a beat, not something to sit through
+    expect(last.warm, 'the last object takes too long to settle').toBeLessThanOrEqual(900);
     const ends = { '01': ['keys'], '02': ['said-3'], '03': ['stack'], '04': ['tubes'],
       '05': ['lines'], '06': ['lines'], '07': ['junction'] };
     expect(last.of, 'the panel does not end on the thing it is about')

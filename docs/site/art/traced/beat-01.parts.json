@@ -279,7 +279,7 @@
     "edge"
    ],
    "at": 0,
-   "warm": 250,
+   "warm": 200,
    "stage": "establish"
   },
   {
@@ -288,16 +288,16 @@
     "pot",
     "plant"
    ],
-   "at": 90,
-   "warm": 250,
+   "at": 60,
+   "warm": 200,
    "stage": "establish"
   },
   {
    "of": [
     "chair"
    ],
-   "at": 180,
-   "warm": 250,
+   "at": 120,
+   "warm": 200,
    "stage": "establish"
   },
   {
@@ -306,16 +306,16 @@
     "book",
     "mug"
    ],
-   "at": 270,
-   "warm": 300,
+   "at": 180,
+   "warm": 220,
    "stage": "establish"
   },
   {
    "of": [
     "laptop"
    ],
-   "at": 360,
-   "warm": 300,
+   "at": 240,
+   "warm": 220,
    "stage": "establish"
   },
   {
@@ -323,8 +323,8 @@
     "her-hair",
     "her-top"
    ],
-   "at": 640,
-   "warm": 700,
+   "at": 500,
+   "warm": 420,
    "stage": "act"
   },
   {
@@ -332,24 +332,24 @@
     "her-face",
     "her-look"
    ],
-   "at": 840,
-   "warm": 900,
+   "at": 640,
+   "warm": 520,
    "stage": "act"
   },
   {
    "of": [
     "her-hands"
    ],
-   "at": 1100,
-   "warm": 600,
+   "at": 820,
+   "warm": 380,
    "stage": "act"
   },
   {
    "of": [
     "keys"
    ],
-   "at": 1380,
-   "warm": 2800,
+   "at": 1080,
+   "warm": 600,
    "stage": "reveal"
   }
  ]

@@ -309,33 +309,33 @@ function chromatogram(w, h, part = (n, x) => x) {
  */
 const PANELS = [
   { id: '01', title: 'She has an experiment in mind.',
-    stage: 'the question', hold: 2700 },
+    stage: 'the question', hold: 4480 },
   { id: '02', title: 'She says what she wants in ordinary words.',
     // longer than 01 by the time it takes to read three lines, which is the only reason
-    stage: 'the request', hold: 2900,
+    stage: 'the request', hold: 4680,
     note: '“Put amilGFP under a sucrose promoter.”',
     text: [{ x: 0.345, y: 0.30, size: 22, lead: 27, cls: 'say',
       lines: ['Put amilGFP', 'under a sucrose', 'promoter.'] }] },
   { id: '03', title: 'C6 writes the construction file, and the packet comes off the printer.',
-    stage: 'the plan', demo: '#run', hold: 3100,
+    stage: 'the plan', demo: '#run', hold: 4840,
     note: `${num((SIM.pCSC3 || '').length)} bp, from two oligos and one PCR off p20N31.`,
     text: [{ x: 0.396, y: 0.123, size: 8, lead: 11, cls: 'mono say', lines: PLAN_LINES }] },
   { id: '04', title: 'She works the packet at the bench.',
-    stage: 'the bench', hold: 2800,
+    stage: 'the bench', hold: 4560,
     note: `The PCR should give fcsc3, ${num((SIM.fcsc3 || '').length)} bp.` },
   { id: '05', title: 'She photographs the gel, and C6 reads the lanes off the photograph.',
-    stage: 'the gel', demo: '#images', hold: 2900,
+    stage: 'the gel', demo: '#images', hold: 4660,
     note: 'A pP6 gel: five lanes, the marker in lane 1. Sizes off this set are not trusted yet,'
       + ' because the ladder lane is picked automatically and gets it wrong.',
     fill: photo('docs/site/art/gel-02.jpg', [0, 52, 236, 108], ['5 lanes  rms 0.9%']) },
   { id: '06', title: 'She photographs the plate, and C6 counts it and writes the count down.',
-    stage: 'the plate', demo: '#images', hold: 3100,
+    stage: 'the plate', demo: '#images', hold: 5020,
     note: 'A Tlib3 plate under blue light: 23 green, 1 intermediate. The satellites around them'
       + ' are not counted, by design.',
     fill: photo('docs/site/art/plate-02.jpg', [52, 158, 222, 96], ['green 23']) },
   { id: '07', title: `The sequence over the junction: the ${JOIN ? JOIN.insert.length : 0} bases`
     + ' that put amilGFP behind the promoter.',
-    stage: 'the answer', demo: '#annotate', hold: 3600,
+    stage: 'the answer', demo: '#annotate', hold: 5700,
     note: JOIN ? `${JOIN.insert.length} bases of P_cscA, carried in on ${JOIN.carrier}'s tail.`
       + ' Drawn from the designed sequence: this repository holds no read.' : '',
     fill: chromatogram },

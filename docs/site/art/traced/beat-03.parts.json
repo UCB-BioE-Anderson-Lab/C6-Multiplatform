@@ -284,95 +284,81 @@
     "room"
    ],
    "at": 0,
-   "warm": 250,
+   "warm": 200,
    "stage": "establish"
   },
   {
    "of": [
     "keys"
    ],
-   "at": 90,
-   "warm": 250,
+   "at": 60,
+   "warm": 200,
    "stage": "establish"
   },
   {
    "of": [
     "her-top"
    ],
-   "at": 180,
-   "warm": 300,
+   "at": 120,
+   "warm": 220,
    "stage": "establish"
   },
   {
    "of": [
     "her"
    ],
-   "at": 480,
-   "warm": 800,
+   "at": 400,
+   "warm": 420,
    "stage": "act"
   },
   {
    "of": [
     "her-hands"
    ],
-   "at": 700,
-   "warm": 600,
+   "at": 580,
+   "warm": 380,
    "stage": "act"
   },
   {
    "of": [
-    "said-1"
-   ],
-   "at": 900,
-   "warm": 900,
-   "stage": "act"
-  },
-  {
-   "of": [
-    "said-2"
-   ],
-   "at": 1050,
-   "warm": 900,
-   "stage": "act"
-  },
-  {
-   "of": [
+    "said-1",
+    "said-2",
     "said-3"
    ],
-   "at": 1200,
-   "warm": 1100,
+   "at": 860,
+   "warm": 320,
    "stage": "act"
   },
   {
    "of": [
     "paper-1"
    ],
-   "at": 1520,
-   "warm": 900,
+   "at": 1200,
+   "warm": 250,
    "stage": "reveal"
   },
   {
    "of": [
     "paper-2"
    ],
-   "at": 1680,
-   "warm": 900,
+   "at": 1280,
+   "warm": 250,
    "stage": "reveal"
   },
   {
    "of": [
     "paper-3"
    ],
-   "at": 1840,
-   "warm": 1100,
+   "at": 1360,
+   "warm": 250,
    "stage": "reveal"
   },
   {
    "of": [
     "stack"
    ],
-   "at": 2020,
-   "warm": 2600,
+   "at": 1440,
+   "warm": 600,
    "stage": "reveal"
   }
  ]

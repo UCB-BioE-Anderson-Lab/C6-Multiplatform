@@ -171,55 +171,55 @@
     "room"
    ],
    "at": 0,
-   "warm": 250,
+   "warm": 200,
    "stage": "establish"
   },
   {
    "of": [
     "coat"
    ],
-   "at": 100,
-   "warm": 250,
+   "at": 60,
+   "warm": 200,
    "stage": "establish"
   },
   {
    "of": [
     "gel-box"
    ],
-   "at": 200,
-   "warm": 400,
+   "at": 120,
+   "warm": 250,
    "stage": "establish"
   },
   {
    "of": [
     "her"
    ],
-   "at": 520,
-   "warm": 800,
+   "at": 400,
+   "warm": 420,
    "stage": "act"
   },
   {
    "of": [
     "her-hands"
    ],
-   "at": 760,
-   "warm": 600,
+   "at": 580,
+   "warm": 380,
    "stage": "act"
   },
   {
    "of": [
     "data"
    ],
-   "at": 1160,
-   "warm": 1200,
+   "at": 900,
+   "warm": 300,
    "stage": "reveal"
   },
   {
    "of": [
     "lines"
    ],
-   "at": 1620,
-   "warm": 2800,
+   "at": 1260,
+   "warm": 600,
    "stage": "reveal"
   }
  ]

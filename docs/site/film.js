@@ -114,6 +114,23 @@ if (HOST && CAP) {
     done = false; paused = false; show(0); play(); sync();
   });
 
+  // A PANEL HOLDS WHILE IT IS BEING LOOKED AT. The gel, the plate and the sequence are real
+  // data, and somebody reading one of them should not be hurried off it by a timer. Pointing at
+  // the film, or tabbing into it, stops the clock; leaving starts it again. It is not the pause
+  // button and it does not touch it: the button is a decision the reader made, this is not.
+  let held = false;
+  const linger = (on) => {
+    if (on === held || done || paused || quiet) return;
+    held = on;
+    if (on) stop(); else play();
+  };
+  HOST.addEventListener('mouseenter', () => linger(true));
+  HOST.addEventListener('mouseleave', () => linger(false));
+  HOST.addEventListener('focusin', () => linger(true));
+  HOST.addEventListener('focusout', (e) => {
+    if (!HOST.contains(e.relatedTarget)) linger(false);
+  });
+
   // Asking for less motion part way through is answered, not only on the way in.
   motionQ.addEventListener('change', (e) => {
     quiet = e.matches;

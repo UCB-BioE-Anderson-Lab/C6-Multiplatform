@@ -240,63 +240,63 @@
     "room"
    ],
    "at": 0,
-   "warm": 250,
+   "warm": 200,
    "stage": "establish"
   },
   {
    "of": [
     "shelf"
    ],
-   "at": 100,
-   "warm": 250,
+   "at": 60,
+   "warm": 200,
    "stage": "establish"
   },
   {
    "of": [
     "kit"
    ],
-   "at": 200,
-   "warm": 250,
+   "at": 120,
+   "warm": 220,
    "stage": "establish"
   },
   {
    "of": [
     "her"
    ],
-   "at": 580,
-   "warm": 800,
+   "at": 400,
+   "warm": 420,
    "stage": "act"
   },
   {
    "of": [
     "her-hands"
    ],
-   "at": 800,
-   "warm": 600,
+   "at": 580,
+   "warm": 380,
    "stage": "act"
   },
   {
    "of": [
     "packet"
    ],
-   "at": 980,
-   "warm": 700,
+   "at": 740,
+   "warm": 300,
    "stage": "act"
   },
   {
    "of": [
     "bars"
    ],
-   "at": 1160,
-   "warm": 1200,
+   "at": 880,
+   "warm": 300,
    "stage": "act"
   },
   {
    "of": [
     "tubes"
    ],
-   "at": 1480,
-   "warm": 2800,
+   "at": 1160,
+   "warm": 600,
    "stage": "reveal"
   }
  ]

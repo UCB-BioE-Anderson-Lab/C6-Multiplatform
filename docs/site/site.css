@@ -9,6 +9,8 @@
   --red: #ba3a13;
   /* fluorescence, and nothing else: see the film's colour rules further down */
   --green: #2f9e44;
+  /* the film's own curve: fast off the mark, settling rather than stopping */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --yellow: #a99011;
   --grey: #6e6e6e;          /* 4.9:1 on paper, 4.6:1 on the wash; the old grey missed both */
   --paper: #ffffff;
@@ -520,8 +522,10 @@ table.calls .call-why { color: #55565a; width: 12rem; }
   gap: 2.5rem; align-items: start; }
 .film-stage { margin: 0.4rem 0 0; max-width: 620px; justify-self: center; width: 100%; }
 #film-host { position: relative; aspect-ratio: 366 / 291; }
+/* a cross fade, not a wipe: the panel before it is still there for a quarter second, so the
+   frame and the caption around it never read as being rebuilt */
 #film-host .fr { position: absolute; inset: 0; opacity: 0; visibility: hidden;
-  transition: opacity 420ms ease; }
+  transition: opacity 260ms ease; }
 #film-host .fr.is-on { opacity: 1; visibility: visible; }
 /* THE SCENE ARRIVES FROM THE BACK OF THE ROOM FORWARDS, and the order and the spacing are the
    narration. Panel 01: the room, the plant on its shelf, the chair, the desk, the laptop, all
@@ -529,6 +533,11 @@ table.calls .call-why { color: #55565a; width: 12rem; }
    keyboard. The times are the artwork's, written in `beat-NN.parts.json` and carried here by
    `film.js` as `--at` and `--warm`; which strokes are one object is written there too, because
    her hair, her face, her eye and her top are four groups of strokes and one woman.
+
+   THE DRAWING IS THE FLOURISH AND NOT THE EVENT. Every object of a panel is up and settled
+   inside about two seconds, and the rest of the panel's hold, near three, is the finished
+   picture standing still: these panels carry real gels, real plates and a real sequence, and a
+   reader cannot read any of them while the page is still moving.
 
    EACH OBJECT COMES IN HOT. It arrives in a saturated cousin of its own colour and cools to the
    colour over `--warm`, and how long that takes is the other half of the narration: the room
@@ -576,30 +585,30 @@ table.calls .call-why { color: #55565a; width: 12rem; }
   from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
 #film-host .fr.is-on .pn-step, .is-drawing .pn-step {
-  animation: film-layer-in 220ms ease both var(--at, 0ms);
+  animation: film-layer-in 200ms var(--ease-out) both var(--at, 0ms);
 }
 #film-host .fr.is-on .pn-step .pn-hole, .is-drawing .pn-step .pn-hole,
 #film-host .fr.is-on text.pn-step.pn-hole, .is-drawing text.pn-step.pn-hole {
-  animation: film-cool-hole var(--warm, 900ms) ease both var(--at, 0ms); }
+  animation: film-cool-hole var(--warm, 900ms) var(--ease-out) both var(--at, 0ms); }
 #film-host .fr.is-on .pn-step .pn-ink, .is-drawing .pn-step .pn-ink {
-  animation: film-cool-ink var(--warm, 900ms) ease both var(--at, 0ms); }
+  animation: film-cool-ink var(--warm, 900ms) var(--ease-out) both var(--at, 0ms); }
 #film-host .fr.is-on .pn-step .pn-blue, .is-drawing .pn-step .pn-blue {
-  animation: film-cool-blue var(--warm, 900ms) ease both var(--at, 0ms); }
+  animation: film-cool-blue var(--warm, 900ms) var(--ease-out) both var(--at, 0ms); }
 #film-host .fr.is-on .pn-step .pn-red, .is-drawing .pn-step .pn-red {
-  animation: film-cool-red var(--warm, 900ms) ease both var(--at, 0ms); }
+  animation: film-cool-red var(--warm, 900ms) var(--ease-out) both var(--at, 0ms); }
 /* the ink of the object only: the paper it is drawn on is paper whatever the object means, and
    these have to outrank the cooling rules above, which otherwise take the same paths back to
    the colour they were drawn in */
 #film-host .fr.is-on .pn-step.pn-turn-green .pn-ink,
 #film-host .fr.is-on .pn-step.pn-turn-green .hl,
 .is-drawing .pn-step.pn-turn-green .pn-ink, .is-drawing .pn-step.pn-turn-green .hl {
-  animation: film-turn-green var(--warm, 900ms) ease both var(--at, 0ms); }
+  animation: film-turn-green var(--warm, 900ms) var(--ease-out) both var(--at, 0ms); }
 #film-host .fr.is-on .pn-step.pn-turn-blue .pn-ink,
 #film-host .fr.is-on .pn-step.pn-turn-blue .hl,
 .is-drawing .pn-step.pn-turn-blue .pn-ink, .is-drawing .pn-step.pn-turn-blue .hl {
-  animation: film-turn-blue var(--warm, 900ms) ease both var(--at, 0ms); }
+  animation: film-turn-blue var(--warm, 900ms) var(--ease-out) both var(--at, 0ms); }
 #film-host .fr.is-on .pn-wipe, .is-drawing .pn-wipe {
-  animation: film-wipe var(--warm, 900ms) linear both var(--at, 0ms); }
+  animation: film-wipe var(--warm, 900ms) var(--ease-out) both var(--at, 0ms); }
 #film-host .fr svg.comic { width: 100%; height: 100%; display: block; background: var(--paper);
   border-radius: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
 

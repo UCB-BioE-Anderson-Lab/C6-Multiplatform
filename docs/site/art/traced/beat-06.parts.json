@@ -136,63 +136,63 @@
     "room"
    ],
    "at": 0,
-   "warm": 250,
+   "warm": 200,
    "stage": "establish"
   },
   {
    "of": [
     "her-top"
    ],
-   "at": 100,
-   "warm": 250,
+   "at": 60,
+   "warm": 200,
    "stage": "establish"
   },
   {
    "of": [
     "plate"
    ],
-   "at": 200,
-   "warm": 400,
+   "at": 120,
+   "warm": 250,
    "stage": "establish"
   },
   {
    "of": [
     "her"
    ],
-   "at": 520,
-   "warm": 800,
+   "at": 400,
+   "warm": 420,
    "stage": "act"
   },
   {
    "of": [
     "her-hands"
    ],
-   "at": 760,
-   "warm": 600,
+   "at": 580,
+   "warm": 380,
    "stage": "act"
   },
   {
    "of": [
     "phone"
    ],
-   "at": 940,
-   "warm": 500,
+   "at": 720,
+   "warm": 250,
    "stage": "act"
   },
   {
    "of": [
     "data"
    ],
-   "at": 1220,
-   "warm": 1000,
+   "at": 1000,
+   "warm": 300,
    "stage": "reveal"
   },
   {
    "of": [
     "colonies"
    ],
-   "at": 1560,
-   "warm": 900,
+   "at": 1340,
+   "warm": 600,
    "stage": "reveal",
    "turn": "green"
   },
@@ -200,8 +200,8 @@
    "of": [
     "lines"
    ],
-   "at": 1860,
-   "warm": 2600,
+   "at": 1620,
+   "warm": 600,
    "stage": "reveal"
   }
  ]

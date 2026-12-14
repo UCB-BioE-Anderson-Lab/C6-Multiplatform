@@ -181,63 +181,63 @@
     "room"
    ],
    "at": 0,
-   "warm": 250,
+   "warm": 200,
    "stage": "establish"
   },
   {
    "of": [
     "instrument"
    ],
-   "at": 110,
-   "warm": 300,
+   "at": 60,
+   "warm": 200,
    "stage": "establish"
   },
   {
    "of": [
     "tubes"
    ],
-   "at": 220,
-   "warm": 250,
+   "at": 120,
+   "warm": 220,
    "stage": "establish"
   },
   {
    "of": [
     "coat"
    ],
-   "at": 330,
-   "warm": 300,
+   "at": 180,
+   "warm": 250,
    "stage": "establish"
   },
   {
    "of": [
     "her"
    ],
-   "at": 620,
-   "warm": 800,
+   "at": 460,
+   "warm": 420,
    "stage": "act"
   },
   {
    "of": [
     "her-hands"
    ],
-   "at": 860,
-   "warm": 600,
+   "at": 640,
+   "warm": 380,
    "stage": "act"
   },
   {
    "of": [
     "trace"
    ],
-   "at": 1150,
-   "warm": 900,
+   "at": 980,
+   "warm": 520,
    "stage": "reveal"
   },
   {
    "of": [
     "junction"
    ],
-   "at": 2150,
-   "warm": 900,
+   "at": 1700,
+   "warm": 600,
    "stage": "reveal",
    "turn": "blue"
   }
