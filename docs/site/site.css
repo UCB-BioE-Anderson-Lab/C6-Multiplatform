@@ -521,6 +521,19 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 #film-host .fr { position: absolute; inset: 0; opacity: 0; visibility: hidden;
   transition: opacity 420ms ease; }
 #film-host .fr.is-on { opacity: 1; visibility: visible; }
+/* THE PANEL IS DRAWN, NOT SWITCHED ON. Its layers (the line art, the blue subject, the
+   vermillion, the data, the lettering) come up one beat apart, in the order they were drawn in,
+   which `film.js` numbers as `--beat`. The arithmetic is the whole decision: five layers at most,
+   45 ms apart, 240 ms each, so the last of them is up at 420 ms, which is the dissolve the frame
+   is already doing. The stagger is free: it is noticed, and it is never waited for.
+   IT IS AN ANIMATION AND NOT A TRANSITION, so that the off state carries no rule of its own. A
+   layer transitioned to opacity 0 on the way out would snap away the moment the panel lost
+   `is-on`, and the outgoing picture would disappear instead of dissolving. With no animation to
+   apply, each layer sits at its own opacity and the frame fades out whole. */
+@keyframes film-layer-in { from { opacity: 0; } to { opacity: 1; } }
+#film-host .fr.is-on .pn-step {
+  animation: film-layer-in 240ms ease both calc(var(--beat, 0) * 45ms);
+}
 #film-host .fr svg.comic { width: 100%; height: 100%; display: block; background: var(--paper);
   border-radius: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
 
@@ -567,6 +580,7 @@ pre.install, .fn-script, .term { overflow-x: auto; }
   white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   #film-host .fr { transition: none; }
+  #film-host .fr.is-on .pn-step { animation: none; }
 }
 @media (max-width: 880px) {
   .hero-grid { grid-template-columns: 1fr; gap: 1.6rem; }

@@ -21,6 +21,34 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const PAGES = ['index.html', 'tools.html', 'prompts.html'];
 const css = read('docs/site/site.css');
 
+/**
+ * The layers `film.js` will stagger, per panel of the comic: the direct children of each `g.pn`,
+ * less the sheet of paper and the clip path, which draw nothing of the picture.
+ *
+ * This counts depth, because a regular expression cannot. A panel's lettering and its data are
+ * both `<text>`, and the ones inside the data group are not layers of the panel: panel 7 alone
+ * holds twenty five of them, and counting those would make the beats look twenty five deep.
+ */
+function panelLayers(svg) {
+  const panels = [];
+  let depth = 0, at = null;
+  for (const m of svg.matchAll(/<(\/?)([\w:]+)([^>]*?)(\/?)>/g)) {
+    const [, close, tag, attrs, self] = m;
+    if (close) { depth -= 1; if (at && depth < at.depth) at = null; continue; }
+    const cls = /class="([^"]*)"/.exec(attrs)?.[1].split(/\s+/) || [];
+    if (at && depth === at.depth
+        && tag !== 'clipPath' && !cls.includes('pn-bg')) at.layers.push(tag);
+    if (!self) {
+      if (!at && tag === 'g' && cls.includes('pn')) {
+        at = { depth: depth + 1, layers: [] };
+        panels.push(at.layers);
+      }
+      depth += 1;
+    }
+  }
+  return panels;
+}
+
 describe('the project pages, for a reader who is not using a mouse or a large screen', () => {
   // 2.4.1: every page opens with the same bar and the same hero.
   it.each(PAGES)('%s has a skip link to a landmark that exists', (page) => {
@@ -62,6 +90,34 @@ describe('the project pages, for a reader who is not using a mouse or a large sc
       .toMatch(/aria-label[^\n]*Pause the film/);
     expect(film, 'role=tab promises arrow keys and a tabpanel').not.toContain("role: 'tab'");
     expect(film).not.toContain("role: 'tablist'");
+  });
+
+  // 2.3.3: the panel's layers come up a beat apart, which is motion inside an interaction.
+  it('a reader who asked for less motion gets no staggered layers either', () => {
+    const quiet = /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\n\}/.exec(css);
+    expect(quiet, 'no reduced motion block').toBeTruthy();
+    expect(quiet[1], 'the stagger must be switched off with the dissolve')
+      .toMatch(/\.pn-step\s*\{[^}]*animation:\s*none/);
+  });
+
+  // THE STAGGER MUST NOT COST ANYBODY A WAIT. It is spent inside the dissolve the frame is
+  // already doing, so the panel is whole no later than it was before the layers were staggered.
+  // Panel 7 carries the most layers, so the sum is measured against the panels themselves: add
+  // a layer to a panel in `bin/c6-sitecomic` and this says whether the beats still fit.
+  it('every panel is fully drawn by the time the dissolve ends', () => {
+    const layers = panelLayers(read('docs/site/comic.svg'));
+    expect(layers.length, 'no panels in comic.svg').toBe(7);
+
+    const step = /#film-host \.fr\.is-on \.pn-step \{([^}]*)\}/.exec(css);
+    expect(step, 'no .pn-step rule').toBeTruthy();
+    const dur = Number(/animation:[^;]*?(\d+)ms/.exec(step[1])[1]);
+    const beat = Number(/var\(--beat[^)]*\)\s*\*\s*(\d+)ms/.exec(step[1])[1]);
+    const fade = Number(/#film-host \.fr \{[^}]*transition:\s*opacity\s*(\d+)ms/s.exec(css)[1]);
+
+    const most = Math.max(...layers.map((l) => l.length));
+    expect(dur + (most - 1) * beat,
+      `${most} layers at ${beat}ms apart outlast the ${fade}ms dissolve`)
+      .toBeLessThanOrEqual(fade);
   });
 
   // 4.1.3: pressing a button rewrote a panel of tables and said nothing.

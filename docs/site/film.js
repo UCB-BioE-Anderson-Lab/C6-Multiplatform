@@ -16,7 +16,9 @@
  * the caption is HTML under the frame: one line, and a link to the demo that runs the same thing.
  *
  * MOTION STILL CARRIES THE MEANING. The panels dissolve into each other: one job, carried from
- * the request to the file on disk, with nothing cutting across it.
+ * the request to the file on disk, with nothing cutting across it. Inside that dissolve the
+ * panel's own layers come up a beat apart, so it reads as drawn rather than switched on, and
+ * the last of them lands with the dissolve: nobody waits for the picture.
  *
  * IT ENDS. A loop says the work goes round for ever; the sequence is question, design, evidence,
  * record, and it should arrive somewhere, so the last panel holds and a replay control appears.
@@ -141,6 +143,24 @@ if (HOST && CAP) {
         svg.setAttribute('aria-label', p.dataset.title || '');
         const g = p.cloneNode(true);
         g.removeAttribute('transform');            // it was placed on the sheet, and not here
+        // THE PANEL ARRIVES THE WAY IT WAS DRAWN. A panel's top level children are the drawing's
+        // own layers, in the order somebody would lay them down: the paper, the photograph or the
+        // trace being reasoned about, the line art, the blue subject, the vermillion second thing,
+        // then the lettering. Bringing them up a beat apart is the panel being drawn in front of
+        // the reader rather than switched on. It is not a reveal and it holds nothing back: every
+        // layer is up inside the dissolve the frame is already doing, so the panel is whole as
+        // soon as it would have been anyway. The paper and the clip path are not beats, because
+        // the sheet is what the drawing appears on and a clip path draws nothing at all.
+        // THE DELAYS ARE SPENT IN CSS. A timer per layer would be five more timers racing the one
+        // that changes the panel, and they would carry on after a reader pressed Pause.
+        let beat = 0;
+        for (const layer of g.children) {
+          if (layer.tagName.toLowerCase() === 'clippath') continue;
+          if (layer.classList.contains('pn-bg')) continue;
+          layer.classList.add('pn-step');
+          layer.style.setProperty('--beat', String(beat));
+          beat += 1;
+        }
         svg.appendChild(g);
         fr.append(svg);
         HOST.append(fr);
