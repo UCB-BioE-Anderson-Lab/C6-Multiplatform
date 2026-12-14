@@ -1,0 +1,68 @@
+/* docs/site/guide.css — only what the guide needs on top of site.css.
+   The guide is long prose with figures. Everything here serves reading it: a column narrow
+   enough to read, a contents list that stays put, and figures that are allowed to be wider than
+   the text when the molecule is wider than the text. */
+
+.guide { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 2.4rem; }
+@media (max-width: 62rem) { .guide { grid-template-columns: 1fr; gap: 1.4rem; } }
+
+/* THE CONTENTS STAYS ON SCREEN. A page with seven sections and forty subsections that scrolls
+   its own table of contents away has a table of contents for the first screen only. */
+.guide-toc { position: sticky; top: 4.2rem; align-self: start; max-height: calc(100vh - 6rem);
+  overflow-y: auto; font-size: 0.86rem; line-height: 1.45; }
+@media (max-width: 62rem) {
+  .guide-toc { position: static; max-height: none; border: 1px solid var(--line);
+    border-radius: 4px; padding: 0.9rem 1rem; } }
+.guide-toc h2 { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--grey); margin: 0 0 0.6rem; }
+.guide-toc ol { list-style: none; margin: 0; padding: 0; }
+.guide-toc > ol > li { margin-bottom: 0.5rem; }
+.guide-toc a { text-decoration: none; color: var(--ink); display: block; padding: 0.1rem 0; }
+.guide-toc a:hover { text-decoration: underline; }
+.guide-toc ol ol { margin: 0.15rem 0 0 0.75rem; }
+.guide-toc ol ol a { color: var(--grey); font-size: 0.82rem; }
+
+ /* The prose is capped at a readable measure; the figures are not, because a molecule drawn
+   base by base needs the width to be worth drawing. */
+.guide-body { max-width: 56rem; }
+.guide-body p, .guide-body ul, .guide-body ol, .guide-body pre { max-width: 38rem; }
+.guide-body .guide-fields { max-width: 44rem; }
+.guide-body .guide-note { max-width: 40rem; }
+.guide-body > section { scroll-margin-top: 4.5rem; }
+.guide-body h2 { margin-top: 2.6rem; }
+.guide-body h3 { margin-top: 1.9rem; scroll-margin-top: 4.5rem; }
+.guide-body p { max-width: 38rem; }
+
+/* A FIGURE MAY BE WIDER THAN THE PROSE. A molecule drawn base by base is 900 pixels wide and
+   shrinking it to the text column makes the bases unreadable, which is the whole point of it. */
+.guide-fig { margin: 1.4rem 0 1.8rem; }
+.guide-fig img, .guide-fig svg { width: 100%; height: auto; display: block;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+.guide-fig figcaption { font-size: 0.85rem; color: var(--grey); margin-top: 0.5rem;
+  max-width: 38rem; }
+
+/* The field table of a model: a name, what it holds, and what it means at the bench. */
+.guide-fields { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 1.2rem 0; }
+.guide-fields th { text-align: left; font-weight: 600; border-bottom: 1px solid var(--line);
+  padding: 0.5rem 0.7rem 0.5rem 0; vertical-align: top; }
+.guide-fields td { border-bottom: 1px solid var(--line); padding: 0.55rem 0.7rem 0.55rem 0;
+  vertical-align: top; }
+.guide-fields code { white-space: nowrap; }
+
+/* One operator: what goes in, what comes out, and how it fails. */
+.guide-op { border-left: 3px solid var(--line); padding-left: 1.1rem; margin: 1.6rem 0; }
+.guide-op h3 { margin-top: 0; }
+.guide-op .op-line { font-family: var(--mono); font-size: 0.85rem; background: #f6f5f1;
+  border-radius: 3px; padding: 0.45rem 0.6rem; display: inline-block; margin-bottom: 0.7rem; }
+.guide-op ul { font-size: 0.92rem; }
+.guide-op .op-fail { color: var(--red); font-family: var(--mono); font-size: 0.82rem; }
+
+/* A statement the page is holding itself to, rather than a fact about the toolkit. */
+.guide-note { border: 1px solid var(--line); border-left: 3px solid var(--blue);
+  border-radius: 0 4px 4px 0; padding: 0.9rem 1.1rem; margin: 1.5rem 0; font-size: 0.93rem;
+  background: var(--paper); }
+.guide-note p:last-child { margin-bottom: 0; }
+.guide-note strong { display: block; margin-bottom: 0.3rem; }
+
+.guide-lead { font-size: 1.08rem; line-height: 1.65; max-width: 40rem; }
+.guide-next { border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 1.4rem; }

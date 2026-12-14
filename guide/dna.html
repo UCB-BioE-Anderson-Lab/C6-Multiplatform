@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C6-Multiplatform: DNA, from the molecule to the construction file</title>
+<meta name="description" content="What a Polynucleotide represents, what you can ask of a sequence, how a construction file is written, and what each of the eight operators does to the actual bases. The explanation behind the project page's demos.">
+<link rel="icon" href="../docs/brand/c6-badge.svg">
+<link rel="stylesheet" href="../docs/site/site.css?v=261214180000">
+<link rel="stylesheet" href="../docs/site/guide.css?v=261214180000">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../index.html" style="display:flex;align-items:center;gap:0.6rem;text-decoration:none;color:inherit">
+      <img src="../docs/brand/c6-badge-blue.svg" alt="C6">
+      <span class="brandname">Multiplatform</span>
+    </a>
+    <nav>
+      <a href="../index.html">The demos</a>
+      <a href="../tools.html">Every function</a>
+      <a href="../prompts.html">Prompt runs</a>
+      <a href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section>
+<div class="wrap">
+
+<p class="film-step" style="margin-bottom:0.3rem">The guide</p>
+<h1>DNA, from the molecule to the construction file</h1>
+<p class="guide-lead">
+  The project page shows a construction file going in and a plasmid coming out. This page is
+  what is underneath that: the object C6 uses to represent a piece of DNA, the questions you can
+  ask of a sequence, the file that describes how a construct gets built, and what each of the
+  eight operators does to the actual bases. Read it in order the first time. Every claim on this
+  page is about code in this repository, and where C6 does not do a thing the page says so.
+</p>
+
+<div class="guide">
+
+<nav class="guide-toc" aria-label="On this page">
+  <h2>On this page</h2>
+  <ol>
+    <li><a href="#polynucleotide">1. The polynucleotide</a>
+      <ol>
+        <li><a href="#why-not-a-string">Why not a string</a></li>
+        <li><a href="#fields">The fields</a></li>
+        <li><a href="#ends">Sticky ends, and the minus sign</a></li>
+        <li><a href="#chemistry">End chemistry</a></li>
+        <li><a href="#idioms">The four molecules you actually make</a></li>
+        <li><a href="#library">When a sequence is a library</a></li>
+      </ol>
+    </li>
+    <li><a href="#asking">2. What you can ask of a sequence</a></li>
+    <li><a href="#construction-file">3. The construction file</a></li>
+    <li><a href="#operators">4. Every operator</a>
+      <ol>
+        <li><a href="#op-pcr">PCR</a></li>
+        <li><a href="#op-digest">Digest</a></li>
+        <li><a href="#op-ligate">Ligate</a></li>
+        <li><a href="#op-goldengate">GoldenGate</a></li>
+        <li><a href="#op-gibson">Gibson</a></li>
+        <li><a href="#op-phosphorylate">Phosphorylate</a></li>
+        <li><a href="#op-dephosphorylate">Dephosphorylate</a></li>
+        <li><a href="#op-transform">Transform</a></li>
+      </ol>
+    </li>
+    <li><a href="#design">5. Designing the oligos</a></li>
+    <li><a href="#annotation">6. Finding the parts in a bare sequence</a></li>
+    <li><a href="#techniques">7. Published kits</a></li>
+  </ol>
+</nav>
+
+<div class="guide-body">
+
+<!-- ============================================================ 1 -->
+<section id="polynucleotide">
+<h2>1. The polynucleotide</h2>
+
+<h3 id="why-not-a-string">Why not a string</h3>
+<p>
+  Most software represents a piece of DNA as a string of letters. That is enough to search it,
+  translate it, or draw it, and it is not enough to decide whether the next enzyme will work.
+  Put <code>GGATCC</code> in front of a technician and they can still ask four things the string
+  cannot answer. Is there a second strand, or is this an oligo? Does it have a free end at all,
+  or is it a circle? Is the end flush, or does it hang over by four bases that have to find a
+  partner? Is there a phosphate on the 5 prime end, without which ligase does nothing?
+</p>
+<p>
+  Each of those decides whether a step in a cloning scheme succeeds, and a simulator that cannot
+  represent them cannot tell you it failed. So C6 does not simulate over strings. It simulates
+  over a <strong>Polynucleotide</strong>, which is the molecule as a chemical entity: the bases,
+  the strandedness, the topology, what hangs off each end and what chemistry sits on it.
+</p>
+<p>
+  The object came from the Java
+  <a href="https://github.com/UCB-BioE-Anderson-Lab/ConstructionFileSimulator">ConstructionFileSimulator</a>,
+  where it was written as a deliberate replacement for a sequence class that corresponded to no
+  classical abstraction. Its own comment is the clearest statement of the intent: it is not an
+  informational abstraction like a part or a plasmid, it is a description of a DNA or RNA
+  molecule including modified bases, sticky ends, circularity and strandedness. The idea is
+  older still, from Clotho3, and both the Java and the JavaScript are rewrites of it. C6's
+  version is in <code>src/C6-Seq.js</code> and carries the same eight fields.
+</p>
+
+<h3 id="fields">The fields</h3>
+<table class="guide-fields">
+  <thead><tr><th>field</th><th>holds</th><th>what it means at the bench</th></tr></thead>
+  <tbody>
+    <tr><td><code>sequence</code></td><td>the bases of the coding strand, as text</td>
+      <td>what is between the two ends. The part everybody already models.</td></tr>
+    <tr><td><code>ext5</code></td><td>text, possibly with a leading minus</td>
+      <td>whatever hangs off the left hand end. Empty means flush.</td></tr>
+    <tr><td><code>ext3</code></td><td>text, possibly with a leading minus</td>
+      <td>whatever hangs off the right hand end.</td></tr>
+    <tr><td><code>isDoubleStranded</code></td><td>true or false</td>
+      <td>a fragment or a plasmid, against an oligo or a single strand.</td></tr>
+    <tr><td><code>isCircular</code></td><td>true or false</td>
+      <td>a plasmid has no ends, so a whole class of operations does not apply to it.</td></tr>
+    <tr><td><code>isRNA</code></td><td>true or false</td>
+      <td>which sugar the backbone is built on.</td></tr>
+    <tr><td><code>mod_ext5</code></td><td>a name, usually <code>hydroxyl</code> or <code>phos5</code></td>
+      <td>the chemistry on the left end. Ligase needs a phosphate.</td></tr>
+    <tr><td><code>mod_ext3</code></td><td>a name</td>
+      <td>the chemistry on the right end, including the ordered modifications a supplier puts on
+      an oligo, such as a 5 prime biotin or a fluorophore.</td></tr>
+  </tbody>
+</table>
+
+<h3 id="ends">Sticky ends, and the minus sign</h3>
+<p>
+  This is the part that is easy to get wrong, so it is worth slowing down. <code>ext5</code> and
+  <code>ext3</code> name the <em>left hand</em> and <em>right hand</em> side of the coding
+  strand as written. They do <strong>not</strong> mean "the 5 prime overhang" and "the 3 prime
+  overhang". Which kind of overhang it is comes from the sign.
+</p>
+<p>
+  A plain string is a <strong>5 prime overhang</strong>. Cut a plasmid with BamHI and each
+  fragment carries a four base 5 prime overhang reading <code>GATC</code>, so both ends are
+  written <code>GATC</code> with no sign:
+</p>
+<figure class="guide-fig">
+  <img src="../docs/site/guide/poly-sticky5.svg"
+       alt="A fragment cut with BamHI, drawn base by base: a four base 5 prime overhang reading GATC at each end, with a phosphate on each 5 prime end.">
+  <figcaption>
+    A BamHI fragment, drawn by C6's own viewer at molecule level. The top strand runs 5 prime to
+    3 prime left to right and starts four bases ahead of its partner, which is what a 5 prime
+    overhang is. The shaded box is the overhang, and the viewer labels it. Every figure on this
+    page is laid out by the same code the command line and the project page use.
+  </figcaption>
+</figure>
+<p>
+  A <strong>leading minus</strong> is a 3 prime overhang. Cut with PstI and the overhang is on
+  the other strand, so each end is written <code>-TGCA</code>. The minus is not a negative
+  number and it is not part of the sequence: it is the one character that says which strand
+  protrudes.
+</p>
+<figure class="guide-fig">
+  <img src="../docs/site/guide/poly-sticky3.svg"
+       alt="A fragment cut with PstI, drawn base by base: a four base 3 prime overhang at each end, with a phosphate on each 5 prime end.">
+  <figcaption>
+    A PstI fragment. The same four base overhang, on the other strand. In C6 the difference
+    between this molecule and the one above is one character in each of two fields.
+  </figcaption>
+</figure>
+<div class="guide-note">
+  <strong>Why one field and a sign, rather than four fields</strong>
+  <p>
+    Because an end has exactly one overhang, and the thing a ligation has to compare is the
+    overhang's sequence. Keeping it as one string means two ends match when their strings match,
+    which is the comparison <code>Ligate</code> actually does. The alternative, a 5 prime field
+    and a 3 prime field at each end, has two ways to write every molecule and three ways to
+    write one that cannot exist.
+  </p>
+</div>
+
+<h3 id="chemistry">End chemistry</h3>
+<p>
+  The last two fields hold what is chemically attached to each end, and they decide whether
+  ligase can act. Three values carry the weight:
+</p>
+<ul>
+  <li><code>hydroxyl</code>: a bare 5 prime hydroxyl. This is what a PCR product has, because
+    an ordinary oligo is synthesised without a phosphate. It is why a PCR product will not
+    ligate until it has been through a kinase.</li>
+  <li><code>phos5</code>: a 5 prime phosphate. This is what a restriction digest leaves, because
+    the enzyme cuts the backbone and the phosphate stays behind. It is why digested fragments
+    ligate straight out of the tube.</li>
+  <li><code>circular</code>: the sentinel on both ends of a plasmid. A circle has no ends, so
+    rather than inventing a chemistry for an end that does not exist, the model says so here.</li>
+</ul>
+<p>
+  Beyond those three, the field holds the modifications a supplier will actually put on an
+  oligo, written as the supplier writes them: <code>/5Biosg/</code> for a 5 prime biotin,
+  <code>/56-FAM/</code> for a fluorophore, and several dozen more. They do not change what the
+  simulator does to the bases. They are carried because the molecule you order is the molecule
+  the design named, and dropping the label loses that.
+</p>
+<figure class="guide-fig">
+  <img src="../docs/site/guide/poly-blunt.svg"
+       alt="A blunt double stranded fragment, drawn base by base: both strands end flush, with a free hydroxyl at each 5 prime end.">
+  <figcaption>
+    A blunt fragment with free hydroxyls: a PCR product, straight out of the machine. Both
+    strands end flush, so there is no overhang box, and nothing here will ligate until a kinase
+    has been through.
+  </figcaption>
+</figure>
+<p>
+  This is where the model earns its keep. Ask C6 to phosphorylate a plasmid and it does not
+  quietly return the plasmid. It says:
+</p>
+<p class="guide-op"><span class="op-fail">Cannot phosphorylate a circular DNA: it has no 5' ends.</span></p>
+<p>
+  That sentence is only available to a simulator that knows the molecule is circular. Over a
+  string of letters there is nothing to refuse.
+</p>
+
+<h3 id="idioms">The four molecules you actually make</h3>
+<p>
+  Almost every molecule in a cloning scheme is one of four shapes, and C6 gives each one a
+  constructor so that the eight fields are set consistently rather than by hand:
+</p>
+<table class="guide-fields">
+  <thead><tr><th>call</th><th>makes</th><th>the fields it sets</th></tr></thead>
+  <tbody>
+    <tr><td><code>oligo(seq)</code></td><td>an oligonucleotide</td>
+      <td>single stranded, linear, no extensions, a 5 prime hydroxyl</td></tr>
+    <tr><td><code>dsDNA(seq)</code></td><td>a blunt linear fragment, as a PCR comes out</td>
+      <td>double stranded, linear, both extensions empty, hydroxyl at both ends</td></tr>
+    <tr><td><code>plasmid(seq)</code></td><td>a circular double stranded DNA</td>
+      <td>double stranded, circular, no extensions, no end chemistry to state</td></tr>
+    <tr><td><code>polynucleotide(seq, ext5, ext3)</code></td><td>a digested fragment</td>
+      <td>double stranded, linear, the two overhangs you give, a phosphate at each 5 prime end</td></tr>
+  </tbody>
+</table>
+<figure class="guide-fig">
+  <img src="../docs/site/guide/poly-oligo.svg"
+       alt="A single stranded oligo drawn base by base: one backbone, a free hydroxyl at the 5 prime end, and no partner strand.">
+  <figcaption>
+    An oligo: one strand, a free 5 prime hydroxyl, nothing to pair with. This is the molecule
+    you order, and the one a PCR step takes two of.
+  </figcaption>
+</figure>
+
+<h3 id="library">When a sequence is a library</h3>
+<p>
+  One case breaks the assumption that a Polynucleotide is a single molecule. A library, such as
+  a set of ribosome binding site variants, is one design with a defined set of variable
+  positions, and C6 carries it in the same object rather than a different type: two extra
+  fields, <code>slots</code> and <code>occupancy</code>, which are null on an ordinary DNA.
+  <code>slots</code> says where the variable stretches are and how long they may be, and
+  <code>occupancy</code> says whether every combination is present or only an enumerated subset.
+</p>
+<div class="guide-note">
+  <strong>One consequence worth knowing before you rely on it</strong>
+  <p>
+    In a library the <code>sequence</code> carries a run of N at each slot, at the pool's mean
+    length. So <code>sequence.length</code> is an average and not a fact about any molecule in
+    the tube. It is good for reading a gel and for choosing a PCR program, and nothing may build
+    an exact length assertion on it.
+  </p>
+</div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="asking">
+<h2>2. What you can ask of a sequence</h2>
+<p>
+  These are the primitives. They take text or a Polynucleotide and return text or a number, with
+  no state behind them, which is why the same functions run in Node, in this page, in Google
+  Sheets and under an agent.
+</p>
+<table class="guide-fields">
+  <thead><tr><th>function</th><th>answers</th></tr></thead>
+  <tbody>
+    <tr><td><code>cleanup</code></td><td>what is the sequence in this text, with the whitespace,
+      numbering and line breaks taken out</td></tr>
+    <tr><td><code>revcomp</code></td><td>what does the other strand read</td></tr>
+    <tr><td><code>polyrevcomp</code></td><td>the same for a whole Polynucleotide, which also
+      swaps the two ends and their chemistry. Flipping a molecule is not flipping a string.</td></tr>
+    <tr><td><code>comparePolynucleotides</code></td><td>are these two the same molecule, allowing
+      for a circle being read from a different origin and for either strand being written first</td></tr>
+    <tr><td><code>isPalindromic</code></td><td>does this read the same on both strands, which is
+      what makes a restriction site a site</td></tr>
+    <tr><td><code>gccontent</code></td><td>what fraction is G or C</td></tr>
+    <tr><td><code>basebalance</code></td><td>is any one base over represented</td></tr>
+    <tr><td><code>maxrepeat</code></td><td>what is the longest repeated stretch</td></tr>
+    <tr><td><code>translate</code></td><td>what protein does this encode</td></tr>
+  </tbody>
+</table>
+<div class="guide-note">
+  <strong>C6 does not compute a melting temperature</strong>
+  <p>
+    There is no Tm function, under any name. Where an oligo's annealing region has to be chosen,
+    <code>findanneal</code> tries every length from 18 to 25 bases and keeps the one
+    <code>scoreanneal</code> rates highest, on four criteria: whether the first and last base are
+    G or C, whether the G and C content falls between 50 and 65 percent, whether the four bases
+    are reasonably balanced, and whether the sequence is free of long single base runs and of
+    stretches that are all G and C or all A and T. That is a heuristic over sequence, not a
+    thermodynamic calculation, and if you need a predicted Tm you will have to get it elsewhere.
+  </p>
+</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="construction-file">
+<h2>3. The construction file</h2>
+<p>
+  A construction file describes how a construct gets built, as a list of steps over named
+  molecules. It is the format described in
+  <a href="https://pubmed.ncbi.nlm.nih.gov/37956196/">Anderson et al., 2023</a>, and it is the
+  thing C6 simulates, checks, plans the bench work from, and hands to an agent.
+</p>
+<p>
+  A file has two halves. First the steps, in order, one per line: the operation, its inputs, and
+  the name of what comes out. Then the materials: every oligo and plasmid the steps referred to,
+  with its sequence. A step's inputs are names, not sequences, and a name is either a material
+  declared below or the output of an earlier step. That is the whole grammar.
+</p>
+<p>
+  This is the file the project page's first demo runs, which builds pCSC3, a synthetic sucrose
+  promoter driving amilGFP:
+</p>
+<pre class="term"><code># Construction of pCSC3
+PCR        csc7      csc8    p20N31  fcsc3
+GoldenGate fcsc3     BsmBI   pCSC3_gg
+Transform  pCSC3_gg  Mach1   Kan     37      pCSC3
+
+oligo    csc7     ccataCGTCTCacaccaGGATCCaaataggagaaatac
+oligo    csc8     cagtcCGTCTCtggtgaattgttaacctagcataatacctaggactg
+plasmid  p20N31   attaccgcctttgagtgagctgataccgctcgccgcagccgaacg...</code></pre>
+<p>
+  Three steps. Amplify a fragment off p20N31 with two oligos and call it <code>fcsc3</code>; cut
+  and reassemble that fragment with BsmBI and call the result <code>pCSC3_gg</code>; transform
+  it into Mach1, select on kanamycin at 37 degrees, and call what grows <code>pCSC3</code>. Each
+  intermediate is named because the next step has to refer to it, and because a bench plan has
+  to put a label on a tube.
+</p>
+<p>
+  Naming is also what makes the file checkable without simulating it. <code>c6-check</code>
+  reads a folder of these and reports the structural faults: a product that nothing goes on to
+  use, a fragment consumed twice, a step that runs before the thing it needs exists. Those are
+  mistakes of bookkeeping rather than of chemistry, and they are worth catching first because
+  they are the ones a person makes while editing.
+</p>
+<p>
+  When a name cannot be resolved at all, the simulator stops on it:
+</p>
+<p class="guide-op"><span class="op-fail">Missing sequence for key: fcsc4</span></p>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="operators">
+<h2>4. Every operator</h2>
+<p>
+  There are eight. Each one takes named molecules, does to them what the enzyme does, and
+  returns a Polynucleotide. The useful way to read this section is as a list of what each
+  operator reads off the model and what it changes, because that is where the failures come
+  from.
+</p>
+
+<div class="guide-op" id="op-pcr">
+<h3>PCR</h3>
+<p class="op-line">PCR &nbsp; forward_oligo &nbsp; reverse_oligo &nbsp; template &nbsp; output</p>
+<ul>
+  <li><strong>In:</strong> two oligos and a template.</li>
+  <li><strong>Out:</strong> a blunt linear double stranded fragment with hydroxyl ends: exactly
+    what comes out of the machine, which is also why it will not ligate yet.</li>
+  <li><strong>Reads:</strong> where each oligo anneals on the template, on which strand, and
+    everything each oligo carries on its 5 prime side as a tail. The tail is in the product.</li>
+</ul>
+<p>How it fails:</p>
+<ul>
+  <li><span class="op-fail">Forward oligo must be single-stranded</span>, and the same for the
+    reverse, when a double stranded molecule has been handed in as a primer.</li>
+  <li><span class="op-fail">PCR step requires 5 fields: PCR ForwardPrimer ReversePrimer Template
+    Output</span>, when the line is short.</li>
+</ul>
+</div>
+
+<div class="guide-op" id="op-digest">
+<h3>Digest</h3>
+<p class="op-line">Digest &nbsp; dna &nbsp; enzymes &nbsp; fragselect &nbsp; output</p>
+<ul>
+  <li><strong>In:</strong> one DNA, one or more enzymes, and which fragment you want, counted
+    from zero.</li>
+  <li><strong>Out:</strong> that fragment, as a Polynucleotide with the overhangs the enzyme
+    leaves and a phosphate at each 5 prime end.</li>
+  <li><strong>Changes:</strong> topology, when the input was circular. Cutting a plasmid once
+    gives you a linear molecule with two ends that did not exist a moment ago.</li>
+</ul>
+<p>How it fails:</p>
+<ul>
+  <li><span class="op-fail">Enzyme "BsaII" not found.</span> when the name is not one C6 knows.</li>
+  <li><span class="op-fail">Error: Enzyme site GGTCTC not found in sequence</span> when the site
+    is not there, and a matching complaint when there is more than one and the fragment you
+    asked for is therefore ambiguous.</li>
+  <li><span class="op-fail">Digest step: FragSelect must be an integer (0-based)</span>.</li>
+</ul>
+</div>
+
+<div class="guide-op" id="op-ligate">
+<h3>Ligate</h3>
+<p class="op-line">Ligate &nbsp; fragment1 &nbsp; [fragment2 ...] &nbsp; output</p>
+<ul>
+  <li><strong>In:</strong> two or more fragments.</li>
+  <li><strong>Out:</strong> the joined molecule, circular when the ends close on themselves.</li>
+  <li><strong>Reads:</strong> the overhang on every end, and compares them. This is the operator
+    the <code>ext5</code> and <code>ext3</code> convention exists for.</li>
+</ul>
+<p>How it fails, and these are the messages worth knowing by sight:</p>
+<ul>
+  <li><span class="op-fail">No valid ligation junctions found</span>: nothing matches anything.</li>
+  <li><span class="op-fail">Not all input fragments incorporated into ligation product</span>: it
+    closed, but it left a piece out, so what you would get is not what you drew.</li>
+  <li><span class="op-fail">Single fragment does not circularize</span>: one fragment whose two
+    ends do not match each other.</li>
+  <li><span class="op-fail">Some fragments have the same sticky ends, which can lead to incorrect
+    assemblies</span>: it would work, and it would also work in the wrong order.</li>
+  <li><span class="op-fail">Palindromic sticky ends found in fragment</span>: an end that can
+    join to itself as readily as to its partner.</li>
+</ul>
+</div>
+
+<div class="guide-op" id="op-goldengate">
+<h3>GoldenGate</h3>
+<p class="op-line">GoldenGate &nbsp; fragment1 &nbsp; [fragment2 ...] &nbsp; enzyme &nbsp; output</p>
+<ul>
+  <li><strong>In:</strong> one or more DNAs and a type IIS enzyme such as BsaI or BsmBI.</li>
+  <li><strong>Out:</strong> the assembled circular product.</li>
+  <li><strong>Does:</strong> the cut and the join in one step, which is what the reaction does in
+    one tube. The enzyme cuts outside its own recognition site, so the overhangs are whatever the
+    designer put there, and the assembly is ordered by them.</li>
+</ul>
+<p>How it fails:</p>
+<ul>
+  <li><span class="op-fail">Enzyme BsaI not found for Golden Gate assembly</span>.</li>
+  <li><span class="op-fail">Error: Sticky ends do not match between fragments</span>, and
+    separately between the first and the last, which is the one that tells you the circle does
+    not close.</li>
+  <li><span class="op-fail">Assembly product cannot be re-circularized</span>.</li>
+</ul>
+</div>
+
+<div class="guide-op" id="op-gibson">
+<h3>Gibson</h3>
+<p class="op-line">Gibson &nbsp; fragment1 &nbsp; [fragment2 ...] &nbsp; output</p>
+<ul>
+  <li><strong>In:</strong> two or more linear double stranded fragments with overlapping ends.</li>
+  <li><strong>Out:</strong> the assembled product.</li>
+  <li><strong>Reads:</strong> the homology between the end of one fragment and the start of the
+    next. Not overhangs: shared sequence.</li>
+</ul>
+<p>How it fails:</p>
+<ul>
+  <li><span class="op-fail">All Polynucleotides must be linear for Gibson assembly</span>, and
+    the matching complaint that they must all be double stranded.</li>
+  <li><span class="op-fail">In a Gibson assembly step, the fragment ends do not match</span>, or
+    at more length, that the fragments cannot be joined because there are not enough homologous
+    regions between them.</li>
+  <li><span class="op-fail">The provided assembly contains degenerate base pairs, assembly
+    failed.</span> A library cannot be assembled by homology, because the homology is not
+    determined.</li>
+</ul>
+</div>
+
+<div class="guide-op" id="op-phosphorylate">
+<h3>Phosphorylate</h3>
+<p class="op-line">Phosphorylate &nbsp; dna &nbsp; output</p>
+<ul>
+  <li><strong>In:</strong> one linear DNA. <strong>Out:</strong> the same molecule with
+    <code>phos5</code> at each 5 prime end.</li>
+  <li><strong>Why it is a step at all:</strong> a PCR product has hydroxyl ends and will not
+    ligate. This is the kinase, and in a real scheme it is a tube and twenty minutes.</li>
+</ul>
+<p>How it fails: <span class="op-fail">Cannot phosphorylate a circular DNA: it has no 5' ends.</span></p>
+</div>
+
+<div class="guide-op" id="op-dephosphorylate">
+<h3>Dephosphorylate</h3>
+<p class="op-line">Dephosphorylate &nbsp; dna &nbsp; output</p>
+<ul>
+  <li><strong>In:</strong> one linear DNA. <strong>Out:</strong> the same molecule with the
+    phosphates taken off.</li>
+  <li><strong>Why:</strong> a cut vector that cannot ligate to itself can only ligate to the
+    insert, which is how you stop a ligation filling up with empty vector.</li>
+</ul>
+<p>How it fails: the same refusal on a circular molecule.</p>
+</div>
+
+<div class="guide-op" id="op-transform">
+<h3>Transform</h3>
+<p class="op-line">Transform &nbsp; dna &nbsp; strain &nbsp; antibiotic &nbsp; temperature &nbsp; output</p>
+<ul>
+  <li><strong>In:</strong> a DNA, a strain, a selection and a temperature.</li>
+  <li><strong>Out:</strong> the molecule, under a new name, as the strain carrying it.</li>
+</ul>
+<div class="guide-note">
+  <strong>What this one does not do</strong>
+  <p>
+    Transform currently passes the molecule through unchanged. It records that the construct
+    goes into a strain under a selection, which is what the bench plan and the inventory need,
+    and it does not check that the selection matches a resistance marker on the plasmid or that
+    the molecule is circular and therefore able to replicate. Those checks would be worth having
+    and are not written. The step is here because the plan needs it, and the page says so rather
+    than leaving you to find out.
+  </p>
+</div>
+</div>
+
+<p>
+  Two more operations appear in construction files and are not simulated as molecular steps:
+  <code>Assemble</code>, which stands for an assembly whose chemistry is named elsewhere, and
+  <code>Pick</code>, which is a colony being picked and belongs to the characterization phase
+  rather than to this one.
+</p>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="design">
+<h2>5. Designing the oligos</h2>
+<p>
+  Simulation tells you whether a scheme works. Design is the other direction: given a part you
+  want and a standard you want it in, what oligos do you order. C6 does this for the assembly
+  standards it knows, and it does it by composition rather than by template, so the output is a
+  sequence you can paste into an order form.
+</p>
+<ul>
+  <li><code>findanneal</code> and <code>scoreanneal</code>: choose the stretch of the target an
+    oligo should anneal to, as described in section 2.</li>
+  <li><code>biobrick</code>, <code>bglbrick</code>, <code>moclo</code>: add the prefix, suffix
+    and sites a given standard requires around that annealing region. Each returns the full oligo
+    for the forward or the reverse direction.</li>
+  <li><code>genejoin</code>: the oligos that join two fragments by overlap.</li>
+  <li><code>pca</code> and <code>lca</code>: assembling a sequence out of oligos, by polymerase
+    cycling assembly and by ligase chain assembly.</li>
+  <li><code>rbslib</code>: a ribosome binding site library. Given no pattern of its own it grafts
+    in a degenerate pattern with 144 members.</li>
+  <li><code>removeSites</code> and <code>oneAAoneCodon</code>: recoding a coding sequence to take
+    a restriction site out of it, or to use one codon per amino acid, without changing the
+    protein.</li>
+</ul>
+
+<h3>Designs that satisfy a set of rules</h3>
+<p>
+  The other half of design is not writing one construct but specifying the constraints and
+  seeing what satisfies them. C6's vocabulary for this comes from
+  <a href="https://doi.org/10.1371/journal.pone.0018882">Eugene</a> (Bilitchenko et al., 2011):
+  parts have properties, devices are arrangements of parts, and rules are assertions over
+  devices. A design space is enumerated and then pruned, rather than searched.
+</p>
+<p>
+  The rules the paper demonstrates are implemented under their own names: <code>NOTCONTAINS</code>,
+  <code>WITH</code>, <code>NOTWITH</code>, <code>NOTMORETHAN</code>, <code>BEFORE</code>,
+  <code>AND</code> and <code>OR</code>. C6 adds a few duals and counts that Eugene did not have,
+  and marks them as extensions in the source so that nobody later cites this code as evidence
+  about the paper.
+</p>
+<div class="guide-note">
+  <strong>Enumeration, not optimization</strong>
+  <p>
+    C6 reports every design that satisfies the rules, together with the reason each rejected one
+    failed. It will not tell you which of the valid designs is best, and it has no model of
+    expression strength with which to try. Choosing among them is yours.
+  </p>
+</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="annotation">
+<h2>6. Finding the parts in a bare sequence</h2>
+<p>
+  Given a sequence with no annotation, which known parts are in it, and what would they do. This
+  runs in four stages, each a function you can call on its own:
+</p>
+<ol>
+  <li><code>buildFeatureIndex</code> and <code>patternMatcher</code>: prepare a set of known
+    features for searching, and find them.</li>
+  <li><code>annotateSequence</code>: map those features onto the sequence, with their positions
+    and orientations.</li>
+  <li><code>inferTranscriptionalUnits</code>: group what was found into units, a promoter through
+    to a terminator, which is the level at which DNA does something rather than merely is
+    something.</li>
+  <li><code>inferExpressedProteins</code> and <code>findNonExpressedCDS</code>: work out which
+    coding sequences sit in a unit that would transcribe them, and which do not. The second is
+    the more useful in practice: a coding sequence with no promoter in front of it is the
+    commonest reason a construct that looks right does nothing.</li>
+</ol>
+<div class="guide-note">
+  <strong>What this is evidence of</strong>
+  <p>
+    That a promoter, a ribosome binding site and a coding sequence are arranged in the right
+    order is a prediction about the sequence, not a measurement of the cell. C6 is careful about
+    this distinction throughout, and so is this guide: a prediction made from a designed
+    sequence, a photograph of a real gel, and a demonstrated verification are three different
+    kinds of claim.
+  </p>
+</div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="techniques">
+<h2>7. Published kits</h2>
+<p>
+  The operators above are chemistry. A kit is a convention on top of them: a set of parts, a set
+  of sites, and an idiom for writing the construction file that uses them. C6's design functions
+  already serve BioBrick, BglBrick and MoClo, and the intention is a page for each that states
+  what the kit is, the paper it comes from, the parts and sites it depends on, the construction
+  file idiom that implements it, and a worked example that simulates.
+</p>
+<p>Those pages are not written yet. This section is where they will be indexed.</p>
+</section>
+
+<div class="guide-next">
+  <p>
+    Next: the other areas of the toolkit each have a page of their own, covering drawing,
+    the bench, the freezer, photographs, verification, and working with an agent. To run any of
+    this rather than read about it, the <a href="../index.html">project page</a> has a demo per
+    area, and <a href="../tools.html">every function</a> lists the lot.
+  </p>
+</div>
+
+</div><!-- /guide-body -->
+</div><!-- /guide -->
+
+</div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Maintained by the Anderson lab at Berkeley.
+      <a href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">Source on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

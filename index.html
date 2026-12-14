@@ -6,7 +6,7 @@
 <title>C6-Multiplatform: design, simulate and manage recombinant DNA experiments</title>
 <meta name="description" content="Design, simulate and manage recombinant DNA experiments. An open source toolkit for the computational work around a wetlab synthetic biology experiment: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and sequencing verification. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="docs/site/site.css?v=261214160000">
+<link rel="stylesheet" href="docs/site/site.css?v=261214180000">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the content</a>
@@ -155,7 +155,7 @@
         <dd>Reverse complement, GC content, translation, repeats, and the polynucleotide model with
           real ends that the rest is built on.</dd>
       </dl>
-      <p class="small muted">Thirty commands today.</p>
+      <p class="small muted">Thirty one commands today.</p>
     </div>
   </div>
 </section>
@@ -365,6 +365,7 @@ for (const [name, product] of simCF(parseCF(cf))) {
       <a href="https://pubmed.ncbi.nlm.nih.gov/37956196/">Anderson et al., 2023</a>.</p>
       <div class="learn-more">
         <span class="label">Learn more</span>
+        <a class="is-guide" href="guide/dna.html#construction-file">The guide: construction files and every operator</a>
         <a href="tools.html#simulation">All 13 functions in design and simulation</a>
         <a href="tools.html#simulation">The 4 capabilities</a>
         <a href="prompts.html#simulate">Agent run: simulate a plan</a>
@@ -458,6 +459,7 @@ for (const [standard, design] of [
     <p class="small muted measure" id="oligo-note" style="margin-top:0.8rem"></p>
       <div class="learn-more">
         <span class="label">Learn more</span>
+        <a class="is-guide" href="guide/dna.html#design">The guide: designing the oligos</a>
         <a href="tools.html#design">All 47 functions in genetic design</a>
         <a href="tools.html#design">The 3 capabilities</a>
         <a href="prompts.html#design">Agent run: design oligos</a>
@@ -662,6 +664,7 @@ for (const s of silent) console.log(&#x27;  present but not expressed: &#x27; + 
       goes with the request.</p>
       <div class="learn-more">
         <span class="label">Learn more</span>
+        <a class="is-guide" href="guide/dna.html#annotation">The guide: finding the parts in a bare sequence</a>
         <a href="tools.html#annotation">All 61 functions in annotation and the central dogma</a>
         <a href="prompts.html#annotate">Agent run: read a sequence</a>
       </div>
@@ -944,6 +947,7 @@ console.log(&#x27;translation        &#x27; + translate(seq));</textarea>
       add a function for it.</p>
       <div class="learn-more">
         <span class="label">Learn more</span>
+        <a class="is-guide" href="guide/dna.html#asking">The guide: the polynucleotide, and what you can ask of a sequence</a>
         <a href="tools.html#sequence">All 29 functions in sequence utilities</a>
       </div>
   </div>
@@ -1148,8 +1152,8 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=261214160000"></script>
-<script type="module" src="docs/site/film.js?v=261214160000"></script>
-<script type="module" src="docs/site/images.js?v=261214160000"></script>
+<script type="module" src="docs/site/app.js?v=261214180000"></script>
+<script type="module" src="docs/site/film.js?v=261214180000"></script>
+<script type="module" src="docs/site/images.js?v=261214180000"></script>
 </body>
 </html>

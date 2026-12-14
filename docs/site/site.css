@@ -789,3 +789,11 @@ pre.install, .fn-script, .term { overflow-x: auto; }
   .viewer-facts { grid-template-columns: 1fr; }
   .viewer-facts dt { font-weight: 600; margin-top: 0.4rem; }
 }
+
+/* THE VIGNETTE PROVES IT RUNS; THE GUIDE SAYS WHAT IT IS. The link goes first in the row a
+   reader already reads for more, and is the only one there marked, because the others go to
+   reference and this one goes to an explanation. */
+.learn-more a.is-guide { border-color: var(--blue); color: var(--blue);
+  background: var(--blue-wash); font-weight: 600; }
+.learn-more a.is-guide:hover { background: var(--blue); color: var(--paper); }
+.learn-more a.is-guide::after { content: " \2192"; }

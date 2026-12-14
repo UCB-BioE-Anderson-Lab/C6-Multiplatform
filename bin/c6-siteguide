@@ -1,0 +1,116 @@
+#!/usr/bin/env node
+/**
+ * Draw the guide's molecule figures with C6's own DNA viewer.
+ *
+ * A GUIDE THAT EXPLAINS A MODEL WITH A PICTURE SOMEBODY DREW BY HAND IS EXPLAINING THE PICTURE.
+ * Every figure here is laid out by `src/views/dna/layout.js` and drawn by
+ * `src/views/dna/render.js`, the same two files the project page's viewer and the command line
+ * use, from a Polynucleotide written out in full below. So a figure cannot say the overhang is
+ * four bases while the code makes it three, and when the model changes the figures change with
+ * it or `--check` fails.
+ *
+ * Each figure is written standalone: the `.dv-*` rules and the colour tokens are lifted out of
+ * `docs/site/site.css` and inlined, so the file renders the same in an `<img>`, in a page, and
+ * on its own. The stylesheet stays the one source of those colours.
+ *
+ * Usage: node bin/c6-siteguide [--check]
+ *   --check  exit non-zero if a file on disk is not what this would write (used by npm test)
+ */
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(ROOT, 'docs/site/guide');
+
+const { layout } = await import(join(ROOT, 'src/views/dna/layout.js'));
+const { renderDna } = await import(join(ROOT, 'src/views/dna/render.js'));
+const { moleculeFrom } = await import(join(ROOT, 'src/views/dna/input.js'));
+const { miniDocument, serialise, installDocument } = await import(join(ROOT, 'src/views/dna/dom.js'));
+
+/**
+ * The figures. Each `poly` is a Polynucleotide as the simulator would hand it over, and the
+ * `alt` is what somebody who cannot see the figure is told instead.
+ */
+const FIGURES = [
+  {
+    file: 'poly-oligo.svg', level: 'molecule',
+    poly: { sequence: 'CCATACGTCTCACACC', ext5: null, ext3: null,
+      isDoubleStranded: false, isCircular: false, isRNA: false,
+      mod5: 'hydroxyl', mod3: null },
+    alt: 'A single stranded oligo drawn base by base: one backbone, a free hydroxyl at the '
+      + '5 prime end, and no partner strand.',
+  },
+  {
+    file: 'poly-blunt.svg', level: 'molecule',
+    poly: { sequence: 'GGATCCAAATAGGAG', ext5: '', ext3: '',
+      isDoubleStranded: true, isCircular: false, isRNA: false,
+      mod5: 'hydroxyl', mod3: 'hydroxyl' },
+    alt: 'A blunt double stranded fragment: both strands end flush, with a free hydroxyl at '
+      + 'each 5 prime end. This is what a PCR comes out as.',
+  },
+  {
+    file: 'poly-sticky5.svg', level: 'molecule',
+    poly: { sequence: 'CAAATAGGAGAAATAC', ext5: 'GATC', ext3: 'GATC',
+      isDoubleStranded: true, isCircular: false, isRNA: false,
+      mod5: 'phos5', mod3: 'phos5' },
+    alt: 'A fragment cut with BamHI: a four base 5 prime overhang reading GATC at each end, '
+      + 'with a phosphate on each 5 prime end.',
+  },
+  {
+    file: 'poly-sticky3.svg', level: 'molecule',
+    poly: { sequence: 'CAAATAGGAGAAATAC', ext5: '-TGCA', ext3: '-TGCA',
+      isDoubleStranded: true, isCircular: false, isRNA: false,
+      mod5: 'phos5', mod3: 'phos5' },
+    alt: 'A fragment cut with PstI: a four base 3 prime overhang at each end, written with a '
+      + 'leading minus sign, with a phosphate on each 5 prime end.',
+  },
+];
+
+/** The `.dv-*` rules and the tokens they use, lifted from the stylesheet. */
+function styles() {
+  const css = readFileSync(join(ROOT, 'docs/site/site.css'), 'utf8');
+  const root = /:root\s*\{([^}]*)\}/.exec(css);
+  if (!root) throw new Error('site.css has no :root block to take the colours from');
+  const rules = [...css.matchAll(/^(\.dv[^{}]*)\{([^}]*)\}/gm)]
+    .map((m) => `${m[1].trim().replace(/\s+/g, ' ')} {${m[2].replace(/\s+/g, ' ')}}`);
+  if (!rules.length) throw new Error('site.css has no .dv rules: the figures would be unpainted');
+  return `:root {${root[1].replace(/\s+/g, ' ')}}\n${rules.join('\n')}`;
+}
+
+/** One figure, as a standalone SVG document. */
+function draw(fig, css) {
+  globalThis.document = miniDocument();
+  installDocument();
+  const mol = moleculeFrom({ data: fig.poly }, { genbank: false });
+  if (!mol) throw new Error(`${fig.file}: the polynucleotide could not be read`);
+  const host = document.createElement('div');
+  renderDna(layout(mol, { level: fig.level }), host);
+  const tree = serialise(host);
+  const svg = /<svg[\s\S]*?<\/svg>/.exec(tree);
+  if (!svg) throw new Error(`${fig.file}: the viewer drew no svg`);
+  return svg[0]
+    .replace(/^<svg /, '<svg xmlns="http://www.w3.org/2000/svg" ')
+    .replace(/aria-label="[^"]*"/, `aria-label="${fig.alt.replace(/"/g, '&quot;')}"`)
+    .replace(/>/, `>\n<title>${fig.alt.replace(/[<&]/g, (c) => (c === '<' ? '&lt;' : '&amp;'))}`
+      + `</title>\n<style>\n${css}\n</style>`)
+    + '\n';
+}
+
+const check = process.argv.includes('--check');
+const css = styles();
+if (!existsSync(OUT)) mkdirSync(OUT, { recursive: true });
+let stale = 0;
+for (const fig of FIGURES) {
+  const path = join(OUT, fig.file);
+  const want = draw(fig, css);
+  const have = existsSync(path) ? readFileSync(path, 'utf8') : null;
+  if (want === have) continue;
+  if (check) { console.error(`  ${fig.file} is not what the viewer draws now`); stale += 1; continue; }
+  writeFileSync(path, want);
+}
+if (check && stale) {
+  console.error(`${stale} figure(s) stale: run node bin/c6-siteguide`);
+  process.exit(1);
+}
+console.log(`  docs/site/guide: ${FIGURES.length} figures${check ? ' current' : ' written'}`);
