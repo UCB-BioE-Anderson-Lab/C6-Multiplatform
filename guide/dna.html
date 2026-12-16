@@ -6,8 +6,8 @@
 <title>C6-Multiplatform: DNA, from the molecule to the construction file</title>
 <meta name="description" content="What a Polynucleotide represents, what you can ask of a sequence, how a construction file is written, and what each of the eight operators does to the actual bases. The explanation behind the project page's demos.">
 <link rel="icon" href="../docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="../docs/site/site.css?v=261214180000">
-<link rel="stylesheet" href="../docs/site/guide.css?v=261214180000">
+<link rel="stylesheet" href="../docs/site/site.css?v=261216120000">
+<link rel="stylesheet" href="../docs/site/guide.css?v=261216120000">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the content</a>
@@ -61,6 +61,10 @@
     <li><a href="#operators">4. Every operator</a>
       <ol>
         <li><a href="#op-pcr">PCR</a></li>
+        <li><a href="#op-soe">SOE</a></li>
+        <li><a href="#op-pca">PCA</a></li>
+        <li><a href="#op-klenow">Klenow</a></li>
+        <li><a href="#op-quickchange">QuickChange</a></li>
         <li><a href="#op-digest">Digest</a></li>
         <li><a href="#op-ligate">Ligate</a></li>
         <li><a href="#op-goldengate">GoldenGate</a></li>
@@ -294,16 +298,30 @@
   </tbody>
 </table>
 <div class="guide-note">
-  <strong>C6 does not compute a melting temperature</strong>
+  <strong>Two different questions get two different answers</strong>
   <p>
-    There is no Tm function, under any name. Where an oligo's annealing region has to be chosen,
-    <code>findanneal</code> tries every length from 18 to 25 bases and keeps the one
+    <em>Will this oligo anneal here?</em> is answered thermodynamically. <code>tm</code>, in
+    <code>src/C6-Tm.js</code>, is a nearest neighbour model: SantaLucia&rsquo;s 1998 unified
+    parameters, the Owczarzy 2004 salt correction, and the published internal mismatch tables.
+    Every constant in the file names its paper, its table and its units, and where two sources
+    disagree, or no parameter has ever been published for a configuration, the value that gives
+    the <em>lower</em> Tm is taken, so the simulator is reluctant to call a site annealed.
+  </p>
+  <p>
+    That number is what the simulator decides with. A primer whose best site scores below 40
+    degrees does not anneal and the step fails. Two sites at or above 50 degrees is cross
+    priming, and the simulator refuses rather than picking one. Both thresholds were set from
+    measured cases in the test corpus rather than carried over, and
+    <code>docs/PCR-ANNEAL-SPEC.md</code> says which cases.
+  </p>
+  <p>
+    <em>Where should this oligo&rsquo;s annealing region start and stop?</em> is still answered by
+    sequence. <code>findanneal</code> tries every length from 18 to 25 bases and keeps the one
     <code>scoreanneal</code> rates highest, on four criteria: whether the first and last base are
     G or C, whether the G and C content falls between 50 and 65 percent, whether the four bases
     are reasonably balanced, and whether the sequence is free of long single base runs and of
-    stretches that are all G and C or all A and T. That is a heuristic over sequence and not a
-    thermodynamic calculation. A nearest neighbour model is being built, on a branch this page
-    does not yet describe, and this paragraph will read differently once it lands.
+    stretches that are all G and C or all A and T. That is a heuristic, deliberately, and it
+    belongs to the designer rather than to the simulator.
   </p>
 </div>
 </section>
@@ -359,10 +377,19 @@ plasmid  p20N31   attaccgcctttgagtgagctgataccgctcgccgcagccgaacg...</code></pre>
 <section id="operators">
 <h2>4. Every operator</h2>
 <p>
-  There are eight. Each one takes named molecules, does to them what the enzyme does, and
+  There are twelve. Each one takes named molecules, does to them what the enzyme does, and
   returns a Polynucleotide. The useful way to read this section is as a list of what each
   operator reads off the model and what it changes, because that is where the failures come
   from.
+</p>
+<p>
+  The first five are one simulator. PCR, SOE, PCA, Klenow and QuickChange differ in what is in
+  the tube, not in what the polymerase does, and
+  <code>src/C6-Sim.js</code> runs them all through the same thermocycling loop: a pool of single
+  strands, every primer offered every strand each round, nothing thrown away between rounds, and
+  the loop stopping when a round adds no strand the pool did not already have. They are separate
+  words in a construction file because they are separate claims about an experiment, and each one
+  gets to refuse things the others allow.
 </p>
 
 <div class="guide-op" id="op-pcr">
@@ -373,15 +400,119 @@ plasmid  p20N31   attaccgcctttgagtgagctgataccgctcgccgcagccgaacg...</code></pre>
   <li><strong>Out:</strong> a blunt linear double stranded fragment with hydroxyl ends: exactly
     what comes out of the machine, which is also why it will not ligate yet.</li>
   <li><strong>Reads:</strong> where each oligo anneals on the template, on which strand, and
-    everything each oligo carries on its 5 prime side as a tail. The tail is in the product.</li>
+    everything each oligo carries on its 5 prime side as a tail. The tail is in the product.
+    Annealing is a scored alignment, not a substring search: an oligo with a mismatched base in
+    the middle still primes, and the 3 prime end is what has to pair.</li>
 </ul>
 <p>How it fails:</p>
 <ul>
+  <li><span class="op-fail">Forward oligo does not anneal to the template above 40 C.</span>,
+    followed by the oligo&rsquo;s 3 prime end and the template, so you can see what it was asked
+    to pair with.</li>
+  <li><span class="op-fail">Ambiguous annealing</span>, when a primer has two sites at or above
+    50 degrees. The simulator will not choose between them.</li>
+  <li><span class="op-fail">The reverse oligo anneals 5' of the forward oligo on a linear
+    template</span>, which is a reaction that makes nothing.</li>
   <li><span class="op-fail">Forward oligo must be single-stranded</span>, and the same for the
     reverse, when a double stranded molecule has been handed in as a primer.</li>
   <li><span class="op-fail">PCR step requires 5 fields: PCR ForwardPrimer ReversePrimer Template
     Output</span>, when the line is short.</li>
 </ul>
+</div>
+
+<div class="guide-op" id="op-soe">
+<h3>SOE</h3>
+<p class="op-line">SOE &nbsp; forward_oligo &nbsp; reverse_oligo &nbsp; template1 &nbsp; template2 &nbsp; [&hellip;] &nbsp; output</p>
+<ul>
+  <li><strong>In:</strong> two oligos and two or more fragments whose ends overlap.</li>
+  <li><strong>Out:</strong> one blunt linear fragment, the whole chain joined in the order the
+    overlaps dictate.</li>
+  <li><strong>Reads:</strong> the overlaps, by letting the fragments prime each other. Nothing
+    tells the simulator which end meets which; it finds out by running the reaction.</li>
+</ul>
+<p>How it fails:</p>
+<ul>
+  <li><span class="op-fail">No product</span>, when the pool stops growing and no strand carries
+    both primers. That is the honest answer to fragments that do not overlap enough.</li>
+  <li><span class="op-fail">More than one product</span>, when two different full length strands
+    both carry both primers, which is what a repeated overlap does.</li>
+  <li><span class="op-fail">A circular template cannot go in the multi-template pool</span>: a
+    primer extending round a circle never ends.</li>
+</ul>
+</div>
+
+<div class="guide-op" id="op-pca">
+<h3>PCA</h3>
+<p class="op-line">PCA &nbsp; forward_oligo &nbsp; reverse_oligo &nbsp; oligo1 &nbsp; oligo2 &nbsp; [&hellip;] &nbsp; output</p>
+<ul>
+  <li><strong>In:</strong> two outer oligos and a pool of overlapping oligos.</li>
+  <li><strong>Out:</strong> the gene they assemble into.</li>
+  <li><strong>Reads:</strong> the same loop as SOE. The difference is bookkeeping rather than
+    chemistry: a PCA&rsquo;s pool is oligos, which are ordered and never made by an earlier step,
+    so the planner puts them on an order form instead of drawing a dependency on them.</li>
+</ul>
+<div class="guide-note">
+  <p>
+    <strong>Two things are called PCA, and C6 keeps them apart.</strong> The designer takes a
+    sequence and returns the oligos to order. This operator takes those oligos and returns what
+    they assemble into. Opposite directions, which is why the server calls this one
+    <code>sim_pca</code>.
+  </p>
+</div>
+</div>
+
+<div class="guide-op" id="op-klenow">
+<h3>Klenow</h3>
+<p class="op-line">Klenow &nbsp; forward_oligo &nbsp; reverse_oligo &nbsp; output</p>
+<ul>
+  <li><strong>In:</strong> two oligos, and no template at all.</li>
+  <li><strong>Out:</strong> the double stranded fragment they fill in, blunt, with hydroxyl
+    ends.</li>
+  <li><strong>Reads:</strong> the two oligos priming each other. It is the same loop with an
+    empty template list, which is the whole of why it is not its own algorithm.</li>
+</ul>
+<p>How it fails:</p>
+<ul>
+  <li><span class="op-fail">Klenow step requires 4 fields: Klenow ForwardOligo ReverseOligo
+    Output</span>.</li>
+  <li>The same no product and more than one product refusals as SOE, since it is the same
+    loop.</li>
+</ul>
+</div>
+
+<div class="guide-op" id="op-quickchange">
+<h3>QuickChange</h3>
+<p class="op-line">QuickChange &nbsp; forward_oligo &nbsp; reverse_oligo &nbsp; template &nbsp; output</p>
+<ul>
+  <li><strong>In:</strong> two primers covering overlapping stretches of one circular template,
+    on opposite strands, carrying the change you want.</li>
+  <li><strong>Out:</strong> the circular plasmid with the change in it.</li>
+  <li><strong>Reads:</strong> each primer independently, round the circle, and then checks that
+    the two circles agree. Substitutions, insertions and deletions all work. The primer is read
+    as a 5 prime homology arm, the mutation, and a 3 prime homology arm, and the footprint chosen
+    is the one under which the 5 prime arm matches the template exactly for longest.</li>
+</ul>
+<p>How it fails, and every one of these is a refusal rather than a guess:</p>
+<ul>
+  <li><span class="op-fail">These primers do not overlap on the template</span>, with the note
+    that back to back primers are a KLD and the file should say so. C6 already simulates that
+    route with the operators it has, and accepting it here would hide a badly designed QuickChange
+    inside a correct looking one.</li>
+  <li><span class="op-fail">QuickChange needs a circular template</span>, and
+    <span class="op-fail">QuickChange takes one circular template, not a list.</span></li>
+  <li><span class="op-fail">The two QuickChange primers disagree about the product.</span></li>
+  <li><span class="op-fail">Cannot place the forward oligo&rsquo;s 5' end on the template</span>,
+    when fewer than eight bases of exact homology anchor it, or when two placements tie because
+    the locus is repeated. The simulator says which, and does not pick.</li>
+</ul>
+<div class="guide-note">
+  <p>
+    <strong>Several of these rules were chosen rather than discovered.</strong> QuickChange is not
+    in the Java simulator either, so there was nothing to port. Where the published method is
+    silent, C6 refuses rather than guesses, and each choice is written as one sentence in
+    <code>docs/QUICKCHANGE-SPEC.md</code> so it can be overturned on purpose.
+  </p>
+</div>
 </div>
 
 <div class="guide-op" id="op-digest">
