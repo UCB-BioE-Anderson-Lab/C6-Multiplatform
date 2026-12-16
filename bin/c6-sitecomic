@@ -323,12 +323,16 @@ const PANELS = [
   { id: '04', title: 'She works the packet at the bench.',
     stage: 'the bench', hold: 4560,
     note: `The PCR should give fcsc3, ${num((SIM.fcsc3 || '').length)} bp.` },
-  { id: '05', title: 'She photographs the gel, and C6 reads the lanes off the photograph.',
+  { id: '05', title: 'She photographs the gel. C6 files the photograph with the experiment,'
+    + ' sizes the lanes, flags the ones that look wrong, and writes what it found into the'
+    + ' record.',
     stage: 'the gel', demo: '#images', hold: 4660,
     note: 'A pP6 gel: five lanes, the marker in lane 1. Sizes off this set are not trusted yet,'
       + ' because the ladder lane is picked automatically and gets it wrong.',
     fill: photo('docs/site/art/gel-02.jpg', [0, 52, 236, 108], ['5 lanes  rms 0.9%']) },
-  { id: '06', title: 'She photographs the plate, and C6 counts it and writes the count down.',
+  { id: '06', title: 'She photographs the plate. C6 files it the same way, counts the'
+    + ' colonies, says which ones it would not count, and the number goes into the record'
+    + ' with it.',
     stage: 'the plate', demo: '#images', hold: 5020,
     note: 'A Tlib3 plate under blue light: 23 green, 1 intermediate. The satellites around them'
       + ' are not counted, by design.',

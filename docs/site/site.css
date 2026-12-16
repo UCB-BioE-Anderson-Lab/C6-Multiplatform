@@ -612,7 +612,10 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 #film-host .fr svg.comic { width: 100%; height: 100%; display: block; background: var(--paper);
   border-radius: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
 
-.film-cap { margin: 1rem 0 0; text-align: center; min-height: 4.1rem; }
+/* THE BOX IS AS TALL AS THE LONGEST CAPTION. The captions differ in length and the panels
+   change under them, so a box sized to the shortest one would move the page every few
+   seconds. Three lines of .film-title plus the step line. */
+.film-cap { margin: 1rem auto 0; max-width: 46rem; text-align: center; min-height: 5.6rem; }
 .film-step { margin: 0 0 0.3rem; font-size: 0.72rem; letter-spacing: 0.1em;
   text-transform: uppercase; color: rgba(255, 255, 255, 0.72); }
 /* The request stays while the artefacts change: a person says what they want, an agent runs the
