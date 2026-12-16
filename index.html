@@ -50,8 +50,7 @@
       <p class="sub-2">The analysis is deterministic. Sequences are simulated by tested
         algorithms rather than predicted by the model, so a plan is checked base by base before it
         is built, and the same input gives the same answer every time. Those functions also run in
-        a browser, in Node.js and in Google Apps Script with no model involved, which is what the
-        demos on this page are.</p>
+        a browser, in Node.js and in Google Apps Script with no model involved.</p>
       <div class="chips">
         <span class="chip">simulation</span>
         <span class="chip">bench plans</span>
@@ -191,8 +190,11 @@
       </div>
       <div>
         <h3>Without an LLM</h3>
-        <p>Every command is an ordinary program and the library is ordinary JavaScript. Nothing
-          about C6 needs a model in the loop.</p>
+        <p>The computation does not need one. The sequence and simulation library is ordinary
+          JavaScript, the gel and plate image toolkits are ordinary Python, and every command
+          runs from a terminal with nothing watching it. The skills are the exception: they are
+          written for a model to follow, and what they carry, which tool comes next and when to
+          stop and ask, is the part that does not run on its own.</p>
       </div>
     </div>
 
