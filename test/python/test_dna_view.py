@@ -33,7 +33,7 @@ import jsonschema
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-VIEW = os.path.join(ROOT, "views", "dna_view.py")
+VIEW = os.path.join(ROOT, "src", "views", "dna", "dna_view.py")
 spec = importlib.util.spec_from_file_location("dna_view", VIEW)
 view = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(view)

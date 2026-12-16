@@ -82,8 +82,8 @@
     <h2 class="measure">A library, maintained alongside the experiments it is used on.</h2>
     <p class="lede measure">C6 is open source and it keeps growing. Almost every function in it is
       pure: text or data in, text or data out, with no hidden state and nothing to configure. DNA
-      design is one of its eight areas. The other seven are the work around a design: the bench
-      plan, the materials, the freezer, and the data that comes back.</p>
+      design is one of its nine areas. The rest are the work around a design: the bench plan, the
+      materials, the freezer, and the data that comes back.</p>
 
     <div class="three">
       <div>
@@ -98,22 +98,21 @@
         <span class="num">2</span>
         <h3>A failed step names the cause</h3>
         <p>When a step cannot work, the message says which primer failed to anneal and to what,
-          which site was missing, or which overhangs did not match. In one of the runs recorded on
-          this site, a PCR that gave nothing at the bench came back as the wrong template, with
+          which site was missing, or which overhangs did not match. In one of the recorded agent runs, a PCR that gave nothing at the bench came back as the wrong template, with
           the 18 bases that were looked for and not found.</p>
       </div>
       <div>
         <span class="num">3</span>
         <h3>High level and low level functions</h3>
         <p>Each assembly standard has one call. Underneath are the primitives: polynucleotides
-          carrying their own ends, topology and modifications, enzymes, annealing, layout. All 430
-          exported functions can be called on their own, and 342 of them run in a box on the
+          carrying their own ends, topology and modifications, enzymes, annealing, layout. All 447
+          exported functions can be called on their own, and 352 of them run in a box on the
           function page.</p>
       </div>
     </div>
 
     <div class="scope">
-      <h3>Eight demos, one per area</h3>
+      <h3>What it covers</h3>
       <dl>
         <dt><a href="#run">Design and simulation</a></dt>
         <dd>Construction files, oligo design for the common assembly standards, Golden Gate,
@@ -172,8 +171,7 @@
       goes in, and the rules that hold throughout, from writing a goal to reading what came back
       from sequencing. A function list alone does not tell a model which checks are required
       before a design is finished, or when to stop and ask rather than invent a sequence; the
-      skills do. The demos further down are the same library running in a page, and each one
-      hides the prompt that does it instead.</p>
+      skills do.</p>
 
     <div class="three llm-ways">
       <div>
@@ -307,7 +305,7 @@ dsdna	frag1	ccaaaGGTCTCAGCTTTGATCGATTCAACCTACTTCCCCTTCATAATCGGTACTAGAGACCacgac
 dsdna	frag2	GGTCTCATACTCAAAATTTACTGACTGGACATGGTCACCACTTAAGTAAGCTTTGAGACC</textarea>
         </div>
         <div class="demo-out" id="cf-out" data-out>
-          <p class="out out-pending">Press Simulate. Nothing on this page has been run yet.</p>
+          <p class="out out-pending">Press Simulate. Nothing has been run yet.</p>
         </div>
       </div>
     </div>
@@ -335,8 +333,8 @@ tell me what failed and why before you change anything.</pre>
         <button type="button" class="btn-quiet" data-code-reset>Reset</button>
         <button type="button" class="btn-run" data-code-run>Run</button>
       </div>
-      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
-        site&rsquo;s copy of <code>src/</code>. Saved as <code>cf.mjs</code> at the root of a
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against the
+        repository&rsquo;s own <code>src/</code>. Saved as <code>cf.mjs</code> at the root of a
         clone of the repository, the same text runs under <code>node</code>.</p>
       <textarea class="code" spellcheck="false" aria-label="Script">// Simulate a construction file.
 // Save this at the root of a clone of C6-Multiplatform and run: node cf.mjs
@@ -365,7 +363,7 @@ for (const [name, product] of simCF(parseCF(cf))) {
       <div class="learn-more">
         <span class="label">Learn more</span>
         <a class="is-guide" href="guide/dna.html#construction-file">The guide: construction files and every operator</a>
-        <a href="tools.html#simulation">All 13 functions in design and simulation</a>
+        <a href="tools.html#simulation">All 14 functions in design and simulation</a>
         <a href="tools.html#simulation">The 4 capabilities</a>
         <a href="prompts.html#simulate">Agent run: simulate a plan</a>
         <a href="prompts.html#fails">Agent run: diagnose a failure</a>
@@ -433,8 +431,8 @@ the product, so I can see the scar.</pre>
         <button type="button" class="btn-quiet" data-code-reset>Reset</button>
         <button type="button" class="btn-run" data-code-run>Run</button>
       </div>
-      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
-        site&rsquo;s copy of <code>src/</code>. Saved as <code>oligos.mjs</code> at the root of a
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against the
+        repository&rsquo;s own <code>src/</code>. Saved as <code>oligos.mjs</code> at the root of a
         clone of the repository, the same text runs under <code>node</code>.</p>
       <textarea class="code" spellcheck="false" aria-label="Script">// Design the oligos that put a part into the BglBrick standard.
 // Save this at the root of a clone and run: node oligos.mjs
@@ -521,8 +519,8 @@ ends, and say which ones C6 could not place.</pre>
         <button type="button" class="btn-quiet" data-code-reset>Reset</button>
         <button type="button" class="btn-run" data-code-run>Run</button>
       </div>
-      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
-        site&rsquo;s copy of <code>src/</code>. Saved as <code>dna.mjs</code> at the root of a
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against the
+        repository&rsquo;s own <code>src/</code>. Saved as <code>dna.mjs</code> at the root of a
         clone of the repository, the same text runs under <code>node</code>.</p>
       <textarea class="code" spellcheck="false" aria-label="Script">// Lay out a real plasmid: the coordinates the page draws, printed instead.
 // Save this at the root of a clone and run: node dna.mjs
@@ -620,8 +618,8 @@ silent. Say which features you are unsure about and why.</pre>
         <button type="button" class="btn-quiet" data-code-reset>Reset</button>
         <button type="button" class="btn-run" data-code-run>Run</button>
       </div>
-      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
-        site&rsquo;s copy of <code>src/</code>. Saved as <code>annotate.mjs</code> at the root of a
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against the
+        repository&rsquo;s own <code>src/</code>. Saved as <code>annotate.mjs</code> at the root of a
         clone of the repository, the same text runs under <code>node</code>.</p>
       <textarea class="code" spellcheck="false" aria-label="Script">// Annotate a bare sequence, then work out what it expresses.
 // Save this at the root of a clone and run: node annotate.mjs
@@ -659,8 +657,8 @@ for (const s of silent) console.log(&#x27;  present but not expressed: &#x27; + 
 
     <p class="small muted measure" style="margin-top:0.8rem">The feature library is fetched from
       the public cloning-tutorials repository, the same file <code>src/C6-Annotator.js</code> loads
-      by default. It is the only thing this page fetches from outside itself, and nothing of yours
-      goes with the request.</p>
+      by default. Nothing else is fetched from outside, and nothing of yours goes with the
+      request.</p>
       <div class="learn-more">
         <span class="label">Learn more</span>
         <a class="is-guide" href="guide/dna.html#annotation">The guide: finding the parts in a bare sequence</a>
@@ -726,8 +724,8 @@ controls to run, and what you could not decide without asking me.</pre>
         <button type="button" class="btn-quiet" data-code-reset>Reset</button>
         <button type="button" class="btn-run" data-code-run>Run</button>
       </div>
-      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
-        site&rsquo;s copy of <code>src/</code>. Saved as <code>labsheets.mjs</code> at the root of a
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against the
+        repository&rsquo;s own <code>src/</code>. Saved as <code>labsheets.mjs</code> at the root of a
         clone of the repository, the same text runs under <code>node</code>.</p>
       <textarea class="code" spellcheck="false" aria-label="Script">// Turn a construction file plus a characterization file into bench sessions.
 // Save this at the root of a clone and run: node labsheets.mjs
@@ -778,7 +776,7 @@ for (const p of plan.problems) console.log(&#x27;problem: &#x27; + p);</textarea
       the compile instead of producing half an experiment.</p>
       <div class="learn-more">
         <span class="label">Learn more</span>
-        <a href="tools.html#planning">All 209 functions in bench planning</a>
+        <a href="tools.html#planning">All 208 functions in bench planning</a>
         <a href="tools.html#planning">The 7 capabilities</a>
         <a href="prompts.html#plan">Agent run: plan the bench work</a>
       </div>
@@ -833,8 +831,8 @@ and show me every hold that has been standing for more than 30 days.</pre>
         <button type="button" class="btn-quiet" data-code-reset>Reset</button>
         <button type="button" class="btn-run" data-code-run>Run</button>
       </div>
-      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
-        site&rsquo;s copy of <code>src/</code>. Saved as <code>freezer.mjs</code> at the root of a
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against the
+        repository&rsquo;s own <code>src/</code>. Saved as <code>freezer.mjs</code> at the root of a
         clone of the repository, the same text runs under <code>node</code>.</p>
       <textarea class="code" spellcheck="false" aria-label="Script">// Ask the freezer the two questions an experiment asks of it.
 // Save this at the root of a clone and run: node freezer.mjs
@@ -920,8 +918,8 @@ console.log(&#x27;  ...and &#x27; + (result.assignments.length - 5) + &#x27; mor
         <button type="button" class="btn-quiet" data-code-reset>Reset</button>
         <button type="button" class="btn-run" data-code-run>Run</button>
       </div>
-      <p class="why">Editable. Run executes what is in the box, here in your browser, against this
-        site&rsquo;s copy of <code>src/</code>. Saved as <code>seq.mjs</code> at the root of a
+      <p class="why">Editable. Run executes what is in the box, here in your browser, against the
+        repository&rsquo;s own <code>src/</code>. Saved as <code>seq.mjs</code> at the root of a
         clone of the repository, the same text runs under <code>node</code>.</p>
       <textarea class="code" spellcheck="false" aria-label="Script">// The low level functions, on whatever you hand them.
 // Save this at the root of a clone and run: node seq.mjs
@@ -990,8 +988,8 @@ console.log(&#x27;translation        &#x27; + translate(seq));</textarea>
       </div>
     </div>
 
-    <p class="small muted measure" style="margin:1.6rem 0 0.8rem"><strong>Nothing in this section
-      runs in your browser.</strong> These are photographs in this repository, put through the
+    <p class="small muted measure" style="margin:1.6rem 0 0.8rem"><strong>These pictures are not
+      computed in your browser.</strong> They are photographs in this repository, put through the
       tools in this repository, and the pictures are what came out. Pick one, switch the overlay
       on and off, and zoom in: on the grid pictures you can read a colony's position off the lines
       exactly as the model does.</p>
@@ -1048,7 +1046,7 @@ is read the same way.</pre>
 
       <div class="learn-more">
         <span class="label">Learn more</span>
-        <a href="tools.html#evidence">The 23 capabilities, including the Python image tools</a>
+        <a href="tools.html#evidence">The 24 capabilities, including the Python image tools</a>
         <a href="prompts.html#plate">Agent run: count a plate</a>
       </div>
   </div>
@@ -1071,7 +1069,7 @@ is read the same way.</pre>
       </div>
       <div class="card">
         <h3>In a web page</h3>
-        <p>Load it from a CDN, or import the ES modules directly, as this page does.</p>
+        <p>Load it from a CDN, or import the ES modules directly.</p>
       </div>
       <div class="card">
         <h3>In Google Sheets</h3>
