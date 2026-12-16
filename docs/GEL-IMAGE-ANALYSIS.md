@@ -305,3 +305,68 @@ The most complete automatic DNA-gel pipeline found.
 - **Dependencies: numpy + PIL only**, as in `bin/plate/platekit.py`. scipy and scikit-image are not
   installed on the mini, so `find_peaks`, PCHIP and `grey_opening` get small numpy versions
   (EMSA-gel-analysis shows a whole gel pipeline in numpy + PIL is feasible).
+
+## The marker lane, as its own stage (2026-12-04)
+
+Chris, msg 1a241cb9528df8cb: *"an independent skill ... just for detecting the marker lane since
+each image has it."* `gel.marker` (bin/gel/marker.py) runs after lanes and background and says which
+lane is the ladder, its side and a confidence, or none. A ladder is many bands spread evenly down
+one lane; a pP6 sample lane is one or two bands and a primer dimer at the bottom (not counted). Score
+per lane = bands x span / (1 + gap CV), each threshold a MARKER_* dial. `gel.ladder` fits the
+ladder on that lane by default (LADDER_LANE=marker; 'auto' is the old best-fit search over every
+lane, which put the ladder on a sample lane in G5). Round-1 score is in sharables/gel.marker_lane.json.
+
+## Orientation, crop and image quality (2026-12-04)
+
+Chris's round-1 answers (msg 1a241cb9528df8cb): three photos *"turned 90 degrees
+counterclockwise"* (his items 4, 7, 9), one to *"rotate 30 deg ccw"* (10), one to *"zoom in and
+crop, rotate 15 cw"* (13), and five *"very blurry"*, *"bad image"* or *"horrible image"* (3, 6, 7,
+12, 14). `gel.find` now decides these itself, each with a dial, and says what it decided:
+
+- **Quarter turn.** `ROTATE=auto` (pp6-gel default) measures how periodic the column profile and
+  the row profile are (lanes are evenly spaced, band rows are not; `ROTATE_PERIOD_MIN` and
+  `ROTATE_MARGIN`). When the rows are the periodic axis the gel is turned; `ROTATE_TURNED` (270,
+  wells on the left, as on every turned pP6 photo seen) says which way back. 0/90/180/270 still
+  fix it by hand. `find.rotate` in the run's JSON is the turn applied.
+- **Larger skews.** `DESKEW_MAX_DEG` up to 35 (pp6-gel: 35), searched coarse (`DESKEW_COARSE_DEG`)
+  then at `DESKEW_STEP_DEG` around the best.
+- **Crop to the slab.** `GEL_CROP=slab` takes the 'auto' box, then keeps the longest run of
+  columns, then rows, that are not mostly white (`CROP_WHITE`, `CROP_WHITE_FRAC`), so a white label,
+  paper key or screen frame beside the gel falls outside.
+- **Image quality.** `gel.find` reports `quality`: a focus measure (`sharpness`, the mean of the
+  steepest band edges in the row profile over the band's height, so it does not depend on
+  exposure) and `contrast` (lane signal p99 minus median, over robust noise). Below `QUALITY_MIN_SHARP` the photo is
+  `blurry`; below `QUALITY_MIN_CONTRAST` it is `bad`; otherwise `good`. A photo not `good` is
+  reported as such and **not sized**: `gel.call` returns presence but no bp, and the overlay header
+  says why (`QUALITY_GATE=no` sizes it anyway). Scored against round1.json's image_quality.
+
+**Round-1 score (G3).** Quality: 6 of 10 rated gels right; his two 'very blurry' (03, 06) are
+called blurry and not sized; his 'bad' 08, 16, 18 and 'blurry' 20 are called good (their contrast,
+2.2 to 2.3, is no lower than good gels'; 20's sharp labels hide its blurred bands). Quarter turn:
+**not working.** The periodicity measure found 1 of 3 turned photos (11) and turned 06 and 23
+falsely; on a synthetic gel it reads band rows as more periodic than lanes. Its two tests are
+strict xfail, and pp6-gel keeps ROTATE=0. `GEL_CROP=slab` with `DESKEW_MAX_DEG=35` scored one
+inferred check worse than the preset (27+11 pass vs 27+12), so the preset is unchanged.
+
+## Band classes per lane (2026-12-04)
+
+Chris's round-1 reads (msg 1a241cb9528df8cb) name what is in a sample lane: the ~3.6 kb product
+(*"faint band of the correct size and good tightness"*, *"smeary though correctly-sized"*, *"very
+overloaded and thus smeary"*), *"a heavy smaller band"* (item 1, lane 5), and *"the primer dimer
+band at the bottom"*. `gel.call` reports each, per lane, with a dial for every threshold:
+
+- **Product**: `present`, its `bp` from the marker fit (withheld when the image is not good, as
+  before), and `product_class`: `overloaded` (saturated, or volume at least `OVERLOAD_X_MEDIAN`
+  times the median product of the gel's present lanes), else `faint` (SNR below `FAINT_SNR`, or
+  volume at most `FAINT_X_MEDIAN` times that median), else `tight`.
+- **Primer dimer**: `primer_dimer` `yes`/`no`: a band in the bottom `DIMER_FRAC` of the slab with
+  SNR at least `DIMER_MIN_SNR`. The gel's own `primer_dimer` is `yes` when any non-marker lane has one.
+- **Smear**: `smeary` true when the product's width at half height is over `SMEAR_WIDTH_FRAC` of the
+  slab height, or the lane's mean raw signal between its product (or the wells) and the dimer zone
+  stands above the slab background (`SMEAR_BG_PCT` percentile) by `SMEAR_LEVEL_FRAC` of the lane's
+  strongest band. `overloaded` true for an overloaded product.
+- **Extra bands**: `extra_bands`, every other band (not the product, not the dimer) with its bp
+  (or y when unsized), SNR and volume relative to the product.
+
+`score.py` scores `primer_dimer`, `smeary` and `overloaded` per lane and for the gel against
+round1.json.

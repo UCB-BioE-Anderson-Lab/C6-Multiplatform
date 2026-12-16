@@ -27,6 +27,7 @@ import { fileURLToPath } from 'url';
 import { parseCF, simCF, simRestrictionEnzymes } from '../src/C6-Sim.js';
 import { compareToMap } from '../src/labplanner/validate/mapMatch.js';
 import { LINES } from '../src/C6-Utils.js';
+import { OPERATIONS } from '../src/C6-Operations.js';
 import { projectSequences, preambleFor } from '../src/labplanner/planning/projectSequences.js';
 import { attachPools } from '../src/verbs/library/readPool.js';
 import { hasSlots, lengthRange, screenBinsForSite, occupancyCount } from '../src/verbs/library/slots.js';
@@ -59,22 +60,32 @@ const defined = new Set([...Object.keys(seqs.oligos), ...Object.keys(seqs.plasmi
 const produced = new Set();
 const wanted = new Set();
 // Names that stand in an ENZYME position, which is a fact about the step's grammar rather than a
-// guess from the shape of the word. `GoldenGate` puts the enzyme second from the end
-// (C6-Sim.js:265) and `Digest` puts a comma-separated list in field 2 (C6-Sim.js:282).
+// guess from the shape of the word. `GoldenGate` puts the enzyme second from the end and
+// `Digest` puts a comma-separated list in field 2 — both read from the operation table rather
+// than from a regular expression written out here (docs/OPERATIONS-VOCABULARY.md).
+//
+// THIS LOOP USED TO CARRY ITS OWN LIST OF OPERATIONS, and it had drifted both ways: it matched
+// `Assemble`, which the parser has never accepted, and it did NOT match `Phosphorylate` or
+// `Dephosphorylate`, which the parser has accepted since 2026-11-10 — so every KLD's product was
+// reported as a name nothing in the file produces.
 const enzymesNamed = new Set();
 for (const line of cfText.split(LINES)) {
   const c = line.split('\t').map((s) => s.trim()).filter(Boolean);
   if (c.length < 2 || /^(oligo|plasmid|dsdna)$/i.test(c[0])) continue;
-  if (/^(GoldenGate|Assemble)$/i.test(c[0]) && c.length >= 4) enzymesNamed.add(c[c.length - 2]);
-  if (/^Digest$/i.test(c[0]) && c[2]) for (const e of c[2].split(',')) enzymesNamed.add(e.trim());
-  if (/^(PCR|Gibson|GoldenGate|Assemble|Digest|Ligate)$/i.test(c[0])) {
-    produced.add(c[c.length - 1]);
-    for (const x of c.slice(1, -1)) wanted.add(x);
-  }
-  // `Transform <dna> <strain> <antibiotic> <product>` — only the first input is DNA. Listing a
-  // strain as a missing sequence is a false finding, and false findings are what stop people
-  // reading the real ones.
-  if (/^Transform$/i.test(c[0])) { produced.add(c[c.length - 1]); if (c[1]) wanted.add(c[1]); }
+  const op = OPERATIONS[c[0].toLowerCase()];
+  if (!op || !op.inCF) continue;
+  if (op.enzymeField === 'penultimate' && c.length >= 4) enzymesNamed.add(c[c.length - 2]);
+  if (op.enzymeField === 'list' && c[2]) for (const e of c[2].split(',')) enzymesNamed.add(e.trim());
+  produced.add(c[c.length - 1]);
+  // ONLY THE FIELDS THAT NAME DNA. `Transform <dna> <strain> <antibiotic> <product>` has one,
+  // and listing a strain as a missing sequence is a false finding — false findings are what stop
+  // people reading the real ones. An operation taking a LIST (`dnas`, `templates`) fills every
+  // field between the keyword and the product, less the enzyme if one stands second from the
+  // end; every other operation takes exactly as many fields as it has input fields.
+  const takesList = op.inputFields.some((f) => f === 'dnas' || f === 'templates');
+  const last = c.length - 1 - (op.enzymeField === 'penultimate' ? 1 : 0);
+  const inputs = takesList ? c.slice(1, last) : c.slice(1, 1 + op.inputFields.length);
+  for (const x of inputs) if (x) wanted.add(x);
 }
 // **AN ENZYME IS NOT A SEQUENCE THAT IS MISSING.** This exempted four enzyme names written out
 // by hand — BsaI, BsmBI, BbsI, SapI — so `GoldenGate pTlib1 pP6 BseRI pExTP_gg` reported

@@ -37,7 +37,8 @@ def score_gel(g, ov, settings, gels):
         return [{"field": "overlay", "expected": "a run", "got": None, "result": "missing", "inferred": False, "note": ""}]
     rows = []
     lad = ov.get("ladder") or {}
-    ll = lad.get("ladder_lane")
+    mk = ov.get("marker")
+    ll = mk.get("marker_lane") if isinstance(mk, dict) else lad.get("ladder_lane")  # gel.marker's lane when the run has one
     lanes = {l["lane"]: l for l in (ov.get("lanes") or {}).get("lanes", [])}
     calls = {c["lane"]: c for c in ov.get("call") or []}
     side = "none" if ll is None else ("left" if lanes.get(ll, {}).get("x_frac", 0) < 0.5 else "right")

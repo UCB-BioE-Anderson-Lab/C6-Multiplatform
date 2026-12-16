@@ -14,32 +14,14 @@
 
 // Fields, per operation, that name DNA a PREVIOUS STEP COULD HAVE MADE. These and only these
 // become dependency edges. Field names are parseCF's.
-export const DNA_INPUTS = {
-  pcr: ['template'],
-  digest: ['dna'],
-  ligate: ['dnas'],
-  gibson: ['dnas'],
-  goldengate: ['dnas'],
-  transform: ['dna'],
-  // The K of a KLD, and the phosphatase that stops a cut vector closing on itself. Each takes
-  // one DNA an earlier step made and returns the same sequence with different ends.
-  phosphorylate: ['dna'],
-  dephosphorylate: ['dna'],
-  // A RETRANSFORMATION IS ITS OWN OPERATION, not a transform with different arguments. JCA,
-  // 2026-09-11: *"I think an assay-associated transformation visually resembles a cloning
-  // transformation, but at an operation level, they are two separate things. Perhaps it is a
-  // retransformation."*
-  //
-  // What it takes in is verified plasmid, not an assembly reaction, and that changes the
-  // procedure — less cells, and few colonies to pick rather than several, because the DNA is
-  // already known good. Photos, antibiotic and controls are unchanged.
-  //
-  // **It is deliberately absent from KNOWN_OPERATIONS in validate/constructionFile.js.** A
-  // construction file describes the chemical structure of the DNA and nothing about the DNA
-  // changes when it moves into another organism, so a CF naming one is a CF making a claim
-  // outside its subject and the validator is right to call it unknown.
-  retransform: ['dna'],
-};
+//
+// ALL THREE OF THESE TABLES NOW COME FROM `src/C6-Operations.js`, the one place the operation
+// vocabulary is written (docs/OPERATIONS-VOCABULARY.md). They were hand-written copies of facts
+// the parser and the validator also held, and `retransform` — which is deliberately not a
+// construction-file operation, because nothing about a DNA's structure changes when it moves
+// into another organism — is in the table with `inCF: false` rather than only here.
+export { DNA_INPUTS, NON_DNA } from '../../C6-Operations.js';
+import { OLIGO_INPUTS as CF_OLIGO_INPUTS } from '../../C6-Operations.js';
 
 // OLIGOS ARE INPUTS BUT NEVER PRODUCTS, so they are held apart from the dependency edges.
 // Nothing in a construction file makes an oligo — it is ordered — so an oligo in `dnaInputs`
@@ -47,20 +29,14 @@ export const DNA_INPUTS = {
 // ability to say so. Kept separately because the dilution stage's first act is exactly *"pull
 // out all the oligos from pcr and sequencing steps"* (JCA, 2026-09-10), and a planner that has
 // to re-derive which inputs were oligos has already thrown the answer away.
+//
+// `sequence` and `sequencing` are CHARACTERIZATION operations, not construction-file ones
+// (`CHARACTERIZATION_OPERATIONS` in validate/characterizationFile.js is their vocabulary), so
+// they are added here rather than written into the construction-file table.
 export const OLIGO_INPUTS = {
-  pcr: ['forward_oligo', 'reverse_oligo'],
+  ...CF_OLIGO_INPUTS,
   sequence: ['oligo'],
   sequencing: ['oligo'],
-};
-
-/** Arguments that are conditions rather than materials — never dependency edges. */
-export const NON_DNA = {
-  digest: ['enzymes', 'fragselect'],
-  goldengate: ['enzyme'],
-  transform: ['strain', 'antibiotics', 'antibiotic', 'temperature'],
-  // `method` is the field a transform does not have: heat shock is assumed for cloning and an
-  // assay-associated one is usually electroporation into something that cannot be heat-shocked.
-  retransform: ['strain', 'antibiotics', 'antibiotic', 'temperature', 'method'],
 };
 
 /**

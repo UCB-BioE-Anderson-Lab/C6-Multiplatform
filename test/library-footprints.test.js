@@ -50,7 +50,7 @@ describe('PCR — a primer that targets a slot fails honestly', () => {
     let msg = '';
     try { PCR(oligo(C5.slice(0, 22)), targeted, dsDNA(C5 + 'ATGCATGCATGCATGCATGC' + C3)); }
     catch (e) { msg = e.message; }
-    expect(msg).toMatch(/does not exactly anneal/);
+    expect(msg).toMatch(/does not anneal to the template above/);
     expect(msg).not.toMatch(/library/);
   });
 });

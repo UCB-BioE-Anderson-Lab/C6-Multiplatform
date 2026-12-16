@@ -21,30 +21,22 @@
 import { parseCF } from '../../C6-Sim.js';
 import { LINES } from '../../C6-Utils.js';
 import { DNA_NAME_MAX, DNA_NAME_LIMIT } from '../planning/naming.js';
+import { CF_OPERATIONS, INPUT_FIELDS as TABLE_INPUT_FIELDS } from '../../C6-Operations.js';
 
 // Which fields on a parsed step name DNA that must already exist. `strain`, `antibiotics`,
 // `enzyme(s)` and `fragselect` are deliberately absent: they name reagents and parameters, not
 // products of earlier steps, and treating them as DNA would report every Transform as broken.
-const INPUT_FIELDS = {
-  PCR:        ['forward_oligo', 'reverse_oligo', 'template'],
-  Gibson:     ['dnas'],
-  GoldenGate: ['dnas'],
-  Ligate:     ['dnas'],
-  Digest:     ['dna'],
-  Transform:  ['dna'],
-  Phosphorylate:   ['dna'],
-  Dephosphorylate: ['dna'],
-};
+// READ FROM THE ONE TABLE, not copied: docs/OPERATIONS-VOCABULARY.md.
+const INPUT_FIELDS = TABLE_INPUT_FIELDS;
 
 // Fields that hold DNA on an operation this module has not been taught. Used only as a
 // fallback, so an unfamiliar operation degrades to partial checking rather than to silence.
-const GENERIC_INPUT_FIELDS = ['dna', 'dnas', 'template', 'forward_oligo', 'reverse_oligo'];
+const GENERIC_INPUT_FIELDS = ['dna', 'dnas', 'template', 'templates', 'forward_oligo', 'reverse_oligo'];
 
-// Mirrors `normalizeOperation` in C6-Sim.js. Duplicated rather than imported because that table
-// is a local inside `parseCF` and not exported; `unknownOperationsAgreeWithTheParser` in the
-// tests asserts the two stay in step, so the copy cannot drift silently.
-export const KNOWN_OPERATIONS = ['pcr', 'digest', 'ligate', 'gibson', 'goldengate', 'transform',
-                                 'phosphorylate', 'dephosphorylate'];
+// The parser's vocabulary, read from the same table the parser reads. This used to be a hand
+// written copy of `normalizeOperation`, kept honest by a test that scraped the parser's source
+// text; there is nothing left for that test to compare, so it now asserts the single source.
+export const KNOWN_OPERATIONS = CF_OPERATIONS;
 
 // Lines that declare material rather than perform an operation. A construction file may carry
 // `oligo NAME SEQ` / `plasmid NAME SEQ` headers, as the Drive workbooks' `construction` tabs do.

@@ -170,3 +170,16 @@ plasmid	pGhost3-A	ATTACCGCCTTTGAGTGAGCaGATACCGCTCGCCGCAGCCGAACGACCGAGCGCAGCTTTGA
 
 });
 
+
+describe('simCF unknown operation', () => {
+  it('throws rather than silently skipping a step it cannot simulate', () => {
+    const input = {
+      // THE EXAMPLE USED TO BE QuickChange, and stopped being an unknown operation on
+      // 2026-12-11 when it was built (docs/QUICKCHANGE-SPEC.md). What this test pins is the
+      // default branch, so it needs an operation C6 genuinely does not have.
+      steps: [{ operation: 'Anneal', dna: 'tmpl', output: 'mut' }],
+      sequences: { tmpl: dsDNA('tccctatcagtgatagagattgacatccctatcagtgatagag') }
+    };
+    expect(() => simCF(input)).toThrow(/Unsupported operation: Anneal/);
+  });
+});

@@ -8,6 +8,19 @@ import * as Sim from '../C6-Sim.js';
 import * as Annotator from '../C6-Annotator.js';
 import * as Utils from '../C6-Utils.js';
 
+// Callers over JSON send sequences as strings; the simulators take Polynucleotides.
+const asPoly = (x, make) => (typeof x === 'string' ? make(x) : x);
+
+// `<verb> forward reverse template...` — the templates may arrive as a list or as trailing
+// arguments, because a sheet formula cannot easily pass an array.
+const multiTemplate = (verb, args, make) => {
+  if (args.length < 2) throw new Error(`${verb} needs at least 2 arguments (forward, reverse, templates...), got ${args.length}`);
+  const [fwd, rev, ...rest] = args;
+  const templates = (rest.length === 1 && Array.isArray(rest[0]) ? rest[0] : rest)
+    .map((t) => asPoly(t, make));
+  return Sim.PCR(asPoly(fwd, Seq.oligo), asPoly(rev, Seq.oligo), templates);
+};
+
 // Canonical registry: snake_case names that sheets/API callers use.
 // Values are functions that accept (args: any[]) and return a result.
 const REGISTRY = {
@@ -35,10 +48,29 @@ const REGISTRY = {
   // Sim
   parse_cf:   (args) => Sim.parseCF(...args),
   sim_cf:     (args) => Sim.simCF(args[0]),
-  pcr:        (args) => Sim.PCR(args[0]),
-  golden_gate:(args) => Sim.goldengate(args[0]),
-  gibson:     (args) => Sim.gibson(args[0]),
-  digest:     (args) => Sim.digest(args[0]),
+  // PCR, SOE, PCA AND KLENOW ARE ONE SIMULATOR WITH A DIFFERENT TEMPLATE LIST — that is the
+  // whole of the difference, and it is why CFS has no SOESimulator either.
+  // docs/PCR-MULTITEMPLATE-SPEC.md. `pcr` keeps its one-template signature for every existing
+  // caller; the other three take a list.
+  //
+  // **`sim_pca`, not `pca`.** `pca` above is the oligo DESIGNER (C6-Oligos.js): it takes a
+  // sequence and returns the oligos to order. This one takes those oligos and returns what they
+  // assemble into. Two different questions, and giving them one verb would have silently
+  // replaced the designer.
+  pcr:        (args) => {
+    if (args.length !== 3) throw new Error(`pcr needs 3 arguments (forward, reverse, template), got ${args.length}`);
+    const [fwd, rev, tmpl] = args;
+    return Sim.PCR(asPoly(fwd, Seq.oligo), asPoly(rev, Seq.oligo), asPoly(tmpl, Seq.dsDNA));
+  },
+  soe:        (args) => multiTemplate('soe', args, Seq.dsDNA),
+  sim_pca:    (args) => multiTemplate('sim_pca', args, Seq.oligo),
+  klenow:     (args) => {
+    if (args.length !== 2) throw new Error(`klenow needs 2 arguments (forward, reverse), got ${args.length}`);
+    return Sim.PCR(asPoly(args[0], Seq.oligo), asPoly(args[1], Seq.oligo), []);
+  },
+  golden_gate:(args) => Sim.goldengate(...args),
+  gibson:     (args) => Sim.gibson(...args),
+  digest:     (args) => Sim.digest(...args),
   ligate:     (args) => Sim.ligate(args[0]),
   phosphorylate:   (args) => Sim.phosphorylate(args[0]),
   dephosphorylate: (args) => Sim.dephosphorylate(args[0]),

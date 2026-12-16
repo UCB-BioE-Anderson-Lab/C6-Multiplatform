@@ -162,9 +162,16 @@ spreadsheets call the simulator. See [`docs/INSTALLATION.md`](docs/INSTALLATION.
 - [`docs/LABSHEET-SPEC.md`](docs/LABSHEET-SPEC.md): the labsheet format; [`docs/LABSHEET-TRANSLATION.md`](docs/LABSHEET-TRANSLATION.md): importing older workbooks
 - [`docs/CHARACTERIZATION.md`](docs/CHARACTERIZATION.md): plasmid verification after construction
 - [`docs/OPERATIONS.md`](docs/OPERATIONS.md): the bench operations C6 supports; [`docs/ONTOLOGY.md`](docs/ONTOLOGY.md): the nouns and verbs used to index records
+- [`docs/OPERATIONS-VOCABULARY.md`](docs/OPERATIONS-VOCABULARY.md): the construction-file operations, written once in `src/C6-Operations.js` and read everywhere else
 - [`docs/PLATE-IMAGE-ANALYSIS.md`](docs/PLATE-IMAGE-ANALYSIS.md): colony counting from agar plate photos, based on a review of existing open-source colony counters. The tools are in `bin/plate/` (records `plate.*`, tests `test/plate/*.py`; Python 3.12 with numpy, PIL, scipy, and scikit-image)
 - [`docs/GEL-IMAGE-ANALYSIS.md`](docs/GEL-IMAGE-ANALYSIS.md): sizing bands from a photograph of an agarose gel, with the same shape as the plate tools: named dials, a preset per gel type, and settings recorded beside every run. The tools are in `bin/gel/`
 - [`docs/RBS-LIBRARIES.md`](docs/RBS-LIBRARIES.md): design of expression-level libraries, using either a degenerate RBS pattern or a RedLibs-based reduction against predicted or measured values
+- [`docs/PCR-ANNEAL-SPEC.md`](docs/PCR-ANNEAL-SPEC.md): how an oligo is decided to anneal, and
+  where the Tm floor and the ambiguity threshold come from
+- [`docs/PCR-MULTITEMPLATE-SPEC.md`](docs/PCR-MULTITEMPLATE-SPEC.md): SOE, PCA and Klenow as PCR
+  with a different template list, and the thermocycling loop that keeps its strand pool
+- [`docs/QUICKCHANGE-SPEC.md`](docs/QUICKCHANGE-SPEC.md): site-directed mutagenesis on a circle,
+  which geometries and mutations it accepts, and what it refuses rather than guess
 - [`docs/OLIGOPOOL-SPEC.md`](docs/OLIGOPOOL-SPEC.md) and [`docs/PACKAGING-SPEC.md`](docs/PACKAGING-SPEC.md): file formats
 - [`docs/SITE-GUIDE-PLAN.md`](docs/SITE-GUIDE-PLAN.md): the plan for the guide, the reader-facing explanation of each area of the toolkit that the project page's vignettes link into
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): design decisions and their rationale; [`docs/TOOLKIT-PLAN.md`](docs/TOOLKIT-PLAN.md): planned work

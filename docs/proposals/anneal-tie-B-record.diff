@@ -1,0 +1,91 @@
+diff --git a/docs/PCR-ANNEAL-SPEC.md b/docs/PCR-ANNEAL-SPEC.md
+index b43a34d..9f812fd 100644
+--- a/docs/PCR-ANNEAL-SPEC.md
++++ b/docs/PCR-ANNEAL-SPEC.md
+@@ -25,6 +25,11 @@ findAnnealSite(oligo, template, opts) -> { index, tm, tail, anneal } | null
+ - **More than one site at or above the ambiguity threshold throws** (CFS's `-2`), as `goldengate`
+   already does for restriction sites. Returning the first of two sites reports half the truth with
+   no sign anything was wrong.
++- **Two sites that TIE at the best Tm below the ambiguity threshold do not throw.** The first-found
++  copy is returned, and the others are named in `ties` (template indices, same convention as
++  `index`); `PCR` carries them onto its product as `annealTies: {forward, reverse}`. The band is
++  still the first-found one, so on a plasmid it depends on the origin of the string; the record is
++  what lets a caller see that.
+ 
+ ## The algorithm, ported from CFS
+ 
+@@ -98,8 +103,8 @@ template and are correctly refused.
+ **Ambiguity: 50 °C, down from CFS's 55.** Two measured cases bracket it:
+ 
+ - a template carrying the same **18 nt** site twice (`testPositiveAnneals`, and C6's own PCR case)
+-  scores 44.7 °C at each copy and **must not** throw — the hotter copy wins, which is the
+-  documented convention. So the threshold must be above 44.7.
++  scores 44.7 °C at each copy and **must not** throw: the first-found copy is returned and the
++  other is named in `ties` (amended 2026-12-xx). So the threshold must be above 44.7.
+ - a template carrying a **26 nt** site twice (`testExceptionCases`) scores 53.2 °C at each and
+   **must** throw: that is cross-priming. So the threshold must be at or below 53.2.
+ 
+diff --git a/src/C6-Anneal.js b/src/C6-Anneal.js
+index ac97725..a372e62 100644
+--- a/src/C6-Anneal.js
++++ b/src/C6-Anneal.js
+@@ -250,6 +250,7 @@ export function findAnnealSite(oligoSeq, templateSeq, opts = {}) {
+ 
+   let best = null, bestTm = -Infinity;
+   const hot = [];
++  const sites = [];   // [index, tm] of every site, for the tie record
+   // A circular template is searched doubled (see PCR in C6-Sim.js), so every
+   // site appears twice. `period` is the real length: sites are counted once per
+   // position on the circle, or the doubling would report every plasmid primer
+@@ -272,6 +273,7 @@ export function findAnnealSite(oligoSeq, templateSeq, opts = {}) {
+     if (oligoExact === template.slice(p + SEED_LENGTH - exactLen, p + SEED_LENGTH)) {
+       const siteTm = tm(oligoExact, oligoExact, opts);
+       if (siteTm >= ambiguous) hot.push(p);
++      sites.push([p + SEED_LENGTH - 1, siteTm]);
+       if (siteTm > bestTm) {
+         bestTm = siteTm;
+         best = {
+@@ -325,6 +327,7 @@ export function findAnnealSite(oligoSeq, templateSeq, opts = {}) {
+           }
+         }
+         if (siteTm >= ambiguous) hot.push(p);
++        sites.push([p + SEED_LENGTH - 1, siteTm]);
+         if (siteTm > bestTm) {
+           // Where the scored stretch starts in the WHOLE oligo: the window trim,
+           // the alignment's own offset and the bases trimmed off its 5' end.
+@@ -351,6 +354,10 @@ export function findAnnealSite(oligoSeq, templateSeq, opts = {}) {
+       `Which product is made is then not a property of this reaction.`
+     );
+   }
++  // A TIE at the best Tm below the ambiguity threshold: the first-found copy is
++  // still returned, and the others are named so a caller can see the choice.
++  const ties = sites.filter(([i, t]) => t === bestTm && i !== best.index).map(([i]) => i);
++  if (ties.length) best.ties = ties;
+   return best;
+ }
+ 
+diff --git a/src/C6-Sim.js b/src/C6-Sim.js
+index a0b8602..5ff2149 100644
+--- a/src/C6-Sim.js
++++ b/src/C6-Sim.js
+@@ -617,7 +617,8 @@ function PCR(forwardOligo, reverseOligo, template) {
+     const site = findAnnealSite(oligoSeq, isCircular ? seq + seq : seq,
+                                 isCircular ? { period: seq.length } : {});
+     if (!site) return null;
+-    return { ...site, index: isCircular ? site.index % seq.length : site.index };
++    const at = (i) => isCircular ? i % seq.length : i;
++    return { ...site, index: at(site.index), ...(site.ties && { ties: site.ties.map(at) }) };
+   };
+ 
+   let usedRevcomp = false;
+@@ -675,6 +676,10 @@ function PCR(forwardOligo, reverseOligo, template) {
+ 
+   // Wrap result as a double-stranded DNA polynucleotide
+   const product = dsDNA(finalProduct);
++  // Tied annealing sites (docs/PCR-ANNEAL-SPEC.md): the first-found copy made this band; say so.
++  if (fsite.ties || rsite.ties) {
++    product.annealTies = { forward: fsite.ties || [], reverse: rsite.ties || [] };
++  }
+ 
+   // ---- A LIBRARY IN MUST BE A LIBRARY OUT, docs/OLIGOPOOL-SPEC.md §5.3 --------------------
+   // Without this the amplicon comes back as an ordinary N-bearing molecule: the bases are right

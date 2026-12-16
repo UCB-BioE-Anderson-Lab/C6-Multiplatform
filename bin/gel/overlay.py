@@ -3,9 +3,9 @@
 
     bin/gel/overlay.py PHOTO --out DIR [--params P] [--set NAME=VALUE ...] [--json]
 
-overlay_<photo>.png: the deskewed slab, lane strips numbered (ladder lane cyan), ladder bands labelled
+overlay_<photo>.png: the deskewed slab, lane strips numbered (gel.marker's lane marked M, ladder lane cyan), ladder bands labelled
 bp and residual, other bands with their size (yellow), the called product thicker (green, when
-EXPECTED_BP is set), absent lanes '--', clipped pixels red, a header with deskew, ladder and fit.
+EXPECTED_BP is set), absent lanes '--', clipped pixels red, a header with deskew, marker lane and confidence, ladder and fit.
 Every dial is on the command line (--set), every run writes settings.json (dials, preset, commit, sha256).
 """
 import os
@@ -19,7 +19,8 @@ import gelkit as gk  # noqa: E402
 def extra(a, r, P, result, pub):
     o = os.path.join(a.out, "overlay_%s.png" % _cli.stem(a.photo))
     gk.draw(r, P).save(o)
-    result.update({k: v for k, v in pub.items() if k in ("ladder",)}, overlay=o)
+    result.update({k: v for k, v in pub.items() if k in ("ladder",)}, overlay=o,
+                  marker={k: pub["marker"][k] for k in ("marker_lane", "side", "confidence", "why")})
 
 
 def main(argv=None):

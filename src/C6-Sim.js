@@ -1,5 +1,9 @@
 import { revcomp, resolveToSeq, isPalindromic, Polynucleotide, polynucleotide, resolveToPoly, plasmid, oligo, dsDNA } from './C6-Seq.js';
 import { LINES } from './C6-Utils.js';
+// Where an oligo anneals, and how hot it is there: docs/PCR-ANNEAL-SPEC.md.
+import { findAnnealSite, TM_FLOOR, TM_AMBIGUOUS } from './C6-Anneal.js';
+// The operation vocabulary, once, for every reader of it: docs/OPERATIONS-VOCABULARY.md.
+import { NORMALIZE_OPERATION } from './C6-Operations.js';
 // See docs/OLIGOPOOL-SPEC.md §6-§7. `hasSlots` is the zero-cost check on an ordinary DNA.
 import { hasSlots, slotsOverlapping, assertNoSlotInFootprint, screenBinsForSite,
          describeSiteFindings, sliceSlots, carry, concatSlots, slotsAfterRevcomp,
@@ -185,24 +189,12 @@ function displaySeq(seq) {
  * @returns {Object} An object containing 'steps' (an array of steps) and 'sequences' (an object of DNA sequences).
  */
 function parseCF(...blobs) {
-    const normalizeOperation = {
-        "pcr": "PCR",
-        "digest": "Digest",
-        "ligate": "Ligate",
-        "gibson": "Gibson",
-        "goldengate": "GoldenGate",
-        "transform": "Transform",
-        // KINASE AND PHOSPHATASE ARE STEPS, not conditions on a ligation. A KLD is written
-        // `pcr / phosphorylate / ligate`, and a vector is dephosphorylated to stop it closing on
-        // itself. The molecule comes out with different ends, which is what makes each a Step
-        // (docs/ONTOLOGY.md § 1). JCA, 2026-11-10: *"phosphorylate and de phosphorylate should
-        // be in there."*
-        //
-        // KEEP THIS TABLE IN STEP WITH `KNOWN_OPERATIONS` in validate/constructionFile.js —
-        // `test/labplanner/validate.test.js` reads this block's source and fails if they part.
-        "phosphorylate": "Phosphorylate",
-        "dephosphorylate": "Dephosphorylate"
-    };
+    // THE VOCABULARY IS NOT WRITTEN HERE any more. It is `src/C6-Operations.js`, which the
+    // validator, the planner, the server registry and `bin/c6-sim` read too. This was a literal
+    // table whose comment asked the next reader to keep it in step with the copy in
+    // validate/constructionFile.js, and its only enforcer was a test that scraped this block's
+    // source text with a regular expression. docs/OPERATIONS-VOCABULARY.md.
+    const normalizeOperation = NORMALIZE_OPERATION;
 
     const sequenceDataRegex = /^[ACGTRYSWKMBDHVNUacgtryswkmbdhvnu*]+$/;
     const knownTypes = ["oligo", "plasmid", "dsdna"];
@@ -258,6 +250,44 @@ function parseCF(...blobs) {
                         step.forward_oligo = tokens[1];
                         step.reverse_oligo = tokens[2];
                         step.template = tokens[3];
+                        break;
+
+                    // SOE, PCA AND KLENOW ARE PCR WITH A DIFFERENT TEMPLATE LIST.
+                    // docs/PCR-MULTITEMPLATE-SPEC.md. SOE's and PCA's templates fill every
+                    // field between the oligos and the product; Klenow has none at all, the
+                    // two oligos priming each other.
+                    case "SOE":
+                    case "PCA":
+                        if (tokens.length < 5) {
+                            throw new Error(`${normalizedOp} step requires at least 5 fields: ${normalizedOp} ForwardPrimer ReversePrimer Template1 [Template2 ...] Output`);
+                        }
+                        step.forward_oligo = tokens[1];
+                        step.reverse_oligo = tokens[2];
+                        step.templates = tokens.slice(3, tokens.length - 1);
+                        step.output = tokens[tokens.length - 1];
+                        break;
+
+                    // QUICKCHANGE READS LIKE A PCR AND IS NOT ONE (docs/QUICKCHANGE-SPEC.md):
+                    // same five fields, but one CIRCULAR template, both primers at one locus,
+                    // and a circular product.
+                    case "QuickChange":
+                        if (tokens.length < 5) {
+                            throw new Error("QuickChange step requires 5 fields: QuickChange ForwardPrimer ReversePrimer Template Output");
+                        }
+                        step.forward_oligo = tokens[1];
+                        step.reverse_oligo = tokens[2];
+                        step.template = tokens[3];
+                        step.output = tokens[4];
+                        break;
+
+                    case "Klenow":
+                        if (tokens.length < 4) {
+                            throw new Error("Klenow step requires 4 fields: Klenow ForwardOligo ReverseOligo Output");
+                        }
+                        step.forward_oligo = tokens[1];
+                        step.reverse_oligo = tokens[2];
+                        step.templates = [];
+                        step.output = tokens[tokens.length - 1];
                         break;
 
                     case "Gibson":
@@ -427,6 +457,15 @@ function parseCF(...blobs) {
 }
 
 /**
+ * The legacy exact 3' probe length. It is no longer how annealing is decided -
+ * that is findAnnealSite in C6-Anneal.js - but it is still the probe used to
+ * ask which subpool of a library a primer selects (refineTemplateFor), and the
+ * length quoted back in a no-anneal error so the message shows a readable piece
+ * of the oligo. It was a bare 18 in four places; CFS has no equivalent.
+ */
+const EXACT_PROBE_LENGTH = 18;
+
+/**
  * PCR function predicts the sequence of a PCR product by inputting forward oligo sequence, reverse oligo sequence, and template sequence.
  *
  * The algorithm assumes that the last 18 bp on the 3' end of the oligos exactly match the template, but the 5' end of the oligos may not match.
@@ -444,6 +483,110 @@ function parseCF(...blobs) {
  *
  * @returns {string} finalProduct - The predicted PCR product.
  */
+/**
+ * How many thermal cycles the pool is allowed before not converging is called an error, and how
+ * many distinct strands it may hold. docs/PCR-MULTITEMPLATE-SPEC.md.
+ */
+export const MAX_CYCLES = 30;
+export const MAX_POOL = 4000;
+
+/**
+ * One extension: primer `P` anneals to strand `S` and is extended along it.
+ *
+ * `findAnnealSite` takes the strand the oligo MATCHES, and a primer base-pairs with `S`, so the
+ * question is asked on `revcomp(S)`. If the primer's 3'-terminal base sits at index `i` there,
+ * the product is the whole primer (5' tail included) followed by everything downstream.
+ */
+function extendOn(primerSeq, strandSeq) {
+  if (primerSeq === strandSeq) return null;          // a strand does not prime itself
+  const matching = revcomp(strandSeq);
+  let site;
+  try {
+    site = findAnnealSite(primerSeq, matching);
+  } catch (e) {
+    // Two hot sites on one strand is cross-priming, and findAnnealSite throws for it
+    // (docs/PCR-ANNEAL-SPEC.md). In a pool that is a fact about this PAIR; it is re-thrown with
+    // the pair named, because "the reverse oligo is ambiguous" is useless without saying on what.
+    throw new Error(`Ambiguous annealing in the pool: ${e.message}`);
+  }
+  if (!site) return null;
+  const tail = matching.slice(site.index + 1);
+  if (!tail) return null;                            // already at the 3' end: nothing to copy
+  return primerSeq + tail;
+}
+
+/**
+ * PCR OVER A POOL OF STRANDS: SOE (N fragments), PCA (an oligo pool) and Klenow (no template at
+ * all) are this function with a different template list, and that is the whole of the difference.
+ * docs/PCR-MULTITEMPLATE-SPEC.md governs it.
+ *
+ * The loop is deliberately NOT CFS's. CFS drops the strand pool each round and never checks for
+ * convergence; a four-fragment SOE needs round 1's chimera and the original fragments present
+ * together in round 2, so dropping the pool is why CFS's own four-fragment case fails. Here the
+ * pool only grows, the loop stops at a real fixed point, and more than one full-length species
+ * is an error rather than a first-one-wins.
+ */
+function pcrOverPool(forwardSeq, reverseSeq, templates) {
+  const fwd = forwardSeq.toUpperCase();
+  const rev = reverseSeq.toUpperCase();
+  const revRC = revcomp(rev);
+
+  // The starting pool: both primers, and both strands of every double-stranded template. An
+  // oligo in a PCA pool is single-stranded and contributes only itself.
+  const pool = new Set([fwd, rev]);
+  for (const t of templates) {
+    if (t.isCircular) {
+      throw new Error('A circular template cannot go in the multi-template pool: extension along '
+        + 'a circle does not terminate. Simulate a plasmid as a single template, which rotates it '
+        + 'into a linear window first (docs/PCR-MULTITEMPLATE-SPEC.md).');
+    }
+    const seq = t.sequence.toUpperCase();
+    pool.add(seq);
+    if (t.isDoubleStranded) pool.add(revcomp(seq));
+  }
+
+  let cycles = 0;
+  for (; cycles < MAX_CYCLES; cycles++) {
+    const strands = [...pool];
+    const made = [];
+    for (const primer of strands) {
+      for (const strand of strands) {
+        const product = extendOn(primer, strand);
+        if (product && !pool.has(product)) made.push(product);
+      }
+    }
+    if (made.length === 0) break;                    // THE CONVERGENCE CHECK
+    for (const m of made) pool.add(m);
+    if (pool.size > MAX_POOL) {
+      throw new Error(`The strand pool passed ${MAX_POOL} distinct species after ${cycles + 1} `
+        + 'cycles without converging. That is not a reaction with a product to report.');
+    }
+  }
+  if (cycles >= MAX_CYCLES) {
+    throw new Error(`The strand pool was still producing new species after ${MAX_CYCLES} cycles, `
+      + `so it has no fixed point; ${pool.size} distinct strands. Returning whatever happened to `
+      + 'be in the pool would be a guess (docs/PCR-MULTITEMPLATE-SPEC.md).');
+  }
+
+  // THE PRODUCT IS THE STRAND CARRYING BOTH PRIMERS — that is what an exponentially amplified
+  // species is. Anything else in the pool is a single-primer extension, which accumulates
+  // linearly and is not a band.
+  const products = [...pool].filter((p) => p.startsWith(fwd) && p.endsWith(revRC));
+
+  if (products.length === 0) {
+    throw new Error('No product: after ' + cycles + ' cycles the pool holds ' + pool.size
+      + ' distinct strands and none of them carries both primers. The templates may not overlap, '
+      + 'or an oligo may not anneal above ' + TM_FLOOR + ' C.');
+  }
+  if (products.length > 1) {
+    const lengths = products.map((p) => p.length).sort((a, b) => a - b);
+    throw new Error('More than one product: ' + products.length + ' distinct strands carry both '
+      + 'primers, of lengths ' + lengths.join(', ') + '. That is two or more bands on a gel, and '
+      + 'reporting the first would be reporting half the truth (docs/PCR-MULTITEMPLATE-SPEC.md).');
+  }
+  return dsDNA(products[0]);
+}
+
 function PCR(forwardOligo, reverseOligo, template) {
   // Validate that forward and reverse are single-stranded
   if (forwardOligo.isDoubleStranded) {
@@ -453,46 +596,92 @@ function PCR(forwardOligo, reverseOligo, template) {
     throw new Error('Reverse oligo must be single-stranded');
   }
 
+  // A LIST OF TEMPLATES IS THE WHOLE OF WHAT MAKES THIS AN SOE, A PCA OR A KLENOW.
+  // docs/PCR-MULTITEMPLATE-SPEC.md. A single template stays on the path below, which rotates a
+  // circle into a linear window and carries library slots through; a list (including the empty
+  // list, which is Klenow) goes to the strand pool.
+  if (Array.isArray(template)) {
+    if (template.length === 1) return PCR(forwardOligo, reverseOligo, template[0]);
+    return pcrOverPool(forwardOligo.sequence, reverseOligo.sequence, template);
+  }
+
   // Pull sequences from Polynucleotides
   const forwardSeq = forwardOligo.sequence;
   const reverseSeq = reverseOligo.sequence;
   let templateSeq = template.sequence;
 
-  // Find index of 18 bp match on 3' end of forward oligo and template
-  var foranneal = forwardSeq.slice(-18);
+  // WHERE THE OLIGOS ANNEAL, docs/PCR-ANNEAL-SPEC.md.
+  //
+  // This used to be `templateSeq.indexOf(forwardSeq.slice(-18))`: an exact
+  // 18 nt 3' match or nothing. A mutagenic primer, which is the whole point of
+  // QuickChange and most of SOE, has its mismatch inside those 18 nt and was
+  // reported as not annealing at all. findAnnealSite seeds on an exact 6 nt 3'
+  // match, realigns the last 40 nt with Smith-Waterman and scores the duplex by
+  // nearest-neighbour Tm, so a mismatched primer anneals exactly when it is hot
+  // enough to prime, and two hot sites throw instead of the first one winning.
+  const isCircular = !!template.isCircular;
+
+  // A CIRCULAR TEMPLATE HAS NO END. Its origin is an arbitrary index in a
+  // string, so a primer straddling it used to fail with "does not exactly
+  // anneal". Searching the doubled sequence puts every such site in one piece;
+  // the hit is mapped back into the real coordinates.
+  const findOn = (seq, oligoSeq) => {
+    const site = findAnnealSite(oligoSeq, isCircular ? seq + seq : seq,
+                                isCircular ? { period: seq.length } : {});
+    if (!site) return null;
+    return { ...site, index: isCircular ? site.index % seq.length : site.index };
+  };
+
   let usedRevcomp = false;
-  var forwardMatchIndex = templateSeq.indexOf(foranneal);
-  if (forwardMatchIndex === -1) {
+  let fsite = findOn(templateSeq, forwardSeq);
+  if (!fsite) {
     const rcTemplate = revcomp(templateSeq);
     usedRevcomp = true;
-    forwardMatchIndex = rcTemplate.indexOf(foranneal);
-    if (forwardMatchIndex === -1) {
+    fsite = findOn(rcTemplate, forwardSeq);
+    if (!fsite) {
       const refined = refineTemplateFor(template, forwardSeq, 'forward');
       if (refined) return PCR(forwardOligo, reverseOligo, refined);
-      throw new Error(slotNote(template, 'Forward') + "Forward oligo does not exactly anneal to the template.\nForward oligo (3' 18bp): " + displaySeq(foranneal) + "\nTemplate: " + displaySeq(templateSeq));
+      throw new Error(slotNote(template, 'Forward') + "Forward oligo does not anneal to the template above " + TM_FLOOR + " C.\nForward oligo (3' end): " + displaySeq(forwardSeq.slice(-EXACT_PROBE_LENGTH)) + "\nTemplate: " + displaySeq(templateSeq));
     }
     templateSeq = rcTemplate;
   }
 
-  // Rotate template sequence to begin with annealing region of forward oligo
-  var rotatedTemplate = templateSeq.slice(forwardMatchIndex) + templateSeq.slice(0, forwardMatchIndex);
+  // ROTATE ONLY A CIRCLE. The old code rotated unconditionally, so a LINEAR
+  // template whose reverse site lies 5' of the forward site wrapped around the
+  // end and returned a product for a reaction that cannot happen.
+  const templateLength = templateSeq.length;
+  const forwardStart = fsite.index - fsite.anneal.length + 1;
+  const rotation = isCircular ? ((forwardStart % templateLength) + templateLength) % templateLength : 0;
+  const rotatedTemplate = isCircular
+    ? templateSeq.slice(rotation) + templateSeq.slice(0, rotation)
+    : templateSeq;
+  const forwardEnd = fsite.index - rotation;   // last template base the forward oligo covers
 
   // Find reverse complement of reverse oligo
   var reverseComp = revcomp(reverseSeq);
 
-  // Find index of 18 bp match on 3' end of reverse complement and rotated template
-  var revanneal = reverseComp.slice(0,18);
-  var reverseMatchIndex = rotatedTemplate.indexOf(revanneal);
-  if (reverseMatchIndex === -1) {
+  // The reverse oligo anneals to the other strand, so it is searched on the
+  // reverse complement of the (rotated) template; its 3' end there is the
+  // LEFTMOST base of its footprint here.
+  const rcRotated = revcomp(rotatedTemplate);
+  const rsite = findOn(rcRotated, reverseSeq);
+  if (!rsite) {
     // The reverse primer may be selecting a subpool. Refining removes one slot, so this recursion
     // is bounded by the number of slots and cannot loop.
     const refined = refineTemplateFor(template, reverseSeq, 'reverse');
     if (refined) return PCR(forwardOligo, reverseOligo, refined);
-    throw new Error(slotNote(template, 'Reverse') + "Reverse oligo does not exactly anneal to the template.\nReverse oligo (3' 18bp): " + displaySeq(revanneal) + "\nRotated template: " + displaySeq(rotatedTemplate));
+    throw new Error(slotNote(template, 'Reverse') + "Reverse oligo does not anneal to the template above " + TM_FLOOR + " C.\nReverse oligo (3' end): " + displaySeq(reverseSeq.slice(-EXACT_PROBE_LENGTH)) + "\nRotated template: " + displaySeq(rotatedTemplate));
+  }
+  const reverseStart = rotatedTemplate.length - 1 - rsite.index;
+
+  if (reverseStart < forwardEnd + 1) {
+    throw new Error("The reverse oligo anneals 5' of the forward oligo on a linear template, " +
+      "so no product is amplified. Forward 3' end at " + forwardEnd + ", reverse site at " +
+      reverseStart + ".");
   }
 
   // Concatenate entire forward oligo, region between annealing regions on rotated template, and entire reverse complement of reverse oligo
-  var finalProduct = forwardSeq + rotatedTemplate.slice(18, reverseMatchIndex) + reverseComp;
+  var finalProduct = forwardSeq + rotatedTemplate.slice(forwardEnd + 1, reverseStart) + reverseComp;
 
   console.log("PCR returning product")
 
@@ -511,8 +700,8 @@ function PCR(forwardOligo, reverseOligo, template) {
   if (hasSlots(template)) {
     let sl = template.slots;
     if (usedRevcomp) sl = slotsAfterRevcomp(sl, template.sequence.length);
-    sl = slotsAfterRotate(sl, forwardMatchIndex, templateSeq.length);
-    const kept = sliceSlots({ slots: sl, sequence: rotatedTemplate }, 18, reverseMatchIndex);
+    if (rotation) sl = slotsAfterRotate(sl, rotation, templateLength);
+    const kept = sliceSlots({ slots: sl, sequence: rotatedTemplate }, forwardEnd + 1, reverseStart);
     carry(product, {
       slots: kept && kept.map((x) => ({ ...x, start: x.start + forwardSeq.length,
                                               end: x.end + forwardSeq.length })),
@@ -521,6 +710,166 @@ function PCR(forwardOligo, reverseOligo, template) {
   }
 
   return product;
+}
+
+// ---- QUICKCHANGE ------------------------------------------------------------------------
+// docs/QUICKCHANGE-SPEC.md. Site-directed mutagenesis on a circular template with two primers
+// that carry the mutation and sit at the SAME locus on opposite strands. It is not PCR: nothing
+// amplifies exponentially, no primer-binding site is ever created on a product strand, and the
+// product is a (nicked) circle the length of the template plus whatever the primers inserted or
+// deleted. So it does not go through PCR()'s rotate/extend path; it is a substitution on a
+// circle, and the two primers are two independent readings of the same answer.
+
+/** The longest insertion or deletion a QuickChange primer pair may write. */
+const QC_MAX_INDEL = 60;
+/** Bases of EXACT 5' homology needed to place an oligo's 5' end on the template. */
+const QC_MIN_ANCHOR = 8;
+
+/** Circular slice: `len` bases of `seq` starting at `start`, wrapping. */
+function circSlice(seq, start, len) {
+  const L = seq.length;
+  const s = ((start % L) + L) % L;
+  if (s + len <= L) return seq.slice(s, s + len);
+  return seq.slice(s) + seq.slice(0, len - (L - s));
+}
+
+/** Is circular index `x` inside the forward interval of `len` bases starting at `start`? */
+function circContains(start, len, x, L) {
+  const d = ((x - start) % L + L) % L;
+  return d < len;
+}
+
+/**
+ * WHICH TEMPLATE BASES AN OLIGO DISPLACES, when it may carry an indel.
+ *
+ * The 3' end is already located (`end3`, from findAnnealSite). The only unknown is where the
+ * oligo's 5' end sits, and that is exactly what an insertion or deletion changes. A mutagenic
+ * oligo is built as [5' homology arm][mutation][3' homology arm], so the right footprint length
+ * is the one under which the 5' arm matches the template EXACTLY for as long as possible: a
+ * footprint off by the size of the insertion puts the arm out of register and the match collapses
+ * to chance length. Ties are refused rather than guessed (a repeat at the locus).
+ *
+ * @returns {{length:number, start:number, anchor:number}|null}
+ */
+function qcFootprint(oligo, template, end3) {
+  const L = template.length;
+  let best = null;
+  for (let d = -QC_MAX_INDEL; d <= QC_MAX_INDEL; d++) {
+    const len = oligo.length + d;
+    if (len < 1 || len >= L) continue;
+    const start = ((end3 - len + 1) % L + L) % L;
+    let b = 0;
+    while (b < len && b < oligo.length && oligo[b] === template[(start + b) % L]) b++;
+    if (!best || b > best.anchor || (b === best.anchor && Math.abs(d) < Math.abs(best.d))) {
+      best = { length: len, start, anchor: b, d, tied: false };
+    } else if (b === best.anchor && Math.abs(d) === Math.abs(best.d)) {
+      best.tied = true;
+    }
+  }
+  if (!best || best.anchor < QC_MIN_ANCHOR) return null;
+  if (best.tied) return null;
+  return best;
+}
+
+/** The circle an extending primer makes: the oligo, then the template all the way round. */
+function qcCircle(oligo, template, fp) {
+  return oligo + circSlice(template, fp.start + fp.length, template.length - fp.length);
+}
+
+/**
+ * QuickChange(forward_oligo, reverse_oligo, template) -> circular product.
+ *
+ * Both primers are read, each gives a whole product circle on its own strand, and the two must
+ * agree. That agreement IS the enforcement of "the primers' bases win, and the primers must not
+ * disagree" (docs/QUICKCHANGE-SPEC.md § 4); there is no path where one primer is believed and
+ * the other ignored.
+ */
+function quickchange(forwardOligo, reverseOligo, template) {
+  if (forwardOligo.isDoubleStranded) throw new Error('Forward oligo must be single-stranded');
+  if (reverseOligo.isDoubleStranded) throw new Error('Reverse oligo must be single-stranded');
+  if (Array.isArray(template)) {
+    throw new Error('QuickChange takes one circular template, not a list.');
+  }
+  if (!template.isCircular) {
+    throw new Error('QuickChange needs a circular template: the primers extend around a plasmid '
+      + 'and the product is a circle. For a linear template, write the reaction as '
+      + 'pcr / phosphorylate / ligate.');
+  }
+  // A LIBRARY TEMPLATE IS REFUSED, NOT SILENTLY FLATTENED. PCR carries slots through because it
+  // knows how the amplicon maps onto them; a mutagenesis that may change the plasmid's length has
+  // no such mapping written yet, and dropping the slots would lose a library without saying so
+  // (docs/OLIGOPOOL-SPEC.md §5.3).
+  if (hasSlots(template)) {
+    throw new Error('QuickChange on a library template is not simulated: the product would lose '
+      + 'the slots that make it a library. Refine the template to one member first.');
+  }
+
+  const T = template.sequence.toUpperCase();
+  const L = T.length;
+  const Trc = revcomp(T);
+  const F = forwardOligo.sequence.toUpperCase();
+  const R = reverseOligo.sequence.toUpperCase();
+
+  // A circular template is searched doubled, as PCR does, so a primer straddling the origin is
+  // one site rather than none; `period` keeps it from being counted twice.
+  const findOn = (seq, oligoSeq) => {
+    const site = findAnnealSite(oligoSeq, seq + seq, { period: seq.length });
+    return site ? site.index % seq.length : null;
+  };
+
+  const fEnd = findOn(T, F);
+  if (fEnd === null) {
+    throw new Error("Forward oligo does not anneal to the template above " + TM_FLOOR + " C.");
+  }
+  const rEndRc = findOn(Trc, R);
+  if (rEndRc === null) {
+    throw new Error("Reverse oligo does not anneal to the template above " + TM_FLOOR + " C.");
+  }
+
+  const fFp = qcFootprint(F, T, fEnd);
+  if (!fFp) {
+    throw new Error("Cannot place the forward oligo's 5' end on the template: no footprint gives "
+      + QC_MIN_ANCHOR + " bases of exact 5' homology, or two give the same. A QuickChange primer "
+      + "is [5' arm][mutation][3' arm]; this one has no unambiguous 5' arm.");
+  }
+  const rFp = qcFootprint(R, Trc, rEndRc);
+  if (!rFp) {
+    throw new Error("Cannot place the reverse oligo's 5' end on the template: no footprint gives "
+      + QC_MIN_ANCHOR + " bases of exact 5' homology, or two give the same.");
+  }
+
+  // THE TWO PRIMERS MUST SIT AT THE SAME LOCUS. Back-to-back primers are a different reaction
+  // (KLD), which C6 already simulates with operations it has, so it is named rather than
+  // approximated (docs/QUICKCHANGE-SPEC.md § 2).
+  const rStartT = (((L - (rFp.start + rFp.length)) % L) + L) % L;
+  const overlaps = circContains(fFp.start, fFp.length, rStartT, L)
+                || circContains(fFp.start, fFp.length, (rStartT + rFp.length - 1) % L, L)
+                || circContains(rStartT, rFp.length, fFp.start, L)
+                || circContains(rStartT, rFp.length, (fFp.start + fFp.length - 1) % L, L);
+  if (!overlaps) {
+    throw new Error('These primers do not overlap on the template: the forward footprint is '
+      + `${fFp.start}..${(fFp.start + fFp.length - 1) % L} and the reverse footprint is `
+      + `${rStartT}..${(rStartT + rFp.length - 1) % L}. Back-to-back primers are a KLD, not a `
+      + 'QuickChange. Write it as pcr / phosphorylate / ligate.');
+  }
+
+  const circF = qcCircle(F, T, fFp);
+  const circRonT = revcomp(qcCircle(R, Trc, rFp));
+  if (circF.length !== circRonT.length || !(circF + circF).includes(circRonT)) {
+    throw new Error('The two QuickChange primers disagree about the product. The forward primer '
+      + `gives a ${circF.length} bp circle and the reverse primer gives a ${circRonT.length} bp `
+      + 'circle that is not the same molecule. Both primers carry the mutation, so they must '
+      + 'spell it the same way.');
+  }
+
+  // KEEP THE TEMPLATE'S ORIGIN where the footprint does not straddle it, so the product's
+  // coordinates still line up with the plasmid the user handed in. When it does straddle the
+  // origin there is no such index to keep and the product begins at the forward primer.
+  const noWrap = fFp.start + fFp.length <= L;
+  const sequence = noWrap
+    ? T.slice(0, fFp.start) + F + T.slice(fFp.start + fFp.length)
+    : circF;
+  return plasmid(sequence);
 }
 
 /**
@@ -661,7 +1010,7 @@ function slotNote(template, which) {
  */
 function refineTemplateFor(template, oligoSeq, which) {
   if (!hasSlots(template)) return null;
-  const anneal = oligoSeq.slice(-18).toUpperCase();
+  const anneal = oligoSeq.slice(-EXACT_PROBE_LENGTH).toUpperCase();
   const found = refineForPrimer(template, anneal);
   if (!found.length) return null;
 
@@ -1617,12 +1966,35 @@ function simCF(cfData) {
         const step = steps[i];
 
         switch (step.operation) {
-            case 'PCR': {
+            // ONE CASE FOR FOUR VERBS. SOE, PCA and Klenow are PCR with a different template
+            // list and nothing else (docs/PCR-MULTITEMPLATE-SPEC.md), so writing them as three
+            // more cases here would be three more places to keep in step.
+            case 'PCR':
+            case 'SOE':
+            case 'PCA':
+            case 'Klenow': {
                 const forwardOligoSeq = lookupSequence(step.forward_oligo);
                 const reverseOligoSeq = lookupSequence(step.reverse_oligo);
-                const templateSeq = lookupSequence(step.template);
+                const templates = step.operation === 'PCR'
+                    ? lookupSequence(step.template)
+                    : (step.templates || []).map((k) => lookupSequence(k));
 
-                const productPoly = PCR(forwardOligoSeq, reverseOligoSeq, templateSeq);
+                const productPoly = PCR(forwardOligoSeq, reverseOligoSeq, templates);
+                products.push({
+                    name: step.output,
+                    sequence: productPoly
+                });
+            }
+            break;
+
+            // NOT FOLDED INTO THE PCR CASE ABOVE. QuickChange shares PCR's fields and its
+            // annealing engine, but not its reaction: linear amplification round a circle, with
+            // the product a circle (docs/QUICKCHANGE-SPEC.md).
+            case 'QuickChange': {
+                const productPoly = quickchange(
+                    lookupSequence(step.forward_oligo),
+                    lookupSequence(step.reverse_oligo),
+                    lookupSequence(step.template));
                 products.push({
                     name: step.output,
                     sequence: productPoly
@@ -1703,7 +2075,8 @@ function simCF(cfData) {
             // ... add more cases for other operations as needed
 
             default:
-                // throw new Error(`Unsupported operation: ${step.operation}`);
+                // An unknown step must not be skipped: it would yield no product and no error.
+                throw new Error(`Unsupported operation: ${step.operation}`);
         }
     }
 
@@ -1717,6 +2090,7 @@ export {
   simRestrictionEnzymes,
   simCF,
   PCR,
+  quickchange,
   goldengate,
   gibson,
   selfClosureRepeat,
