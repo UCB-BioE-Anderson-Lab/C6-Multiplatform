@@ -624,11 +624,6 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 .film-title a { color: rgba(255, 255, 255, 0.78); text-decoration-color: rgba(255, 255, 255, 0.5);
   white-space: nowrap; }
 .film-title a:hover { color: #fff; }
-/* WHAT THE FILM IS, SAID ONCE. The panels are the workflow and not one construct carried end to
-   end: two of them hold photographs of other experiments and the last holds a drawn trace. The
-   captions stay one line each, so the standing qualification lives here instead of in all seven. */
-.film-foot { margin: 0.9rem auto 0; max-width: 46ch; text-align: center; font-size: 0.72rem;
-  line-height: 1.5; color: rgba(255, 255, 255, 0.72); }
 .film-stages { display: flex; gap: 0.5rem; justify-content: center; margin-top: 0.4rem; }
 .film-dot { width: 26px; height: 24px; padding: 10px 0; border: 0; border-radius: 2px;
   cursor: pointer; background: rgba(255, 255, 255, 0.5); background-clip: content-box;
