@@ -20,7 +20,7 @@
 // `s101R` — the universal sequencing pair SynThera uses everywhere — exist in NO `_oligos.txt`
 // at all. A resolver reading only files on disk finds every other oligo, finds those two
 // missing, and reports a correct construction file as broken.
-import { isOligoFile } from '../../models/oligo.js';
+import { isOligoFile, readOligoFile } from '../../models/oligo.js';
 import { parseGenbank, looksLikeGenbank } from '../../models/genbank/read.js';
 import { parseSequence } from '../../models/sequence.js';
 import { isPoolFile, readPool } from '../../verbs/library/readPool.js';
@@ -174,11 +174,18 @@ export function projectSequences(root) {
     // `src/models/oligo.js` already owned the right rule: a name containing "oligo" or "primer",
     // with a known or absent extension. Two sites holding one question, and the narrower one was
     // load-bearing. Found 2026-09-18 trying to compile the ligase probes.
+    // AND THE ROWS ARE READ BY `readOligoLine`, NOT BY A SECOND SPLIT. The paragraph above is
+    // about two sites holding the question of WHICH FILE is an oligo file; this loop was a
+    // second site holding the question of what a ROW is, and it had the same outcome. It split
+    // on tab alone, so a comma separated ordering sheet, which `isOligoFile` accepts by name and
+    // extension, loaded as zero oligos and the construction file then failed with "sequence
+    // data is missing". `src/models/oligo.js` already owned the row grammar, including scale,
+    // purification and the dialects. Found 2026-12-16 on a 140L submission whose sheet was
+    // saved out of Google Sheets as CSV.
     if (isOligoFile(base)) {
-      for (const line of fs.readFileSync(p, 'utf8').split(LINES)) {
-        const c = line.split('\t');
-        if (c.length >= 2 && DNA.test((c[1] || '').trim()))
-          note(oligos, c[0], c[1].trim(), path.relative(root, p));
+      const { records } = readOligoFile(p, fs.readFileSync(p, 'utf8'));
+      for (const r of records) {
+        if (DNA.test(r.sequence)) note(oligos, r.name, r.sequence, path.relative(root, p));
       }
     }
   }

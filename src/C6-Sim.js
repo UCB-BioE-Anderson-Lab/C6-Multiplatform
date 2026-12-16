@@ -1944,8 +1944,14 @@ function simCF(cfData) {
     const sequences = cfData.sequences;
     const products = [];
 
+    // THROWN, NOT RETURNED. Every other failure in simCF throws, and the caller's contract is
+    // that the return value is a table of [name, sequence] pairs. Returning the message instead
+    // meant callers iterated a string and got its characters: bin/c6-sim printed the error one
+    // letter per line, each labelled "9 bp", that being the length of "UNDEFINED", which is what
+    // the missing second element of a one character string destructures to. The detection was
+    // the useful part and the return type buried it. See test/simcf-missing-sequences.test.js.
     if (!sequences || Object.keys(sequences).length === 0) {
-        return "Error: Sequence data is missing. Please include sequence data in the input JSON.";
+        throw new Error("Sequence data is missing: no oligo, plasmid or dsDNA sequence was found for this construction file.");
     }
 
   function lookupSequence(key) {

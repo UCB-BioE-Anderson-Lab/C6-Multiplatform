@@ -141,7 +141,24 @@ export function looksLikeOligos(textOrBuffer) {
  * notes, and a parser that throws on those cannot read any real file in this corpus.
  */
 export function readOligoLine(line, { path, lineNumber } = {}) {
-  const cols = String(line).split('\t').map(c => c.trim());
+  // TABS FIRST, COMMAS ONLY WHEN THERE ARE NO TABS AND THE RESULT IS AN OLIGO. `isOligoFile`
+  // has always accepted `.csv`, so a sheet saved out of Excel or Sheets passed the name check
+  // and then parsed as nothing at all, because this split on tab alone. That is the worst shape
+  // of failure: the file was read, agreed to be oligos, and silently yielded none.
+  //
+  // The comma split is guarded rather than general. A line is re-read as comma separated only
+  // when it holds no tab AND its second comma field is itself a sequence, which is what keeps
+  // prose ("We designed primers, ordered them") and a construction file row
+  // ("PCR, fwd, rev, template, product") from becoming oligos: in both, field two is not DNA.
+  // A description containing commas still lands in the description column, because only the
+  // first four fields are read and the rest are ignored.
+  const raw = String(line);
+  let cols = raw.split('\t').map(c => c.trim());
+  if (cols.length < 2 && raw.includes(',')) {
+    const commaCols = raw.split(',').map(c => c.trim());
+    const candidate = commaCols[1] || '';
+    if (SEQUENCE.test(candidate) && candidate.length >= MIN_SEQUENCE_LENGTH) cols = commaCols;
+  }
   if (cols.length < 2) return null;
   const [name, sequence] = cols;
   if (!name) return null;
