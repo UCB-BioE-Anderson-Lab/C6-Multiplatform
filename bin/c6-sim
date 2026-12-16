@@ -69,9 +69,16 @@ const wanted = new Set();
 // `Dephosphorylate`, which the parser has accepted since 2026-11-10 — so every KLD's product was
 // reported as a name nothing in the file produces.
 const enzymesNamed = new Set();
+const declaredHere = new Set();   // names a declaration line in this very file defines
 for (const line of cfText.split(LINES)) {
   const c = line.split('\t').map((s) => s.trim()).filter(Boolean);
-  if (c.length < 2 || /^(oligo|plasmid|dsdna)$/i.test(c[0])) continue;
+  // A DECLARATION DEFINES A NAME. Skipping the line entirely left its name out of `defined`,
+  // so a construction file that declares its own oligos inline — which the course teaches, and
+  // which `parseCF` has always honoured — had every one of them reported as "no sequence
+  // anywhere in the project". Twenty-one such lines on one submission, all of them present.
+  // The sequence is on the line; it is `declaredHere` that makes `missing` tell the truth.
+  if (c.length >= 3 && /^(oligo|plasmid|dsdna|ssdna)$/i.test(c[0])) { declaredHere.add(c[1]); continue; }
+  if (c.length < 2 || /^(oligo|plasmid|dsdna|ssdna)$/i.test(c[0])) continue;
   const op = OPERATIONS[c[0].toLowerCase()];
   if (!op || !op.inCF) continue;
   if (op.enzymeField === 'penultimate' && c.length >= 4) enzymesNamed.add(c[c.length - 2]);
@@ -94,6 +101,7 @@ for (const line of cfText.split(LINES)) {
 // fact, and it was already wrong. Ask the table itself.
 const KNOWN_ENZYME = new Set(Object.keys(simRestrictionEnzymes));
 const missing = [...wanted].filter((n) => !defined.has(n) && !produced.has(n)
+  && !declaredHere.has(n)
   && !enzymesNamed.has(n)
   && !/^(Mach1|JTK\d+|DH5|Amp|Spec|Kan|Cam|[A-Z]{2,4}\s?[AB]{1,2})$/i.test(n));
 // An enzyme the file names and the simulator does NOT know is a different finding from a
