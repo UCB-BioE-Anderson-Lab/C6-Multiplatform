@@ -38,7 +38,8 @@ import diagrams  # noqa: E402
 # biosafety module is specified and not built (README, docs/BIOSAFETY-SPEC.md), and its
 # line says so.
 NARRATION = {
-    "request": "A scientist asks in plain words: put amilGFP under a sucrose promoter.",
+    "request": "C6 presents an LLM with a bag of tools that let it respond to a scientist's "
+               "requests in plain language.",
     "parts": "C6 looks for each part in the sequence files and the freezer inventory: "
              "DNA on hand, a gene to synthesize, or stock that is not available.",
     "design": "It designs the construction: PCR the insert off its template, digest the "
