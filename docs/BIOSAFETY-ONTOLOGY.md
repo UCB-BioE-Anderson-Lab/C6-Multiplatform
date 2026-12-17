@@ -117,9 +117,8 @@ legal.
 | **ARTIFACT** | nucleic-acid, function-class, material, design-pattern | things made or handled |
 | **ACTIVITY** | practice, experimental-effect | what a person does, and what the work does to an agent |
 
-**4.1 A scope has exactly one facet**, taken from its members. `basis: taxon-descendant` is legal
-only in AGENT: nothing descends from a practice, and a scope that claims it does is a
-misunderstanding rather than an empty result.
+**4.1 A scope has exactly one facet**, taken from its members, and an `expression` scope whose
+operands disagree about their facet is refused at load rather than evaluated to nothing.
 
 **4.2 Facet mismatch is refused, never answered false.** `satisfies(fact, scope)` given a
 practice fact and an AGENT scope returns neither holds nor does-not-hold: it raises. A rule
@@ -144,7 +143,10 @@ None is computed, and none has a default.
     term       the organism term it means, or null
     source     who decided, and from what
     reviewed   date, and by whom
-    note       the lineage, where a rule turns on it
+    note       anything a later reader needs
+
+**The bridge resolves a token to a term and stops there.** It says which organism the file
+meant. It does not say what that organism is a kind of, and § 5.1.2 is why.
 
 A construction file says `Transform host=Mach1`; a characterization file says
 `Retransform host=L.lactis method=electroporation`. `C6-Operations.js` already carries `strain`
@@ -164,9 +166,28 @@ strains of more than one lineage (BL21 is a B strain). An exemption applied to t
 that union is a wrong determination with a correct-looking citation, which is the worst output
 this module can produce.
 
-So the host table is strain by strain, each row carrying its lineage and the source for it.
-**Open:** the lineage of each strain in that regex needs sourcing before the table is seeded;
-it is not safe to take from memory, and `note` is where the source goes.
+So the host table is strain by strain. One row per strain, resolving one token to one term.
+
+**5.1.2 LINEAGE IS NOT A FIELD ON THIS ROW, and it was one until JCA asked how scopes work**
+(2026-12-17: *"you refer to the 'k12' lineage, and all that is in it, so hb101, mg1655 etc. It
+is an abstraction, but one upon which NIH has specifically defined rules about"*).
+
+A `lineage: "K-12"` column was exactly the mistake § 2.2 forbids, committed one table over. It
+is a classification that a regime has rules about, stored as a string, with no citation, no
+date, and no way for two sources to disagree. Everything § 2.2 says about `risk_group` on a term
+is true of `lineage` on a host row.
+
+**K-12 is a scope.** `scope:ecoli-k12-derived`, and HB101, MG1655, DH5 alpha, MC1061 and the
+rest are terms with stored `within` edges into it, each edge carrying the source that says so.
+The strain genealogy question does not go away, but it moves to where it can be cited one strain
+at a time and argued with one row at a time, which is where every other claim in this module
+lives.
+
+**And the Appendix C scope is not that scope.** Appendix C exempts K-12 **host-vector systems**,
+which is a conjunction: a host in the K-12 scope *and* a vector meeting the section's own
+conditions. So it is `basis: expression`, `all-of` over `scope:ecoli-k12-derived` and the vector
+scope, and the distinction is load-bearing. A reader who collapsed the two would exempt a K-12
+strain carrying anything at all.
 
 **5.1.1 A token with no row is an open item and never a default.** The temptation is to let an
 unrecognised host fall through to *E. coli* K-12, because it usually is. That is how an
@@ -272,6 +293,66 @@ III-D-1 are written over the scope. This replaces the standalone `risk-groups` t
 
 ---
 
+**6.6 Who may define a scope, and who may say what is in one.** These are two different
+operations and they have opposite answers. JCA, 2026-12-17: *"A user may define their own scopes
+too, so how does that work?"*
+
+Every scope and every edge carries an `authority`:
+
+| authority | who | example |
+|---|---|---|
+| `regime` | a published ruleset owns it | NIH owns `scope:ecoli-k12-host-vector` |
+| `institution` | a local authorization owns it | a BUA's own scope statements |
+| `local` | somebody here wrote it | `scope:our-chassis-strains` |
+
+**6.6.1 Defining is closed. Nobody redefines a scope they do not own.** A regime's scope record
+is the regime's. A local record that changed what NIH means by K-12 host-vector systems would
+produce a wrong determination carrying a correct-looking citation, and that is the failure this
+whole design is arranged against.
+
+**6.6.2 Asserting membership is open. Anyone may write a `within` edge into any scope,
+including a regime's.** This is not a loophole, it is the only way the module can work. NIH
+wrote "K-12 host-vector systems" and did not enumerate every derivative that would ever exist.
+Your lab uses MC1061. Somebody has to say MC1061 is a K-12 derivative, and nobody at NIH is
+going to. Refusing the edge makes the module useless; accepting it silently as NIH's own
+statement makes it dangerous. So it is accepted, attributed, and carried through.
+
+**6.6.3 A determination is only as strong as the weakest link in its chain.** Every
+determination already records how each scope was satisfied. It also records the weakest
+`authority` among the edges it travelled, and renders it: *"this exemption rests on a local
+claim that MC1061 is a K-12 derivative, asserted by <who> on <date>."*
+
+Not suppressed, not downgraded, not hidden behind a confidence number. Named. A reviewer
+reading the output sees exactly which link is ours and which is NIH's, and an exemption is
+where that matters most, because an exemption is the conclusion that makes obligations go away.
+
+**6.6.4 Where two edges disagree, the stronger authority wins and the conflict is reported.**
+`regime` beats `institution` beats `local`. Two edges of equal authority disagreeing is not
+resolved by picking one: `satisfies` returns cannot-tell and the assessment carries it as an
+open item with both sources named.
+
+**6.6.5 A local scope may be used by a local rule and never substituted into a regime's rule.**
+This is 6.6.1 stated from the rule side, and it is the clause that keeps the two uses of
+user-defined scopes apart. There are three such uses and only the third is dangerous:
+
+- **Asking a question.** *"Which of my experiments touch anything in `scope:our-bsl2-agents`?"*
+  Read only. It produces no determination and needs no authority at all.
+- **Writing a local rule.** A BUA's scope statements, or a lab's own standing practice. These
+  are rules in a local ruleset, written about local scopes, and the machinery is the same one
+  the regimes use (spec § 6.5.2).
+- **Changing what a regime's rule covers.** Refused as a definition (6.6.1), allowed as an
+  attributed membership edge (6.6.2), and visible in every conclusion that used it (6.6.3).
+
+**6.7 `taxon-descendant` is removed as a basis**, and K-12 is why. Membership is stored edges
+(6.4), so a basis meaning "everything beneath this in a tree" is either a walk of a taxonomy we
+do not own, which 6.4 forbids, or a synonym for the edges we already have. And the relation that
+actually decides the Appendix C case is not taxonomic at all: K-12 derivation is laboratory
+genealogy, not descent in any published taxonomy, and no tree contains it. Nesting a scope inside
+a scope is `basis: expression` with `any-of`, which needs no walk and shows the nesting as
+records.
+
+Put back on request, but it should be put back with a case, and the case should not be K-12.
+
 ## 7. What this ontology does not define
 
 Written out, because absence is not zero.
@@ -318,10 +399,12 @@ vocabulary nobody reviewed.
 1. **Who reviews a bridge row?** § 5.1 to § 5.3 each carry `reviewed` and `reviewed_by`. Is that
    you, is it the BSO, or is an unreviewed row allowed to produce a determination marked as
    unreviewed?
-2. **Strain lineage sourcing** (§ 5.1). The K-12 versus B versus W distinction decides whether
-   Appendix C applies. Do we source each strain from the vendor's own documentation, from a
-   published strain genealogy, or do we refuse to determine Appendix C exemption for any strain
-   whose lineage is not cited?
+2. **Where does a K-12 membership edge get its source?** (§ 5.1.2.) Each edge saying a strain is
+   in `scope:ecoli-k12-derived` needs a citation, and the edge decides whether Appendix C
+   applies. Do we cite the vendor's own documentation per strain, take one published strain
+   genealogy as the source for all of them, or write them as `local` edges on our own authority
+   and let every exemption that uses one say so (§ 6.6.3)? The third is allowed by the design and
+   is the one I would not choose silently.
 3. **Is § 6.3 (a scope must be falsifiable) a rule or a warning?** It is written above as a
    test. It could instead report, and let a near-universal scope stand where a regime genuinely
    wrote one.

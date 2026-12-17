@@ -17,47 +17,99 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "a biosafety scope",
     "type": "object",
-    "required": ["id", "name", "basis", "source"],
+    "required": [
+      "id",
+      "name",
+      "basis",
+      "authority",
+      "source"
+    ],
     "additionalProperties": false,
     "properties": {
       "id": {
         "type": "string",
         "pattern": "^scope:[a-z0-9][a-z0-9-]*$",
-        "examples": ["scope:fluorescent-reporter", "scope:human-cell-lines"]
+        "examples": [
+          "scope:fluorescent-reporter",
+          "scope:human-cell-lines"
+        ]
       },
-      "name": { "type": "string", "examples": ["any fluorescent reporter"] },
+      "name": {
+        "type": "string",
+        "examples": [
+          "any fluorescent reporter"
+        ]
+      },
       "basis": {
         "type": "string",
-        "enum": ["term", "feature", "taxon-descendant", "explicit", "expression"],
-        "description": "how membership is decided. `taxon-descendant` is legal only for a scope whose facet is AGENT: nothing descends from a practice"
+        "enum": [
+          "term",
+          "feature",
+          "explicit",
+          "expression"
+        ],
+        "description": "how membership is decided. There is no taxon-descendant basis: membership is stored edges (biosafety.within), so a basis meaning 'everything beneath this in a tree' would be either a walk of a taxonomy we do not own or a synonym for the edges. Nesting a scope inside a scope is basis expression with any-of"
       },
-      "term": { "type": "string", "description": "for basis=term: a biosafety.term id. Matches that term and nothing else" },
+      "authority": {
+        "type": "string",
+        "enum": [
+          "regime",
+          "institution",
+          "local"
+        ],
+        "description": "WHO STANDS BEHIND IT. regime: a published ruleset owns it. institution: a local authorization owns it. local: somebody here wrote it. Defining is closed, so nobody may publish a record that redefines a scope owned by another authority"
+      },
+      "term": {
+        "type": "string",
+        "description": "for basis=term: a biosafety.term id. Matches that term and nothing else"
+      },
       "features": {
         "type": "array",
         "description": "for basis=feature: feature names, any one of which satisfies it, matched the way `c11 find features=bla` already matches. THE FACT RECORDS WHICH ONE MATCHED, so a reviewer can disagree with the match rather than with the conclusion",
-        "items": { "type": "string" }
+        "items": {
+          "type": "string"
+        }
       },
-      "parent": { "type": "string", "description": "for basis=taxon-descendant: everything beneath it, per the stored biosafety.within edges and never by walking a taxonomy" },
       "members": {
         "type": "array",
         "description": "for basis=explicit: term ids, enumerated by hand",
-        "items": { "type": "string" }
+        "items": {
+          "type": "string"
+        }
       },
       "expression": {
         "type": "object",
         "description": "for basis=expression. Operands are scope ids, never inline scopes, so nesting is visible as records; depth is capped at 4 and cycles are refused at load",
-        "required": ["op", "operands"],
+        "required": [
+          "op",
+          "operands"
+        ],
         "additionalProperties": false,
         "properties": {
-          "op": { "type": "string", "enum": ["all-of", "any-of", "not"] },
-          "operands": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+          "op": {
+            "type": "string",
+            "enum": [
+              "all-of",
+              "any-of",
+              "not"
+            ]
+          },
+          "operands": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
         }
       },
       "source": {
         "type": "string",
         "description": "where this class comes from: a citation, or the name of whoever defined it. MANDATORY, because a class nobody is answerable for is a class nobody can argue with"
       },
-      "note": { "type": "string" }
+      "note": {
+        "type": "string"
+      }
     }
   },
   "index": {
@@ -66,8 +118,10 @@
     "basis": "one-of",
     "term": "exact",
     "features": "contains",
-    "members": "contains"
+    "members": "contains",
+    "authority": "one-of"
   },
-  "notes": "A SCOPE IS INTENSIONAL IN THE TABLE AND EXTENSIONAL AT EVALUATION. The record is written once; what satisfies it is decided per fact per `as_of` date from stored biosafety.within edges. Nothing is expanded into a member list at load time, because the member list has a date and the table does not.\n\nA SCOPE HAS EXACTLY ONE FACET, taken from its members' kinds. Asking whether a practice fact satisfies an AGENT scope raises rather than returning false: a rule written about human cell lines and tested against a pipetting fact is a coding error IN THE RULE TABLE, and \"does not hold\" would bury it in a column of plausible negatives. Fail closed.\n\nA SCOPE SHOULD BE FALSIFIABLE (proposed, BIOSAFETY-ONTOLOGY § 6.3, open): there should exist at least one term in the table that it does not cover. \"Any nucleic acid\" is not a scope, it is a way of making a rule that cannot fail to apply look grounded, and test/schema-index.test.js already names that failure one layer down: \"a rule that cannot fail.\" Whether this is enforced or merely reported is open decision 3.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
-  "created": "2026-12-17"
+  "notes": "DEFINING A SCOPE IS CLOSED; SAYING WHAT IS IN ONE IS OPEN. Nobody redefines a scope they do not own: a local record that changed what NIH means by K-12 host-vector systems would produce a wrong determination carrying a correct-looking citation. Membership is the opposite, and biosafety.within is where that is handled.\n\nTHE K-12 CASE IS WHY `authority` EXISTS. JCA 2026-12-17: \"you refer to the 'k12' lineage, and all that is in it, so hb101, mg1655 etc. It is an abstraction, but one upon which NIH has specifically defined rules about ... A user may define their own scopes too, so how does that work?\" K-12 is a scope with regime authority. HB101 and MG1655 are terms with edges into it. A lab's own strain collection is a scope with local authority. Both are scopes and they are not interchangeable, and this field is the difference.\n\nAPPENDIX C'S SCOPE IS NOT THE K-12 SCOPE. Appendix C exempts K-12 HOST-VECTOR SYSTEMS: a host in the K-12 scope AND a vector meeting the section's conditions. So it is basis expression, all-of over two scopes. Collapsing the two would exempt a K-12 strain carrying anything at all.\n\nA SCOPE IS INTENSIONAL IN THE TABLE AND EXTENSIONAL AT EVALUATION. The record is written once; what satisfies it is decided per fact per `as_of` date from stored edges. Nothing is expanded into a member list at load time, because the member list has a date and the table does not.\n\nA SCOPE HAS EXACTLY ONE FACET, taken from its members' kinds. Asking whether a practice fact satisfies an AGENT scope raises rather than returning false: a rule written about human cell lines and tested against a pipetting fact is a coding error IN THE RULE TABLE, and \"does not hold\" would bury it in a column of plausible negatives. Fail closed.\n\nA SCOPE SHOULD BE FALSIFIABLE (proposed, BIOSAFETY-ONTOLOGY § 6.3, open): there should exist at least one term in the table that it does not cover. \"Any nucleic acid\" is not a scope, it is a way of making a rule that cannot fail to apply look grounded, and test/schema-index.test.js already names that failure one layer down: \"a rule that cannot fail.\"\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "created": "2026-12-17",
+  "updated": "2026-12-17"
 }

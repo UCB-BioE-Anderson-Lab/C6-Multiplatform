@@ -182,6 +182,59 @@ describe('there is no vocabulary for safe', () => {
   }
 });
 
+describe('scopes: defining is closed, membership is open', () => {
+  /**
+   * JCA 2026-12-17: *"you refer to the 'k12' lineage, and all that is in it, so hb101, mg1655
+   * etc. It is an abstraction, but one upon which NIH has specifically defined rules about ...
+   * A user may define their own scopes too, so how does that work?"*
+   *
+   * K-12 is a scope with regime authority; a lab's own strain set is a scope with local
+   * authority; and the difference has to survive into every conclusion that used one.
+   */
+  const AUTHORITIES = ['regime', 'institution', 'local'];
+
+  it('a scope says who stands behind it', () => {
+    const def = by('biosafety.scope.schema').def;
+    expect(def.required).toContain('authority');
+    expect(def.properties.authority.enum).toEqual(AUTHORITIES);
+  });
+
+  it('an edge says who asserts it, separately from who owns the scope', () => {
+    const def = by('biosafety.within.schema').def;
+    expect(def.required).toContain('authority');
+    expect(def.properties.authority.enum).toEqual(AUTHORITIES);
+  });
+
+  it('a determination carries the weakest link in its chain', () => {
+    // BIOSAFETY-ONTOLOGY § 6.6.3. An exemption resting on a local membership claim is exactly
+    // what a reviewer must be shown, because an exemption is what makes obligations go away.
+    const def = by('biosafety.determination.schema').def;
+    expect(def.required).toContain('rests_on');
+    expect(def.properties.rests_on.properties.authority.enum).toEqual(AUTHORITIES);
+    expect(def.properties.rests_on.properties.edges, 'the weak edges must be nameable').toBeTruthy();
+  });
+
+  it('there is no taxon-descendant basis, and nothing walks a tree', () => {
+    // § 6.7. Membership is stored edges, so a basis meaning "everything beneath this" is either
+    // a walk of a taxonomy we do not own or a synonym for the edges. And K-12 derivation is
+    // laboratory genealogy, which no published taxonomy contains at all.
+    const def = by('biosafety.scope.schema').def;
+    expect(def.properties.basis.enum).toEqual(['term', 'feature', 'explicit', 'expression']);
+    expect(Object.keys(def.properties), 'parent was only there for the tree walk')
+      .not.toContain('parent');
+  });
+
+  it('the host bridge carries no lineage column', () => {
+    // § 5.1.2, and the whole reason this section exists: a lineage string is a classification a
+    // regime has rules about, stored with no citation and no date. Same mistake as risk_group,
+    // one table over.
+    const props = Object.keys(by('biosafety.host.schema').def.properties);
+    for (const bad of ['lineage', 'strain_background', 'derivation', 'k12']) {
+      expect(props, `lineage belongs in a scope edge, not in a ${bad} column`).not.toContain(bad);
+    }
+  });
+});
+
 describe('the three bridges each carry their evidence', () => {
   for (const id of ['biosafety.host.schema', 'biosafety.practice-of.schema', 'biosafety.feature-of.schema']) {
     it(`${id} requires a source`, () => {

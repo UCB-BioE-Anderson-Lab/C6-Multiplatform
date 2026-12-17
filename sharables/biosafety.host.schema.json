@@ -16,23 +16,46 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "a host bridge row",
     "type": "object",
-    "required": ["token", "source"],
+    "required": [
+      "token",
+      "source"
+    ],
     "additionalProperties": false,
     "properties": {
-      "token": { "type": "string", "description": "VERBATIM, as the file writes it", "examples": ["L.lactis", "Mach1", "BL21(DE3)"] },
-      "term": { "type": "string", "description": "the organism term it means. ABSENT means we do not know, which is an open item and never a default" },
-      "lineage": { "type": "string", "description": "K-12, B, W, or the species' own, WITH ITS SOURCE IN `note`. This is the field NIH Guidelines Appendix C turns on" },
-      "source": { "type": "string", "description": "who decided, and from what. MANDATORY" },
-      "reviewed": { "type": "string" },
-      "reviewed_by": { "type": "string" },
-      "note": { "type": "string", "description": "where the lineage was sourced from. Not from memory" }
+      "token": {
+        "type": "string",
+        "description": "VERBATIM, as the file writes it",
+        "examples": [
+          "L.lactis",
+          "Mach1",
+          "BL21(DE3)"
+        ]
+      },
+      "term": {
+        "type": "string",
+        "description": "the organism term it means. ABSENT means we do not know, which is an open item and never a default. The row stops here: what that organism is a KIND of is a scope membership edge, not a column"
+      },
+      "source": {
+        "type": "string",
+        "description": "who decided, and from what. MANDATORY"
+      },
+      "reviewed": {
+        "type": "string"
+      },
+      "reviewed_by": {
+        "type": "string"
+      },
+      "note": {
+        "type": "string",
+        "description": "anything a later reader needs in order to use the row correctly"
+      }
     }
   },
   "index": {
     "token": "exact",
-    "term": "exact",
-    "lineage": "exact"
+    "term": "exact"
   },
-  "notes": "THE PATTERN ALREADY EXISTS IN THIS CODEBASE, FOR ANOTHER PURPOSE, AND MUST NOT BE REUSED. src/labplanner/design/retransform.js holds a PROTOCOLS table keyed on host, matched loosely by regex \"because a file says L.lactis, L. lactis or L. lactis NZ9000 and all three mean the same species\", and a host with no entry gets no procedure rather than the nearest one. The refusal is the right instinct and the matching is not.\n\nThat table collapses mach1|dh5|dh10|top10|bl21|jm109|xl1|stbl|neb5|neb10|e. coli into one regex, correctly, because they all take the same heat shock protocol. For biosafety they are not one thing: Appendix C exempts E. coli K-12 host-vector systems specifically, and that union spans more than one lineage (BL21 is a B strain). An exemption applied to the wrong half of that union is a WRONG DETERMINATION WITH A CORRECT-LOOKING CITATION, which is the worst output this module can produce. So this table is strain by strain, and `lineage` carries its source.\n\nA TOKEN WITH NO ROW IS AN OPEN ITEM AND NEVER A DEFAULT. The temptation is to let an unrecognised host fall through to E. coli K-12, because it usually is. That is how an assessment becomes wrong silently. The fact carries resolution not-found and the assessment carries the open item.\n\nTHE TOKEN IS ALREADY IN HAND. src/C6-Operations.js carries `strain` among its nonDna tokens, so Transform host=... and Retransform host=... survive parsing unexamined. This table is what examines them.\n\nSTRAIN LINEAGE IS NOT YET SOURCED. Nothing here is seeded, because the K-12 versus B versus W distinction decides whether Appendix C applies and it is not safe to take from memory. Open decision 2 in docs/BIOSAFETY-ONTOLOGY.md § 9.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
-  "created": "2026-12-17"
+  "notes": "THE PATTERN ALREADY EXISTS IN THIS CODEBASE, FOR ANOTHER PURPOSE, AND MUST NOT BE REUSED. src/labplanner/design/retransform.js holds a PROTOCOLS table keyed on host, matched loosely by regex \"because a file says L.lactis, L. lactis or L. lactis NZ9000 and all three mean the same species\", and a host with no entry gets no procedure rather than the nearest one. The refusal is the right instinct and the matching is not.\n\nThat table collapses mach1|dh5|dh10|top10|bl21|jm109|xl1|stbl|neb5|neb10|e. coli into one regex, correctly, because they all take the same heat shock protocol. For biosafety they are not one thing: Appendix C exempts E. coli K-12 host-vector systems specifically, and that union spans more than one lineage (BL21 is a B strain). An exemption applied to the wrong half of that union is a WRONG DETERMINATION WITH A CORRECT-LOOKING CITATION, which is the worst output this module can produce. So this table is strain by strain.\n\nA TOKEN WITH NO ROW IS AN OPEN ITEM AND NEVER A DEFAULT. The temptation is to let an unrecognised host fall through to E. coli K-12, because it usually is. That is how an assessment becomes wrong silently. The fact carries resolution not-found and the assessment carries the open item.\n\nTHE TOKEN IS ALREADY IN HAND. src/C6-Operations.js carries `strain` among its nonDna tokens, so Transform host=... and Retransform host=... survive parsing unexamined. This table is what examines them.\n\nLINEAGE IS NOT A COLUMN HERE, AND IT WAS ONE UNTIL JCA ASKED HOW SCOPES WORK (2026-12-17). A `lineage: \"K-12\"` column was the mistake biosafety.term.schema forbids, committed one table over: a classification a regime has rules about, stored as a string, with no citation, no date, and no way for two sources to disagree. K-12 is a SCOPE (scope:ecoli-k12-derived), and HB101, MG1655, DH5 alpha and MC1061 are terms with stored biosafety.within edges into it, each carrying its own source and its own authority. The strain genealogy question does not go away; it moves to where it can be cited and argued with one row at a time.\n\nSO THIS TABLE RESOLVES A TOKEN TO A TERM AND STOPS. Open decision 2 in docs/BIOSAFETY-ONTOLOGY.md § 9 is now about where a K-12 membership edge gets its source, not about what to put in a column here.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "created": "2026-12-17",
+  "updated": "2026-12-17"
 }

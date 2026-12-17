@@ -233,12 +233,12 @@ rather than told they are unknown.
 
     id            "scope:fluorescent-reporter"
     name          "any fluorescent reporter"
-    basis         term | feature | taxon-descendant | explicit | expression
+    basis         term | feature | explicit | expression   (§ 6.2.4)
     term          for basis=term: a biosafety.term id. Matches that term only
     features      for basis=feature: feature names, any of which satisfies it
-    parent        for basis=taxon-descendant: everything beneath it per § 6.2.2
     members       for basis=explicit: term ids, enumerated by hand
     expression    for basis=expression: all-of / any-of / not over other scope ids
+    authority     regime | institution | local   (§ 6.2.5)
     source        where this class comes from: a citation, or who defined it
 
 **6.2.1 A scope is satisfied by a fact, and the satisfaction is recorded**, never recomputed at
@@ -249,6 +249,7 @@ rendering time.
     child         term id
     parent        scope id
     holds         true | false
+    authority     regime | institution | local   (§ 6.2.5)
     condition     when the edge is conditional, the condition in the § 6.4.2 language
     source        the citation or authority for this edge
     retrieved     for an edge read from a mutable source (§ 3.4)
@@ -268,6 +269,38 @@ CFT073 pair and over one conditional select agent exclusion.
 not a clade: it is a set of sequence features, matched the way `c11 find features=bla` already
 matches. The fact row names the matching feature, so a reviewer can disagree with the match
 rather than with the conclusion.
+
+**6.2.4 There is no `taxon-descendant` basis, and there was one until 2026-12-17.** Membership
+is stored edges (§ 6.2.2), so a basis meaning *everything beneath this in a tree* is either a
+walk of a taxonomy this module does not own, which § 6.2.2 forbids, or a synonym for the edges it
+already has. The case that killed it is K-12: that relation is laboratory genealogy, not descent
+in any published taxonomy, so no tree contains it. Nesting a scope inside a scope is
+`basis: expression` with `any-of`.
+
+**6.2.5 Defining a scope is closed; asserting membership is open; and both say who.**
+
+JCA 2026-12-17: *"A user may define their own scopes too, so how does that work?"* Those are two
+operations with opposite answers, and `authority` (`regime`, `institution`, `local`) is on both
+records because of it.
+
+- **Nobody redefines a scope they do not own.** A local record changing what NIH means by K-12
+  host-vector systems would produce a wrong determination carrying a correct-looking citation.
+- **Anyone may write a `within` edge into any scope, a regime's included.** NIH wrote "K-12
+  host-vector systems" and never enumerated every derivative; somebody has to say MC1061 is one,
+  and nobody at NIH will. Refusing the edge makes the module useless and accepting it silently as
+  the regime's own statement makes it dangerous, so it is accepted and attributed.
+- **A determination carries the weakest authority it travelled**, in `rests_on` (§ 6.6), and
+  renders it. An exemption is where this matters most, because an exemption is the conclusion
+  that makes obligations go away.
+- **Where two edges disagree the stronger authority wins and the conflict is reported.** Equal
+  authorities disagreeing is not resolved by picking one: `satisfies` returns cannot-tell.
+
+**6.2.6 Appendix C's scope is not the K-12 scope.** It exempts K-12 **host-vector systems**: a
+host in the K-12 scope *and* a vector meeting the section's conditions. `basis: expression`,
+`all-of` over two scopes. Collapsing them would exempt a K-12 strain carrying anything at all.
+
+Enforced by: `test/biosafety-schemas.test.js`, over the authority fields, `rests_on`, the absence
+of `taxon-descendant`, and the absence of any lineage column on the host bridge.
 
 ### 6.3 `biosafety.fact`
 
@@ -390,6 +423,8 @@ explicable.
     satisfied     [{scope, fact, how}]
     as_of         the date it was evaluated for (§ 8)
     status        in-force | draft | not-yet-operative, from the ruleset and the rule's dates
+    rests_on      the weakest authority in the satisfaction chain, and the edges below
+                  regime that it travelled (§ 6.2.5)
 
 **6.6.1 A determination with an empty `facts` or no `rule` is refused at construction.** Not
 logged, not rendered with a warning: refused. This is the clause that makes "everything has
@@ -466,10 +501,11 @@ record refusing itself. `biosafety.assessment` requires `open`, `not_screened` a
 `out_of_scope`, so § 6.7.1 and § 11 are structural. `biosafety.fact` defines no conclusion
 field, so § 6.3.1 is checkable without running anything.
 
-Enforced by: `test/biosafety-schemas.test.js`, 73 assertions. Two of them were seen red under a
-deliberate break (a `risk_group` field added to `biosafety.term`, and `minItems` dropped to 0 on
-a determination's facts) and then green again; the other 71 have not been broken on purpose and
-that is the honest state of them. It also holds the kind and effect vocabularies identical across
+Enforced by: `test/biosafety-schemas.test.js`, 78 assertions. Five of them were seen red under a
+deliberate break (a `risk_group` field added to `biosafety.term`; `minItems` dropped to 0 on a
+determination's facts; a `lineage` column added back to the host bridge; `taxon-descendant` added
+back as a basis; `rests_on` made optional) and then green again; the other 73 have not been
+broken on purpose and that is the honest state of them. It also holds the kind and effect vocabularies identical across
 every record that names them, and refuses any property or enum value anywhere in the thirteen
 that reads as a clean bill of health (§ 11.3).
 
@@ -762,7 +798,7 @@ Stored under `data/biosafety/`, one file per table, in a format a person can dif
 | `rules/dgof-2026` | the four scope rows, seven outcomes, machinery and dates | § 13 constrains it |
 | `rules/fsap` | list membership, exclusions, thresholds | **must be read by hand** |
 | `rules/nass-2026` | duties with their dates | § 8 |
-| `hosts` | host token to organism term, with lineage | bridge, `biosafety.host`, lab review |
+| `hosts` | host token to organism term | bridge, `biosafety.host`, lab review |
 | `practice-of` | protocol module to practice terms | bridge, 33 rows, lab review |
 | `feature-of` | library feature to term or scope | bridge, raises only, never clears |
 

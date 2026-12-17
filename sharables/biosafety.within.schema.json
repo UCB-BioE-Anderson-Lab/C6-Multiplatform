@@ -16,30 +16,62 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "a falls-within edge",
     "type": "object",
-    "required": ["child", "parent", "holds", "source"],
+    "required": [
+      "child",
+      "parent",
+      "holds",
+      "authority",
+      "source"
+    ],
     "additionalProperties": false,
     "properties": {
-      "child": { "type": "string", "description": "a biosafety.term id" },
-      "parent": { "type": "string", "description": "a biosafety.scope id" },
+      "child": {
+        "type": "string",
+        "description": "a biosafety.term id"
+      },
+      "parent": {
+        "type": "string",
+        "description": "a biosafety.scope id"
+      },
       "holds": {
         "type": "boolean",
         "description": "TRUE AND FALSE ARE BOTH WRITTEN DOWN. A false edge is a statement somebody is answerable for; a missing edge is only ignorance, and the two are reported differently"
+      },
+      "authority": {
+        "type": "string",
+        "enum": [
+          "regime",
+          "institution",
+          "local"
+        ],
+        "description": "WHO ASSERTS THIS EDGE, which is not the same as who owns the scope. ANYONE MAY ASSERT INTO ANY SCOPE, a regime's included: NIH wrote \"K-12 host-vector systems\" and did not enumerate every derivative that would ever exist, so somebody has to say MC1061 is one. The edge is accepted, attributed here, and carried through to every determination that travels it"
       },
       "condition": {
         "type": "object",
         "description": "where the edge is conditional, the condition in the biosafety.rule language. A select agent's excluded attenuated strain is the shape this exists for: the exclusion lapses if virulence is restored",
         "additionalProperties": true
       },
-      "source": { "type": "string", "description": "the citation or the authority for this edge. MANDATORY" },
-      "retrieved": { "type": "string", "description": "for an edge read from a mutable source, such as a web page with no change log (BIOSAFETY-SPEC § 3.4)" },
-      "note": { "type": "string", "description": "why, when it is not obvious" }
+      "source": {
+        "type": "string",
+        "description": "the citation or the authority for this edge. MANDATORY"
+      },
+      "retrieved": {
+        "type": "string",
+        "description": "for an edge read from a mutable source, such as a web page with no change log (BIOSAFETY-SPEC § 3.4)"
+      },
+      "note": {
+        "type": "string",
+        "description": "why, when it is not obvious"
+      }
     }
   },
   "index": {
     "child": "exact",
     "parent": "exact",
-    "source": "words"
+    "source": "words",
+    "authority": "one-of"
   },
-  "notes": "THIS IS THE RECORD THE WHOLE SCOPE SYSTEM TURNS ON, and three things now depend on it.\n\nFirst: E. coli K-12 and E. coli CFT073 are one species and belong to different scopes, because NIH Guidelines Appendix C exempts K-12 host-vector systems and CFT073 is a Risk Group 2 uropathogen. A taxonomy walker gets that exactly backwards, and gets it backwards confidently.\n\nSecond: a select agent's excluded attenuated strain has the same shape plus a revocability condition, which is what `condition` is for.\n\nThird (BIOSAFETY-ONTOLOGY § 5.1): the host bridge has to distinguish strain lineages that src/labplanner/design/retransform.js deliberately collapses, because the same heat shock protocol serves K-12, B and W strains and Appendix C does not.\n\nA MISSING EDGE IS NOT A FALSE EDGE. `satisfies` is three-valued: holds, does not hold, cannot tell. The third is reported as an open item and never rendered as the second.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
-  "created": "2026-12-17"
+  "notes": "THIS IS THE RECORD THE WHOLE SCOPE SYSTEM TURNS ON, and three things now depend on it.\n\nFirst: E. coli K-12 and E. coli CFT073 are one species and belong to different scopes, because NIH Guidelines Appendix C exempts K-12 host-vector systems and CFT073 is a Risk Group 2 uropathogen. A taxonomy walker gets that exactly backwards, and gets it backwards confidently.\n\nSecond: a select agent's excluded attenuated strain has the same shape plus a revocability condition, which is what `condition` is for.\n\nThird, and it is what JCA's question surfaced on 2026-12-17: K-12 IS A SCOPE, not a field on a host row. HB101, MG1655, DH5 alpha and MC1061 are in it by edges written here, each with its own source. src/labplanner/design/retransform.js collapses those strains with BL21 into one regex, correctly, because they take the same heat shock protocol; Appendix C does not, and the difference lives in these rows.\n\nANYONE MAY ASSERT AN EDGE, AND EVERY EDGE SAYS WHO. Refusing a lab's own membership claim makes the module useless, since no regime will ever enumerate the strains your lab uses; accepting it silently as the regime's own statement makes it dangerous. So it is accepted, attributed, and a determination that travelled a `local` edge renders saying so, naming the edge (BIOSAFETY-ONTOLOGY § 6.6.3). An exemption is where that matters most, because an exemption is the conclusion that makes obligations go away.\n\nWHERE TWO EDGES DISAGREE, THE STRONGER AUTHORITY WINS AND THE CONFLICT IS REPORTED: regime beats institution beats local. Two edges of equal authority disagreeing is NOT resolved by picking one: satisfies returns cannot-tell and the assessment carries both sources.\n\nA MISSING EDGE IS NOT A FALSE EDGE. `satisfies` is three-valued: holds, does not hold, cannot tell. The third is reported as an open item and never rendered as the second.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "created": "2026-12-17",
+  "updated": "2026-12-17"
 }

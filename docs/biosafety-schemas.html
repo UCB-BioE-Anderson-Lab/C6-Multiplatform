@@ -113,9 +113,10 @@
         <li><a href="#feature">The feature bridge</a></li>
       </ol>
     </li>
-    <li><a href="#refuses">6. What the records already refuse</a></li>
-    <li><a href="#all">7. All thirteen, one line each</a></li>
-    <li><a href="#decide">8. Four things only you can settle</a></li>
+    <li><a href="#scopes">6. Scopes, and the ones you write yourself</a></li>
+    <li><a href="#refuses">7. What the records already refuse</a></li>
+    <li><a href="#all">8. All thirteen, one line each</a></li>
+    <li><a href="#decide">9. Four things only you can settle</a></li>
   </ol>
 </nav>
 
@@ -237,7 +238,7 @@
     <dd>CFT073, UPEC CFT073
       <span class="why">Including the spellings your own files happen to use.</span></dd>
     <dt>notes</dt>
-    <dd>Where it is confused with its neighbours, and the strain lineage where a rule turns on it.</dd>
+    <dd>Where it is confused with its neighbours, and what it excludes.</dd>
   </dl>
 </div>
 
@@ -401,18 +402,18 @@
 
 <p class="tbl-name">biosafety.host</p>
 <table class="tbl t-bridge">
-  <thead><tr><th style="width:22%">token</th><th style="width:28%">term</th><th style="width:18%">lineage</th><th>source</th></tr></thead>
+  <thead><tr><th style="width:26%">token</th><th style="width:36%">term</th><th>source</th></tr></thead>
   <tbody>
-    <tr><td><code>L.lactis</code></td><td><code>org:lactococcus-lactis</code></td><td>species</td><td class="q">to be written, with its citation</td></tr>
-    <tr><td><code>Mach1</code></td><td><code>org:ecoli-mach1</code></td><td class="q">needs sourcing</td><td class="q">to be written</td></tr>
-    <tr><td><code>BL21(DE3)</code></td><td><code>org:ecoli-bl21</code></td><td class="q">needs sourcing</td><td class="q">to be written</td></tr>
+    <tr><td><code>L.lactis</code></td><td><code>org:lactococcus-lactis</code></td><td class="q">to be written, with its citation</td></tr>
+    <tr><td><code>Mach1</code></td><td><code>org:ecoli-mach1</code></td><td class="q">to be written</td></tr>
+    <tr><td><code>BL21(DE3)</code></td><td><code>org:ecoli-bl21</code></td><td class="q">to be written</td></tr>
   </tbody>
 </table>
 
 <p>
-  One row per strain. The <code>lineage</code> column is the one that matters, because Appendix C
-  exempts <em>K-12</em> host-vector systems and not every <em>E. coli</em>, and that distinction
-  is invisible in the token.
+  One row per strain, and the row <strong>stops there</strong>. It says which organism the file
+  meant. What that organism is a <em>kind</em> of, which is where Appendix C lives, is not a
+  column here at all. § 6 is why.
 </p>
 
 <div class="notin">
@@ -427,8 +428,7 @@
 <p>
   An exemption applied to the wrong half of that union produces a <strong>wrong conclusion
   carrying a correct-looking citation</strong>, which is the worst output this module could ever
-  make. So the biosafety table is strain by strain and each row carries where its lineage came
-  from. That is open question 2.
+  make. So the biosafety table is strain by strain.
 </p>
 </div>
 
@@ -495,8 +495,148 @@
 </div>
 </section>
 
+<section id="scopes">
+<h2>6. Scopes, and the ones you write yourself</h2>
+
+<p>
+  <strong>K-12 is not a strain. It is an abstraction, and NIH wrote rules about it.</strong>
+  HB101, MG1655, DH5 alpha and MC1061 are all in it. That is exactly what a scope is, and it is
+  worth seeing what the alternative looked like, because the alternative was in this page
+  yesterday.
+</p>
+
+<div class="notin">
+<h3>The host table had a lineage column, and it was wrong</h3>
+<p>
+  A row said <code>Mach1</code>, <code>org:ecoli-mach1</code>, <code>lineage: K-12</code>. That
+  is a classification a regulation has rules about, stored as a string, with no citation, no
+  date, and no way for two sources to disagree. It is the <a href="#notin">risk group mistake</a>
+  from § 3, committed one table over, four days after writing the rule against it.
+</p>
+<p>
+  The column is gone. <strong>K-12 is a scope</strong>, and each strain is in it by a stored row
+  that says who says so.
+</p>
+</div>
+
+<p class="tbl-name">biosafety.within, into scope:ecoli-k12-derived</p>
+<table class="tbl t-vocab">
+  <thead><tr><th style="width:26%">term</th><th style="width:12%">holds</th><th style="width:20%">authority</th><th>source</th></tr></thead>
+  <tbody>
+    <tr><td><code>org:ecoli-mg1655</code></td><td>true</td><td>regime</td><td class="q">to be written</td></tr>
+    <tr><td><code>org:ecoli-hb101</code></td><td>true</td><td>regime</td><td class="q">to be written</td></tr>
+    <tr><td><code>org:ecoli-mc1061</code></td><td>true</td><td><strong>local</strong></td><td class="q">our own claim, and it travels with every conclusion that uses it</td></tr>
+    <tr><td><code>org:ecoli-bl21</code></td><td><strong>false</strong></td><td>regime</td><td class="q">a B strain, written down rather than left out</td></tr>
+  </tbody>
+</table>
+
+<h3 id="twoops">Defining a scope and saying what is in one are different operations</h3>
+
+<p>They have opposite answers, and that is the whole of how user-defined scopes work.</p>
+
+<div class="vs">
+  <div>
+    <h4>Defining: closed</h4>
+    <p>
+      Nobody redefines a scope they do not own. NIH owns what K-12 host-vector systems means.
+      A local record that widened it would produce a wrong conclusion carrying a real citation,
+      which is the one failure this design is arranged against.
+    </p>
+  </div>
+  <div>
+    <h4>Membership: open</h4>
+    <p>
+      Anyone may write a row saying a strain is in any scope, NIH's included. This is not a
+      loophole. It is the only way the thing can work.
+    </p>
+  </div>
+</div>
+
+<p>
+  <strong>Why membership has to be open.</strong> NIH wrote "K-12 host-vector systems" and did
+  not enumerate every derivative that would ever exist. Your lab uses MC1061. Somebody has to
+  say MC1061 is a K-12 derivative, and nobody at NIH is going to. Refuse the row and the module
+  is useless. Accept it silently as NIH's own statement and the module is dangerous. So it is
+  accepted, it is attributed, and it is carried through to the end.
+</p>
+
+<h3 id="weakest">A conclusion is only as strong as the weakest row it travelled</h3>
+
+<p>
+  Every determination records the weakest authority in its chain and prints it. This is what you
+  would actually see on an exemption that leant on that third row above:
+</p>
+
+<div class="rec">
+  <div class="rec-head">biosafety.determination</div>
+  <dl>
+    <dt>conclusion</dt>
+    <dd>exemption: Appendix C-II, K-12 host-vector systems</dd>
+    <dt>rule</dt>
+    <dd><code>nih-2025:appendix-C-II-A</code></dd>
+    <dt>rests_on</dt>
+    <dd><strong>local</strong>
+      <span class="why">This exemption rests on a local claim that MC1061 is a K-12 derivative,
+      asserted by <em>who</em> on <em>date</em>. Nobody at NIH said it.</span></dd>
+  </dl>
+</div>
+
+<p>
+  Not suppressed, not quietly downgraded, not buried in a confidence number. <strong>Named.</strong>
+  A reviewer sees which link is ours and which is NIH's. An exemption is where this matters most,
+  because an exemption is the conclusion that makes obligations go away.
+</p>
+
+<p>
+  <strong>And where two rows disagree</strong>, the stronger authority wins, regime over
+  institution over local. Two rows of equal authority disagreeing is not settled by picking one:
+  the answer becomes cannot tell, and both sources are reported.
+</p>
+
+<h3 id="yours">So what can you do with a scope of your own?</h3>
+
+<p>Three things, and only the third needed a rule.</p>
+
+<ul>
+  <li>
+    <strong>Ask a question.</strong> <em>Which of my experiments touch anything in
+    <code>scope:our-bsl2-agents</code>?</em> Read only, produces no conclusion, needs no
+    authority at all.
+  </li>
+  <li>
+    <strong>Write your own rules.</strong> A BUA's scope statements are exactly this, and they
+    run on the same machinery the regimes use: an authorization is just a ruleset whose rules are
+    its own scope statements.
+  </li>
+  <li>
+    <strong>Change what a regime's rule covers.</strong> Refused as a redefinition. Allowed as an
+    attributed membership row. Visible in every conclusion that used it.
+  </li>
+</ul>
+
+<div class="notin">
+<h3>One more trap, and Appendix C is sitting in it</h3>
+<p>
+  <code>scope:ecoli-k12-derived</code> is <em>not</em> the scope Appendix C exempts. Appendix C
+  exempts K-12 <strong>host-vector systems</strong>, which is a conjunction: a host in the K-12
+  scope <em>and</em> a vector meeting the section's own conditions.
+</p>
+<p>
+  So the Appendix C scope is an expression over two scopes, and the distinction carries weight.
+  Collapse the two and you have exempted a K-12 strain carrying anything at all.
+</p>
+</div>
+
+<p class="small muted">
+  One basis was removed on the way to this: scopes could previously be defined as everything
+  beneath a node in a taxonomy. Membership is stored rows, so that basis was either a walk of a
+  tree we do not own or a second name for the rows. K-12 settles it: strain derivation is
+  laboratory genealogy, and no published taxonomy contains it.
+</p>
+</section>
+
 <section id="refuses">
-<h2>6. What the records already refuse</h2>
+<h2>7. What the records already refuse</h2>
 
 <p>
   The thirteen records are on disk and nothing reads them yet. Even so, four of the specification's
@@ -538,7 +678,7 @@
 </section>
 
 <section id="all">
-<h2>7. All thirteen, one line each</h2>
+<h2>8. All thirteen, one line each</h2>
 
 <p class="tbl-name">The vocabulary</p>
 <table class="tbl t-vocab">
@@ -552,7 +692,7 @@
 <p class="tbl-name">The bridges</p>
 <table class="tbl t-bridge">
   <tbody>
-    <tr><td style="width:30%"><code>biosafety.host</code></td><td>a host token in one of your files, to the organism it means, with its lineage</td></tr>
+    <tr><td style="width:30%"><code>biosafety.host</code></td><td>a host token in one of your files, to the organism it means</td></tr>
     <tr><td><code>biosafety.practice-of</code></td><td>a protocol module, to the practices it involves</td></tr>
     <tr><td><code>biosafety.feature-of</code></td><td>an annotated feature, to the term or class it evidences</td></tr>
   </tbody>
@@ -573,7 +713,7 @@
 </section>
 
 <section id="decide">
-<h2>8. Four things only you can settle</h2>
+<h2>9. Four things only you can settle</h2>
 
 <p>
   Each of these is a fork where both roads work and I should not pick for you. None of them blocks
@@ -591,20 +731,21 @@
 </div>
 
 <div class="decide">
-<h3>2. How do we know a strain's lineage?</h3>
+<h3>2. Where does a K-12 membership row get its source?</h3>
 <p>
-  When a file says <code>host=BL21</code>, whether Appendix C exempts the work depends on whether
-  that strain is a K-12 derivative. Nothing in the file says. Three ways to answer it:
+  Each row in § 6's table needs a citation, and those rows decide whether Appendix C exempts the
+  work. Three ways to get them:
 </p>
 <ul>
-  <li>take the vendor's own documentation as the source, and cite it per strain;</li>
-  <li>take a published strain genealogy as the single source for all of them;</li>
-  <li>refuse to determine Appendix C exemption for any strain whose lineage we cannot cite, and
-    report it as an open item.</li>
+  <li>cite the vendor's own documentation, per strain;</li>
+  <li>take one published strain genealogy as the source for all of them;</li>
+  <li>write them on our own authority as <code>local</code> rows, and let every exemption that
+    uses one say so.</li>
 </ul>
 <p>
-  I have not written a single host row, because guessing this from memory is exactly the failure
-  the whole design is built to prevent.
+  The design allows the third. It is also the one I would not pick silently, which is why it is
+  here. I have written no rows at all, because guessing strain genealogies from memory is exactly
+  the failure this is built to prevent.
 </p>
 </div>
 

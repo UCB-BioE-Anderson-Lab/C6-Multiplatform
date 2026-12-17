@@ -17,26 +17,62 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "a determination",
     "type": "object",
-    "required": ["id", "conclusion", "rule", "ruleset", "facts", "as_of", "status"],
+    "required": [
+      "id",
+      "conclusion",
+      "rule",
+      "ruleset",
+      "facts",
+      "as_of",
+      "status",
+      "rests_on"
+    ],
     "additionalProperties": false,
     "properties": {
-      "id": { "type": "string" },
+      "id": {
+        "type": "string"
+      },
       "conclusion": {
         "type": "object",
-        "required": ["kind", "value"],
+        "required": [
+          "kind",
+          "value"
+        ],
         "additionalProperties": false,
         "properties": {
-          "kind": { "type": "string", "enum": ["containment", "oversight", "exemption", "registration", "attestation", "referral", "procurement", "concern", "prohibition"] },
-          "value": { "type": "string" }
+          "kind": {
+            "type": "string",
+            "enum": [
+              "containment",
+              "oversight",
+              "exemption",
+              "registration",
+              "attestation",
+              "referral",
+              "procurement",
+              "concern",
+              "prohibition"
+            ]
+          },
+          "value": {
+            "type": "string"
+          }
         },
         "description": "the rule's effect, carried through unchanged. The determiner does not paraphrase"
       },
-      "rule": { "type": "string", "description": "a biosafety.rule id. MANDATORY" },
-      "ruleset": { "type": "string" },
+      "rule": {
+        "type": "string",
+        "description": "a biosafety.rule id. MANDATORY"
+      },
+      "ruleset": {
+        "type": "string"
+      },
       "facts": {
         "type": "array",
         "minItems": 1,
-        "items": { "type": "string" },
+        "items": {
+          "type": "string"
+        },
         "description": "EVERY fact that fired it, none omitted. minItems 1 IS THE CLAUSE: a determination with no facts behind it is refused at construction, not logged and not rendered with a warning"
       },
       "satisfied": {
@@ -44,25 +80,70 @@
         "description": "how each scope in the rule was satisfied, recorded at determination time and never recomputed at rendering time",
         "items": {
           "type": "object",
-          "required": ["scope", "fact", "how"],
+          "required": [
+            "scope",
+            "fact",
+            "how"
+          ],
           "additionalProperties": false,
           "properties": {
-            "scope": { "type": "string" },
-            "fact": { "type": "string" },
-            "how": { "type": "string", "description": "the stored edge, the matched feature, or the enumerated membership that did it" }
+            "scope": {
+              "type": "string"
+            },
+            "fact": {
+              "type": "string"
+            },
+            "how": {
+              "type": "string",
+              "description": "the stored edge, the matched feature, or the enumerated membership that did it"
+            }
           }
         }
       },
-      "as_of": { "type": "string", "description": "THE DATE IT WAS EVALUATED FOR. An argument, never the clock: a determination with no as_of cannot be reproduced" },
+      "rests_on": {
+        "type": "object",
+        "required": [
+          "authority"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "authority": {
+            "type": "string",
+            "enum": [
+              "regime",
+              "institution",
+              "local"
+            ],
+            "description": "THE WEAKEST LINK IN THE SATISFACTION CHAIN. A determination is only as strong as the least authoritative edge it travelled"
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "the edges below regime authority, named. A reader must be able to see which link is ours and which is the regime's"
+          }
+        }
+      },
+      "as_of": {
+        "type": "string",
+        "description": "THE DATE IT WAS EVALUATED FOR. An argument, never the clock: a determination with no as_of cannot be reproduced"
+      },
       "status": {
         "type": "string",
-        "enum": ["in-force", "draft", "not-yet-operative"],
+        "enum": [
+          "in-force",
+          "draft",
+          "not-yet-operative"
+        ],
         "description": "from the ruleset's status and the rule's dates. A draft one says so everywhere it appears"
       },
       "would_not_apply_if": {
         "type": "array",
         "description": "for a concern: the facts that would have to be different. A WARNING A READER CANNOT ARGUE WITH IS A WARNING THEY WILL LEARN TO IGNORE",
-        "items": { "type": "string" }
+        "items": {
+          "type": "string"
+        }
       }
     }
   },
@@ -73,6 +154,7 @@
     "facts": "contains",
     "status": "one-of"
   },
-  "notes": "THE JOIN, AND NOTHING BUT THE JOIN. Facts above the line, rules beside it, determinations below, and the determination adds no information of its own. Everything it says is traceable to a fact with a file and a line, or to a rule with a citation and the source's own words.\n\nminItems 1 ON `facts` IS WHAT MAKES \"EVERYTHING HAS PROVENANCE\" ENFORCED RATHER THAN ASPIRATIONAL. The schema refuses the record; there is no path that produces a conclusion nobody can trace.\n\nCONCLUSIONS DO NOT MERGE. Three rules giving BSL-2 produce three determinations. A report may present the maximum containment, and the rows behind it stay separate, because which three rules those were is the question a reviewer actually has.\n\nA CONCERN IS A DETERMINATION WHOSE EFFECT IS TO TELL YOU WHAT YOU HAVE DONE. JCA 2026-12-16: \"If you design a gene drive, it should warn you that you did that.\" It carries the same provenance obligations as any other determination and three properties of its own. It fires on the design, not on a declaration: a gene drive concern fires from the construct, before any host, practice or intent is known. It is never suppressed by confidence, by count, or by a summary, and appears in full in every rendering. And it says what would make it not apply, which is `would_not_apply_if`.\n\nA CONCERN IS NOT A CONCLUSION THAT THE WORK IS PROHIBITED. Those are different effect kinds and the module does not slide between them.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
-  "created": "2026-12-17"
+  "notes": "THE JOIN, AND NOTHING BUT THE JOIN. Facts above the line, rules beside it, determinations below, and the determination adds no information of its own. Everything it says is traceable to a fact with a file and a line, or to a rule with a citation and the source's own words.\n\nminItems 1 ON `facts` IS WHAT MAKES \"EVERYTHING HAS PROVENANCE\" ENFORCED RATHER THAN ASPIRATIONAL. The schema refuses the record; there is no path that produces a conclusion nobody can trace.\n\nCONCLUSIONS DO NOT MERGE. Three rules giving BSL-2 produce three determinations. A report may present the maximum containment, and the rows behind it stay separate, because which three rules those were is the question a reviewer actually has.\n\nA CONCERN IS A DETERMINATION WHOSE EFFECT IS TO TELL YOU WHAT YOU HAVE DONE. JCA 2026-12-16: \"If you design a gene drive, it should warn you that you did that.\" It carries the same provenance obligations as any other determination and three properties of its own. It fires on the design, not on a declaration: a gene drive concern fires from the construct, before any host, practice or intent is known. It is never suppressed by confidence, by count, or by a summary, and appears in full in every rendering. And it says what would make it not apply, which is `would_not_apply_if`.\n\nA DETERMINATION IS ONLY AS STRONG AS THE WEAKEST LINK IN ITS CHAIN, which is what `rests_on` carries. Anyone may assert that a term falls within a regime's scope (biosafety.within), because no regime enumerates the strains a given lab uses. The assertion is accepted and attributed, and every determination that travelled it renders saying so: \"this exemption rests on a local claim that MC1061 is a K-12 derivative, asserted by <who> on <date>.\" Not suppressed, not downgraded, not hidden behind a confidence number. Named. An EXEMPTION is where this matters most, because an exemption is the conclusion that makes obligations go away.\n\nA CONCERN IS NOT A CONCLUSION THAT THE WORK IS PROHIBITED. Those are different effect kinds and the module does not slide between them.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "created": "2026-12-17",
+  "updated": "2026-12-17"
 }
