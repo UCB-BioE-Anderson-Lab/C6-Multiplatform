@@ -33,6 +33,38 @@ from lineart_trace import animate  # noqa: E402
 import diagrams  # noqa: E402
 
 
+# THE NARRATION, one line a scene, set under the picture as live text by explainer.js. Each
+# line says what the scene shows and what C6 does there, and nothing C6 does not do: the
+# biosafety module is specified and not built (README, docs/BIOSAFETY-SPEC.md), and its
+# line says so.
+NARRATION = {
+    "request": "A scientist asks in plain words: put amilGFP under a sucrose promoter.",
+    "parts": "C6 looks for each part in the sequence files and the freezer inventory: "
+             "DNA on hand, a gene to synthesize, or stock that is not available.",
+    "design": "It designs the construction: PCR the insert off its template, digest the "
+              "vector, and ligate the two.",
+    "simulate": "It simulates the construction file before anything is built, and checks that "
+                "the product's sequence puts the promoter in front of amilGFP.",
+    "bench": "At the bench, the construction file becomes a labsheet: what to take from the "
+             "freezer, what goes in each tube, and how to label it.",
+    "plates": "It counts the colonies on a photo of the plate, and records the settings that "
+              "counted them.",
+    "biosafety": "And what the construct carries should be checked for biosafety: that module "
+                 "is specified, and not yet built.",
+}
+
+
+def narrate(svg, names):
+    """Put each scene's line on its slide group, where explainer.js reads it."""
+    for i, name in enumerate(names):
+        if name not in NARRATION:
+            raise SystemExit(f"scene {name} has no narration")
+        tag = f'<g class="slide s{i}" data-slide="{name}"'
+        line = NARRATION[name].replace("&", "&amp;").replace('"', "&quot;")
+        svg = svg.replace(tag, f'{tag} data-narration="{line}"', 1)
+    return svg
+
+
 def splice(svg, slide_index, name, groups):
     """Replace one slide's objects with drawn ones, keeping each object's timing class."""
     start = svg.index(f'<g class="slide s{slide_index}"')
@@ -62,6 +94,7 @@ def main():
         if s["name"] in diagrams.SLIDES:
             fn, w, h = diagrams.SLIDES[s["name"]]
             svg = splice(svg, i, s["name"], fn())
+    svg = narrate(svg, [s["name"] for s in raw["slides"]])
     open(OUT, "w").write(svg)
     print(f"{os.path.relpath(OUT, ROOT)}: {len(svg) // 1024} KB, {len(slides)} scenes")
 

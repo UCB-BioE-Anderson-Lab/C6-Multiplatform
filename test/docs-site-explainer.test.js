@@ -57,4 +57,12 @@ describe('the homepage comic', () => {
       expect(svg).toContain(`>${words}</text>`);
     }
   });
+
+  it('narrates every scene, under the picture', () => {
+    const lines = [...svg.matchAll(/<g class="slide s\d" data-slide="[a-z]+" data-narration="([^"]+)"/g)];
+    expect(lines.length).toBe(7);
+    for (const [, line] of lines) expect(line.length).toBeGreaterThan(20);
+    expect(js).toMatch(/dataset\.narration/);
+    expect(js).toMatch(/className = 'film-title'/);
+  });
 });

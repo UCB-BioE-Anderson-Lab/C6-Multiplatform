@@ -47,7 +47,42 @@ if (HOST) {
       pause.addEventListener('click', () => { paused = !paused; apply(); sync(); });
       motionQ.addEventListener('change', sync);
       sync();
-      if (CAP) CAP.append(pause);
+
+      // THE NARRATION follows the picture. Each scene's line is on its slide in the SVG
+      // (`data-narration`, written by art/comic/build.py); when each scene is on screen is read
+      // off the comic's own keyframes, and the line is chosen from the animation's clock, so it
+      // stops when the picture stops. Without motion there is one scene, and one line.
+      const scenes = [...svg.querySelectorAll('g.slide')].map((g) => g.dataset.narration || '');
+      const style = svg.querySelector('style').textContent;
+      const ends = scenes.map((_, i) => {
+        const m = style.match(new RegExp(`@keyframes k${i}_0\\{(.*?)\\}\\}`));
+        const stops = m ? [...`${m[1]}}`.matchAll(/([\d.]+)%\{opacity:([01])\}/g)]
+          .map((s) => [Number(s[1]), s[2]]) : [];
+        const lastOn = stops.map((s) => s[1]).lastIndexOf('1');
+        return lastOn >= 0 && stops[lastOn + 1] ? stops[lastOn + 1][0] : 100;
+      });
+      const step = document.createElement('p');
+      step.className = 'film-step';
+      const line = document.createElement('p');
+      line.className = 'film-title';
+      let shown = -1;
+      const say = (i) => {
+        if (i === shown) return;
+        shown = i;
+        step.textContent = `${String(i + 1).padStart(2, '0')} / ${String(scenes.length).padStart(2, '0')}`;
+        line.textContent = scenes[i];
+      };
+      const clock = svg.getAnimations ? svg.getAnimations({ subtree: true })[0] : null;
+      const tick = () => {
+        if (!clock || motionQ.matches) { say(0); return; }
+        const d = clock.effect.getTiming().duration;
+        const pct = ((Number(clock.currentTime) || 0) % d) / d * 100;
+        const i = ends.findIndex((e) => pct < e);
+        say(i < 0 ? scenes.length - 1 : i);
+      };
+      tick();
+      setInterval(tick, 200);
+      if (CAP) CAP.append(step, line, pause);
 
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(([e]) => { away = !e.isIntersecting; apply(); })
