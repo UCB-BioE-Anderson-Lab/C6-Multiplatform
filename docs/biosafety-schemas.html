@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The biosafety records and the vocabulary they are written in</title>
+<meta name="description" content="Thirteen record shapes, one vocabulary, and three tables that join a construction file to a regulation. What a term deliberately does not carry, and why that is the decision everything else rests on.">
+<link rel="icon" href="brand/c6-badge.svg">
+<link rel="stylesheet" href="site/site.css">
+<link rel="stylesheet" href="site/guide.css">
+<style>
+  /* The three groups of records keep the colours the first page gave the three tables: the
+     vocabulary blue, the analysis ink, the bridges green, so a reader who has seen that page
+     carries the colour over rather than learning a second key. */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 0.8rem 0 0.4rem;
+         background: #fff; border: 1px solid var(--line); table-layout: fixed; }
+  .tbl th { text-align: left; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+            color: var(--grey); font-weight: 600; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--line); }
+  .tbl td { padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl code { font-size: 0.78rem; }
+  .tbl .q { color: var(--grey); font-style: italic; }
+  .t-vocab { border-top: 3px solid var(--blue); }
+  .t-bridge { border-top: 3px solid #2e7d5b; }
+  .t-anal { border-top: 3px solid var(--ink); }
+  .tbl-name { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
+              color: var(--grey); margin: 1.6rem 0 0; font-weight: 600; }
+
+  /* One record rendered as its fields: the field name in mono on the left, the value and the
+     reason on the right. A reader should be able to check a value against the record on disk. */
+  .rec { border: 1px solid var(--line); background: #fff; margin: 1rem 0 0.4rem; max-width: 46rem; }
+  .rec-head { background: var(--wash); padding: 0.5rem 0.9rem; border-bottom: 1px solid var(--line);
+              font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--grey); font-weight: 600; }
+  .rec dl { margin: 0; padding: 0.3rem 0; }
+  .rec dt { font-family: var(--mono); font-size: 0.78rem; color: var(--blue); padding: 0.4rem 0.9rem 0; }
+  .rec dd { margin: 0 0 0.3rem; padding: 0 0.9rem 0.4rem; font-size: 0.85rem; }
+  .rec dd .why { display: block; color: var(--grey); font-size: 0.8rem; margin-top: 0.15rem; }
+
+  .notin { border: 1px solid var(--red); border-left: 4px solid var(--red);
+           background: #fdf4f1; padding: 1rem 1.1rem; margin: 1.4rem 0; max-width: 46rem; }
+  .notin h3 { margin: 0 0 0.4rem; color: var(--red); font-size: 1rem; }
+  .notin p:last-child, .notin ul:last-child { margin-bottom: 0; }
+  .notin code { background: #fff; }
+
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.2rem 0; max-width: 46rem; }
+  .vs > div { border: 1px solid var(--line); padding: 0.9rem 1rem; background: #fff; }
+  .vs h4 { margin: 0 0 0.4rem; font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--grey); }
+  .vs p:last-child { margin-bottom: 0; font-size: 0.88rem; }
+  .vs code { font-size: 0.8rem; }
+  @media (max-width: 40rem) { .vs { grid-template-columns: 1fr; } }
+
+  .decide { border: 1px solid var(--line); background: var(--wash); padding: 1rem 1.2rem;
+            margin: 1rem 0; max-width: 46rem; }
+  .decide h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+  .decide p:last-child { margin-bottom: 0; }
+  .decide ul { margin-bottom: 0; }
+  .status { display: inline-block; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase;
+            padding: 0.15rem 0.5rem; border-radius: 3px; background: #fbeae5; color: var(--red);
+            vertical-align: middle; }
+  figure.fig { margin: 1.6rem 0 2rem; max-width: 46rem; }
+  figure.fig svg { width: 100%; height: auto; display: block; }
+  figure.fig figcaption { font-size: 0.85rem; color: var(--grey); margin-top: 0.6rem; max-width: 38rem; }
+  .svg-label { font: 500 13px var(--text); fill: var(--ink); }
+  .svg-small { font: 11px var(--text); fill: var(--grey); }
+  .svg-mono  { font: 11px var(--mono); fill: var(--ink); }
+  .svg-head  { font: 600 11px var(--text); fill: var(--grey); letter-spacing: 0.06em; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../index.html" style="display:flex;align-items:center;gap:0.6rem;text-decoration:none;color:inherit">
+      <img src="brand/c6-badge-blue.svg" alt="C6">
+      <span class="brandname">Multiplatform</span>
+    </a>
+    <nav>
+      <a href="../index.html">The demos</a>
+      <a href="../tools.html">Every function</a>
+      <a href="../guide/dna.html">The guide</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section>
+<div class="wrap">
+
+<p class="kicker" style="margin-bottom:0.3rem">The records <span class="status">Nothing built</span></p>
+<h1>What gets written down, and in whose words</h1>
+<p class="guide-lead">
+  The <a href="biosafety-proposal.html">first page</a> said the module turns an experiment into
+  facts, rules and determinations. This one opens those up. It shows a single record in full,
+  the one decision inside it that everything else rests on, and the three small tables that turn
+  a line of one of your own characterization files into something a regulation can be applied to.
+  The records exist on disk. Nothing that reads them does.
+</p>
+
+<div class="guide">
+
+<nav class="guide-toc" aria-label="On this page">
+  <h2>On this page</h2>
+  <ol>
+    <li><a href="#shapes">1. Thirteen shapes, three jobs</a></li>
+    <li><a href="#term">2. One record, in full</a></li>
+    <li><a href="#notin">3. The decision everything rests on</a></li>
+    <li><a href="#twostrains">4. One species, two answers</a></li>
+    <li><a href="#bridges">5. How your own files get in</a>
+      <ol>
+        <li><a href="#host">The host bridge</a></li>
+        <li><a href="#practice">The practice bridge</a></li>
+        <li><a href="#feature">The feature bridge</a></li>
+      </ol>
+    </li>
+    <li><a href="#refuses">6. What the records already refuse</a></li>
+    <li><a href="#all">7. All thirteen, one line each</a></li>
+    <li><a href="#decide">8. Four things only you can settle</a></li>
+  </ol>
+</nav>
+
+<div class="guide-body">
+
+<section id="shapes">
+<h2>1. Thirteen shapes, three jobs</h2>
+
+<p>
+  Everything the module ever writes is one of thirteen record shapes. They are not thirteen
+  unrelated things: they fall into three groups, and the groups are the three jobs.
+</p>
+
+<figure class="fig">
+<svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Three groups of records. The vocabulary group holds term, scope and falls-within. The bridge group holds host, practice-of and feature-of, and sits between your files and the vocabulary. The analysis group holds fact, rule, ruleset, determination, assessment, objection and brief.">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a8491"/>
+    </marker>
+  </defs>
+
+  <text class="svg-head" x="0" y="14">YOUR FILES</text>
+  <rect x="0" y="24" width="178" height="86" rx="4" fill="#fff" stroke="#d8dde3"/>
+  <text class="svg-mono" x="12" y="48">construction file</text>
+  <text class="svg-mono" x="12" y="68">characterization file</text>
+  <text class="svg-mono" x="12" y="88">sequence</text>
+
+  <text class="svg-head" x="200" y="14">THE BRIDGES</text>
+  <rect x="200" y="24" width="150" height="86" rx="4" fill="#f2f8f5" stroke="#2e7d5b"/>
+  <text class="svg-mono" x="212" y="48">host</text>
+  <text class="svg-mono" x="212" y="68">practice-of</text>
+  <text class="svg-mono" x="212" y="88">feature-of</text>
+
+  <text class="svg-head" x="400" y="14">THE VOCABULARY</text>
+  <rect x="400" y="24" width="150" height="86" rx="4" fill="#f3f7fc" stroke="#2f6fb0"/>
+  <text class="svg-mono" x="412" y="48">term</text>
+  <text class="svg-mono" x="412" y="68">scope</text>
+  <text class="svg-mono" x="412" y="88">within</text>
+
+  <text class="svg-head" x="400" y="150">THE ANALYSIS</text>
+  <rect x="400" y="160" width="320" height="110" rx="4" fill="#fff" stroke="#2b3138"/>
+  <text class="svg-mono" x="412" y="184">fact</text>
+  <text class="svg-mono" x="412" y="204">rule</text>
+  <text class="svg-mono" x="412" y="224">ruleset</text>
+  <text class="svg-mono" x="412" y="244">determination</text>
+  <text class="svg-mono" x="560" y="184">assessment</text>
+  <text class="svg-mono" x="560" y="204">objection</text>
+  <text class="svg-mono" x="560" y="224">brief</text>
+
+  <line x1="182" y1="67" x2="196" y2="67" stroke="#7a8491" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="352" y1="67" x2="396" y2="67" stroke="#7a8491" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="475" y1="112" x2="475" y2="156" stroke="#7a8491" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <text class="svg-small" x="0" y="150">Written by you,</text>
+  <text class="svg-small" x="0" y="166">for other reasons.</text>
+  <text class="svg-small" x="200" y="150">Written by hand,</text>
+  <text class="svg-small" x="200" y="166">reviewed a row</text>
+  <text class="svg-small" x="200" y="182">at a time.</text>
+  <text class="svg-small" x="0" y="206">Nothing here changes</text>
+  <text class="svg-small" x="0" y="222">to support biosafety.</text>
+</svg>
+<figcaption>
+  The bridges are the only place the two worlds touch, and they are the part a biosafety officer
+  would actually audit. Everything to their left is yours and stays as it is.
+</figcaption>
+</figure>
+
+<p>
+  <strong>The vocabulary</strong> is the words regulations are written in. A <code>term</code> is
+  one word. A <code>scope</code> is a class of them, which is what a rule is actually about. A
+  <code>within</code> edge says that a term does, or does not, belong to a class, and cites who
+  said so.
+</p>
+
+<p>
+  <strong>The bridges</strong> turn your files into that vocabulary. There are three of them and
+  they are the subject of § 5.
+</p>
+
+<p>
+  <strong>The analysis</strong> is the first page's three tables plus the paperwork around them:
+  the <code>ruleset</code> a rule came from, the <code>assessment</code> that bundles a run, the
+  <code>objection</code> a reviewing agent may file, and the <code>brief</code> an agent ran
+  under.
+</p>
+</section>
+
+<section id="term">
+<h2>2. One record, in full</h2>
+
+<p>
+  Here is a complete <code>biosafety.term</code>, the kind of row a hundred of which make up the
+  organism vocabulary. Nothing is elided.
+</p>
+
+<div class="rec">
+  <div class="rec-head">biosafety.term</div>
+  <dl>
+    <dt>id</dt>
+    <dd><code>org:ecoli-cft073</code>
+      <span class="why">Permanent. The prefix says what kind of thing it is, so a wrong reference
+      in a printed rule table is visible at a glance rather than three files away.</span></dd>
+    <dt>name</dt>
+    <dd>E. coli CFT073
+      <span class="why">What a person says. Free to change; the id never does.</span></dd>
+    <dt>kind</dt>
+    <dd><code>organism</code>
+      <span class="why">One of eleven. The eleven are listed in § 7.</span></dd>
+    <dt>definition</dt>
+    <dd>A uropathogenic strain of <em>Escherichia coli</em>, isolated from human pyelonephritis.
+      <span class="why">One line, and a reviewer reading only this line can say whether a given
+      thing is one. A definition you have to read the rules to understand is not a definition.</span></dd>
+    <dt>external</dt>
+    <dd>NCBI Taxonomy, with the date it was looked up
+      <span class="why">A list, and it may be empty. A practice has no NCBI id and that is not a
+      fault. An organism with none is a fault, and is reported as one rather than refused.</span></dd>
+    <dt>synonyms</dt>
+    <dd>CFT073, UPEC CFT073
+      <span class="why">Including the spellings your own files happen to use.</span></dd>
+    <dt>notes</dt>
+    <dd>Where it is confused with its neighbours, and the strain lineage where a rule turns on it.</dd>
+  </dl>
+</div>
+
+<p>
+  That is the whole record. Read the field list again before § 3, because the point of the next
+  section is a field that is <em>not</em> there.
+</p>
+</section>
+
+<section id="notin">
+<h2>3. The decision everything rests on</h2>
+
+<div class="notin">
+<h3>There is no risk group on that record</h3>
+<p>
+  No <code>risk_group</code>. No <code>bsl</code>. No <code>is_select_agent</code>. No severity,
+  no score, no hazard level. Not one of them, anywhere in the vocabulary, and a test refuses to
+  let anyone add one.
+</p>
+</div>
+
+<p>
+  This looks like an omission and it is the design. Consider what the obvious version would cost.
+</p>
+
+<div class="vs">
+  <div>
+    <h4>What anybody would build</h4>
+    <p>
+      <code>org:ecoli-cft073</code> carries <code>risk_group: 2</code>. Asking the risk group is a
+      lookup. It is fast, it is obvious, and every tool in this space does it.
+    </p>
+  </div>
+  <div>
+    <h4>What this does instead</h4>
+    <p>
+      The term says only what the organism <em>is</em>. Risk Group 2 is a <em>determination</em>,
+      produced by joining that term to NIH Guidelines Appendix B, and it arrives carrying the
+      citation and the date it was evaluated for.
+    </p>
+  </div>
+</div>
+
+<p>Three things break in the left-hand column, and they break quietly.</p>
+
+<ul>
+  <li>
+    <strong>The trail stops at a field.</strong> A reviewer asking why an experiment needs BSL-2
+    is told: because the database says Risk Group 2. They cannot check that against anything.
+    The whole product was the trail.
+  </li>
+  <li>
+    <strong>Two regimes can no longer disagree.</strong> They routinely do: biosafety containment,
+    dual use oversight, select agent registration and synthesis screening answer different
+    questions about the same organism and reach different answers on purpose. One field can hold
+    one of those.
+  </li>
+  <li>
+    <strong>Dates stop meaning anything.</strong> Lists change. A field has no date and no source,
+    so asking what the answer was in March, or what it will be when a rule becomes operative next
+    July, has nowhere to look.
+  </li>
+</ul>
+
+<p>
+  So: <strong>is this a select agent</strong> is not a lookup in this module. It is a question
+  asked of a named regulation on a named date, and the answer comes back with the section it came
+  from or does not come back at all.
+</p>
+
+<p class="small muted">
+  This retired a table. The specification had a <code>risk-groups</code> table of its own, which
+  was the same mistake one level up. Risk Group 2 is now a <em>class</em>, sourced to Appendix B
+  with the date it was read, and the rules are written about the class.
+</p>
+</section>
+
+<section id="twostrains">
+<h2>4. One species, two answers</h2>
+
+<p>
+  This is the case that decides how classes have to work, and it is worth following because the
+  obvious implementation gets it exactly backwards.
+</p>
+
+<p>
+  <em>E. coli</em> K-12 and <em>E. coli</em> CFT073 are the same species. NIH Guidelines Appendix
+  C exempts K-12 host-vector systems from large parts of the Guidelines. CFT073 is a Risk Group 2
+  uropathogen and is exempt from nothing. Any system that decides class membership by walking down
+  a taxonomy puts them in the same box, confidently, and the confidence is the problem.
+</p>
+
+<figure class="fig">
+<svg viewBox="0 0 720 200" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Escherichia coli as a species contains both K-12 and CFT073. Three stored rows follow. K-12 is in the Appendix C exempt class, holding true, sourced to Appendix C-II. CFT073 is not in that class, holding false, sourced to Appendix B. CFT073 is in the Risk Group 2 class, holding true, sourced to Appendix B.">
+  <defs>
+    <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a8491"/>
+    </marker>
+  </defs>
+
+  <text class="svg-head" x="0" y="20">ONE SPECIES</text>
+  <rect x="0" y="30" width="200" height="96" rx="4" fill="#fff" stroke="#d8dde3"/>
+  <text class="svg-label" x="14" y="58">Escherichia coli</text>
+  <text class="svg-mono" x="14" y="86">org:ecoli-k12</text>
+  <text class="svg-mono" x="14" y="110">org:ecoli-cft073</text>
+
+  <line x1="204" y1="78" x2="242" y2="78" stroke="#7a8491" stroke-width="1.5" marker-end="url(#ar2)"/>
+
+  <text class="svg-head" x="250" y="20">THREE STORED ROWS, EACH WITH ITS SOURCE</text>
+
+  <rect x="250" y="30" width="470" height="46" rx="4" fill="#f3f7fc" stroke="#2f6fb0"/>
+  <text class="svg-mono" x="262" y="50">org:ecoli-k12  is in  scope:appendix-c-exempt</text>
+  <text class="svg-small" x="262" y="67">holds true. Source: NIH Guidelines Appendix C-II</text>
+
+  <rect x="250" y="86" width="470" height="46" rx="4" fill="#fdf4f1" stroke="#c0392b"/>
+  <text class="svg-mono" x="262" y="106">org:ecoli-cft073  is NOT in  scope:appendix-c-exempt</text>
+  <text class="svg-small" x="262" y="123" fill="#c0392b">holds FALSE, written down. Source: NIH Guidelines Appendix B</text>
+
+  <rect x="250" y="142" width="470" height="46" rx="4" fill="#f3f7fc" stroke="#2f6fb0"/>
+  <text class="svg-mono" x="262" y="162">org:ecoli-cft073  is in  scope:risk-group-2</text>
+  <text class="svg-small" x="262" y="179">holds true. Source: NIH Guidelines Appendix B</text>
+
+</svg>
+<figcaption>
+  Class membership is stored, one row at a time, each with its source. The red row is the one a
+  taxonomy could never produce: a statement that something is deliberately <em>not</em> in a class
+  it looks like it should be in.
+</figcaption>
+</figure>
+
+<p>
+  The same shape appears again in biosecurity. Several select agents have attenuated strains that
+  are excluded from the list, and the exclusion lapses if virulence is restored. That is the same
+  row, with a condition on it.
+</p>
+
+<p>
+  <strong>And a missing row is not a false row.</strong> The question "does this term fall in this
+  class" has three answers: yes, no, and nobody has written it down. The third is reported as an
+  open item and never printed as the second.
+</p>
+</section>
+
+<section id="bridges">
+<h2>5. How your own files get in</h2>
+
+<p>
+  You asked at the start how this unifies with construction and characterization files. This is
+  the answer, and it is three tables. Take one real line from a characterization file:
+</p>
+
+<p><code>Retransform host=L.lactis method=electroporation</code></p>
+
+<p>
+  That line was written to plan a bench session. Nobody wrote it for biosafety. Two of the three
+  bridges read it anyway.
+</p>
+
+<h3 id="host">The host bridge</h3>
+
+<p class="tbl-name">biosafety.host</p>
+<table class="tbl t-bridge">
+  <thead><tr><th style="width:22%">token</th><th style="width:28%">term</th><th style="width:18%">lineage</th><th>source</th></tr></thead>
+  <tbody>
+    <tr><td><code>L.lactis</code></td><td><code>org:lactococcus-lactis</code></td><td>species</td><td class="q">to be written, with its citation</td></tr>
+    <tr><td><code>Mach1</code></td><td><code>org:ecoli-mach1</code></td><td class="q">needs sourcing</td><td class="q">to be written</td></tr>
+    <tr><td><code>BL21(DE3)</code></td><td><code>org:ecoli-bl21</code></td><td class="q">needs sourcing</td><td class="q">to be written</td></tr>
+  </tbody>
+</table>
+
+<p>
+  One row per strain. The <code>lineage</code> column is the one that matters, because Appendix C
+  exempts <em>K-12</em> host-vector systems and not every <em>E. coli</em>, and that distinction
+  is invisible in the token.
+</p>
+
+<div class="notin">
+<h3>This repository already has a host table, and it must not be reused</h3>
+<p>
+  <code>src/labplanner/design/retransform.js</code> maps a host to a transformation protocol. It
+  collapses <code>mach1</code>, <code>dh5</code>, <code>top10</code>, <code>bl21</code>,
+  <code>jm109</code> and the rest into one regular expression, because they all take the same heat
+  shock. For choosing a protocol that is correct and tidy. For Appendix C it is wrong, because
+  that union mixes lineages the exemption separates.
+</p>
+<p>
+  An exemption applied to the wrong half of that union produces a <strong>wrong conclusion
+  carrying a correct-looking citation</strong>, which is the worst output this module could ever
+  make. So the biosafety table is strain by strain and each row carries where its lineage came
+  from. That is open question 2.
+</p>
+</div>
+
+<p>
+  <strong>An unknown host is never guessed.</strong> The obvious fallback is to treat an
+  unrecognised strain as K-12, because it usually is. That is forbidden: the fact is recorded as
+  unresolved and the assessment carries it as an open item with the question on it.
+</p>
+
+<h3 id="practice">The practice bridge</h3>
+
+<p>
+  You said practices and hosts are not in the files but are implicit from them. The implication is
+  this table. The <code>method=electroporation</code> half of that line picks a protocol module,
+  and the module maps to practices.
+</p>
+
+<p class="tbl-name">biosafety.practice-of</p>
+<table class="tbl t-bridge">
+  <thead><tr><th style="width:34%">protocol</th><th style="width:36%">practices</th><th>source</th></tr></thead>
+  <tbody>
+    <tr><td><code>lactis_electroporation</code></td><td><code>prac:electroporation</code>,
+      <code>prac:culture-handling</code></td><td class="q">the protocol lines that imply each</td></tr>
+    <tr><td><code>picking_colonies_into_block</code></td><td class="q">disputed: does this generate
+      aerosols?</td><td class="q">the protocol lines</td></tr>
+    <tr><td><code>plate_reader_fluorescence</code></td><td><code>prac:instrument-reading</code></td><td class="q">the protocol lines</td></tr>
+  </tbody>
+</table>
+
+<p>
+  Thirty-three modules, mapped once, by hand, each row reviewed. The second row is there on
+  purpose: <strong>a row is the unit of disagreement.</strong> A biosafety officer who thinks
+  picking colonies is aerosol generating and we think it is not argues with one row, changes it,
+  and sees every conclusion that moves. That is why this is a table and not a function.
+</p>
+
+<p>
+  <strong>And the table knows what it does not cover.</strong> Shipping, waste, decontamination,
+  animal handling and anything done outside this toolkit are in no module, so a separate agent
+  exists only to name the practices the protocols imply but do not describe. Thirty-three rows
+  reporting themselves as complete would be worse than no rows.
+</p>
+
+<h3 id="feature">The feature bridge</h3>
+
+<p>
+  The third reads sequence, not protocol: it maps a name in the annotated feature library to a
+  term or a class. A hit on a known fluorescent protein evidences <code>fun:fluorescent-reporter</code>.
+</p>
+
+<div class="notin">
+<h3>This bridge may raise a concern and may never clear one</h3>
+<p>
+  The feature library was harvested from sequences this lab annotated. It knows what we have
+  built. So it is good evidence <em>for</em> something being present and worthless as evidence
+  that nothing is.
+</p>
+<p>
+  A sequence with no library hit is reported as <strong>not screened</strong>, never as clean, and
+  there is no code path that turns the first into the second. This matters most for the fourth
+  audience, who arrives with a sequence nobody here has ever annotated: the library would pass it,
+  and passing it is the failure.
+</p>
+</div>
+</section>
+
+<section id="refuses">
+<h2>6. What the records already refuse</h2>
+
+<p>
+  The thirteen records are on disk and nothing reads them yet. Even so, four of the specification's
+  claims are already enforced, because they are claims about shape rather than about behaviour.
+</p>
+
+<table class="tbl t-anal">
+  <thead><tr><th style="width:38%">the claim</th><th>what makes it true</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>A conclusion always has facts behind it</td>
+      <td>A determination's fact list has a minimum length of one. A conclusion with nothing behind
+        it is refused by the record itself, not logged and not printed with a warning.</td>
+    </tr>
+    <tr>
+      <td>What is unanswered is always stated</td>
+      <td>An assessment is required to carry its open items, what was never screened, and what fell
+        outside scope. Writing one means stating those, including when they are empty.</td>
+    </tr>
+    <tr>
+      <td>A fact never carries a conclusion</td>
+      <td>The fact record defines no such field, and no field like one. The line between what an
+        agent may write and what only the rules may decide holds without running anything.</td>
+    </tr>
+    <tr>
+      <td>Nothing is ever called safe</td>
+      <td>A test refuses any field name or value, anywhere in the thirteen, reading as
+        <em>safe</em>, <em>clear</em>, <em>cleared</em>, <em>passed</em> or <em>approved</em>. The
+        module reports which rules fired on which facts. It has no words for a clean bill of health.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="small muted">
+  Seventy-three assertions in all. Two of them were deliberately broken and watched fail before
+  being accepted: a risk group field added to a term, and the minimum fact count dropped to zero.
+  The other seventy-one have not been broken on purpose, which is the honest state of them.
+</p>
+</section>
+
+<section id="all">
+<h2>7. All thirteen, one line each</h2>
+
+<p class="tbl-name">The vocabulary</p>
+<table class="tbl t-vocab">
+  <tbody>
+    <tr><td style="width:30%"><code>biosafety.term</code></td><td>one word a rule can be written about, in eleven kinds: organism, cell line, virus, animal, toxin, nucleic acid, function class, material, design pattern, practice, experimental effect</td></tr>
+    <tr><td><code>biosafety.scope</code></td><td>a class of terms, which is what rules are actually about and what an abstract request names</td></tr>
+    <tr><td><code>biosafety.within</code></td><td>one stored statement that a term is, or is not, in a class, with its citation</td></tr>
+  </tbody>
+</table>
+
+<p class="tbl-name">The bridges</p>
+<table class="tbl t-bridge">
+  <tbody>
+    <tr><td style="width:30%"><code>biosafety.host</code></td><td>a host token in one of your files, to the organism it means, with its lineage</td></tr>
+    <tr><td><code>biosafety.practice-of</code></td><td>a protocol module, to the practices it involves</td></tr>
+    <tr><td><code>biosafety.feature-of</code></td><td>an annotated feature, to the term or class it evidences</td></tr>
+  </tbody>
+</table>
+
+<p class="tbl-name">The analysis</p>
+<table class="tbl t-anal">
+  <tbody>
+    <tr><td style="width:30%"><code>biosafety.fact</code></td><td>one thing asserted, with who asserted it, from which line of which file, and how sure they were</td></tr>
+    <tr><td><code>biosafety.rule</code></td><td>one row of one regime: its section, that section's own words, the classes it applies to, and what follows</td></tr>
+    <tr><td><code>biosafety.ruleset</code></td><td>one regime, and whether it is in force, draft, superseded or not yet operative. A BUA is one of these</td></tr>
+    <tr><td><code>biosafety.determination</code></td><td>one conclusion, which is a rule joined to the facts that fired it, on a stated date</td></tr>
+    <tr><td><code>biosafety.assessment</code></td><td>the whole bundle for one run, including what it could not answer</td></tr>
+    <tr><td><code>biosafety.objection</code></td><td>a reviewing agent's disagreement with a row. An output, never an input</td></tr>
+    <tr><td><code>biosafety.brief</code></td><td>the instruction one agent ran under, versioned, so a fact can name the exact wording that produced it</td></tr>
+  </tbody>
+</table>
+</section>
+
+<section id="decide">
+<h2>8. Four things only you can settle</h2>
+
+<p>
+  Each of these is a fork where both roads work and I should not pick for you. None of them blocks
+  reading this page; the second blocks writing a single real row.
+</p>
+
+<div class="decide">
+<h3>1. Who signs off a bridge row?</h3>
+<p>
+  Every row in those three tables has a space for who reviewed it. The question is what an
+  unreviewed row may do. Either an unreviewed row cannot produce a conclusion at all, which means
+  nothing works until somebody sits down with 33 protocols, or it can, and every conclusion
+  downstream of it is marked as resting on an unreviewed mapping.
+</p>
+</div>
+
+<div class="decide">
+<h3>2. How do we know a strain's lineage?</h3>
+<p>
+  When a file says <code>host=BL21</code>, whether Appendix C exempts the work depends on whether
+  that strain is a K-12 derivative. Nothing in the file says. Three ways to answer it:
+</p>
+<ul>
+  <li>take the vendor's own documentation as the source, and cite it per strain;</li>
+  <li>take a published strain genealogy as the single source for all of them;</li>
+  <li>refuse to determine Appendix C exemption for any strain whose lineage we cannot cite, and
+    report it as an open item.</li>
+</ul>
+<p>
+  I have not written a single host row, because guessing this from memory is exactly the failure
+  the whole design is built to prevent.
+</p>
+</div>
+
+<div class="decide">
+<h3>3. Should a class be required to exclude something?</h3>
+<p>
+  A class like <em>any nucleic acid</em> covers everything, so a rule written about it can never
+  fail to apply, which makes the rule look grounded while deciding nothing. I have this written as
+  a rule the tests enforce. It could instead be a warning, in case a regulation genuinely does
+  write a near-universal class. Enforce it, or report it?
+</p>
+</div>
+
+<div class="decide">
+<h3>4. One vocabulary of effects per policy, or one shared?</h3>
+<p>
+  What an experiment <em>does</em> to an organism (enhances transmissibility, confers resistance,
+  and so on) is the axis dual use policy turns on, and those are that policy's exact words. The
+  next policy will use different words for overlapping things. Either each policy keeps its own
+  words and we store the relationships between them, which is faithful and more work, or we pick
+  one set and map everything into it, which is tidier and starts losing distinctions the day a
+  policy changes.
+</p>
+</div>
+</section>
+
+<p class="small muted" style="max-width:38rem;margin-top:2rem">
+  Thirteen records in <code>sharables/</code>, the vocabulary written up in
+  <code>docs/BIOSAFETY-ONTOLOGY.md</code>, and the specification they answer to in
+  <code>docs/BIOSAFETY-SPEC.md</code>. No code reads any of it.
+</p>
+
+<div class="guide-next">
+  <p class="small muted">
+    The page before this one is <a href="biosafety-proposal.html">what the module would do</a>:
+    one experiment followed all the way through, and the same machine run over a gene drive.
+  </p>
+</div>
+
+</div><!-- /guide-body -->
+</div><!-- /guide -->
+
+</div>
+</section>
+</main>
+</body>
+</html>
