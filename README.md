@@ -1,6 +1,6 @@
 # C6-Multiplatform
 
-**Design, simulate and manage recombinant DNA experiments.**
+**Design, simulate and manage synthetic biology experiments.**
 
 [![npm version](https://img.shields.io/npm/v/c6-sim.svg?style=flat)](https://www.npmjs.com/package/c6-sim)  
 [![jsDelivr hits](https://data.jsdelivr.com/v1/package/npm/c6-sim/badge)](https://www.jsdelivr.com/package/npm/c6-sim)
