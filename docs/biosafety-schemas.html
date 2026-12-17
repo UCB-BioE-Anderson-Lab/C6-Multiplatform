@@ -114,9 +114,17 @@
       </ol>
     </li>
     <li><a href="#scopes">6. Scopes, and the ones you write yourself</a></li>
-    <li><a href="#refuses">7. What the records already refuse</a></li>
-    <li><a href="#all">8. All thirteen, one line each</a></li>
-    <li><a href="#decide">9. Four things only you can settle</a></li>
+    <li><a href="#quant">7. Asking the question about a class</a>
+      <ol>
+        <li><a href="#partition">A partition, not a verdict</a></li>
+        <li><a href="#universal">Proved by rows</a></li>
+        <li><a href="#product">Three classes at once</a></li>
+        <li><a href="#unknown">The unknown sequence</a></li>
+      </ol>
+    </li>
+    <li><a href="#refuses">8. What the records already refuse</a></li>
+    <li><a href="#all">9. All thirteen, one line each</a></li>
+    <li><a href="#decide">10. Four things only you can settle</a></li>
   </ol>
 </nav>
 
@@ -635,8 +643,193 @@
 </p>
 </section>
 
+<section id="quant">
+<h2>7. Asking the question about a class</h2>
+
+<p>
+  Everything in § 6 answers one shape of question: <em>is this thing in that class?</em> One
+  strain, one scope, one row. That is the easy direction, and on its own it makes this module a
+  lookup table.
+</p>
+
+<p>
+  <strong>The question people actually ask runs the other way.</strong> The class is not in the
+  rule, it is in the thing being assessed. <em>Any fluorescent reporter, into any K-12 strain,
+  by electroporation.</em> Nobody is describing a tube. A BUA describes a class of work. A
+  reviewer asks whether the answer survives everything the class allows. And then the reasoning
+  has to say, for every member of that class, would the assessment change?
+</p>
+
+<p>
+  Nothing in § 6 answers that. This section is what it costs.
+</p>
+
+<h3 id="partition">The answer over a class is a partition, not a verdict</h3>
+
+<p>
+  For one rule and one class there are exactly four outcomes, and only two of them are a
+  conclusion.
+</p>
+
+<table class="tbl t-anal">
+  <thead><tr><th style="width:17%">outcome</th><th style="width:40%">meaning</th><th>what you see</th></tr></thead>
+  <tbody>
+    <tr><td><code>every</code></td><td>the rule fires at every member</td><td>a determination, marked <strong>holds for every</strong></td></tr>
+    <tr><td><code>some</code></td><td>it fires at some and not others</td><td>a determination marked <strong>holds for some</strong>, carrying the member that fires it and the member that does not</td></tr>
+    <tr><td><code>none</code></td><td>it fires at no member</td><td>nothing, and only when disjointness is a stored row</td></tr>
+    <tr><td><code>undetermined</code></td><td>it cannot be decided over this class</td><td>an open item. Never a determination, and never silence</td></tr>
+  </tbody>
+</table>
+
+<p>
+  <strong><code>some</code> is the useful answer and the witness is the deliverable.</strong>
+  "BSL-2 applies to part of what you described, and here is the one that pushes it there" is a
+  sentence you can act on. A maximum taken over the class is not: it tells you to contain
+  everything at the level of the worst thing you may never do.
+</p>
+
+<div class="notin">
+<h3>Undetermined must never print as nothing applies</h3>
+<p>
+  Over a single experiment, an empty result means no rule fired on the facts. Over a class it
+  can also mean <em>we could not decide for any member</em>, and the two look identical to
+  anybody who is not already looking for the difference. One of them is the answer a PI wants.
+  The other is the module failing quietly in the one direction it must never fail quietly in.
+</p>
+<p>
+  So an assessment whose subject is a class, with no determinations <em>and</em> nothing open,
+  is a positive claim that every rule was decided for every member. Somebody has to have meant
+  it.
+</p>
+</div>
+
+<h3 id="universal">A universal is proved by rows, never by listing members</h3>
+
+<p>
+  "Any K-12 strain is Risk Group 1" cannot be answered by walking a list of strains, because the
+  next strain has not arrived yet. It is answered by a row about the classes themselves, and
+  those rows now carry a quantifier instead of a true or false.
+</p>
+
+<p class="tbl-name">biosafety.within, rows about classes</p>
+<table class="tbl t-vocab">
+  <thead><tr><th style="width:25%">child</th><th style="width:15%">quantifier</th><th style="width:23%">parent</th><th>what it proves</th></tr></thead>
+  <tbody>
+    <tr><td><code>scope:ecoli-k12-derived</code></td><td><strong>every</strong></td><td><code>scope:risk-group-1</code></td><td>a universal, with no member listed anywhere</td></tr>
+    <tr><td><code>scope:ecoli</code></td><td><strong>some</strong></td><td><code>scope:risk-group-2</code></td><td>nothing, deliberately. It stops a reader assuming the class is uniform, and it names <code>org:ecoli-cft073</code> as the reason</td></tr>
+    <tr><td><code>scope:ecoli-k12-derived</code></td><td><strong>none</strong></td><td><code>scope:select-agent</code></td><td>disjointness, which is a claim somebody signs</td></tr>
+  </tbody>
+</table>
+
+<p>
+  <strong>Why a quantifier and not a true or false.</strong> "K-12 strains are not Risk Group 2"
+  can mean no member is, or it can mean not every member is. Those are different statements, and
+  a module that reads the second as the first has just written an exemption. A row about one
+  strain still says true or false. A row about a class may not.
+</p>
+
+<p>
+  And a <em>missing</em> row is none of the three. Absence is not disjointness, which is the
+  same rule as the one above in a different coat.
+</p>
+
+<h3 id="closure">Which classes can be listed at all</h3>
+
+<p>
+  Every scope now has to say whether its members can be enumerated completely, and that is not
+  something the definition style tells you:
+</p>
+
+<div class="vs">
+  <div>
+    <h4>Closed</h4>
+    <p>
+      Appendix B's Risk Group 2 list. The list is the thing itself, so it can be walked, and a
+      universal over it can be checked by brute force as well as by a row.
+    </p>
+  </div>
+  <div>
+    <h4>Open</h4>
+    <p>
+      Your lab's strain collection: another strain arrives on Tuesday. Anything defined by a
+      sequence feature, always, because the set of things with a property is not a list anybody
+      holds. <strong>An open class may never be enumerated</strong>, so a universal over it is
+      provable only by a row.
+    </p>
+  </div>
+</div>
+
+<p>
+  <strong>And sampling is forbidden.</strong> Where no row proves the universal and the class
+  cannot be listed, the answer is undetermined. Not the first twenty members, not the ones your
+  lab has used before, and not a model asked whether anything in the class looks worrying. A
+  sampled universal is a guess wearing a determination's citation, which is the exact failure
+  the line between reduction and determination exists to prevent.
+</p>
+
+<h3 id="product">Three classes at once</h3>
+
+<p>
+  "Any fluorescent reporter into any K-12 strain by electroporation" is three classes in three
+  slots, and the subject is every combination of them. That product is never built. A rule
+  tested against it combines the per slot outcomes in this order, and the order is soundness,
+  not alphabet:
+</p>
+
+<ol>
+  <li>any slot <code>none</code> gives <strong>none</strong>, even where another slot is undetermined.</li>
+  <li>otherwise any slot <code>undetermined</code> gives <strong>undetermined</strong>.</li>
+  <li>otherwise any slot <code>some</code> gives <strong>some</strong>, with the witnesses reported per slot rather than multiplied out.</li>
+  <li>otherwise <strong>every</strong>.</li>
+</ol>
+
+<p class="small muted">
+  Only the first step is worth arguing about, and it is the one that makes a class question
+  answerable at all. Most rules are ruled out by one slot. Requiring every slot to be settled
+  before anything could be ruled out would leave almost every interesting question undetermined.
+</p>
+
+<h3 id="unknown">The unknown sequence turns out to be the same question</h3>
+
+<p>
+  Somebody hands you a DNA sequence with no provenance and asks whether it is a problem. There
+  is nothing to look up. What you have is a set of observed features and therefore a set of
+  things that have them, which is an open class by another name.
+</p>
+
+<p>
+  So that question obeys this section rather than § 6, and every answer to it is a quantified
+  answer. In particular: <strong>nothing firing over an open feature class is undetermined</strong>,
+  and printing it as a clean result would be the most consequential possible version of the
+  mistake in the red box above. The PI asking about a class of work and the analyst asking about
+  an unknown sequence are running the same evaluation. That was not visible before.
+</p>
+
+<h3 id="cost">What this commits you to</h3>
+
+<p>
+  Once universals are proved by rows, the <code>biosafety.within</code> table stops being a side
+  table that resolves strain names. It is the table the module's usefulness is made of. And most
+  of it does not exist anywhere to be copied.
+</p>
+
+<p>
+  NIH writes rules about K-12 host-vector systems. Appendix B publishes a list of agents. Neither
+  of them publishes <em>every K-12 derivative is Risk Group 1</em>, which is precisely the row
+  you need to answer a question asked about the class. So those rows will mostly carry
+  institution or local authority, and nearly every class answer will say so out loud, by the
+  rule in <a href="#weakest">§ 6</a>.
+</p>
+
+<p>
+  That is not a defect. It is the honest state of the regulations: they are written about classes
+  whose membership they never enumerate, and somebody local has always been supplying the missing
+  step quietly. The only change here is that the step is written down, attributed and dated.
+</p>
+</section>
+
 <section id="refuses">
-<h2>7. What the records already refuse</h2>
+<h2>8. What the records already refuse</h2>
 
 <p>
   The thirteen records are on disk and nothing reads them yet. Even so, four of the specification's
@@ -678,7 +871,7 @@
 </section>
 
 <section id="all">
-<h2>8. All thirteen, one line each</h2>
+<h2>9. All thirteen, one line each</h2>
 
 <p class="tbl-name">The vocabulary</p>
 <table class="tbl t-vocab">
@@ -713,7 +906,7 @@
 </section>
 
 <section id="decide">
-<h2>9. Four things only you can settle</h2>
+<h2>10. Four things only you can settle</h2>
 
 <p>
   Each of these is a fork where both roads work and I should not pick for you. None of them blocks

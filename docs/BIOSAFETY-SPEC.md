@@ -238,6 +238,7 @@ rather than told they are unknown.
     features      for basis=feature: feature names, any of which satisfies it
     members       for basis=explicit: term ids, enumerated by hand
     expression    for basis=expression: all-of / any-of / not over other scope ids
+    closure       closed | open   (§ 6.2.7)
     authority     regime | institution | local   (§ 6.2.5)
     source        where this class comes from: a citation, or who defined it
 
@@ -246,7 +247,7 @@ rendering time.
 
 **6.2.2 Falls-within is a stored edge, not a tree walk.** `biosafety.within` rows:
 
-    child         term id
+    child         term id OR scope id, and the two carry different force (§ 6.2.8)
     parent        scope id
     holds         true | false
     authority     regime | institution | local   (§ 6.2.5)
@@ -299,8 +300,32 @@ records because of it.
 host in the K-12 scope *and* a vector meeting the section's conditions. `basis: expression`,
 `all-of` over two scopes. Collapsing them would exempt a K-12 strain carrying anything at all.
 
+**6.2.7 A scope says whether its members can be listed, and no basis implies it.** `closure`
+is `closed` where the enumeration is the thing itself (Appendix B's Risk Group 2 list) and `open`
+where a member may exist that is not listed (a lab's strain collection; every `basis: feature`
+scope, always). An open scope is never enumerated, which is what makes a universal over it
+provable only through an edge. BIOSAFETY-ONTOLOGY § 7.6.
+
+**6.2.8 An edge about a class carries a quantifier; an edge about one thing carries true or
+false.** `holds: false` over a class is ambiguous between "no member is" and "not every member
+is", and reading the second as the first writes an exemption. So a scope child takes
+`quantifier` instead: `every` (containment, and the only row a universal is proved with), `none`
+(disjointness, a positive claim somebody signs) or `some` (overlap, which proves nothing and
+carries the witnesses that make it real). A missing edge is none of the three.
+BIOSAFETY-ONTOLOGY § 7.5.
+
+**6.2.9 A scope stands in the predicate or in the subject, and the second is the hard one.**
+JCA 2026-12-17: *"sans scopes, this biosafety thing is pretty trivial. But with scopes ... all
+the reasoning has to essentially say for all the things in this scope, if you made the
+modifications or did the practices with any of that, would the risk assessment change?"* The
+algebra is BIOSAFETY-ONTOLOGY § 7 in full: four outcomes (`every`, `some` with witnesses, `none`,
+`undetermined`), `undetermined` never rendering as `none`, universals proved by edges and never
+by enumeration, sampling forbidden outright, and a product of scopes joined in a stated order.
+
 Enforced by: `test/biosafety-schemas.test.js`, over the authority fields, `rests_on`, the absence
-of `taxon-descendant`, and the absence of any lineage column on the host bridge.
+of `taxon-descendant`, the absence of any lineage column on the host bridge, the required
+`closure`, the quantifier branch on a scope child, the `every | some` of `holds_for` with no
+third value, and a lexical check that no field or enum value anywhere offers to sample a class.
 
 ### 6.3 `biosafety.fact`
 
@@ -425,6 +450,12 @@ explicable.
     status        in-force | draft | not-yet-operative, from the ruleset and the rule's dates
     rests_on      the weakest authority in the satisfaction chain, and the edges below
                   regime that it travelled (§ 6.2.5)
+    quantified_over  where the SUBJECT was a class: the scope in each slot (§ 6.2.9)
+    holds_for     every | some, required whenever quantified_over is present
+    witnesses     required when holds_for is some: the members it fires at, and those it
+                  does not. A rule firing at no member produces no determination; a rule
+                  that cannot be decided over the subject produces an open item, never
+                  silence
 
 **6.6.1 A determination with an empty `facts` or no `rule` is refused at construction.** Not
 logged, not rendered with a warning: refused. This is the clause that makes "everything has

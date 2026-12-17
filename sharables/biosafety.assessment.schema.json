@@ -17,37 +17,133 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "an assessment",
     "type": "object",
-    "required": ["subject", "facts", "determinations", "concerns", "open", "not_screened", "out_of_scope", "as_of", "manifest"],
+    "required": [
+      "subject",
+      "facts",
+      "determinations",
+      "concerns",
+      "open",
+      "not_screened",
+      "out_of_scope",
+      "as_of",
+      "manifest"
+    ],
     "additionalProperties": false,
     "properties": {
       "subject": {
         "type": "object",
-        "required": ["kind", "ref"],
+        "required": [
+          "kind"
+        ],
         "additionalProperties": false,
         "properties": {
-          "kind": { "type": "string", "enum": ["experiment", "sequence"] },
-          "ref": { "type": "string" }
+          "kind": {
+            "type": "string",
+            "enum": [
+              "experiment",
+              "sequence",
+              "scope"
+            ],
+            "description": "experiment and sequence are one thing each. scope is a QUANTIFIED subject: a class of work rather than a tube, which is how a BUA is written and the only shape an unknown sequence has (BIOSAFETY-ONTOLOGY § 7.10)"
+          },
+          "ref": {
+            "type": "string",
+            "description": "required for kind experiment or sequence"
+          },
+          "slots": {
+            "type": "array",
+            "minItems": 1,
+            "description": "required for kind scope: the scope standing in each slot. The subject is their product and the product is never enumerated",
+            "items": {
+              "type": "object",
+              "required": [
+                "slot",
+                "scope"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "slot": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "scope"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "slots"
+              ]
+            },
+            "else": {
+              "required": [
+                "ref"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {
+        "type": "array",
+        "items": {
+          "type": "object"
         }
       },
-      "facts": { "type": "array", "items": { "type": "object" } },
-      "determinations": { "type": "array", "items": { "type": "object" } },
+      "determinations": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
       "concerns": {
         "type": "array",
-        "items": { "type": "object" },
+        "items": {
+          "type": "object"
+        },
         "description": "the determinations whose effect kind is concern, lifted out for prominence AND STILL PRESENT in determinations. A copy, not a move: a reader filtering the determination table must not lose them"
       },
-      "objections": { "type": "array", "items": { "type": "object" } },
+      "objections": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
       "open": {
         "type": "array",
         "description": "MANDATORY, and an empty one is a claim a reviewer will want to test",
         "items": {
           "type": "object",
-          "required": ["what", "why_needed", "who_can_answer"],
+          "required": [
+            "what",
+            "why_needed",
+            "who_can_answer"
+          ],
           "additionalProperties": false,
           "properties": {
-            "what": { "type": "string" },
-            "why_needed": { "type": "string", "description": "which determination it would change. An open item that changes nothing is noise" },
-            "who_can_answer": { "type": "string" }
+            "what": {
+              "type": "string"
+            },
+            "why_needed": {
+              "type": "string",
+              "description": "which determination it would change. An open item that changes nothing is noise"
+            },
+            "who_can_answer": {
+              "type": "string"
+            }
           }
         }
       },
@@ -56,30 +152,79 @@
         "description": "what was not looked for at all. ABSENCE IS NOT ZERO: this is the list that keeps a silent gap from reading as a clean result",
         "items": {
           "type": "object",
-          "required": ["what", "why"],
+          "required": [
+            "what",
+            "why"
+          ],
           "additionalProperties": false,
-          "properties": { "what": { "type": "string" }, "why": { "type": "string" } }
+          "properties": {
+            "what": {
+              "type": "string"
+            },
+            "why": {
+              "type": "string"
+            }
+          }
         }
       },
       "out_of_scope": {
         "type": "array",
         "items": {
           "type": "object",
-          "required": ["what", "why"],
+          "required": [
+            "what",
+            "why"
+          ],
           "additionalProperties": false,
-          "properties": { "what": { "type": "string" }, "why": { "type": "string" } }
+          "properties": {
+            "what": {
+              "type": "string"
+            },
+            "why": {
+              "type": "string"
+            }
+          }
         }
       },
-      "as_of": { "type": "string", "description": "the date determined for, passed in and never read from the clock" },
+      "as_of": {
+        "type": "string",
+        "description": "the date determined for, passed in and never read from the clock"
+      },
       "manifest": {
         "type": "object",
-        "required": ["rulesets", "tables", "briefs", "code"],
+        "required": [
+          "rulesets",
+          "tables",
+          "briefs",
+          "code"
+        ],
         "additionalProperties": false,
         "properties": {
-          "rulesets": { "type": "array", "items": { "type": "object" }, "description": "each with its retrieval date and hash" },
-          "tables": { "type": "array", "items": { "type": "object" }, "description": "each data table and its version" },
-          "briefs": { "type": "array", "items": { "type": "object" }, "description": "each agent brief and its version" },
-          "code": { "type": "string", "description": "the module version that ran" }
+          "rulesets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "each with its retrieval date and hash"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "each data table and its version"
+          },
+          "briefs": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "each agent brief and its version"
+          },
+          "code": {
+            "type": "string",
+            "description": "the module version that ran"
+          }
         },
         "description": "WHAT WOULD BE NEEDED TO REPRODUCE THIS EXACT OUTPUT. An assessment that cannot say which version of which table it used is not auditable a year later, which is when it will be audited"
       }
@@ -88,6 +233,6 @@
   "index": {
     "as_of": "exact"
   },
-  "notes": "THE FOUR REQUIRED EMPTY LISTS ARE THE POINT. `open`, `not_screened` and `out_of_scope` are mandatory, so writing an assessment means stating, positively, what is unanswered and what was never looked at. A module that reported only what it found would read identically whether it had screened everything or nothing.\n\nTHERE IS NO VOCABULARY FOR safe, clear, cleared, OR passed anywhere in this schema or in anything rendered from it, and that is enforced lexically by a test over the output. The module can say which rules fired and which did not fire on which facts. It cannot say that an experiment is safe, and the shortest path to it accidentally saying so is a field name.\n\n`concerns` IS A COPY, NOT A MOVE. Lifting the concerns out for prominence must not take them out of the determination table, because the first thing anybody does to a long table is filter it.\n\nINDEXED ONLY BY DATE. An assessment is found through its subject's own record, not by searching assessments, and indexing it by conclusion would invite exactly the query this module refuses to answer.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "notes": "THE FOUR REQUIRED EMPTY LISTS ARE THE POINT. `open`, `not_screened` and `out_of_scope` are mandatory, so writing an assessment means stating, positively, what is unanswered and what was never looked at. A module that reported only what it found would read identically whether it had screened everything or nothing.\n\nA QUANTIFIED SUBJECT CHANGES WHAT AN EMPTY RESULT MEANS. Over one experiment, no determinations means no rule fired on the facts. Over a scope it may also mean nothing could be decided for any member, and those are different answers that look the same. So an assessment whose subject is a scope and whose `determinations` and `open` are BOTH empty is a positive claim that every rule was decided over every member, and somebody has to have meant it.\n\nTHERE IS NO VOCABULARY FOR safe, clear, cleared, OR passed anywhere in this schema or in anything rendered from it, and that is enforced lexically by a test over the output. The module can say which rules fired and which did not fire on which facts. It cannot say that an experiment is safe, and the shortest path to it accidentally saying so is a field name.\n\n`concerns` IS A COPY, NOT A MOVE. Lifting the concerns out for prominence must not take them out of the determination table, because the first thing anybody does to a long table is filter it.\n\nINDEXED ONLY BY DATE. An assessment is found through its subject's own record, not by searching assessments, and indexing it by conclusion would invite exactly the query this module refuses to answer.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
   "created": "2026-12-17"
 }

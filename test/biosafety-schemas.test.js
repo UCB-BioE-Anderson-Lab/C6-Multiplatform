@@ -249,3 +249,125 @@ describe('the three bridges each carry their evidence', () => {
     expect(by('biosafety.host.schema').def.required).not.toContain('term');
   });
 });
+
+describe('a question asked over a scope', () => {
+  // BIOSAFETY-ONTOLOGY § 7. JCA 2026-12-17: "sans scopes, this biosafety thing is pretty
+  // trivial. But with scopes ... all the reasoning has to essentially say for all the things in
+  // this scope, if you made the modifications or did the practices with any of that, would the
+  // risk assessment change?" A scope in the predicate is a membership test. A scope in the
+  // SUBJECT is a universal, and these are the shape claims that keep a universal honest.
+
+  it('every scope says whether its members can be listed', () => {
+    // § 7.6. closure is not implied by any basis: Appendix B's list is explicit and closed, a
+    // lab's own strain collection is explicit and open, and a feature scope is open always.
+    const def = by('biosafety.scope.schema').def;
+    expect(def.required).toContain('closure');
+    expect(def.properties.closure.enum).toEqual(['closed', 'open']);
+  });
+
+  const withinBranch = () => {
+    const def = by('biosafety.within.schema').def;
+    const branch = (def.allOf || []).find((b) => b?.if?.properties?.child?.pattern === '^scope:');
+    expect(branch, 'a scope child must be told apart from a term child by the schema').toBeTruthy();
+    return branch;
+  };
+
+  it('an edge about a class carries a quantifier, and never a bare true or false', () => {
+    // § 7.5. "K-12 strains are not Risk Group 2" can mean no member is, or not every member is.
+    // A module that reads the second as the first has written an exemption.
+    const branch = withinBranch();
+    expect(branch.then.required).toContain('quantifier');
+    expect(branch.then.not.required, 'holds over a class is the ambiguity').toContain('holds');
+  });
+
+  it('an edge about one thing still carries true or false', () => {
+    const branch = withinBranch();
+    expect(branch.else.required).toContain('holds');
+    expect(branch.else.not.required).toContain('quantifier');
+  });
+
+  it('only one quantifier proves a universal, and overlap proves nothing', () => {
+    // § 7.4: `every` is the row a universal is proved with, and it is proved without listing a
+    // single member, which is what keeps the answer true when an unheard-of strain arrives.
+    expect(by('biosafety.within.schema').def.properties.quantifier.enum)
+      .toEqual(['every', 'none', 'some']);
+  });
+
+  it('an overlap edge must name a witness', () => {
+    // § 7.2. The witnesses are the deliverable. "Some of what you described" with nothing
+    // pointed at is a refusal that teaches the reader nothing.
+    const def = by('biosafety.within.schema').def;
+    const branch = (def.allOf || []).find((b) => b?.if?.properties?.quantifier?.const === 'some');
+    expect(branch, 'a some edge with no witnesses is a shrug').toBeTruthy();
+    expect(branch.then.required).toContain('witnesses');
+    expect(def.properties.witnesses.minItems).toBe(1);
+  });
+
+  it('a conclusion over a scope says whether it holds for every member or only some', () => {
+    // § 7.2. The difference between "BSL-2 for all of this" and "BSL-2 for one of these" is the
+    // whole answer, and a report that prints the first when it means the second tells a PI to
+    // contain everything at the level of the worst thing they may never do.
+    const def = by('biosafety.determination.schema').def;
+    expect(def.properties.holds_for.enum).toEqual(['every', 'some']);
+    const needs = (def.allOf || []).find((b) => b?.if?.required?.includes('quantified_over'));
+    expect(needs, 'a quantified subject with no holds_for is the failure').toBeTruthy();
+    expect(needs.then.required).toContain('holds_for');
+  });
+
+  it('undetermined is not a kind of conclusion', () => {
+    // § 7.3, the safety property of the whole section. An empty result meaning "no rule reaches
+    // any of this" and one meaning "we could not tell for any of this" read identically to
+    // anybody who is not looking for the difference, so the second is an open item, never a
+    // determination and never silence.
+    const def = by('biosafety.determination.schema').def;
+    for (const bad of ['undetermined', 'unknown', 'none', 'cannot-tell']) {
+      expect(def.properties.holds_for.enum).not.toContain(bad);
+    }
+    expect(by('biosafety.assessment.schema').def.required, 'where undetermined goes instead')
+      .toContain('open');
+  });
+
+  it('a determination that holds for only some members carries the ones it holds for', () => {
+    const def = by('biosafety.determination.schema').def;
+    const branch = (def.allOf || []).find((b) => b?.if?.properties?.holds_for?.const === 'some');
+    expect(branch).toBeTruthy();
+    expect(branch.then.required).toContain('witnesses');
+    expect(def.properties.witnesses.properties.fires.minItems).toBe(1);
+  });
+
+  it('a subject may be a class, and then it names a scope per slot', () => {
+    // § 7.8. "Any fluorescent reporter into any K-12 strain by electroporation" is three slots,
+    // and § 7.10: an unknown sequence has no identity either, only features, which is a class
+    // by another name. The fourth audience and the first run the same evaluation.
+    const subject = by('biosafety.assessment.schema').def.properties.subject;
+    expect(subject.properties.kind.enum).toContain('scope');
+    const branch = (subject.allOf || []).find((b) => b?.if?.properties?.kind?.const === 'scope');
+    expect(branch.then.required).toContain('slots');
+  });
+
+  it('nothing in the records offers to sample a class', () => {
+    // § 7.7. Where a product is too large and no universal edge exists, the answer is
+    // undetermined. Not the first twenty members, not the ones the lab has used before, and not
+    // a model asked whether anything in the class looks worrying. A sampled universal is a guess
+    // wearing a determination's citation.
+    const BAD = /^(sample|sampled|sampling|representative|typical|spot_check|worst_case|approximate)$/i;
+    const walk = (node, where) => {
+      if (Array.isArray(node)) return node.forEach((n) => walk(n, where));
+      if (!node || typeof node !== 'object') return;
+      for (const [k, v] of Object.entries(node)) {
+        if (k === 'properties' && v && typeof v === 'object') {
+          for (const name of Object.keys(v)) {
+            expect(BAD.test(name), `${where}: a ${name} field is a sampled answer`).toBe(false);
+          }
+        }
+        if (k === 'enum' && Array.isArray(v)) {
+          for (const val of v) {
+            expect(BAD.test(String(val)), `${where}: ${val} is a sampled answer`).toBe(false);
+          }
+        }
+        walk(v, where);
+      }
+    };
+    for (const [id, { def }] of Object.entries(recs).map(([id, r]) => [id, r])) walk(def, id);
+  });
+});

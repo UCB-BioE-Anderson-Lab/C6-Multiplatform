@@ -21,6 +21,7 @@
       "id",
       "name",
       "basis",
+      "closure",
       "authority",
       "source"
     ],
@@ -49,6 +50,14 @@
           "expression"
         ],
         "description": "how membership is decided. There is no taxon-descendant basis: membership is stored edges (biosafety.within), so a basis meaning 'everything beneath this in a tree' would be either a walk of a taxonomy we do not own or a synonym for the edges. Nesting a scope inside a scope is basis expression with any-of"
+      },
+      "closure": {
+        "type": "string",
+        "enum": [
+          "closed",
+          "open"
+        ],
+        "description": "WHETHER THE MEMBERS CAN BE LISTED COMPLETELY, and it is not implied by any basis. closed: the enumeration is the thing itself, as Appendix B's Risk Group 2 list is. open: members may exist that are not listed, as a lab's own strain collection does and as every basis=feature scope does. An OPEN scope may never be enumerated, so a universal over it is provable only through a scope-to-scope edge (BIOSAFETY-ONTOLOGY § 7.6)"
       },
       "authority": {
         "type": "string",
@@ -119,9 +128,10 @@
     "term": "exact",
     "features": "contains",
     "members": "contains",
-    "authority": "one-of"
+    "authority": "one-of",
+    "closure": "one-of"
   },
-  "notes": "DEFINING A SCOPE IS CLOSED; SAYING WHAT IS IN ONE IS OPEN. Nobody redefines a scope they do not own: a local record that changed what NIH means by K-12 host-vector systems would produce a wrong determination carrying a correct-looking citation. Membership is the opposite, and biosafety.within is where that is handled.\n\nTHE K-12 CASE IS WHY `authority` EXISTS. JCA 2026-12-17: \"you refer to the 'k12' lineage, and all that is in it, so hb101, mg1655 etc. It is an abstraction, but one upon which NIH has specifically defined rules about ... A user may define their own scopes too, so how does that work?\" K-12 is a scope with regime authority. HB101 and MG1655 are terms with edges into it. A lab's own strain collection is a scope with local authority. Both are scopes and they are not interchangeable, and this field is the difference.\n\nAPPENDIX C'S SCOPE IS NOT THE K-12 SCOPE. Appendix C exempts K-12 HOST-VECTOR SYSTEMS: a host in the K-12 scope AND a vector meeting the section's conditions. So it is basis expression, all-of over two scopes. Collapsing the two would exempt a K-12 strain carrying anything at all.\n\nA SCOPE IS INTENSIONAL IN THE TABLE AND EXTENSIONAL AT EVALUATION. The record is written once; what satisfies it is decided per fact per `as_of` date from stored edges. Nothing is expanded into a member list at load time, because the member list has a date and the table does not.\n\nA SCOPE HAS EXACTLY ONE FACET, taken from its members' kinds. Asking whether a practice fact satisfies an AGENT scope raises rather than returning false: a rule written about human cell lines and tested against a pipetting fact is a coding error IN THE RULE TABLE, and \"does not hold\" would bury it in a column of plausible negatives. Fail closed.\n\nA SCOPE SHOULD BE FALSIFIABLE (proposed, BIOSAFETY-ONTOLOGY § 6.3, open): there should exist at least one term in the table that it does not cover. \"Any nucleic acid\" is not a scope, it is a way of making a rule that cannot fail to apply look grounded, and test/schema-index.test.js already names that failure one layer down: \"a rule that cannot fail.\"\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "notes": "DEFINING A SCOPE IS CLOSED; SAYING WHAT IS IN ONE IS OPEN. Nobody redefines a scope they do not own: a local record that changed what NIH means by K-12 host-vector systems would produce a wrong determination carrying a correct-looking citation. Membership is the opposite, and biosafety.within is where that is handled.\n\nTHE K-12 CASE IS WHY `authority` EXISTS. JCA 2026-12-17: \"you refer to the 'k12' lineage, and all that is in it, so hb101, mg1655 etc. It is an abstraction, but one upon which NIH has specifically defined rules about ... A user may define their own scopes too, so how does that work?\" K-12 is a scope with regime authority. HB101 and MG1655 are terms with edges into it. A lab's own strain collection is a scope with local authority. Both are scopes and they are not interchangeable, and this field is the difference.\n\nAPPENDIX C'S SCOPE IS NOT THE K-12 SCOPE. Appendix C exempts K-12 HOST-VECTOR SYSTEMS: a host in the K-12 scope AND a vector meeting the section's conditions. So it is basis expression, all-of over two scopes. Collapsing the two would exempt a K-12 strain carrying anything at all.\n\nA SCOPE STANDS IN TWO PLACES AND THEY ARE NOT THE SAME OPERATION. In the predicate, a rule names it and one thing is tested against it: membership, three-valued. In the subject, the thing being assessed IS the scope (\"any fluorescent reporter into any K-12 strain\"), and the question becomes whether the determination holds for EVERY member. JCA 2026-12-17: \"all the reasoning has to essentially say for all the things in this scope, if you made the modifications or did the practices with any of that, would the risk assessment change?\" The second direction is what `closure` exists for, and BIOSAFETY-ONTOLOGY § 7 is the algebra.\n\nA SCOPE CONTAINING `not` MAY HEAD A QUANTIFIED SUBJECT ONLY WHEN closure IS closed. Nothing can be proved to hold for every non-member of an open set.\n\nA SCOPE IS INTENSIONAL IN THE TABLE AND EXTENSIONAL AT EVALUATION. The record is written once; what satisfies it is decided per fact per `as_of` date from stored edges. Nothing is expanded into a member list at load time, because the member list has a date and the table does not.\n\nA SCOPE HAS EXACTLY ONE FACET, taken from its members' kinds. Asking whether a practice fact satisfies an AGENT scope raises rather than returning false: a rule written about human cell lines and tested against a pipetting fact is a coding error IN THE RULE TABLE, and \"does not hold\" would bury it in a column of plausible negatives. Fail closed.\n\nA SCOPE SHOULD BE FALSIFIABLE (proposed, BIOSAFETY-ONTOLOGY § 6.3, open): there should exist at least one term in the table that it does not cover. \"Any nucleic acid\" is not a scope, it is a way of making a rule that cannot fail to apply look grounded, and test/schema-index.test.js already names that failure one layer down: \"a rule that cannot fail.\"\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
   "created": "2026-12-17",
   "updated": "2026-12-17"
 }

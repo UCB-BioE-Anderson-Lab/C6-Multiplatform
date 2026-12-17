@@ -144,17 +144,115 @@
         "items": {
           "type": "string"
         }
+      },
+      "quantified_over": {
+        "type": "array",
+        "description": "present when the SUBJECT was a scope rather than one thing: the scope standing in each slot. \"Any fluorescent reporter into any K-12 strain by electroporation\" is three slots, and the subject is their product, WHICH IS NEVER ENUMERATED (BIOSAFETY-ONTOLOGY § 7.8)",
+        "items": {
+          "type": "object",
+          "required": [
+            "slot",
+            "scope"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "slot": {
+              "type": "string",
+              "examples": [
+                "host",
+                "insert",
+                "practice"
+              ]
+            },
+            "scope": {
+              "type": "string"
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "every",
+                "some"
+              ],
+              "description": "this slot's own outcome. none and undetermined never reach a determination: none produces no record, undetermined produces an open item"
+            }
+          }
+        }
+      },
+      "holds_for": {
+        "type": "string",
+        "enum": [
+          "every",
+          "some"
+        ],
+        "description": "REQUIRED WHENEVER quantified_over IS PRESENT, and the difference between the two is the whole answer. every: the rule fires at every member of the subject. some: it fires at some and not others, and `witnesses` says which. THERE IS NO THIRD VALUE HERE: a rule firing at no member produces no determination, and a rule that cannot be decided over the subject produces an open item on the assessment and NEVER silence (§ 7.3)"
+      },
+      "witnesses": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fires"
+        ],
+        "properties": {
+          "fires": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "description": "members that make the rule fire, reported per slot rather than multiplied out"
+          },
+          "does_not_fire": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "members that do not"
+          }
+        },
+        "description": "REQUIRED WHEN holds_for IS some. The witnesses are the deliverable: a PI can act on \"this applies to some of what you described, here is the one that pushes it there\" and cannot act on a maximum taken over the class"
       }
-    }
+    },
+    "allOf": [
+      {
+        "if": {
+          "required": [
+            "quantified_over"
+          ]
+        },
+        "then": {
+          "required": [
+            "holds_for"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "holds_for": {
+              "const": "some"
+            }
+          },
+          "required": [
+            "holds_for"
+          ]
+        },
+        "then": {
+          "required": [
+            "witnesses"
+          ]
+        }
+      }
+    ]
   },
   "index": {
     "id": "exact",
     "rule": "exact",
     "ruleset": "exact",
     "facts": "contains",
-    "status": "one-of"
+    "status": "one-of",
+    "holds_for": "one-of"
   },
-  "notes": "THE JOIN, AND NOTHING BUT THE JOIN. Facts above the line, rules beside it, determinations below, and the determination adds no information of its own. Everything it says is traceable to a fact with a file and a line, or to a rule with a citation and the source's own words.\n\nminItems 1 ON `facts` IS WHAT MAKES \"EVERYTHING HAS PROVENANCE\" ENFORCED RATHER THAN ASPIRATIONAL. The schema refuses the record; there is no path that produces a conclusion nobody can trace.\n\nCONCLUSIONS DO NOT MERGE. Three rules giving BSL-2 produce three determinations. A report may present the maximum containment, and the rows behind it stay separate, because which three rules those were is the question a reviewer actually has.\n\nA CONCERN IS A DETERMINATION WHOSE EFFECT IS TO TELL YOU WHAT YOU HAVE DONE. JCA 2026-12-16: \"If you design a gene drive, it should warn you that you did that.\" It carries the same provenance obligations as any other determination and three properties of its own. It fires on the design, not on a declaration: a gene drive concern fires from the construct, before any host, practice or intent is known. It is never suppressed by confidence, by count, or by a summary, and appears in full in every rendering. And it says what would make it not apply, which is `would_not_apply_if`.\n\nA DETERMINATION IS ONLY AS STRONG AS THE WEAKEST LINK IN ITS CHAIN, which is what `rests_on` carries. Anyone may assert that a term falls within a regime's scope (biosafety.within), because no regime enumerates the strains a given lab uses. The assertion is accepted and attributed, and every determination that travelled it renders saying so: \"this exemption rests on a local claim that MC1061 is a K-12 derivative, asserted by <who> on <date>.\" Not suppressed, not downgraded, not hidden behind a confidence number. Named. An EXEMPTION is where this matters most, because an exemption is the conclusion that makes obligations go away.\n\nA CONCERN IS NOT A CONCLUSION THAT THE WORK IS PROHIBITED. Those are different effect kinds and the module does not slide between them.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "notes": "THE JOIN, AND NOTHING BUT THE JOIN. Facts above the line, rules beside it, determinations below, and the determination adds no information of its own. Everything it says is traceable to a fact with a file and a line, or to a rule with a citation and the source's own words.\n\nminItems 1 ON `facts` IS WHAT MAKES \"EVERYTHING HAS PROVENANCE\" ENFORCED RATHER THAN ASPIRATIONAL. The schema refuses the record; there is no path that produces a conclusion nobody can trace.\n\nA CONCLUSION OVER A SCOPE IS A PARTITION, NOT A VERDICT. JCA 2026-12-17: \"all the reasoning has to essentially say for all the things in this scope, if you made the modifications or did the practices with any of that, would the risk assessment change?\" Four outcomes, and only two of them are a determination: every (a determination), some (a determination carrying its witnesses), none (no record), undetermined (an open item). The fourth NEVER renders as the third, because an empty result that means \"no rule reaches any of this\" and one that means \"we could not tell for any of this\" read identically to anybody not looking for the difference.\n\nCONCLUSIONS DO NOT MERGE. Three rules giving BSL-2 produce three determinations. A report may present the maximum containment, and the rows behind it stay separate, because which three rules those were is the question a reviewer actually has.\n\nA CONCERN IS A DETERMINATION WHOSE EFFECT IS TO TELL YOU WHAT YOU HAVE DONE. JCA 2026-12-16: \"If you design a gene drive, it should warn you that you did that.\" It carries the same provenance obligations as any other determination and three properties of its own. It fires on the design, not on a declaration: a gene drive concern fires from the construct, before any host, practice or intent is known. It is never suppressed by confidence, by count, or by a summary, and appears in full in every rendering. And it says what would make it not apply, which is `would_not_apply_if`.\n\nA DETERMINATION IS ONLY AS STRONG AS THE WEAKEST LINK IN ITS CHAIN, which is what `rests_on` carries. Anyone may assert that a term falls within a regime's scope (biosafety.within), because no regime enumerates the strains a given lab uses. The assertion is accepted and attributed, and every determination that travelled it renders saying so: \"this exemption rests on a local claim that MC1061 is a K-12 derivative, asserted by <who> on <date>.\" Not suppressed, not downgraded, not hidden behind a confidence number. Named. An EXEMPTION is where this matters most, because an exemption is the conclusion that makes obligations go away.\n\nA CONCERN IS NOT A CONCLUSION THAT THE WORK IS PROHIBITED. Those are different effect kinds and the module does not slide between them.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
   "created": "2026-12-17",
   "updated": "2026-12-17"
 }
