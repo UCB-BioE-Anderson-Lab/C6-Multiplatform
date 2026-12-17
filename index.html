@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>C6-Multiplatform: design, simulate and manage recombinant DNA experiments</title>
-<meta name="description" content="Design, simulate and manage recombinant DNA experiments. An open source toolkit for the computational work around a wetlab synthetic biology experiment: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and sequencing verification. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
+<meta name="description" content="Design, simulate and manage recombinant DNA experiments. An open source toolkit for the computational work around a wetlab synthetic biology experiment: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and the sequencing plan that checks a clone. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
 <link rel="stylesheet" href="docs/site/site.css?v=261216133000">
 </head>
@@ -38,8 +38,9 @@
       <h1>Design, simulate and manage recombinant DNA experiments.</h1>
       <p class="sub-2">C6-Multiplatform simulates construction files, designs oligos, draws and
         annotates sequences, tracks what is in the freezer, counts colonies on a photo of a plate,
-        compares sequencing reads to the intended map, and does most of the other computational
-        work a synthetic biology experiment needs around the bench.</p>
+        plans the sequencing that checks a clone and fixes the words its result is reported in, and
+        does most of the other computational work a synthetic biology experiment needs around the
+        bench.</p>
       <p class="sub-2">The main way to use it is to clone it beside your experiment and open the
         folder in Claude Code, Codex or another agent that runs commands. You say what you want in
         ordinary words; the agent does the design and keeps the records, and what it leaves on
@@ -56,7 +57,7 @@
         <span class="chip">bench plans</span>
         <span class="chip">inventory</span>
         <span class="chip">annotation</span>
-        <span class="chip">sequencing calls</span>
+        <span class="chip">sequencing verdicts</span>
         <span class="chip">gel and plate images</span>
       </div>
       <div class="cta">
@@ -90,8 +91,9 @@
         <span class="num">1</span>
         <h3>It checks designs as well as drawing them</h3>
         <p>Given a construction file, C6 works out what the steps should produce and compares
-          that to the plasmid you said you were building. Given a sequencing read, it says whether
-          the read matches the intended map. Given a plan and a freezer, it says whether the tube
+          that to the plasmid you said you were building. Given a bare sequence, it finds the parts again and says
+          what the construct would express, which is how you check that what you built is what you
+          meant. Given a plan and a freezer, it says whether the tube
           in the box is the one the plan called for.</p>
       </div>
       <div>
@@ -141,10 +143,9 @@
         <dd>Freezer boxes drawn as the grids they physically are, the tube a reaction should be set
           up from chosen and justified, and holds on the wells a planned experiment will fill.</dd>
 
-        <dt><a href="#images">Image analysis and verification</a></dt>
-        <dd>Colony counts off a photo of a plate, band sizes off a photo of a gel, sequencing reads
-          against the intended map, and the evidence behind every claim the toolkit makes about
-          its own behavior.</dd>
+        <dt><a href="#images">Image analysis</a></dt>
+        <dd>Colony counts off a photo of a plate, band sizes off a photo of a gel, every threshold
+          a named dial, and the benchmark results behind what those tools claim.</dd>
 
         <dt><a href="#low">Sequence utilities</a></dt>
         <dd>Reverse complement, GC content, translation, repeats, and the polynucleotide model with
@@ -230,7 +231,7 @@ what I have not specified that you need.</pre>
         <span class="spacer"></span>
         <button type="button" class="btn-quiet copy">Copy</button>
       </div>
-      <p class="why">This is the validation half: reads compared against the intended map, and a plain answer about which clones are right.</p>
+      <p class="why">The validation half: the agent reads the traces against the map C6 simulated, and reports each clone in the eight words C6 fixes for it.</p>
       <pre>Clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform and
 read sharables/skills/characterization.json, then follow it.
 
