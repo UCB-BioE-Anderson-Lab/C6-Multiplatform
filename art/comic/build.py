@@ -33,25 +33,25 @@ from lineart_trace import animate  # noqa: E402
 import diagrams  # noqa: E402
 
 
-# THE NARRATION, one line a scene, set under the picture as live text by explainer.js. Each
-# line says what the scene shows and what C6 does there, and nothing C6 does not do: the
-# biosafety module is specified and not built (README, docs/BIOSAFETY-SPEC.md), and its
-# line says so.
+# THE NARRATION, one line a scene, set under the picture as live text by explainer.js.
+# Chris's wording (2026-12-17).
 NARRATION = {
-    "request": "C6 presents an LLM with a bag of tools that let it respond to a scientist's "
+    "request": "C6 equips an LLM with a suite of tools for responding to a scientist's "
                "requests in plain language.",
-    "parts": "C6 looks for each part in the sequence files and the freezer inventory: "
-             "DNA on hand, a gene to synthesize, or stock that is not available.",
-    "design": "It designs the construction: PCR the insert off its template, digest the "
-              "vector, and ligate the two.",
-    "simulate": "It simulates the construction file before anything is built, and checks that "
-                "the product's sequence puts the promoter in front of amilGFP.",
-    "bench": "At the bench, the construction file becomes a labsheet: what to take from the "
-             "freezer, what goes in each tube, and how to label it.",
-    "plates": "It counts the colonies on a photo of the plate, and records the settings that "
-              "counted them.",
-    "biosafety": "And what the construct carries should be checked for biosafety: that module "
-                 "is specified, and not yet built.",
+    "parts": "C6 organizes and queries inventories of sequences and physical samples to "
+             "identify sources of DNA that can satisfy a design.",
+    "design": "The construction plan is captured in a Construction File, a formal description "
+              "of the molecular biology to be performed and a persistent record of the "
+              "experimental design.",
+    "simulate": "C6 simulates the molecular transformations described in a Construction File "
+                "to identify design errors and predict the sequences of the resulting DNA "
+                "products.",
+    "bench": "C6 compiles experimental plans into labsheets that guide the experimentalist "
+             "through procedures at the bench.",
+    "plates": "C6 supports planning for data collection, maintaining experimental records, "
+              "and analyzing data from gels, plates, sequencing, and other measurements.",
+    "biosafety": "C6 also includes biosafety tools under development to support administrative "
+                 "documentation and the assessment of experimental risks.",
 }
 
 

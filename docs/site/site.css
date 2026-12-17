@@ -702,7 +702,9 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 .film-request { margin: 0 0 0.6rem; text-align: center; font-size: 0.92rem; color: var(--ink); }
 .film-request span { color: var(--grey); display: block; font-size: 0.72rem;
   letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.25rem; }
-.film-title { margin: 0; font-size: 0.95rem; line-height: 1.45; color: var(--ink); }
+/* room for three lines of narration, so the Pause button under it stays where it is */
+.film-title { margin: 0; font-size: 0.95rem; line-height: 1.45; color: var(--ink);
+  min-height: calc(3 * 1.45em); }
 .film-title a { color: var(--blue); white-space: nowrap; }
 .film-title a:hover { color: #04395a; }
 .film-stages { display: flex; gap: 0.5rem; justify-content: center; margin-top: 0.4rem; }
