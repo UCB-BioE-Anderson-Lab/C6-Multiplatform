@@ -264,6 +264,27 @@ pre.install {
 pre.install .c { color: #9a9a92; }
 pre.install .p { color: var(--yellow); }
 
+/* ------------------------------------------------ the restructure's own layout (step 1 of
+   docs/SITE-REDESIGN-PLAN.md). Structure only: the shared colour, type and spacing tokens are
+   step 2, and these rules are expected to be replaced by them rather than extended. */
+.layers .two { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3rem; }
+.layers h2 { font-size: 1.35rem; margin: 0 0 0.6rem; }
+.layers p { margin: 0 0 0.6rem; }
+/* the four steps of the workflow, as a strip a reader takes in without reading it twice */
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 2rem 0 0; padding: 0;
+  list-style: none; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.flow li { padding: 0.9rem 1rem; border-left: 1px solid var(--line); background: var(--paper); }
+.flow li:first-child { border-left: 0; }
+.flow strong { display: block; font-size: 0.95rem; margin-bottom: 0.2rem; }
+.flow span { font-size: 0.86rem; color: #41413e; }
+.demo-index { margin: 1.4rem 0 0; padding-left: 1.4rem; columns: 2; font-size: 0.95rem; }
+.demo-index li { margin: 0 0 0.35rem; break-inside: avoid; }
+@media (max-width: 760px) {
+  .layers .two { grid-template-columns: 1fr; gap: 2rem; }
+  .flow { grid-template-columns: repeat(2, 1fr); }
+  .flow li:nth-child(3) { border-left: 0; }
+  .demo-index { columns: 1; }
+}
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.2rem; margin-top: 2rem; }
 .card { border: 1px solid var(--line); border-radius: 4px; padding: 1.1rem 1.2rem; background: var(--paper); }
 .card h3 { margin: 0 0 0.3rem; font-size: 1rem; }

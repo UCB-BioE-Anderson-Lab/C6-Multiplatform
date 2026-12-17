@@ -6,7 +6,7 @@
 <title>C6-Multiplatform: design, simulate and manage recombinant DNA experiments</title>
 <meta name="description" content="Design, simulate and manage recombinant DNA experiments. An open source toolkit for the computational work around a wetlab synthetic biology experiment: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and the sequencing plan that checks a clone. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="docs/site/site.css?v=261216133000">
+<link rel="stylesheet" href="docs/site/site.css?v=261216180000">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the content</a>
@@ -16,15 +16,10 @@
     <img src="docs/brand/c6-badge-blue.svg" alt="C6">
     <span class="brandname">Multiplatform</span>
     <nav>
-      <a href="#llm">With an agent</a>
-      <a href="#run">Simulate</a>
-      <a href="#design">Design</a>
-      <a href="#see">See</a>
-      <a href="#bench">Plan</a>
-      <a href="#freezer">Freezer</a>
-      <a href="#images">Images</a>
-      <a href="tools.html">Every function</a>
-      <a href="prompts.html">Prompt runs</a>
+      <a href="#llm">Get started</a>
+      <a href="#demos">Live demos</a>
+      <a href="#images">Image analysis</a>
+      <a href="#reference">Reference</a>
       <a href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">GitHub</a>
     </nav>
   </div>
@@ -41,17 +36,6 @@
         plans the sequencing that checks a clone and fixes the words its result is reported in, and
         does most of the other computational work a synthetic biology experiment needs around the
         bench.</p>
-      <p class="sub-2">The main way to use it is to clone it beside your experiment and open the
-        folder in Claude Code, Codex or another agent that runs commands. You say what you want in
-        ordinary words; the agent does the design and keeps the records, and what it leaves on
-        disk is already in the form the next step needs: oligos in the IDT bulk order form, maps
-        as GenBank files, labsheets, one folder per experiment. Nine skills ship beside the code,
-        so the model gets the order the work goes in and the rules that hold throughout, not just
-        the functions.</p>
-      <p class="sub-2">The analysis is deterministic. Sequences are simulated by tested
-        algorithms rather than predicted by the model, so a plan is checked base by base before it
-        is built, and the same input gives the same answer every time. Those functions also run in
-        a browser, in Node.js and in Google Apps Script with no model involved.</p>
       <div class="chips">
         <span class="chip">simulation</span>
         <span class="chip">bench plans</span>
@@ -61,8 +45,8 @@
         <span class="chip">gel and plate images</span>
       </div>
       <div class="cta">
-        <a class="btn btn-primary" href="#run">Run one of these yourself</a>
-        <a class="btn btn-ghost" href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">Source on GitHub</a>
+        <a class="btn btn-primary" href="#llm">Get started</a>
+        <a class="btn btn-ghost" href="#demos">Try a browser demo</a>
       </div>
     </div>
 
@@ -76,89 +60,37 @@
 </div>
 
 
-
-<section>
-  <div class="wrap">
-    <p class="kicker">What it is</p>
-    <h2 class="measure">A library, maintained alongside the experiments it is used on.</h2>
-    <p class="lede measure">C6 is open source and it keeps growing. Almost every function in it is
-      pure: text or data in, text or data out, with no hidden state and nothing to configure. DNA
-      design is one of its eight areas. The other seven are the work around a design: the bench plan, the
-      materials, the freezer, and the data that comes back.</p>
-
-    <div class="three">
-      <div>
-        <span class="num">1</span>
-        <h3>It checks designs as well as drawing them</h3>
-        <p>Given a construction file, C6 works out what the steps should produce and compares
-          that to the plasmid you said you were building. Given a bare sequence, it finds the parts again and says
-          what the construct would express, which is how you check that what you built is what you
-          meant. Given a plan and a freezer, it says whether the tube
-          in the box is the one the plan called for.</p>
-      </div>
-      <div>
-        <span class="num">2</span>
-        <h3>A failed step names the cause</h3>
-        <p>When a step cannot work, the message says which primer failed to anneal and to what,
-          which site was missing, or which overhangs did not match. In one of the recorded agent runs, a PCR that gave nothing at the bench came back as the wrong template, with
-          the 18 bases that were looked for and not found.</p>
-      </div>
-      <div>
-        <span class="num">3</span>
-        <h3>High level and low level functions</h3>
-        <p>Each assembly standard has one call. Underneath are the primitives: polynucleotides
-          carrying their own ends, topology and modifications, enzymes, annealing, layout. All 447
-          exported functions can be called on their own, and 352 of them run in a box on the
-          function page.</p>
-      </div>
+<!-- ========================================================== the two layers -->
+<section class="layers">
+  <div class="wrap two">
+    <div>
+      <h2>Work with an agent</h2>
+      <p>The main way to use it is to clone it beside your experiment and open the
+        folder in Claude Code, Codex or another agent that runs commands. You say what you want in
+        ordinary words; the agent does the design and keeps the records, and what it leaves on
+        disk is already in the form the next step needs: oligos in the IDT bulk order form, maps
+        as GenBank files, labsheets, one folder per experiment. Nine skills ship beside the code,
+        so the model gets the order the work goes in and the rules that hold throughout, not just
+        the functions.</p>
     </div>
-
-    <div class="scope">
-      <h3>What it covers</h3>
-      <dl>
-        <dt><a href="#run">Design and simulation</a></dt>
-        <dd>Construction files, oligo design for the common assembly standards, Golden Gate,
-          Gibson, PCR, digests and ligations, and an enumerator that returns every design meeting
-          your constraints together with a reason for each one it rejected.</dd>
-
-        <dt><a href="#design">Genetic design</a></dt>
-        <dd>One call per assembly standard: BglBrick, BioBrick, MoClo, or an oligo spanning a
-          junction, each carrying the sites and scars the standard requires.</dd>
-
-        <dt><a href="#see">Views</a></dt>
-        <dd>One molecule at four levels of detail, from the whole annotated plasmid down to the
-          sugars and phosphates, drawn from coordinates the command line uses too.</dd>
-
-        <dt><a href="#annotate">Annotation</a></dt>
-        <dd>Features found in a bare sequence against a library of known parts, the transcriptional
-          units that implies, which proteins get expressed, and which coding sequences are sitting
-          in the construct doing nothing.</dd>
-
-        <dt><a href="#bench">Bench planning</a></dt>
-        <dd>A construction file becomes sessions, labsheets and a lab packet: what to pull from
-          which box, what goes in each tube, what to label it, which controls to run, and the
-          media and buffers to make.</dd>
-
-        <dt><a href="#freezer">Inventory</a></dt>
-        <dd>Freezer boxes drawn as the grids they physically are, the tube a reaction should be set
-          up from chosen and justified, and holds on the wells a planned experiment will fill.</dd>
-
-        <dt><a href="#images">Image analysis</a></dt>
-        <dd>Colony counts off a photo of a plate, band sizes off a photo of a gel, every threshold
-          a named dial, and the benchmark results behind what those tools claim.</dd>
-
-        <dt><a href="#low">Sequence utilities</a></dt>
-        <dd>Reverse complement, GC content, translation, repeats, and the polynucleotide model with
-          real ends that the rest is built on.</dd>
-      </dl>
-      <p class="small muted">Thirty one commands today.</p>
+    <div>
+      <h2>Deterministic by design</h2>
+      <p>The analysis is deterministic. Sequences are simulated by tested
+        algorithms rather than predicted by the model, so a plan is checked base by base before it
+        is built, and the same input gives the same answer every time. Those functions also run in
+        a browser, in Node.js and in Google Apps Script with no model involved.</p>
+      <p><a href="https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform">Read the source on GitHub</a></p>
     </div>
   </div>
 </section>
 
+
+
+
+
 <section class="alt" id="llm">
   <div class="wrap">
-    <p class="kicker">The main way it is used</p>
+    <p class="kicker">Get started</p>
     <h2 class="measure">Open your experiment folder in a coding agent and talk to it.</h2>
     <p class="lede measure">Clone C6 beside the repository that holds your experiment, open it in
       Claude Code or a similar tool, and ask for the work in plain words. The model runs the
@@ -173,6 +105,34 @@
       from sequencing. A function list alone does not tell a model which checks are required
       before a design is finished, or when to stop and ask rather than invent a sequence; the
       skills do.</p>
+
+
+    <ol class="flow" aria-label="the agent workflow">
+      <li><strong>Request</strong><span>the researcher states the goal</span></li>
+      <li><strong>Agent</strong><span>reads the skills and your records</span></li>
+      <li><strong>C6</strong><span>runs tested functions</span></li>
+      <li><strong>Artifacts</strong><span>files, checks and decisions</span></li>
+    </ol>
+
+    <h3 class="prompts-head">Set it up</h3>
+<pre class="install"><span class="c"># clone it next to the repository that holds your experiment</span>
+git clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform.git
+cd C6-Multiplatform
+npm install
+
+<span class="c"># only for the plate and gel tools, which are Python</span>
+python3 -m pip install -r requirements.txt
+
+<span class="c"># simulate a construction file, or say why it fails</span>
+./bin/c6-sim my-construction.cf
+
+<span class="c"># compile it into bench sessions against your freezer</span>
+./bin/c6-plan . --inventory freezer.tsv
+
+<span class="c"># count the colonies on a plate, and record the settings that did it</span>
+python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
+</pre>
+
 
     <div class="three llm-ways">
       <div>
@@ -269,6 +229,110 @@ Walk me through my experiment one phase at a time. Do not move past a
 gate until what it asks for exists, and tell me plainly when I am the
 one holding it up.</pre>
     </div>
+  </div>
+</section>
+
+<section id="areas">
+  <div class="wrap">
+    <p class="kicker">Explore capabilities</p>
+    <h2 class="measure">A library, maintained alongside the experiments it is used on.</h2>
+    <p class="lede measure">C6 is open source and it keeps growing. Almost every function in it is
+      pure: text or data in, text or data out, with no hidden state and nothing to configure. DNA
+      design is one of its eight areas. The other seven are the work around a design: the bench plan, the
+      materials, the freezer, and the data that comes back.</p>
+
+    <div class="three">
+      <div>
+        <span class="num">1</span>
+        <h3>It checks designs as well as drawing them</h3>
+        <p>Given a construction file, C6 works out what the steps should produce and compares
+          that to the plasmid you said you were building. Given a bare sequence, it finds the parts again and says
+          what the construct would express, which is how you check that what you built is what you
+          meant. Given a plan and a freezer, it says whether the tube
+          in the box is the one the plan called for.</p>
+      </div>
+      <div>
+        <span class="num">2</span>
+        <h3>A failed step names the cause</h3>
+        <p>When a step cannot work, the message says which primer failed to anneal and to what,
+          which site was missing, or which overhangs did not match. In one of the recorded agent runs, a PCR that gave nothing at the bench came back as the wrong template, with
+          the 18 bases that were looked for and not found.</p>
+      </div>
+      <div>
+        <span class="num">3</span>
+        <h3>High level and low level functions</h3>
+        <p>Each assembly standard has one call. Underneath are the primitives: polynucleotides
+          carrying their own ends, topology and modifications, enzymes, annealing, layout. All 447
+          exported functions can be called on their own, and 352 of them run in a box on the
+          function page.</p>
+      </div>
+    </div>
+
+    <div class="scope">
+      <h3>What it covers</h3>
+      <dl>
+        <dt><a href="#run">Design and simulation</a></dt>
+        <dd>Construction files, oligo design for the common assembly standards, Golden Gate,
+          Gibson, PCR, digests and ligations, and an enumerator that returns every design meeting
+          your constraints together with a reason for each one it rejected.</dd>
+
+        <dt><a href="#design">Genetic design</a></dt>
+        <dd>One call per assembly standard: BglBrick, BioBrick, MoClo, or an oligo spanning a
+          junction, each carrying the sites and scars the standard requires.</dd>
+
+        <dt><a href="#see">Views</a></dt>
+        <dd>One molecule at four levels of detail, from the whole annotated plasmid down to the
+          sugars and phosphates, drawn from coordinates the command line uses too.</dd>
+
+        <dt><a href="#annotate">Annotation</a></dt>
+        <dd>Features found in a bare sequence against a library of known parts, the transcriptional
+          units that implies, which proteins get expressed, and which coding sequences are sitting
+          in the construct doing nothing.</dd>
+
+        <dt><a href="#bench">Bench planning</a></dt>
+        <dd>A construction file becomes sessions, labsheets and a lab packet: what to pull from
+          which box, what goes in each tube, what to label it, which controls to run, and the
+          media and buffers to make.</dd>
+
+        <dt><a href="#freezer">Inventory</a></dt>
+        <dd>Freezer boxes drawn as the grids they physically are, the tube a reaction should be set
+          up from chosen and justified, and holds on the wells a planned experiment will fill.</dd>
+
+        <dt><a href="#images">Image analysis</a></dt>
+        <dd>Colony counts off a photo of a plate, band sizes off a photo of a gel, every threshold
+          a named dial, and the benchmark results behind what those tools claim.</dd>
+
+        <dt><a href="#low">Sequence utilities</a></dt>
+        <dd>Reverse complement, GC content, translation, repeats, and the polynucleotide model with
+          real ends that the rest is built on.</dd>
+      </dl>
+      <p class="small muted">Thirty one commands today.</p>
+    </div>
+    <p class="small muted measure" style="margin-top:1.5rem">What it does not do: it will not
+      optimize for you. It will not pick the promoter that expresses highest, choose among pathway
+      variants, or tell you which of the valid designs is the good one. It does not drive liquid
+      handling robots. Everything it does, it does on sequences and records you can check by
+      hand.</p>
+
+  </div>
+</section>
+
+<!-- ============================================================ the demos -->
+<section id="demos">
+  <div class="wrap">
+    <p class="kicker">Live demos</p>
+    <h2 class="measure">Seven of them, running in this browser.</h2>
+    <p class="lede measure">Each one is the library itself, called in the page on data you can
+      edit. Nothing is sent anywhere: the demos are JavaScript and the page is static files.</p>
+    <ol class="demo-index">
+      <li><a href="#run">Simulate a construction file</a></li>
+      <li><a href="#design">Design oligos for a standard</a></li>
+      <li><a href="#see">Draw a molecule</a></li>
+      <li><a href="#annotate">Annotate a bare sequence</a></li>
+      <li><a href="#bench">Compile labsheets</a></li>
+      <li><a href="#freezer">Inspect the freezer</a></li>
+      <li><a href="#low">Sequence utilities</a></li>
+    </ol>
   </div>
 </section>
 
@@ -1054,10 +1118,18 @@ is read the same way.</pre>
 </section>
 
 <!-- =============================================================== the LLM -->
+
+
 <section class="alt" id="install">
-  <div class="wrap">
-    <p class="kicker">Get it</p>
-    <h2 class="measure">Open source and free. Clone it beside your experiment.</h2>
+  <div class="wrap" id="reference">
+    <p class="kicker">Reference and project</p>
+    <h2 class="measure">Open source and free, and there are four ways to call it.</h2>
+    <div class="learn-more">
+      <span class="label">Reference</span>
+      <a href="tools.html">Every function, area by area</a>
+      <a class="is-guide" href="guide/dna.html">The guide: how C6 works, for a human reader</a>
+      <a href="prompts.html">Seven recorded agent runs</a>
+    </div>
 
     <div class="cards">
       <div class="card">
@@ -1078,24 +1150,7 @@ is read the same way.</pre>
       </div>
     </div>
 
-<pre class="install"><span class="c"># clone it next to the repository that holds your experiment</span>
-git clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform.git
-cd C6-Multiplatform
-npm install
-
-<span class="c"># only for the plate and gel tools, which are Python</span>
-python3 -m pip install -r requirements.txt
-
-<span class="c"># simulate a construction file, or say why it fails</span>
-./bin/c6-sim my-construction.cf
-
-<span class="c"># compile it into bench sessions against your freezer</span>
-./bin/c6-plan . --inventory freezer.tsv
-
-<span class="c"># count the colonies on a plate, and record the settings that did it</span>
-python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
-
-<span class="c"># or in a web page</span>
+<pre class="install"><span class="c"># or load it in a web page, with no build step</span>
 &lt;script src="https://cdn.jsdelivr.net/npm/c6-sim/dist/c6-sim.min.js"&gt;&lt;/script&gt;</pre>
 
     <div class="note-box">
@@ -1114,14 +1169,8 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
         those boxes calls C6 and prints the answer. What you put in them is up to you.</p>
     </div>
 
-    <p class="small muted measure" style="margin-top:1.5rem">What it does not do: it will not
-      optimize for you. It will not pick the promoter that expresses highest, choose among pathway
-      variants, or tell you which of the valid designs is the good one. It does not drive liquid
-      handling robots. Everything it does, it does on sequences and records you can check by
-      hand.</p>
   </div>
 </section>
-
 <section id="who">
   <div class="wrap">
     <p class="kicker">Who maintains it</p>
@@ -1150,8 +1199,8 @@ python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=261216133000"></script>
-<script type="module" src="docs/site/film.js?v=261216133000"></script>
-<script type="module" src="docs/site/images.js?v=261216133000"></script>
+<script type="module" src="docs/site/app.js?v=261216180000"></script>
+<script type="module" src="docs/site/film.js?v=261216180000"></script>
+<script type="module" src="docs/site/images.js?v=261216180000"></script>
 </body>
 </html>
