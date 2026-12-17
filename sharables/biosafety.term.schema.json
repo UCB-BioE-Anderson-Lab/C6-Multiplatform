@@ -1,0 +1,81 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "biosafety.term.schema",
+  "name": "A biosafety term",
+  "type": "schema",
+  "description": "one word in the regulatory vocabulary: an organism, cell line, virus, animal, toxin, nucleic acid, function class, material, design pattern, practice or experimental effect, defined so that a reader can tell from the definition alone whether a given thing is one",
+  "phrases": [
+    "what does this biosafety word mean",
+    "the vocabulary a biosafety rule is written in",
+    "is this term still current",
+    "what a retired policy word was replaced by",
+    "coding an organism to a formal ontology"
+  ],
+  "noun": "biosafety term",
+  "verb": "define",
+  "definition": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "a biosafety term",
+    "type": "object",
+    "required": ["id", "name", "kind", "definition"],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^(org|cell|vir|ani|tox|na|fun|mat|pat|prac|eff):[a-z0-9][a-z0-9-]*$",
+        "description": "stable forever. The prefix repeats `kind` on purpose (BIOSAFETY-ONTOLOGY § 3.1) so a mis-typed reference is visible in a printed table; a prefix that disagrees with `kind` is refused at load",
+        "examples": ["org:ecoli-cft073", "prac:tissue-culture", "pat:gene-drive"]
+      },
+      "name": {
+        "type": "string",
+        "description": "the practitioner's plain word. Free to change; the id never does",
+        "examples": ["E. coli CFT073"]
+      },
+      "kind": {
+        "type": "string",
+        "enum": ["organism", "cell-line", "virus", "animal", "toxin", "nucleic-acid", "function-class", "material", "design-pattern", "practice", "experimental-effect"],
+        "description": "the eleven kinds. Its facet (AGENT, ARTIFACT, ACTIVITY) is a function of this field and is NOT stored"
+      },
+      "definition": {
+        "type": "string",
+        "description": "ONE LINE, JUDGEABLE FROM ITSELF. A reviewer reading only this sentence can say whether a given thing is one. A definition that requires reading the rules that use it is not a definition"
+      },
+      "external": {
+        "type": "array",
+        "description": "identifiers in other authorities' vocabularies. MAY BE EMPTY, and is for a practice term. An organism term with no external id is a defect and is reported as one, not refused",
+        "items": {
+          "type": "object",
+          "required": ["authority", "id", "retrieved"],
+          "additionalProperties": false,
+          "properties": {
+            "authority": { "type": "string", "examples": ["NCBI Taxonomy", "Cellosaurus", "UniProt", "ChEBI"] },
+            "id": { "type": "string", "examples": ["txid199310"] },
+            "retrieved": { "type": "string", "description": "the date it was looked up, because these change" }
+          }
+        }
+      },
+      "synonyms": {
+        "type": "array",
+        "description": "what else people call it, including the spellings a source material uses",
+        "items": { "type": "string" }
+      },
+      "superseded_by": {
+        "type": "string",
+        "description": "a term id, where a regime retired this word. TERMS ARE NEVER DELETED: 'Category 1 DURC' and 'PEPP' must resolve, so a reader of a 2024 institutional document is told the word is dead rather than told it is unknown"
+      },
+      "notes": {
+        "type": "string",
+        "description": "what it excludes, and where it is confused with a neighbour. The lineage of a strain goes here when a rule turns on it"
+      }
+    }
+  },
+  "index": {
+    "id": "exact",
+    "name": "exact",
+    "kind": "one-of",
+    "synonyms": "contains",
+    "definition": "words"
+  },
+  "notes": "A TERM CARRIES NO RISK GROUP, NO CONTAINMENT LEVEL, AND NO LIST MEMBERSHIP. There is no `risk_group` field here, no `is_select_agent`, no `bsl`, no `severity`, and their absence is the design rather than an omission.\n\nRisk Group 2 is not a property of E. coli CFT073. It is what NIH Guidelines Appendix B says about it, as of a date, and the determination that cites Appendix B is the only place that sentence may be produced. Select agent status is likewise what 42 CFR 73 lists, as amended, less whatever exclusions were in force on the day asked about.\n\nPut the risk group on the term and three things break at once: the determination becomes traceable to a term rather than to a citation, which is BIOSAFETY-SPEC § 1 broken from underneath; two regimes that classify one organism differently can no longer both be represented; and `as_of` stops meaning anything, because a field has no date. So \"is this a select agent?\" is not a lookup. It is a determination against a ruleset at a date, and its answer carries a citation or it is not produced.\n\nFACET IS DERIVED AND NOT STORED. AGENT is organism, cell-line, virus, animal, toxin; ARTIFACT is nucleic-acid, function-class, material, design-pattern; ACTIVITY is practice, experimental-effect. It is a function of `kind` and a stored copy could drift from it.\n\nTHAT IS NOT INCONSISTENT WITH THE PREFIX, which is also redundant and IS kept. The prefix is read by a person looking at a printed rule table, where a wrong reference is a one-glance error and otherwise invisible. A stored facet is read by nobody.\n\nA TERM IS NOT AN INSTANCE. Four tubes of pBET8 are one Polynucleotide, four Samples (ONTOLOGY § 2), and zero terms. The term in play is whatever the insert's source organism is, and it would be the same term if there were no tubes. Audience 4 has no tubes: a sequence file and a question.\n\nNO INSTANCES WRITTEN YET (2026-12-17). Said here because Cortex's tests/test_schema_orphans.py asks every schema with no dependents to say why. Nothing in this module is built; docs/BIOSAFETY-SPEC.md § 17 has the build order and docs/BIOSAFETY-ONTOLOGY.md § 8 the seed vocabulary.",
+  "created": "2026-12-17"
+}

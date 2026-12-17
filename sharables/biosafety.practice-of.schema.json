@@ -1,0 +1,40 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "biosafety.practice-of.schema",
+  "name": "A practice bridge row",
+  "type": "schema",
+  "description": "one row joining a protocol module, or an assay's protocol token, to the practice terms it implies, with the lines of the protocol that imply each",
+  "phrases": [
+    "what practices does this protocol involve",
+    "which protocols involve tissue culture",
+    "where does the module think aerosols are generated",
+    "joining the protocol library to the biosafety vocabulary"
+  ],
+  "noun": "practice bridge row",
+  "verb": "resolve",
+  "definition": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "a practice bridge row",
+    "type": "object",
+    "required": ["protocol", "practices", "source"],
+    "additionalProperties": false,
+    "properties": {
+      "protocol": { "type": "string", "description": "the module basename, or an Assay line's protocol= token", "examples": ["lactis_electroporation", "plate_reader_fluorescence"] },
+      "practices": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "type": "string", "description": "a prac: term id" }
+      },
+      "source": { "type": "string", "description": "the lines of the protocol that imply each. MANDATORY: this is the row a biosafety officer will dispute, and a row with no evidence cannot be disputed, only accepted or rejected" },
+      "reviewed": { "type": "string" },
+      "reviewed_by": { "type": "string" },
+      "note": { "type": "string" }
+    }
+  },
+  "index": {
+    "protocol": "exact",
+    "practices": "contains"
+  },
+  "notes": "THIS IS JCA'S \"IMPLICIT FROM IT\" MADE INTO A TABLE. His words, 2026-12-16: \"'practice' and 'host' aren't per se part of that, but are implicit from it.\" Practices are DERIVED from the protocols an experiment runs and never declared by the experiment, because a declared practice list is something somebody writes once and nobody updates, while the protocols are already the truth and already maintained.\n\nTHE ROW IS THE UNIT OF DISAGREEMENT. A biosafety officer who thinks picking_colonies_into_block implies aerosol-generating work and we think it does not can argue with one row and see every determination that changes. That is why the mapping is a table and not a function, and why `source` points at protocol lines rather than at a judgement.\n\nTHIRTY-THREE MODULES, mapped once, by hand, each reviewed. src/labplanner/protocols/modules/ runs from analytical_gel.js to zymo_small_fragment_cleanup.js. A protocol with no row is an open item, not a protocol with no practices.\n\nTHE GAP IS A SEPARATE JOB AND A SEPARATE AGENT. Practices an experiment involves that no protocol module covers (shipping, waste, decontamination, animal handling, anything done outside this toolkit) are what the practices-gap brief is for. A table of 33 rows that reported its own coverage as complete would be worse than no table at all.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "created": "2026-12-17"
+}

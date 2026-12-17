@@ -1,0 +1,47 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "biosafety.brief.schema",
+  "name": "An agent brief",
+  "type": "schema",
+  "description": "the instruction one reduction agent runs under, kept as data and versioned: its text, what it takes in, what it may emit, its worked examples and the corpus it is measured against",
+  "phrases": [
+    "what was this agent told to do",
+    "which version of the brief produced this fact",
+    "the instructions for the practices agent",
+    "how an agent's output is measured"
+  ],
+  "noun": "agent brief",
+  "verb": "define",
+  "definition": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "an agent brief",
+    "type": "object",
+    "required": ["id", "version", "text", "emits", "takes"],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "enum": ["agents", "nucleic-acids", "materials", "effects", "practices-gap", "review"],
+        "description": "the six. They are divided by facet and by failure mode, not by convenience: one brief doing two jobs would have one confidence number covering both"
+      },
+      "version": { "type": "string", "description": "cited by every fact the brief produced, which is what makes fact.by.brief_version mean something" },
+      "text": { "type": "string", "description": "the brief itself, verbatim" },
+      "takes": { "type": "array", "items": { "type": "string" }, "description": "what it is given" },
+      "emits": {
+        "type": "array",
+        "items": { "type": "string", "enum": ["organism", "cell-line", "virus", "animal", "toxin", "nucleic-acid", "function-class", "material", "design-pattern", "practice", "experimental-effect"] },
+        "description": "the fact kinds it may emit, and only those. A fact of another kind from this brief is refused, not accepted with a note"
+      },
+      "examples": { "type": "array", "items": { "type": "object" }, "description": "worked cases, including at least one where the right answer is not-found" },
+      "corpus": { "type": "string", "description": "the ground truth set it is measured against" },
+      "note": { "type": "string" }
+    }
+  },
+  "index": {
+    "id": "one-of",
+    "version": "exact",
+    "emits": "contains"
+  },
+  "notes": "A BRIEF IS DATA, NOT A STRING IN A SOURCE FILE. It is versioned and citable because every fact names the brief version that produced it, and an instruction that changed without a version bump makes every fact that cites it a lie about its own origin.\n\n`emits` IS A WHITELIST AND IS CHECKED. An agent asked for practices that returns an organism has misread its brief, and accepting the organism quietly is how the reduction layer stops being reviewable. The six briefs partition the facets (BIOSAFETY-ONTOLOGY § 4.3): agents and effects read intent and aims, nucleic-acids and materials read the construct and the protocol, practices-gap reads what the protocols do not cover, and review reads the finished assessment.\n\nAT LEAST ONE EXAMPLE WHERE THE ANSWER IS not-found. A brief whose examples all succeed teaches the agent that an answer is always available, and the one thing this module most needs its agents to do is decline.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built, and the six briefs are named in docs/BIOSAFETY-SPEC.md § 7.7.",
+  "created": "2026-12-17"
+}

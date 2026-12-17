@@ -1,0 +1,105 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "biosafety.fact.schema",
+  "name": "An asserted fact",
+  "type": "schema",
+  "description": "one thing asserted about an experiment or a sequence, resolved to a term where it could be, carrying who asserted it, from which line of which file, and how sure they were",
+  "phrases": [
+    "what did the module think this experiment contains",
+    "where did this assertion come from",
+    "which agent said this and how sure was it",
+    "an item that could not be resolved",
+    "the facts behind a determination"
+  ],
+  "noun": "fact",
+  "verb": "assert",
+  "definition": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "an asserted fact",
+    "type": "object",
+    "required": ["id", "subject", "kind", "resolution", "source", "asserted_by"],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "type": "string", "description": "stable within one assessment; a determination cites it" },
+      "subject": { "type": "string", "description": "the thing AS THE SOURCE MATERIAL NAMES IT, before resolution. `host=L.lactis` has subject \"L.lactis\"" },
+      "kind": {
+        "type": "string",
+        "enum": ["organism", "cell-line", "virus", "animal", "toxin", "nucleic-acid", "function-class", "material", "design-pattern", "practice", "experimental-effect"],
+        "description": "as biosafety.term.kind, and it must agree with the resolved term's kind"
+      },
+      "term": { "type": "string", "description": "the resolved biosafety.term id, or absent" },
+      "resolution": {
+        "type": "string",
+        "enum": ["resolved", "ambiguous", "not-found", "not-attempted"],
+        "description": "FOUR-VALUED, AND not-found IS NOT HARMLESS. A fact that could not be resolved is carried to the report as an open item and is never rendered beside resolved facts without its state"
+      },
+      "candidates": {
+        "type": "array",
+        "description": "when resolution is ambiguous: what it might have been, and why each",
+        "items": {
+          "type": "object",
+          "required": ["term", "why"],
+          "additionalProperties": false,
+          "properties": { "term": { "type": "string" }, "why": { "type": "string" } }
+        }
+      },
+      "quantity": {
+        "type": "object",
+        "description": "where a rule may compare it against a threshold. UNITS ARE THE SOURCE'S OWN, VERBATIM; comparison across differing units is refused, never converted",
+        "required": ["value", "units"],
+        "additionalProperties": false,
+        "properties": { "value": { "type": "number" }, "units": { "type": "string" } }
+      },
+      "source": {
+        "type": "object",
+        "description": "MANDATORY, and may not be the assessment itself. A fact whose source is the module's own output is circular",
+        "additionalProperties": false,
+        "properties": {
+          "file": { "type": "string" },
+          "line": { "type": "integer" },
+          "document": { "type": "string" },
+          "quote": { "type": "string" }
+        }
+      },
+      "by": {
+        "type": "object",
+        "description": "the run that produced it. Required when asserted_by is agent, and that is checked rather than assumed",
+        "additionalProperties": false,
+        "properties": {
+          "agent": { "type": "string" },
+          "brief": { "type": "string" },
+          "brief_version": { "type": "string" },
+          "model": { "type": "string" },
+          "run": { "type": "string" }
+        }
+      },
+      "confidence": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "the agent's own, declared. IT RANKS; IT NEVER EXCLUDES (docs/planning/MATERIALS.md). No threshold anywhere drops a fact"
+      },
+      "asserted_by": {
+        "type": "string",
+        "enum": ["agent", "person", "derived", "detector"],
+        "description": "who or what put it here"
+      },
+      "derived_from": {
+        "type": "array",
+        "description": "fact ids, when asserted_by is derived or detector",
+        "items": { "type": "string" }
+      },
+      "matched": { "type": "string", "description": "for a feature-based match: WHICH FEATURE MATCHED, so a reviewer can disagree with the match rather than with the conclusion" }
+    }
+  },
+  "index": {
+    "id": "exact",
+    "subject": "exact",
+    "kind": "one-of",
+    "term": "exact",
+    "resolution": "one-of",
+    "asserted_by": "one-of"
+  },
+  "notes": "A FACT HAS NO CONCLUSION FIELD. That is the line (BIOSAFETY-SPEC § 1): reduction produces facts and nothing else, determination produces conclusions and nothing else, and a model may object to a row but may not write one. It is the gel skill's rule carried over: THE SIZE IS THE ALGORITHM'S.\n\nTHE FACT IS THE UNIT THE MODULE IS ACCOUNTABLE IN. Every determination names every fact that fired it, so an expert disputing an outcome disputes a row with a file and a line number on it, not an opaque assessment.\n\n`subject` IS THE SOURCE'S WORDS AND `term` IS OURS. Keeping both is what lets a reviewer check the resolution step itself, which is the non-deterministic half and therefore the half most worth checking.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "created": "2026-12-17"
+}

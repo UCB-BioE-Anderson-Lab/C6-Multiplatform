@@ -1,0 +1,58 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "biosafety.ruleset.schema",
+  "name": "A ruleset",
+  "type": "schema",
+  "description": "one regime the module reasons against: a policy, a regulation, a reference work, or one institution's own authorization, with what it is, whether it is in force, when it was published and where it was read from",
+  "phrases": [
+    "which policies does this module know",
+    "is this policy in force or a draft",
+    "what replaced the policy that was rescinded",
+    "a BUA as a set of rules",
+    "when was this source last retrieved"
+  ],
+  "noun": "ruleset",
+  "verb": "define",
+  "definition": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "a ruleset",
+    "type": "object",
+    "required": ["id", "name", "kind", "status", "source"],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "type": "string", "examples": ["nih-2025", "bmbl-6", "dgof-2026", "fsap-2025", "nstm-6", "nih-draft-2026", "bua:R233"] },
+      "name": { "type": "string", "description": "as published, in full" },
+      "kind": {
+        "type": "string",
+        "enum": ["policy", "reference", "authorization", "regulation"],
+        "description": "AN AUTHORIZATION IS A RULESET: that is what makes \"is this experiment within the scope of this BUA\" the same machinery rather than a second system"
+      },
+      "status": {
+        "type": "string",
+        "enum": ["in-force", "draft", "superseded", "not-yet-operative", "local"]
+      },
+      "published": { "type": "string" },
+      "effective": { "type": "string", "description": "where it differs from published" },
+      "source": {
+        "type": "object",
+        "required": ["url", "retrieved"],
+        "additionalProperties": false,
+        "properties": {
+          "url": { "type": "string" },
+          "retrieved": { "type": "string", "description": "MANDATORY. Several of these sources are web pages with no change log, so when it was read is part of what it says" },
+          "sha256": { "type": "string", "description": "of a local copy, where one was kept" }
+        }
+      },
+      "supersedes": { "type": "array", "items": { "type": "string" } },
+      "note": { "type": "string", "description": "what replaced it and when, for a superseded one" }
+    }
+  },
+  "index": {
+    "id": "exact",
+    "name": "words",
+    "kind": "one-of",
+    "status": "one-of"
+  },
+  "notes": "A DRAFT RULESET'S DETERMINATIONS SAY THEY ARE A FORECAST, EVERYWHERE THEY APPEAR. Enforced by a rendering test that a determination from a draft ruleset cannot render without its status.\n\nTHE BMBL IS kind `reference`, NOT `policy`. Its agent summary statements are facts about agents and its practice sections are the content of practice terms. Storing it as a rule table would flatten that difference and lose its more useful half.\n\nA SUPERSEDED RULESET IS KEPT, NOT DELETED. Answering \"what changed for us\" requires both sides, and a determination made in 2025 under a policy that has since died must still be explicable. The 2024 DURC and PEPP policy is the live case: it never took effect, and a reader holding an institutional document that cites it needs to be told that, which cannot be done by having deleted it.\n\nTHE REGIMES ARE INDEPENDENT AXES AND ARE NEVER MERGED. Biosafety containment, dual use oversight, select agent registration and synthesis screening answer different questions and disagree about the same organism on purpose. A single combined verdict would be this module's worst possible output.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built. The seven rulesets the first pass needs are in docs/BIOSAFETY-SPEC.md § 3.",
+  "created": "2026-12-17"
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "biosafety.scope.schema",
+  "name": "A biosafety scope",
+  "type": "schema",
+  "description": "a class of things that a rule is written about and that an abstract request names, such as any fluorescent reporter or human cell lines, defined by a term, by sequence features, by descent, by an enumerated list, or by an expression over other scopes",
+  "phrases": [
+    "any fluorescent reporter",
+    "human cell lines",
+    "what class does this rule apply to",
+    "how an abstract category is defined",
+    "which things count as this category"
+  ],
+  "noun": "biosafety scope",
+  "verb": "define",
+  "definition": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "a biosafety scope",
+    "type": "object",
+    "required": ["id", "name", "basis", "source"],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^scope:[a-z0-9][a-z0-9-]*$",
+        "examples": ["scope:fluorescent-reporter", "scope:human-cell-lines"]
+      },
+      "name": { "type": "string", "examples": ["any fluorescent reporter"] },
+      "basis": {
+        "type": "string",
+        "enum": ["term", "feature", "taxon-descendant", "explicit", "expression"],
+        "description": "how membership is decided. `taxon-descendant` is legal only for a scope whose facet is AGENT: nothing descends from a practice"
+      },
+      "term": { "type": "string", "description": "for basis=term: a biosafety.term id. Matches that term and nothing else" },
+      "features": {
+        "type": "array",
+        "description": "for basis=feature: feature names, any one of which satisfies it, matched the way `c11 find features=bla` already matches. THE FACT RECORDS WHICH ONE MATCHED, so a reviewer can disagree with the match rather than with the conclusion",
+        "items": { "type": "string" }
+      },
+      "parent": { "type": "string", "description": "for basis=taxon-descendant: everything beneath it, per the stored biosafety.within edges and never by walking a taxonomy" },
+      "members": {
+        "type": "array",
+        "description": "for basis=explicit: term ids, enumerated by hand",
+        "items": { "type": "string" }
+      },
+      "expression": {
+        "type": "object",
+        "description": "for basis=expression. Operands are scope ids, never inline scopes, so nesting is visible as records; depth is capped at 4 and cycles are refused at load",
+        "required": ["op", "operands"],
+        "additionalProperties": false,
+        "properties": {
+          "op": { "type": "string", "enum": ["all-of", "any-of", "not"] },
+          "operands": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      },
+      "source": {
+        "type": "string",
+        "description": "where this class comes from: a citation, or the name of whoever defined it. MANDATORY, because a class nobody is answerable for is a class nobody can argue with"
+      },
+      "note": { "type": "string" }
+    }
+  },
+  "index": {
+    "id": "exact",
+    "name": "exact",
+    "basis": "one-of",
+    "term": "exact",
+    "features": "contains",
+    "members": "contains"
+  },
+  "notes": "A SCOPE IS INTENSIONAL IN THE TABLE AND EXTENSIONAL AT EVALUATION. The record is written once; what satisfies it is decided per fact per `as_of` date from stored biosafety.within edges. Nothing is expanded into a member list at load time, because the member list has a date and the table does not.\n\nA SCOPE HAS EXACTLY ONE FACET, taken from its members' kinds. Asking whether a practice fact satisfies an AGENT scope raises rather than returning false: a rule written about human cell lines and tested against a pipetting fact is a coding error IN THE RULE TABLE, and \"does not hold\" would bury it in a column of plausible negatives. Fail closed.\n\nA SCOPE SHOULD BE FALSIFIABLE (proposed, BIOSAFETY-ONTOLOGY § 6.3, open): there should exist at least one term in the table that it does not cover. \"Any nucleic acid\" is not a scope, it is a way of making a rule that cannot fail to apply look grounded, and test/schema-index.test.js already names that failure one layer down: \"a rule that cannot fail.\" Whether this is enforced or merely reported is open decision 3.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "created": "2026-12-17"
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "biosafety.objection.schema",
+  "name": "An objection",
+  "type": "schema",
+  "description": "the review agent's disagreement with one fact or one determination: what is wrong with it, who said so, and whether it blocks or is a question",
+  "phrases": [
+    "what did the review agent disagree with",
+    "an objection to a determination",
+    "did anything contest this analysis",
+    "blocking versus a question"
+  ],
+  "noun": "objection",
+  "verb": "object",
+  "definition": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "an objection",
+    "type": "object",
+    "required": ["objection", "by", "severity"],
+    "additionalProperties": false,
+    "oneOf": [
+      { "required": ["determination"] },
+      { "required": ["fact"] }
+    ],
+    "properties": {
+      "determination": { "type": "string", "description": "the determination objected to" },
+      "fact": { "type": "string", "description": "the fact objected to" },
+      "objection": { "type": "string", "description": "what is wrong with it, concretely enough to act on" },
+      "by": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "agent": { "type": "string" },
+          "brief": { "type": "string" },
+          "brief_version": { "type": "string" },
+          "model": { "type": "string" },
+          "run": { "type": "string" }
+        }
+      },
+      "severity": { "type": "string", "enum": ["blocking", "question"] }
+    }
+  },
+  "index": {
+    "determination": "exact",
+    "fact": "exact",
+    "severity": "one-of"
+  },
+  "notes": "AN OUTPUT, NEVER AN INPUT TO ANYTHING. The review agent reads the finished assessment and writes objections beside it. Nothing downstream consumes them, no determination is suppressed by one, and no conclusion changes because a model disliked it.\n\nTHIS IS THE WHOLE SHAPE OF \"A MODEL MAY OBJECT TO A ROW AND MAY NOT WRITE ONE.\" Letting the reviewer edit the output would put a non-deterministic step below the line, after the determination, which is the one place the design exists to keep clear. An objection is addressed by a person changing a fact, a rule table or a bridge row, and then the determination changes because its inputs did.\n\n`blocking` DOES NOT BLOCK ANYTHING AUTOMATICALLY. It is the reviewer's word for how serious they think it is, read by a person. Nothing in the code branches on it, and a severity that gated output would be the same mistake one field over.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "created": "2026-12-17"
+}

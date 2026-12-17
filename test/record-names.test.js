@@ -46,6 +46,7 @@ const DOMAIN = {
   'plate':             'an agar plate as photographed: its dish, its colonies, their count and phenotype',
   'gel':               'an agarose gel as photographed: its lanes, bands, ladder and the sizes read off it',
   'design':            'deciding WHAT to build and how it was arrived at — never the construction file itself, which is `cf`',
+  'biosafety':         'what a regime says about a piece of work: the vocabulary rules are written in, and the join between a rule and a fact. ONE WORD FOR BIOSAFETY AND BIOSECURITY TOGETHER because the records are the same shapes; the regimes stay separate axes inside them, never merged into a verdict',
 };
 
 /**

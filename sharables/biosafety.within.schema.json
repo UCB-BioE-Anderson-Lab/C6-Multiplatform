@@ -1,0 +1,45 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "biosafety.within.schema",
+  "name": "A falls-within edge",
+  "type": "schema",
+  "description": "one stored statement that a term does, or does not, fall within a scope, with the citation for it and any condition under which it lapses",
+  "phrases": [
+    "does this organism fall within this category",
+    "why is K-12 exempt and CFT073 not",
+    "where is it written that this counts as that",
+    "an exclusion that lapses if virulence is restored"
+  ],
+  "noun": "falls-within edge",
+  "verb": "define",
+  "definition": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "a falls-within edge",
+    "type": "object",
+    "required": ["child", "parent", "holds", "source"],
+    "additionalProperties": false,
+    "properties": {
+      "child": { "type": "string", "description": "a biosafety.term id" },
+      "parent": { "type": "string", "description": "a biosafety.scope id" },
+      "holds": {
+        "type": "boolean",
+        "description": "TRUE AND FALSE ARE BOTH WRITTEN DOWN. A false edge is a statement somebody is answerable for; a missing edge is only ignorance, and the two are reported differently"
+      },
+      "condition": {
+        "type": "object",
+        "description": "where the edge is conditional, the condition in the biosafety.rule language. A select agent's excluded attenuated strain is the shape this exists for: the exclusion lapses if virulence is restored",
+        "additionalProperties": true
+      },
+      "source": { "type": "string", "description": "the citation or the authority for this edge. MANDATORY" },
+      "retrieved": { "type": "string", "description": "for an edge read from a mutable source, such as a web page with no change log (BIOSAFETY-SPEC § 3.4)" },
+      "note": { "type": "string", "description": "why, when it is not obvious" }
+    }
+  },
+  "index": {
+    "child": "exact",
+    "parent": "exact",
+    "source": "words"
+  },
+  "notes": "THIS IS THE RECORD THE WHOLE SCOPE SYSTEM TURNS ON, and three things now depend on it.\n\nFirst: E. coli K-12 and E. coli CFT073 are one species and belong to different scopes, because NIH Guidelines Appendix C exempts K-12 host-vector systems and CFT073 is a Risk Group 2 uropathogen. A taxonomy walker gets that exactly backwards, and gets it backwards confidently.\n\nSecond: a select agent's excluded attenuated strain has the same shape plus a revocability condition, which is what `condition` is for.\n\nThird (BIOSAFETY-ONTOLOGY § 5.1): the host bridge has to distinguish strain lineages that src/labplanner/design/retransform.js deliberately collapses, because the same heat shock protocol serves K-12, B and W strains and Appendix C does not.\n\nA MISSING EDGE IS NOT A FALSE EDGE. `satisfies` is three-valued: holds, does not hold, cannot tell. The third is reported as an open item and never rendered as the second.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "created": "2026-12-17"
+}

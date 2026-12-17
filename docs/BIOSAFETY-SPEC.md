@@ -444,6 +444,35 @@ An agent brief is data, versioned and citable, because `fact.by.brief_version` h
 something. It holds the brief text, its input and output contracts, its examples and its corpus
 reference.
 
+### 6.10 The records exist, and the vocabulary has its own document
+
+**Written 2026-12-17**, on JCA's instruction (*"let's work on the schemas and ontology"*).
+
+Thirteen schema records are in `sharables/`, hand written: `biosafety.term.schema`,
+`.scope.schema`, `.within.schema`, `.fact.schema`, `.rule.schema`, `.ruleset.schema`,
+`.determination.schema`, `.assessment.schema`, `.objection.schema`, `.brief.schema`, and the
+three bridges `.host.schema`, `.practice-of.schema`, `.feature-of.schema`. Each carries the
+reason for its shape in its own `notes`, so a reader who finds the record without this document
+is not left guessing.
+
+**6.10.1 `docs/BIOSAFETY-ONTOLOGY.md` is the vocabulary half of this spec.** It says what the
+words mean, where they come from, and how they join to the construction and characterization
+file domains. Where the two disagree, this file wins on what the module computes and that one
+wins on what the words mean.
+
+**6.10.2 Three clauses in § 6 are now enforced by the schema records themselves**, rather than by
+code that does not exist. `biosafety.determination.facts` has `minItems: 1`, so § 6.6.1 is the
+record refusing itself. `biosafety.assessment` requires `open`, `not_screened` and
+`out_of_scope`, so § 6.7.1 and § 11 are structural. `biosafety.fact` defines no conclusion
+field, so § 6.3.1 is checkable without running anything.
+
+Enforced by: `test/biosafety-schemas.test.js`, 73 assertions. Two of them were seen red under a
+deliberate break (a `risk_group` field added to `biosafety.term`, and `minItems` dropped to 0 on
+a determination's facts) and then green again; the other 71 have not been broken on purpose and
+that is the honest state of them. It also holds the kind and effect vocabularies identical across
+every record that names them, and refuses any property or enum value anywhere in the thirteen
+that reads as a clean bill of health (§ 11.3).
+
 ## 7. The functions
 
 Signatures are JavaScript, since this is library work and `src/` is JavaScript. Each becomes a
@@ -727,15 +756,30 @@ Stored under `data/biosafety/`, one file per table, in a format a person can dif
 | `terms` | § 6.1 | to build |
 | `within` | § 6.2.2 edges | to build; expert review |
 | `scopes` | § 6.2 | to build; expert review |
-| `risk-groups` | organism to risk group | transcription from NIH Guidelines Appendix B |
 | `agents-bmbl` | BMBL agent summary facts | transcription |
 | `rules/nih-2025` | § 6.4 | expert review, the main artifact |
 | `rules/nih-draft-2026` | § 6.4, status draft | expert review |
 | `rules/dgof-2026` | the four scope rows, seven outcomes, machinery and dates | § 13 constrains it |
 | `rules/fsap` | list membership, exclusions, thresholds | **must be read by hand** |
 | `rules/nass-2026` | duties with their dates | § 8 |
-| `practices` | protocol module to practice terms | 33 rows, lab review |
-| `function-classes` | feature to function class | expert review |
+| `hosts` | host token to organism term, with lineage | bridge, `biosafety.host`, lab review |
+| `practice-of` | protocol module to practice terms | bridge, 33 rows, lab review |
+| `feature-of` | library feature to term or scope | bridge, raises only, never clears |
+
+**14.0 There is no `risk-groups` table, and there was one in the first draft.** A risk group is
+not a property of an organism; it is what Appendix B says about it, as of a date. So
+`scope:risk-group-2` is a scope with `basis: explicit` whose `source` is Appendix B with its
+retrieval date, and rules such as III-D-1 are written over the scope. See
+`docs/BIOSAFETY-ONTOLOGY.md` § 2.2 and § 6.5.2.
+
+Enforced by: `test/biosafety-schemas.test.js`, which refuses a `risk_group`, `bsl`,
+`containment`, `severity` or `is_select_agent` field on `biosafety.term`, `biosafety.scope` or
+`biosafety.within`.
+
+**14.0.1 The last three rows are the bridges**, and they are the unification of this module with
+the construction and characterization file domains that JCA asked for. Each is a hand written,
+row by row reviewable table, each carries its evidence, and none has a default.
+`docs/BIOSAFETY-ONTOLOGY.md` § 5.
 
 **14.1 Every table row carries its source**, and the table's own test fails on a row without one.
 

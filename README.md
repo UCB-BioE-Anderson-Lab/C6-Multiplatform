@@ -178,6 +178,7 @@ spreadsheets call the simulator. See [`docs/INSTALLATION.md`](docs/INSTALLATION.
 - [`docs/ANIMATED-LINE-ART.md`](docs/ANIMATED-LINE-ART.md): how to ask an image generator for the atlas sheets an explainer comic is built from: the style guide, the scene size, the reveal order, the prompt, and why each instruction is there
 - [`docs/BIOSAFETY.md`](docs/BIOSAFETY.md): the design note for the biosafety module, open and argued with rather than decided: who it is for, what it would enumerate, and what it would refuse to decide. Nothing in it is built yet
 - [`docs/BIOSAFETY-SPEC.md`](docs/BIOSAFETY-SPEC.md): the specification the biosafety module would be built against, proposed and not built. Where it and the design note disagree, this one wins
+- [`docs/BIOSAFETY-ONTOLOGY.md`](docs/BIOSAFETY-ONTOLOGY.md): the vocabulary half of that spec. What a biosafety term is and what it deliberately does not carry, the id grammar, the three facets, and the three bridges that join the regulatory vocabulary to construction and characterization files
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): design decisions and their rationale; [`docs/TOOLKIT-PLAN.md`](docs/TOOLKIT-PLAN.md): planned work
 - [`docs/C11-CONNECTOR.md`](docs/C11-CONNECTOR.md): mounting C6 in a C11 installation; [`docs/INSTALLATION.md`](docs/INSTALLATION.md): installing C6
 - [`docs/CLEANING-A-DATA-RESOURCE.md`](docs/CLEANING-A-DATA-RESOURCE.md) and [`docs/FOR-REVIEW.md`](docs/FOR-REVIEW.md)

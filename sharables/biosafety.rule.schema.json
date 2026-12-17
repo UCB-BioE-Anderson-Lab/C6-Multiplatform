@@ -1,0 +1,96 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "biosafety.rule.schema",
+  "name": "A rule",
+  "type": "schema",
+  "description": "one row of one regime: the section it comes from, that section's own words, the classes it applies to, a declarative condition over those classes, what follows when the condition holds, and the dates it binds between",
+  "phrases": [
+    "what does this section of the NIH Guidelines require",
+    "which rule gave this containment level",
+    "the exemption that applied, and on what basis",
+    "a rule that is written but not yet operative",
+    "show me the rules as a table"
+  ],
+  "noun": "rule",
+  "verb": "define",
+  "definition": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "a rule",
+    "type": "object",
+    "required": ["id", "ruleset", "citation", "quoted", "applies_to", "condition", "effect", "effective"],
+    "additionalProperties": false,
+    "$defs": {
+      "condition": {
+        "type": "object",
+        "description": "SMALL, DECLARATIVE AND CLOSED. No arbitrary code, because a biosafety expert cannot review executable predicates and that reader is the one the format exists for",
+        "oneOf": [
+          { "required": ["satisfies"] },
+          { "required": ["present"] },
+          { "required": ["absent"] },
+          { "required": ["compare"] },
+          { "required": ["all-of"] },
+          { "required": ["any-of"] },
+          { "required": ["not"] }
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "satisfies": { "type": "string", "description": "a scope id: some fact satisfies it" },
+          "present": { "type": "string", "description": "a fact kind: at least one fact of that kind exists" },
+          "absent": { "type": "string", "description": "a fact kind: none exists. ABSENCE IS NOT ZERO, so this holds only where the kind was looked for and not found, never where it was never attempted" },
+          "compare": {
+            "type": "object",
+            "required": ["quantity", "op", "value", "units"],
+            "additionalProperties": false,
+            "properties": {
+              "quantity": { "type": "string", "description": "the term whose quantity is compared" },
+              "op": { "type": "string", "enum": [">=", ">", "<=", "<", "="] },
+              "value": { "type": "number" },
+              "units": { "type": "string", "description": "the source's units. A fact in other units does not compare; it raises" }
+            }
+          },
+          "all-of": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } },
+          "any-of": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } },
+          "not": { "$ref": "#/$defs/condition" }
+        }
+      }
+    },
+    "properties": {
+      "id": { "type": "string", "description": "<ruleset>:<citation-slug>, stable forever, cited by every determination it makes", "examples": ["nih-2025:III-D-8"] },
+      "ruleset": { "type": "string", "description": "a biosafety.ruleset id" },
+      "citation": { "type": "string", "description": "the exact section", "examples": ["Section III-D-8", "42 CFR 73.3(d)(7)", "NSTM-6 Table 1"] },
+      "quoted": {
+        "type": "string",
+        "description": "THE SOURCE'S OWN WORDS for the condition, verbatim and short. MANDATORY: a rule whose condition cannot be checked against the source's own words is not reviewable, and review is the point"
+      },
+      "applies_to": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "scope ids" },
+      "condition": { "$ref": "#/$defs/condition" },
+      "effect": {
+        "type": "object",
+        "required": ["kind", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["containment", "oversight", "exemption", "registration", "attestation", "referral", "procurement", "concern", "prohibition"],
+            "description": "a closed set of nine"
+          },
+          "value": { "type": "string" }
+        }
+      },
+      "effective": { "type": "string", "description": "the date the rule binds from" },
+      "operative": { "type": "string", "description": "the date its machinery exists, where that differs from `effective`" },
+      "sunset": { "type": "string", "description": "the date it stops binding, where one is known" },
+      "supersedes": { "type": "array", "items": { "type": "string" } },
+      "note": { "type": "string", "description": "the coder's reading, where the source is ambiguous. NOT the source's words: those go in `quoted` and the two are never blended" }
+    }
+  },
+  "index": {
+    "id": "exact",
+    "ruleset": "exact",
+    "citation": "exact",
+    "applies_to": "contains",
+    "quoted": "words"
+  },
+  "notes": "EXEMPTIONS AND EXCLUSIONS ARE RULES. Appendix C is not an absence of a rule, and neither is a select agent strain exclusion. Both carry effect.kind `exemption`, and both must appear in the output so a reader sees that the exemption was applied and on what basis. An exemption that works by a rule row simply not firing is unreviewable.\n\n`prohibition` RENDERS DIFFERENTLY FROM EVERYTHING ELSE AND IS NEVER SUMMARISED AWAY. The 2026 high-risk research policy prohibits two of its four scope rows outright. A module that listed a prohibition in a table of containment levels would be the most dangerous thing in this design.\n\n`quoted` AND `note` ARE NEVER BLENDED. The source's words and the coder's reading of them are the two things a reviewer is comparing, and a field that held both would defeat the comparison.\n\nTHE CONDITION LANGUAGE IS DELIBERATELY TOO SMALL. Any-of and all-of over scope satisfaction, presence and absence of a fact kind, and comparison of a quantity against a threshold. When a regime says something this cannot express, the answer is a NOTHING clause saying so, not an escape hatch for code.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "created": "2026-12-17"
+}

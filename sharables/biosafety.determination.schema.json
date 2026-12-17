@@ -1,0 +1,78 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "biosafety.determination.schema",
+  "name": "A determination",
+  "type": "schema",
+  "description": "one conclusion, which is a join and nothing but a join: a rule, the facts that fired it, how each scope was satisfied, the date it was evaluated for, and whether the rule was in force on that date",
+  "phrases": [
+    "why does this experiment need BSL-2",
+    "which rule and which facts produced this conclusion",
+    "a warning that you have designed a gene drive",
+    "what would have to be different for this not to apply",
+    "the determinations as a table"
+  ],
+  "noun": "determination",
+  "verb": "determine",
+  "definition": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "a determination",
+    "type": "object",
+    "required": ["id", "conclusion", "rule", "ruleset", "facts", "as_of", "status"],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "type": "string" },
+      "conclusion": {
+        "type": "object",
+        "required": ["kind", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": { "type": "string", "enum": ["containment", "oversight", "exemption", "registration", "attestation", "referral", "procurement", "concern", "prohibition"] },
+          "value": { "type": "string" }
+        },
+        "description": "the rule's effect, carried through unchanged. The determiner does not paraphrase"
+      },
+      "rule": { "type": "string", "description": "a biosafety.rule id. MANDATORY" },
+      "ruleset": { "type": "string" },
+      "facts": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "type": "string" },
+        "description": "EVERY fact that fired it, none omitted. minItems 1 IS THE CLAUSE: a determination with no facts behind it is refused at construction, not logged and not rendered with a warning"
+      },
+      "satisfied": {
+        "type": "array",
+        "description": "how each scope in the rule was satisfied, recorded at determination time and never recomputed at rendering time",
+        "items": {
+          "type": "object",
+          "required": ["scope", "fact", "how"],
+          "additionalProperties": false,
+          "properties": {
+            "scope": { "type": "string" },
+            "fact": { "type": "string" },
+            "how": { "type": "string", "description": "the stored edge, the matched feature, or the enumerated membership that did it" }
+          }
+        }
+      },
+      "as_of": { "type": "string", "description": "THE DATE IT WAS EVALUATED FOR. An argument, never the clock: a determination with no as_of cannot be reproduced" },
+      "status": {
+        "type": "string",
+        "enum": ["in-force", "draft", "not-yet-operative"],
+        "description": "from the ruleset's status and the rule's dates. A draft one says so everywhere it appears"
+      },
+      "would_not_apply_if": {
+        "type": "array",
+        "description": "for a concern: the facts that would have to be different. A WARNING A READER CANNOT ARGUE WITH IS A WARNING THEY WILL LEARN TO IGNORE",
+        "items": { "type": "string" }
+      }
+    }
+  },
+  "index": {
+    "id": "exact",
+    "rule": "exact",
+    "ruleset": "exact",
+    "facts": "contains",
+    "status": "one-of"
+  },
+  "notes": "THE JOIN, AND NOTHING BUT THE JOIN. Facts above the line, rules beside it, determinations below, and the determination adds no information of its own. Everything it says is traceable to a fact with a file and a line, or to a rule with a citation and the source's own words.\n\nminItems 1 ON `facts` IS WHAT MAKES \"EVERYTHING HAS PROVENANCE\" ENFORCED RATHER THAN ASPIRATIONAL. The schema refuses the record; there is no path that produces a conclusion nobody can trace.\n\nCONCLUSIONS DO NOT MERGE. Three rules giving BSL-2 produce three determinations. A report may present the maximum containment, and the rows behind it stay separate, because which three rules those were is the question a reviewer actually has.\n\nA CONCERN IS A DETERMINATION WHOSE EFFECT IS TO TELL YOU WHAT YOU HAVE DONE. JCA 2026-12-16: \"If you design a gene drive, it should warn you that you did that.\" It carries the same provenance obligations as any other determination and three properties of its own. It fires on the design, not on a declaration: a gene drive concern fires from the construct, before any host, practice or intent is known. It is never suppressed by confidence, by count, or by a summary, and appears in full in every rendering. And it says what would make it not apply, which is `would_not_apply_if`.\n\nA CONCERN IS NOT A CONCLUSION THAT THE WORK IS PROHIBITED. Those are different effect kinds and the module does not slide between them.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "created": "2026-12-17"
+}

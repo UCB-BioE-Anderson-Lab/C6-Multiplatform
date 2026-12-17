@@ -1,0 +1,93 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "biosafety.assessment.schema",
+  "name": "An assessment",
+  "type": "schema",
+  "description": "the whole bundle the module returns for one experiment or one sequence: every fact, every determination, the concerns lifted out, the review agent's objections, what is still open, what was never screened, what fell outside scope, and the manifest of what produced it",
+  "phrases": [
+    "the biosafety analysis of this experiment",
+    "what is still unanswered about this assessment",
+    "what was not screened and why",
+    "the manifest for an analysis",
+    "everything the module concluded, with its sources"
+  ],
+  "noun": "assessment",
+  "verb": "assess",
+  "definition": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "an assessment",
+    "type": "object",
+    "required": ["subject", "facts", "determinations", "concerns", "open", "not_screened", "out_of_scope", "as_of", "manifest"],
+    "additionalProperties": false,
+    "properties": {
+      "subject": {
+        "type": "object",
+        "required": ["kind", "ref"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": { "type": "string", "enum": ["experiment", "sequence"] },
+          "ref": { "type": "string" }
+        }
+      },
+      "facts": { "type": "array", "items": { "type": "object" } },
+      "determinations": { "type": "array", "items": { "type": "object" } },
+      "concerns": {
+        "type": "array",
+        "items": { "type": "object" },
+        "description": "the determinations whose effect kind is concern, lifted out for prominence AND STILL PRESENT in determinations. A copy, not a move: a reader filtering the determination table must not lose them"
+      },
+      "objections": { "type": "array", "items": { "type": "object" } },
+      "open": {
+        "type": "array",
+        "description": "MANDATORY, and an empty one is a claim a reviewer will want to test",
+        "items": {
+          "type": "object",
+          "required": ["what", "why_needed", "who_can_answer"],
+          "additionalProperties": false,
+          "properties": {
+            "what": { "type": "string" },
+            "why_needed": { "type": "string", "description": "which determination it would change. An open item that changes nothing is noise" },
+            "who_can_answer": { "type": "string" }
+          }
+        }
+      },
+      "not_screened": {
+        "type": "array",
+        "description": "what was not looked for at all. ABSENCE IS NOT ZERO: this is the list that keeps a silent gap from reading as a clean result",
+        "items": {
+          "type": "object",
+          "required": ["what", "why"],
+          "additionalProperties": false,
+          "properties": { "what": { "type": "string" }, "why": { "type": "string" } }
+        }
+      },
+      "out_of_scope": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["what", "why"],
+          "additionalProperties": false,
+          "properties": { "what": { "type": "string" }, "why": { "type": "string" } }
+        }
+      },
+      "as_of": { "type": "string", "description": "the date determined for, passed in and never read from the clock" },
+      "manifest": {
+        "type": "object",
+        "required": ["rulesets", "tables", "briefs", "code"],
+        "additionalProperties": false,
+        "properties": {
+          "rulesets": { "type": "array", "items": { "type": "object" }, "description": "each with its retrieval date and hash" },
+          "tables": { "type": "array", "items": { "type": "object" }, "description": "each data table and its version" },
+          "briefs": { "type": "array", "items": { "type": "object" }, "description": "each agent brief and its version" },
+          "code": { "type": "string", "description": "the module version that ran" }
+        },
+        "description": "WHAT WOULD BE NEEDED TO REPRODUCE THIS EXACT OUTPUT. An assessment that cannot say which version of which table it used is not auditable a year later, which is when it will be audited"
+      }
+    }
+  },
+  "index": {
+    "as_of": "exact"
+  },
+  "notes": "THE FOUR REQUIRED EMPTY LISTS ARE THE POINT. `open`, `not_screened` and `out_of_scope` are mandatory, so writing an assessment means stating, positively, what is unanswered and what was never looked at. A module that reported only what it found would read identically whether it had screened everything or nothing.\n\nTHERE IS NO VOCABULARY FOR safe, clear, cleared, OR passed anywhere in this schema or in anything rendered from it, and that is enforced lexically by a test over the output. The module can say which rules fired and which did not fire on which facts. It cannot say that an experiment is safe, and the shortest path to it accidentally saying so is a field name.\n\n`concerns` IS A COPY, NOT A MOVE. Lifting the concerns out for prominence must not take them out of the determination table, because the first thing anybody does to a long table is filter it.\n\nINDEXED ONLY BY DATE. An assessment is found through its subject's own record, not by searching assessments, and indexing it by conclusion would invite exactly the query this module refuses to answer.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "created": "2026-12-17"
+}

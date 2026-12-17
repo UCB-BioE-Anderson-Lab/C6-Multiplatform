@@ -1,0 +1,38 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "biosafety.host.schema",
+  "name": "A host bridge row",
+  "type": "schema",
+  "description": "one row joining a host token as a construction or characterization file writes it to the organism term it means, with the strain lineage where a rule turns on it",
+  "phrases": [
+    "what organism does host=Mach1 mean",
+    "which strain is this file talking about",
+    "is this strain a K-12 derivative",
+    "joining a construction file to the biosafety vocabulary"
+  ],
+  "noun": "host bridge row",
+  "verb": "resolve",
+  "definition": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "a host bridge row",
+    "type": "object",
+    "required": ["token", "source"],
+    "additionalProperties": false,
+    "properties": {
+      "token": { "type": "string", "description": "VERBATIM, as the file writes it", "examples": ["L.lactis", "Mach1", "BL21(DE3)"] },
+      "term": { "type": "string", "description": "the organism term it means. ABSENT means we do not know, which is an open item and never a default" },
+      "lineage": { "type": "string", "description": "K-12, B, W, or the species' own, WITH ITS SOURCE IN `note`. This is the field NIH Guidelines Appendix C turns on" },
+      "source": { "type": "string", "description": "who decided, and from what. MANDATORY" },
+      "reviewed": { "type": "string" },
+      "reviewed_by": { "type": "string" },
+      "note": { "type": "string", "description": "where the lineage was sourced from. Not from memory" }
+    }
+  },
+  "index": {
+    "token": "exact",
+    "term": "exact",
+    "lineage": "exact"
+  },
+  "notes": "THE PATTERN ALREADY EXISTS IN THIS CODEBASE, FOR ANOTHER PURPOSE, AND MUST NOT BE REUSED. src/labplanner/design/retransform.js holds a PROTOCOLS table keyed on host, matched loosely by regex \"because a file says L.lactis, L. lactis or L. lactis NZ9000 and all three mean the same species\", and a host with no entry gets no procedure rather than the nearest one. The refusal is the right instinct and the matching is not.\n\nThat table collapses mach1|dh5|dh10|top10|bl21|jm109|xl1|stbl|neb5|neb10|e. coli into one regex, correctly, because they all take the same heat shock protocol. For biosafety they are not one thing: Appendix C exempts E. coli K-12 host-vector systems specifically, and that union spans more than one lineage (BL21 is a B strain). An exemption applied to the wrong half of that union is a WRONG DETERMINATION WITH A CORRECT-LOOKING CITATION, which is the worst output this module can produce. So this table is strain by strain, and `lineage` carries its source.\n\nA TOKEN WITH NO ROW IS AN OPEN ITEM AND NEVER A DEFAULT. The temptation is to let an unrecognised host fall through to E. coli K-12, because it usually is. That is how an assessment becomes wrong silently. The fact carries resolution not-found and the assessment carries the open item.\n\nTHE TOKEN IS ALREADY IN HAND. src/C6-Operations.js carries `strain` among its nonDna tokens, so Transform host=... and Retransform host=... survive parsing unexamined. This table is what examines them.\n\nSTRAIN LINEAGE IS NOT YET SOURCED. Nothing here is seeded, because the K-12 versus B versus W distinction decides whether Appendix C applies and it is not safe to take from memory. Open decision 2 in docs/BIOSAFETY-ONTOLOGY.md § 9.\n\nNO INSTANCES WRITTEN YET (2026-12-17); nothing in this module is built.",
+  "created": "2026-12-17"
+}
