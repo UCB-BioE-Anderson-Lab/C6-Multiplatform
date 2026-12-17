@@ -3,6 +3,16 @@
    white. Colour marks attention, not kind: blue is "look here" and C6 itself, red is "look here
    too" and also wrong, yellow is the loudest thing and is almost never used. */
 
+/* The measurements come from the approved redesign (docs/SITE-REDESIGN-PLAN.md step 2, the half
+   of it that is geometry rather than colour): a 1,200 to 1,320 px content width, 60 to 75
+   characters a prose line, 64 to 88 px between major sections. --measure 38rem is about 72
+   characters at 17 px; --wide 76rem is 1,216 px.
+
+   THE COLOUR TOKENS BELOW ARE NOT TOUCHED. They are what the comic's artwork is painted in, and
+   they move to the proposed palette only once the animation has been reworked.
+
+   KEEP COMMENTS OUT OF THE :root BLOCK. bin/c6-siteguide copies that block verbatim into every
+   standalone figure in docs/site/guide/, so anything written inside it ships four more times. */
 :root {
   --ink: #111111;
   --blue: #004373;
@@ -20,8 +30,8 @@
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   --sans: "Futura", "Avenir Next", "Century Gothic", system-ui, -apple-system, "Segoe UI", sans-serif;
   --text: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --measure: 34rem;
-  --wide: 68rem;
+  --measure: 38rem;
+  --wide: 76rem;
 }
 
 * { box-sizing: border-box; }
@@ -38,12 +48,12 @@ body {
   color: var(--ink);
   font-family: var(--text);
   font-size: 17px;
-  line-height: 1.6;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, .brandname { font-family: var(--sans); font-weight: 500; letter-spacing: 0.01em; }
-h2 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 0.4em; }
+h2 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 0.4em; }
 h3 { font-size: 1.15rem; margin: 2.2rem 0 0.6rem; }
 p { margin: 0 0 1em; }
 a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 2px; }
@@ -84,7 +94,7 @@ code, kbd, pre { font-family: var(--mono); }
 /* The mark and the name live in the topbar, once. The hero is the sentence itself. */
 .hero { background: var(--blue); color: #fff; padding: 3.4rem 0 3.2rem; }
 .hero h1 {
-  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  font-size: clamp(2rem, 4.2vw, 3.5rem);
   line-height: 1.22;
   max-width: 38rem;
   margin: 0 0 1.2rem;
@@ -119,7 +129,10 @@ code, kbd, pre { font-family: var(--mono); }
 
 /* --------------------------------------------------------------- sections */
 
-section { padding: 4.5rem 0; border-bottom: 1px solid var(--line); }
+/* A fine rule between sections rather than more air: the approved direction asks for 64 to
+   88 px between major sections, and this is 83. The page was at 144, which read as a stack of
+   separate pages rather than one argument. */
+section { padding: 2.6rem 0; border-bottom: 1px solid var(--line); }
 section.alt { background: var(--wash); }
 .kicker {
   font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase;
@@ -267,7 +280,10 @@ pre.install .p { color: var(--yellow); }
 /* ------------------------------------------------ the restructure's own layout (step 1 of
    docs/SITE-REDESIGN-PLAN.md). Structure only: the shared colour, type and spacing tokens are
    step 2, and these rules are expected to be replaced by them rather than extended. */
-.layers .two { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3rem; }
+/* two prose columns, which is how the approved direction uses the width: a section's long
+   explanation reads as two short columns rather than one narrow one with half the page empty */
+.two { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5rem; }
+.two > p { margin-bottom: 0; }
 .layers h2 { font-size: 1.35rem; margin: 0 0 0.6rem; }
 .layers p { margin: 0 0 0.6rem; }
 /* the four steps of the workflow, as a strip a reader takes in without reading it twice */
@@ -280,7 +296,7 @@ pre.install .p { color: var(--yellow); }
 .demo-index { margin: 1.4rem 0 0; padding-left: 1.4rem; columns: 2; font-size: 0.95rem; }
 .demo-index li { margin: 0 0 0.35rem; break-inside: avoid; }
 @media (max-width: 760px) {
-  .layers .two { grid-template-columns: 1fr; gap: 2rem; }
+  .two { grid-template-columns: 1fr; gap: 1.2rem; }
   .flow { grid-template-columns: repeat(2, 1fr); }
   .flow li:nth-child(3) { border-left: 0; }
   .demo-index { columns: 1; }

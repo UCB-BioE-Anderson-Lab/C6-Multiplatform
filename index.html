@@ -6,7 +6,7 @@
 <title>C6-Multiplatform: design, simulate and manage recombinant DNA experiments</title>
 <meta name="description" content="Design, simulate and manage recombinant DNA experiments. An open source toolkit for the computational work around a wetlab synthetic biology experiment: construction file simulation, oligo design, sequence annotation, labsheets, freezer inventory, plate and gel image analysis, and the sequencing plan that checks a clone. Runs in a browser, in Node.js, in Google Apps Script, and as tools called by an LLM.">
 <link rel="icon" href="docs/brand/c6-badge.svg">
-<link rel="stylesheet" href="docs/site/site.css?v=261216180000">
+<link rel="stylesheet" href="docs/site/site.css?v=261216192000">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the content</a>
@@ -92,19 +92,21 @@
   <div class="wrap">
     <p class="kicker">Get started</p>
     <h2 class="measure">Open your experiment folder in a coding agent and talk to it.</h2>
-    <p class="lede measure">Clone C6 beside the repository that holds your experiment, open it in
+    <div class="two">
+    <p class="lede">Clone C6 beside the repository that holds your experiment, open it in
       Claude Code or a similar tool, and ask for the work in plain words. The model runs the
       <code>bin/c6-*</code> commands and writes the results where the next step will look for
       them: oligos in the IDT bulk order form, with the scale and purification filled in and every
       guessed field declared; plasmid maps as GenBank, features rebuilt from a library rather than
       inherited; labsheets, buffers and box files; and the whole of an experiment in its own
       folder rather than in a chat log.</p>
-    <p class="lede measure">C6 ships tools <em>and</em> the instructions for using them. Nine
+    <p class="lede">C6 ships tools <em>and</em> the instructions for using them. Nine
       skills sit beside the code: what to read first, what the records mean, what order the work
       goes in, and the rules that hold throughout, from writing a goal to reading what came back
       from sequencing. A function list alone does not tell a model which checks are required
       before a design is finished, or when to stop and ask rather than invent a sequence; the
       skills do.</p>
+    </div>
 
 
     <ol class="flow" aria-label="the agent workflow">
@@ -1199,8 +1201,8 @@ is read the same way.</pre>
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=261216180000"></script>
-<script type="module" src="docs/site/film.js?v=261216180000"></script>
-<script type="module" src="docs/site/images.js?v=261216180000"></script>
+<script type="module" src="docs/site/app.js?v=261216192000"></script>
+<script type="module" src="docs/site/film.js?v=261216192000"></script>
+<script type="module" src="docs/site/images.js?v=261216192000"></script>
 </body>
 </html>
