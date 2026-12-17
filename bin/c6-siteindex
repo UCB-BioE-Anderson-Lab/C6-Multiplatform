@@ -28,7 +28,12 @@ const OUT = join(ROOT, 'docs/site/tools.json');
 const AREAS = [
   { id: 'simulation', title: 'Design and simulation', demo: 'run',
     blurb: 'Construction files, and what each step does to the actual bases.',
-    paths: [/^src\/C6-Sim/, /^src\/models\/constructionfile/, /^src\/c6-server\/sim/, /^src\/sim/],
+    // C6-Tm, C6-Anneal and C6-Operations arrived with the PCR port and are the simulator's
+    // own: the Tm an anneal is judged by, the aligner that finds the site, and the one table
+    // of what a construction file may say. Unnamed here they fell to 'The rest', which took
+    // seventeen functions out of the area the page sends a reader to.
+    paths: [/^src\/C6-Sim/, /^src\/C6-Tm/, /^src\/C6-Anneal/, /^src\/C6-Operations/,
+      /^src\/models\/constructionfile/, /^src\/c6-server\/sim/, /^src\/sim/],
     ids: [/^cf\./, /^experiment\./] },
   { id: 'design', title: 'Genetic design', demo: 'design',
     blurb: 'Oligos for the assembly standards, and the designs that satisfy a set of rules.',

@@ -174,6 +174,7 @@ spreadsheets call the simulator. See [`docs/INSTALLATION.md`](docs/INSTALLATION.
   which geometries and mutations it accepts, and what it refuses rather than guess
 - [`docs/OLIGOPOOL-SPEC.md`](docs/OLIGOPOOL-SPEC.md) and [`docs/PACKAGING-SPEC.md`](docs/PACKAGING-SPEC.md): file formats
 - [`docs/SITE-GUIDE-PLAN.md`](docs/SITE-GUIDE-PLAN.md): the plan for the guide, the reader-facing explanation of each area of the toolkit that the project page's vignettes link into
+- [`docs/SITE-REDESIGN-PLAN.md`](docs/SITE-REDESIGN-PLAN.md): the plan for the project page's restructure, from Chris's approved visual direction: the order of the page, the demo shell, the visual tokens, and what the proposal asked for that was already done
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): design decisions and their rationale; [`docs/TOOLKIT-PLAN.md`](docs/TOOLKIT-PLAN.md): planned work
 - [`docs/C11-CONNECTOR.md`](docs/C11-CONNECTOR.md): mounting C6 in a C11 installation; [`docs/INSTALLATION.md`](docs/INSTALLATION.md): installing C6
 - [`docs/CLEANING-A-DATA-RESOURCE.md`](docs/CLEANING-A-DATA-RESOURCE.md) and [`docs/FOR-REVIEW.md`](docs/FOR-REVIEW.md)
