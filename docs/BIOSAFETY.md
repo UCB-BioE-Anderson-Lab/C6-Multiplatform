@@ -281,5 +281,96 @@ is not.
 Nothing yet enforces that the coded rules are a correct reading of the source documents. That is
 what expert review is for, and it is why the rule table is written to be read.
 
+---
+
+# Biosecurity, added 2026-12-16
+
+**JCA, the same day:** *"We should include dual use and select agent. Yes, they are different
+things. But this should be both biosafety and biosecurity. If you design a gene drive, it should
+warn you that you did that."*
+
+This is not a section bolted onto the above. It changes three things in the design.
+
+## What the regimes actually are, which is not what anybody remembers
+
+Read from primary sources on 2026-12-16, because the first draft of this note had assumed
+otherwise and would have been wrong:
+
+- **The 2024 DURC and PEPP policy never took effect.** It was to bind on 2025-05-06. Executive
+  Order 14292, signed 2025-05-05, ordered it revised or replaced; NIH rescinded its
+  implementation notice two days later. **Category 1, Category 2, the DURC agent list and the
+  ICDUR are dead vocabulary**, still in circulation in institutional documents written between
+  2024 and 2026.
+- **The replacement is the USG Policy for Stopping High-Risk Life Sciences Research**, dated
+  2026-07-20, and it is **risk-based with no agent list at all.** Its own words: a shift from the
+  previous list-based approach. The test is an agent plus one of seven outcomes plus significant
+  negative societal consequences. Two of its four scope rows are outright prohibitions backed by
+  five years of funding ineligibility.
+- **The synthesis screening framework was replaced on 2026-11-05** by NSTM-6, whose duties on a
+  lab as a purchaser bind on 2027-07-13 and 2027-10-11. Its definition of a sequence of concern
+  now includes drug resistance.
+- **The select agent lists have not changed since 2025-01-16**, and the excluded attenuated
+  strain list is a web page with no change log.
+- **The draft NIH Biosafety Policy mentions dual use research, pandemic pathogens, gain of
+  function and EO 14292 exactly zero times.** That is a term count over its Federal Register
+  text, not an impression. The regimes are architecturally disjoint and the module keeps them so.
+
+**Three of these regimes changed status in the eighteen months before this was written.** That is
+the argument for the whole design: rules as dated data with citations, never as code, and never
+from recollection.
+
+## Time becomes part of the model
+
+A rule can be in force and not yet operative. The 2026 policy is in force while its review body
+does not yet exist; NSTM-6's procurement duties are seven months away. A suspension is itself a
+rule, not an absence: potential dangerous gain-of-function work remains suspended until
+implementation guidance issues, and reporting that work as merely needing review would be wrong
+in the dangerous direction.
+
+So every determination is made as of a date, that date is an argument and never a clock read
+inside the code, and there is a function whose whole job is to answer what binds you next year.
+
+## The warning, which is a new kind of output
+
+A concern is a determination whose effect is to tell you what you have done. It fires from the
+construct, before any host or intent is declared, which is why the sequence layer sits at the
+bottom of the architecture. It is never suppressed by confidence or summarised away, and it says
+what would have to be different for it not to apply, because a warning nobody can argue with is
+one they learn to ignore.
+
+**The gene drive detector reports components, not a verdict.** The regulatory definition is
+functional, an element that biases inheritance in its favour, and no sequence settles that. So it
+reports the nuclease, the guide and its spacer, the homology arms, the promoter, and whether the
+guide's target lies inside the region the arms delimit, which is the copying topology. Where
+there is no genome to check that against, it says it could not confirm it. An autonomous drive
+and a split drive are different findings, because a split drive is a deliberate containment
+measure and reporting them alike would punish the safer design.
+
+What the concern then says is concrete: BL2 minimum, no gene drive modified animals at BL1-N, the
+institution must appoint a Biological Safety Officer who sits on the IBC, the IBC needs ecological
+risk expertise, NIH approval is required to go below the minimum, and the Guidelines cover
+contained research only.
+
+## Three things it refuses to do, and the refusals are the design
+
+**It does not determine that research is dangerous gain-of-function.** That test turns on whether
+work seeks, achieves or has a substantial risk of achieving an outcome, with societal consequences
+weighed against countermeasure benefit. Those are judgements reserved to a PI's attestation, an
+Institutional Review Entity and a government review body, with a prohibition behind them. What
+the module does instead is say which question is engaged, quote the aim that engaged it, name who
+must attest and to what, and state the 24 hour notification duty if the answer turns out to be
+yes.
+
+**It does not ship a reference set for sequence of concern screening, and reports a missing one as
+not screened.** The lab's own feature library is harvested from sequences this lab has annotated,
+which is exactly useless for screening a sequence it has never seen. A screen that passed
+everything unfamiliar would fail on precisely the input the fourth audience sends.
+
+**It has no outbound path at all.** No notification, no report, no escalation, on any finding, to
+anybody. The duty to report belongs to people and institutions, and a tool that reported on its
+user's behalf would be both wrong about the duty and a reason not to use the tool.
+
+---
+
 **The specification is `docs/BIOSAFETY-SPEC.md`.** This note argues for the shape; that file is
 what the code is built against, and where the two disagree the spec wins.
