@@ -84,6 +84,38 @@ def splice(svg, slide_index, name, groups):
     return svg[:start] + f'{head}<g clip-path="url(#c{slide_index})">{body}</g></g>' + svg[end:]
 
 
+# OBJECTS REDRAWN AS PATHS, in place of the animator's trace of them. The bottles on the
+# shelf in the plates scene were taken straight from the scene's pixels (`from_scene`), so
+# they came out rough. They are redrawn as a few anchors each (connect the dots) with
+# lineart-trace's trace-by-agent tool, its curves fitted to the pixels of the scene cut out at
+# (160, 8): `drawn/plates-bottles.decisions.json` is the drawing, `drawn/plates-bottles.svg`
+# its fitted result. The same object also holds a piece of the bench's edge, drawn here.
+REDRAWN = {
+    "plates.bench": (
+        "drawn/plates-bottles.svg", (160, 8),
+        '<path d="M224 243H262.5" fill="none" stroke="#06060a" stroke-width="2" stroke-linecap="round"/>',
+    ),
+}
+
+
+def redraw(svg, part, src, offset, extra=""):
+    """Replace one object's drawing, keeping its timing class, with paths in scene coordinates."""
+    m = re.search(r'<g class="o (k\d+_\d+)" data-part="' + re.escape(part) + r'"[^>]*>', svg)
+    if not m:
+        raise SystemExit(f"{part}: not in the comic")
+    depth, i = 1, m.end()
+    while depth:
+        nxt = re.search(r"<g[\s>]|</g>", svg[i:])
+        depth += -1 if nxt.group(0) == "</g>" else 1
+        i += nxt.end()
+    body = open(os.path.join(HERE, src)).read()
+    body = re.sub(r"^.*?<rect[^>]*/>", "", body, count=1, flags=re.S)  # its paper is the scene's
+    body = body[:body.rindex("</svg>")]
+    new = (f'<g class="o {m.group(1)}" data-part="{part}">'
+           f'<g transform="translate({offset[0]} {offset[1]})">{body}</g>{extra}</g>')
+    return svg[:m.start()] + new + svg[i:]
+
+
 def main():
     board_path = os.path.join(HERE, "storyboard.json")
     raw = json.load(open(board_path))
@@ -94,6 +126,8 @@ def main():
         if s["name"] in diagrams.SLIDES:
             fn, w, h = diagrams.SLIDES[s["name"]]
             svg = splice(svg, i, s["name"], fn())
+    for part, (src, offset, extra) in REDRAWN.items():
+        svg = redraw(svg, part, src, offset, extra)
     svg = narrate(svg, [s["name"] for s in raw["slides"]])
     open(OUT, "w").write(svg)
     print(f"{os.path.relpath(OUT, ROOT)}: {len(svg) // 1024} KB, {len(slides)} scenes")

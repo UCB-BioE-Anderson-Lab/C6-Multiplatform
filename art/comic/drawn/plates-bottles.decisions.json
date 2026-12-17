@@ -1,0 +1,378 @@
+{
+ "outline": "auto",
+ "paths": [
+  {
+   "name": "left leg",
+   "anchors": [
+    [
+     22.5,
+     76
+    ],
+    [
+     30.5,
+     76
+    ],
+    [
+     30.5,
+     93
+    ],
+    [
+     22.5,
+     93
+    ]
+   ],
+   "closed": true,
+   "straight": true,
+   "radius": 1,
+   "stroke": 2.2,
+   "fill": "#fbfbf8",
+   "replaces": [
+    "*"
+   ]
+  },
+  {
+   "name": "right leg",
+   "anchors": [
+    [
+     87.5,
+     76
+    ],
+    [
+     95.5,
+     76
+    ],
+    [
+     95.5,
+     93
+    ],
+    [
+     87.5,
+     93
+    ]
+   ],
+   "closed": true,
+   "straight": true,
+   "radius": 1,
+   "stroke": 2.2,
+   "fill": "#fbfbf8"
+  },
+  {
+   "name": "shelf",
+   "anchors": [
+    [
+     10.5,
+     67.8
+    ],
+    [
+     109,
+     67.8
+    ],
+    [
+     109,
+     77
+    ],
+    [
+     10.5,
+     77
+    ]
+   ],
+   "closed": true,
+   "straight": true,
+   "radius": 0.8,
+   "stroke": 2.2,
+   "fill": "#fbfbf8"
+  },
+  {
+   "name": "big liquid",
+   "anchors": [
+    [
+     31.5,
+     44,
+     2
+    ],
+    [
+     65.5,
+     44,
+     2
+    ],
+    [
+     65.5,
+     62
+    ],
+    [
+     61,
+     66.5,
+     2
+    ],
+    [
+     36.5,
+     66.5
+    ],
+    [
+     31.5,
+     62,
+     2
+    ]
+   ],
+   "closed": true,
+   "stroke": 0,
+   "fill": "#06578a",
+   "symmetric": true
+  },
+  {
+   "name": "big level",
+   "anchors": [
+    [
+     31.5,
+     44.5
+    ],
+    [
+     65.5,
+     44.5
+    ]
+   ],
+   "stroke": 2.0,
+   "colour": "#17232c"
+  },
+  {
+   "name": "big bottle",
+   "anchors": [
+    [
+     41,
+     22.5,
+     2
+    ],
+    [
+     41,
+     26,
+     1
+    ],
+    [
+     31.5,
+     37,
+     2
+    ],
+    [
+     31.5,
+     62
+    ],
+    [
+     36.5,
+     66.5,
+     2
+    ],
+    [
+     61,
+     66.5
+    ],
+    [
+     65.5,
+     62,
+     2
+    ],
+    [
+     65.5,
+     37
+    ],
+    [
+     56.5,
+     26,
+     2
+    ],
+    [
+     56.5,
+     22.5,
+     2
+    ]
+   ],
+   "closed": true,
+   "stroke": 2.6,
+   "symmetric": true
+  },
+  {
+   "name": "big cap",
+   "anchors": [
+    [
+     38.5,
+     13
+    ],
+    [
+     58.5,
+     13
+    ],
+    [
+     58.5,
+     22
+    ],
+    [
+     38.5,
+     22
+    ]
+   ],
+   "closed": true,
+   "straight": true,
+   "radius": 1.5,
+   "stroke": 2.2,
+   "fill": "#094668"
+  },
+  {
+   "name": "small liquid",
+   "anchors": [
+    [
+     72.5,
+     52.5,
+     2
+    ],
+    [
+     98.5,
+     52.5,
+     2
+    ],
+    [
+     98.5,
+     63
+    ],
+    [
+     95,
+     66.5,
+     2
+    ],
+    [
+     76,
+     66.5
+    ],
+    [
+     72.5,
+     63,
+     2
+    ]
+   ],
+   "closed": true,
+   "stroke": 0,
+   "fill": "#2885a3",
+   "symmetric": true
+  },
+  {
+   "name": "small highlight",
+   "anchors": [
+    [
+     77,
+     54.5
+    ],
+    [
+     94,
+     54.5
+    ],
+    [
+     94,
+     63.5
+    ],
+    [
+     77,
+     63.5
+    ]
+   ],
+   "closed": true,
+   "straight": true,
+   "radius": 2,
+   "stroke": 0,
+   "fill": "#f8f8f5"
+  },
+  {
+   "name": "small level",
+   "anchors": [
+    [
+     72.5,
+     52.5
+    ],
+    [
+     98.5,
+     52.5
+    ]
+   ],
+   "stroke": 1.6,
+   "colour": "#3e454a"
+  },
+  {
+   "name": "small bottle",
+   "anchors": [
+    [
+     79.5,
+     38.5,
+     2
+    ],
+    [
+     79.5,
+     42.5,
+     1
+    ],
+    [
+     72.5,
+     51,
+     2
+    ],
+    [
+     72.5,
+     63
+    ],
+    [
+     76,
+     66.5,
+     2
+    ],
+    [
+     95,
+     66.5
+    ],
+    [
+     98.5,
+     63,
+     2
+    ],
+    [
+     98.5,
+     51
+    ],
+    [
+     91.5,
+     42.5,
+     2
+    ],
+    [
+     91.5,
+     38.5,
+     2
+    ]
+   ],
+   "closed": true,
+   "stroke": 2.4,
+   "symmetric": true
+  },
+  {
+   "name": "small cap",
+   "anchors": [
+    [
+     77,
+     32.5
+    ],
+    [
+     94,
+     32.5
+    ],
+    [
+     94,
+     38.5
+    ],
+    [
+     77,
+     38.5
+    ]
+   ],
+   "closed": true,
+   "straight": true,
+   "radius": 1.2,
+   "stroke": 2.2,
+   "fill": "#c46f2d"
+  }
+ ]
+}
