@@ -134,3 +134,14 @@ correction of its traced pieces (`correct`) is kept beside the storyboard.
 
 The C6 comic's sheets, storyboard and corrections are not in this repository
 yet.
+
+## The homepage comic
+
+The comic on the homepage is built by `art/comic/build.py` into
+`docs/site/explainer.svg`, and `docs/site/explainer.js` puts it on the page.
+Its four scenes with a person in them are the generator's sheets, cut and
+animated by lineart-trace, each object traced by agents with lineart-trace's
+`trace-by-agent` skill. Its three diagram scenes (parts, design, simulate) are
+drawn directly in `art/comic/diagrams.py`: a block diagram is simpler to draw
+than to trace, and its words stay text. The sheets themselves (8.5 MB) are kept
+out of git; a rebuild needs them in `art/comic/sheets/`.

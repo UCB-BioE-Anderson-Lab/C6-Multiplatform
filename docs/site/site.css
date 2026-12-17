@@ -600,7 +600,7 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
   gap: 2.5rem; align-items: start; }
 .film-stage { margin: 0.4rem 0 0; max-width: 620px; justify-self: center; width: 100%; }
-#film-host { position: relative; aspect-ratio: 366 / 291; border: 1px solid var(--line); }
+#film-host { position: relative; aspect-ratio: 8 / 5; border: 1px solid var(--line); }
 /* a cross fade, not a wipe: the panel before it is still there for a quarter second, so the
    frame and the caption around it never read as being rebuilt */
 #film-host .fr { position: absolute; inset: 0; opacity: 0; visibility: hidden;

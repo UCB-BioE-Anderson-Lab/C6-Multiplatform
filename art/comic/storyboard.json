@@ -1,0 +1,407 @@
+{
+ "schema": "lineart.storyboard/1",
+ "title": "C6: from a request in words to a checked construct",
+ "frame": [
+  960,
+  600
+ ],
+ "tempo": {
+  "high": 250,
+  "medium": 750,
+  "low": 5000
+ },
+ "slides": [
+  {
+   "name": "request",
+   "sheet": "sheets/1-request.png",
+   "expect": 8,
+   "objects": [
+    {
+     "name": "scientist",
+     "svg": "objects/request/scientist.svg"
+    },
+    {
+     "name": "chair",
+     "box": [
+      22,
+      236,
+      132,
+      297
+     ],
+     "svg": "objects/request/chair.svg"
+    },
+    {
+     "name": "shelves",
+     "svg": "objects/request/shelves.svg"
+    },
+    {
+     "name": "bottles",
+     "svg": "objects/request/bottles.svg"
+    },
+    {
+     "name": "tubes",
+     "svg": "objects/request/tubes.svg"
+    },
+    {
+     "name": "laptop",
+     "svg": "objects/request/laptop.svg"
+    },
+    {
+     "name": "speech",
+     "after": "medium",
+     "svg": "objects/request/speech.svg"
+    }
+   ]
+  },
+  {
+   "name": "parts",
+   "sheet": "sheets/2-parts.png",
+   "expect": 8,
+   "objects": [
+    {
+     "name": "sequence-files",
+     "svg": "objects/parts/sequence-files.svg"
+    },
+    {
+     "name": "inventory",
+     "svg": "objects/parts/inventory.svg"
+    },
+    {
+     "name": "routes",
+     "svg": "objects/parts/routes.svg"
+    },
+    {
+     "name": "existing-dna",
+     "svg": "objects/parts/existing-dna.svg"
+    },
+    {
+     "name": "synthesis",
+     "svg": "objects/parts/synthesis.svg"
+    },
+    {
+     "name": "unavailable",
+     "svg": "objects/parts/unavailable.svg"
+    },
+    {
+     "name": "verdicts",
+     "after": "medium",
+     "from_scene": [
+      [
+       443,
+       48,
+       490,
+       84
+      ],
+      [
+       440,
+       248,
+       482,
+       284
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "design",
+   "sheet": "sheets/3-design.png",
+   "expect": 9,
+   "objects": [
+    {
+     "name": "template",
+     "svg": "objects/design/template.svg"
+    },
+    {
+     "name": "pcr",
+     "svg": "objects/design/pcr.svg"
+    },
+    {
+     "name": "pcr-product",
+     "svg": "objects/design/pcr-product.svg"
+    },
+    {
+     "name": "vector",
+     "svg": "objects/design/vector.svg"
+    },
+    {
+     "name": "digest",
+     "svg": "objects/design/digest.svg"
+    },
+    {
+     "name": "backbone",
+     "svg": "objects/design/backbone.svg"
+    },
+    {
+     "name": "ligate",
+     "svg": "objects/design/ligate.svg"
+    },
+    {
+     "name": "product",
+     "after": "medium",
+     "svg": "objects/design/product.svg"
+    }
+   ]
+  },
+  {
+   "name": "simulate",
+   "sheet": "sheets/4-simulate.png",
+   "expect": 8,
+   "objects": [
+    {
+     "name": "construction-file",
+     "svg": "objects/simulate/construction-file.svg"
+    },
+    {
+     "name": "simulate",
+     "box": [
+      190,
+      53,
+      286,
+      93
+     ],
+     "svg": "objects/simulate/simulate.svg"
+    },
+    {
+     "name": "plasmid",
+     "svg": "objects/simulate/plasmid.svg"
+    },
+    {
+     "name": "matches",
+     "svg": "objects/simulate/matches.svg"
+    },
+    {
+     "name": "insert",
+     "svg": "objects/simulate/insert.svg"
+    },
+    {
+     "name": "transcription",
+     "from_scene": [
+      [
+       128,
+       204,
+       322,
+       306
+      ]
+     ]
+    },
+    {
+     "name": "translation",
+     "after": "medium",
+     "svg": "objects/simulate/translation.svg"
+    }
+   ]
+  },
+  {
+   "name": "bench",
+   "sheet": "sheets/5-bench.png",
+   "expect": 8,
+   "objects": [
+    {
+     "name": "shelves",
+     "svg": "objects/bench/shelves.svg"
+    },
+    {
+     "name": "tube-rack",
+     "svg": "objects/bench/tube-rack.svg"
+    },
+    {
+     "name": "pipette",
+     "box": [
+      177,
+      107,
+      245,
+      252
+     ],
+     "front": true,
+     "svg": "objects/bench/pipette.svg"
+    },
+    {
+     "name": "scientist",
+     "svg": "objects/bench/scientist.svg"
+    },
+    {
+     "name": "printer",
+     "svg": "objects/bench/printer.svg"
+    },
+    {
+     "name": "labsheet",
+     "svg": "objects/bench/labsheet.svg"
+    },
+    {
+     "name": "papers",
+     "after": "medium",
+     "box": [
+      332,
+      277,
+      472,
+      327
+     ],
+     "svg": "objects/bench/papers.svg"
+    }
+   ]
+  },
+  {
+   "name": "plates",
+   "sheet": "sheets/6-plates.png",
+   "expect": 9,
+   "cells": [
+    [
+     28,
+     40,
+     497,
+     321
+    ],
+    [
+     546,
+     40,
+     1005,
+     321
+    ],
+    [
+     1054,
+     40,
+     1514,
+     321
+    ],
+    [
+     38,
+     382,
+     497,
+     653
+    ],
+    [
+     546,
+     382,
+     1005,
+     653
+    ],
+    [
+     1054,
+     382,
+     1514,
+     653
+    ],
+    [
+     38,
+     717,
+     497,
+     993
+    ],
+    [
+     546,
+     717,
+     1005,
+     993
+    ],
+    [
+     1054,
+     717,
+     1514,
+     993
+    ]
+   ],
+   "objects": [
+    {
+     "name": "bench",
+     "from_scene": [
+      [
+       168,
+       16,
+       274,
+       106
+      ],
+      [
+       224,
+       236,
+       300,
+       252
+      ]
+     ]
+    },
+    {
+     "name": "plate",
+     "svg": "objects/plates/plate.svg"
+    },
+    {
+     "name": "phone",
+     "box": [
+      131,
+      140,
+      193,
+      171
+     ],
+     "svg": "objects/plates/phone.svg"
+    },
+    {
+     "name": "scientist",
+     "svg": "objects/plates/scientist.svg"
+    },
+    {
+     "name": "arrow",
+     "box": [
+      159,
+      142,
+      284,
+      230
+     ],
+     "svg": "objects/plates/arrow.svg"
+    },
+    {
+     "name": "closeup",
+     "svg": "objects/plates/closeup.svg"
+    },
+    {
+     "name": "grid",
+     "box": [
+      281,
+      25,
+      453,
+      190
+     ],
+     "front": true,
+     "backing": false,
+     "svg": "objects/plates/grid.svg"
+    },
+    {
+     "name": "counts",
+     "after": "medium",
+     "svg": "objects/plates/counts.svg"
+    }
+   ]
+  },
+  {
+   "name": "biosafety",
+   "sheet": "sheets/8-biosafety.png",
+   "expect": 6,
+   "objects": [
+    {
+     "name": "shelves",
+     "place": [
+      0,
+      0,
+      1.0
+     ],
+     "svg": "objects/biosafety/shelves.svg"
+    },
+    {
+     "name": "plant",
+     "svg": "objects/biosafety/plant.svg"
+    },
+    {
+     "name": "scientist",
+     "svg": "objects/biosafety/scientist.svg"
+    },
+    {
+     "name": "leaf",
+     "svg": "objects/biosafety/leaf.svg"
+    },
+    {
+     "name": "thought",
+     "after": "medium",
+     "front": true,
+     "svg": "objects/biosafety/thought.svg"
+    }
+   ]
+  }
+ ]
+}
