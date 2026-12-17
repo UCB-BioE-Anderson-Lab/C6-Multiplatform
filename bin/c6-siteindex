@@ -51,7 +51,7 @@ const AREAS = [
   { id: 'inventory', title: 'Inventory', demo: 'freezer',
     blurb: 'Boxes, wells, what a reaction should be set up from, and holds on what is not made yet.',
     paths: [/^src\/models\/inventory\//], ids: [/^sample\./, /^project\./] },
-  { id: 'evidence', title: 'Images and verification', demo: 'plate',
+  { id: 'evidence', title: 'Image analysis', demo: 'plate',
     blurb: 'Colony counts off a plate photo, bands off a gel photo, reads against the intended map.',
     paths: [/^src\/verify\//, /^src\/gel\//, /^src\/plate\//], ids: [/^plate\./, /^gel\./, /^provenance\./] },
   { id: 'sequence', title: 'Sequence utilities', demo: 'low',
@@ -61,7 +61,7 @@ const AREAS = [
 ];
 
 const OTHER = { id: 'other', title: 'The rest', demo: null,
-  blurb: 'Everything the areas above did not claim.', paths: [], ids: [] };
+  blurb: 'Everything the areas above did not claim.', nav: 'The rest', paths: [], ids: [] };
 
 function areaOf(record, modulePath) {
   for (const area of AREAS) {
@@ -155,6 +155,7 @@ const index = {
   areas: [...AREAS, OTHER].map((a) => ({
     id: a.id,
     title: a.title,
+    nav: a.nav,
     demo: a.demo,
     blurb: a.blurb,
     capabilities: byArea(capabilities, a.id).sort((x, y) => x.id.localeCompare(y.id)),

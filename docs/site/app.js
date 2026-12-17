@@ -89,6 +89,7 @@ function wireDemos() {
     });
   }
   watchDemos();
+  watchRail();
 }
 
 /**
@@ -114,6 +115,24 @@ function watchDemos() {
     }
   }, { rootMargin: '-12% 0px -25% 0px', threshold: 0.01 });
   for (const section of $$('[data-demo]')) io.observe(section);
+}
+
+/**
+ * The rail says which demo you are in. Its own observer, not the one above: that one fires once
+ * per demo and then stops watching, which is right for running a demo and wrong for a marker
+ * that has to keep up as the reader scrolls back.
+ */
+function watchRail() {
+  const links = $$('.demo-rail a[href^="#"]');
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const link = byId.get(e.target.id);
+      if (link) link.classList.toggle('is-here', e.isIntersecting);
+    }
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  for (const unit of $$('.demo-unit')) io.observe(unit);
 }
 
 /** Copy buttons: the prompt beside each demo, and the ones in the LLM section. */

@@ -176,8 +176,10 @@ describe('the page that shows them', () => {
     const targets = [...comic.matchAll(/data-demo="#([\w-]+)"/g)].map((m) => m[1]);
     expect(targets.length).toBeGreaterThan(0);
     for (const id of new Set(targets)) {
+      // any element, not a <section>: the seven demos became <article> elements inside one
+      // workbench in the restructure, and what this test is about is the destination existing
       expect(index, `the film points at #${id}, which is not on the page`)
-        .toMatch(new RegExp(`<section[^>]*id="${id}"`));
+        .toMatch(new RegExp(`<[a-z]+[^>]*\\bid="${id}"`));
     }
   });
 });

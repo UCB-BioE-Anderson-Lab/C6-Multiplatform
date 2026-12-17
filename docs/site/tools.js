@@ -272,7 +272,10 @@ async function load() {
   const nav = document.getElementById('area-nav');
   const first = nav.firstElementChild;
   for (const area of [...index.areas].reverse()) {
-    nav.insertBefore(el('a', { href: `#${area.id}`, class: 'optional' }, area.title.split(' ')[0]), first);
+    // the first word of the title, except where the first word is not the subject: 'The rest'
+    // put a nav item reading 'The' on the page, which names nothing
+    const short = area.nav || area.title.split(' ')[0];
+    nav.insertBefore(el('a', { href: `#${area.id}`, class: 'optional' }, short), first);
   }
 
   wireSearch(index);
