@@ -69,7 +69,7 @@ code, kbd, pre { font-family: var(--mono); }
 
 .topbar {
   position: sticky; top: 0; z-index: 20;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(247, 246, 241, 0.92);   /* the paper, so the bar is not a white strip on it */
   backdrop-filter: saturate(140%) blur(8px);
   border-bottom: 1px solid var(--line);
 }
@@ -91,8 +91,15 @@ code, kbd, pre { font-family: var(--mono); }
 
 /* ------------------------------------------------------------------ hero */
 
-/* The mark and the name live in the topbar, once. The hero is the sentence itself. */
-.hero { background: var(--blue); color: #fff; padding: 3.4rem 0 3.2rem; }
+/* The mark and the name live in the topbar, once. The hero is the sentence itself.
+
+   NO BLUE BAND. The hero used to be a full width block of --blue with white text, which is the
+   largest of the alternating colour bands the approved direction asks to replace with fine
+   rules. It sits on the paper now, like everything else, and the blue is an accent inside the
+   sentence and on one button. */
+.hero { background: var(--paper); color: var(--ink); padding: 3.4rem 0 3.2rem;
+  border-bottom: 1px solid var(--line); }
+.hero h1 .accent { color: var(--blue); }
 .hero h1 {
   font-size: clamp(2rem, 4.2vw, 3.5rem);
   line-height: 1.22;
@@ -102,8 +109,8 @@ code, kbd, pre { font-family: var(--mono); }
 }
 .chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 2rem; }
 .chip {
-  border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 100px;
-  padding: 0.25rem 0.9rem; font-size: 0.85rem; color: #e6eef6;
+  border: 1px solid var(--line); border-radius: 100px;
+  padding: 0.25rem 0.9rem; font-size: 0.85rem; color: var(--ink);
 }
 .chip-mark {
   border: 1px solid var(--line); border-radius: 100px; background: var(--wash);
@@ -115,10 +122,10 @@ code, kbd, pre { font-family: var(--mono); }
   font-size: 0.95rem; text-decoration: none; border: 1px solid transparent; cursor: pointer;
   font-family: inherit;
 }
-.btn-primary { background: #fff; color: var(--blue); }
-.btn-primary:hover { background: #e9f0f6; }
-.btn-ghost { border-color: rgba(255, 255, 255, 0.6); color: #fff; }
-.btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: #04395a; }
+.btn-ghost { border-color: var(--line); color: var(--ink); }
+.btn-ghost:hover { background: var(--wash); }
 .btn-solid { background: var(--blue); color: #fff; }
 .btn-solid:hover { background: #00314f; }
 .btn-outline { border-color: var(--blue); color: var(--blue); }
@@ -182,7 +189,7 @@ textarea {
 textarea:focus, select:focus, button:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 a:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .hero a:focus-visible, .film-dot:focus-visible, .film-replay:focus-visible,
-.film-pause:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.film-pause:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 select { font-family: var(--text); font-size: 0.85rem; padding: 0.25rem 0.4rem; }
 
 .btn-run {
@@ -359,7 +366,7 @@ footer img { width: 28px; height: 28px; }
    that covers. Wider than the headline, because it is a list and wants to breathe. */
 .hero .sub-2 {
   font-size: 1.1rem;
-  color: #bdd0e3;
+  color: #3a3a38;
   max-width: 40rem;
   margin: 0 0 1.8rem;
   line-height: 1.65;
@@ -593,7 +600,7 @@ table.calls .call-why { color: #55565a; width: 12rem; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
   gap: 2.5rem; align-items: start; }
 .film-stage { margin: 0.4rem 0 0; max-width: 620px; justify-self: center; width: 100%; }
-#film-host { position: relative; aspect-ratio: 366 / 291; }
+#film-host { position: relative; aspect-ratio: 366 / 291; border: 1px solid var(--line); }
 /* a cross fade, not a wipe: the panel before it is still there for a quarter second, so the
    frame and the caption around it never read as being rebuilt */
 #film-host .fr { position: absolute; inset: 0; opacity: 0; visibility: hidden;
@@ -689,27 +696,26 @@ table.calls .call-why { color: #55565a; width: 12rem; }
    seconds. Three lines of .film-title plus the step line. */
 .film-cap { margin: 1rem auto 0; max-width: 46rem; text-align: center; min-height: 5.6rem; }
 .film-step { margin: 0 0 0.3rem; font-size: 0.72rem; letter-spacing: 0.1em;
-  text-transform: uppercase; color: rgba(255, 255, 255, 0.72); }
+  text-transform: uppercase; color: var(--grey); }
 /* The request stays while the artefacts change: a person says what they want, an agent runs the
    tools, C6 computes and keeps the records. No chat window, no robot. */
-.film-request { margin: 0 0 0.6rem; text-align: center; font-size: 0.92rem; color: #dce8f3; }
-.film-request span { color: rgba(255, 255, 255, 0.72); display: block; font-size: 0.72rem;
+.film-request { margin: 0 0 0.6rem; text-align: center; font-size: 0.92rem; color: var(--ink); }
+.film-request span { color: var(--grey); display: block; font-size: 0.72rem;
   letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.25rem; }
-.film-title { margin: 0; font-size: 0.95rem; line-height: 1.45; color: #eaf2f9; }
-.film-title a { color: rgba(255, 255, 255, 0.78); text-decoration-color: rgba(255, 255, 255, 0.5);
-  white-space: nowrap; }
-.film-title a:hover { color: #fff; }
+.film-title { margin: 0; font-size: 0.95rem; line-height: 1.45; color: var(--ink); }
+.film-title a { color: var(--blue); white-space: nowrap; }
+.film-title a:hover { color: #04395a; }
 .film-stages { display: flex; gap: 0.5rem; justify-content: center; margin-top: 0.4rem; }
 .film-dot { width: 26px; height: 24px; padding: 10px 0; border: 0; border-radius: 2px;
-  cursor: pointer; background: rgba(255, 255, 255, 0.5); background-clip: content-box;
+  cursor: pointer; background: #cfccc2; background-clip: content-box;
   transition: background-color 200ms ease; }
-.film-dot:hover { background-color: rgba(255, 255, 255, 0.75); }
-.film-dot.is-current { background-color: #fff; }
+.film-dot:hover { background-color: var(--grey); }
+.film-dot.is-current { background-color: var(--blue); }
 .film-replay[hidden], .film-pause[hidden] { display: none; }
 .film-replay, .film-pause { display: block; margin: 0.8rem auto 0; background: none;
-  cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.6); color: #fff; border-radius: 3px;
+  cursor: pointer; border: 1px solid var(--line); color: var(--ink); border-radius: 3px;
   padding: 0.4rem 0.9rem; font: inherit; font-size: 0.82rem; min-height: 24px; }
-.film-replay:hover, .film-pause:hover { background: rgba(255, 255, 255, 0.12); }
+.film-replay:hover, .film-pause:hover { background: var(--wash); }
 .film-controls { display: flex; gap: 0.6rem; justify-content: center; }
 .prompt pre, .prompt-shown pre { overflow-wrap: anywhere; }
 pre.install, .fn-script, .term { overflow-x: auto; }
