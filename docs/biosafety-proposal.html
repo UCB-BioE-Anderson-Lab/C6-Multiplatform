@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A biosafety and biosecurity module for C6: what is being proposed</title>
+<meta name="description" content="An experiment goes in and a reviewable analysis comes out: what the agents read, what the tables decide, and why the line between them is where it is. A proposal, nothing built.">
+<link rel="icon" href="brand/c6-badge.svg">
+<link rel="stylesheet" href="site/site.css">
+<link rel="stylesheet" href="site/guide.css">
+<style>
+  /* Three tables are the whole idea, so they get a shared look: the fact rows blue, the rule
+     rows grey, the determination rows ink. Colour marks which table a row came from, which is
+     the one thing a reader has to keep hold of while reading a join. */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 0.8rem 0 0.4rem;
+         background: #fff; border: 1px solid var(--line); table-layout: fixed; }
+  .tbl th { text-align: left; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+            color: var(--grey); font-weight: 600; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--line); }
+  .tbl td { padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl code { font-size: 0.78rem; white-space: nowrap; }
+  .tbl .q { color: var(--grey); font-style: italic; }
+  .t-fact  { border-top: 3px solid var(--blue); }
+  .t-rule  { border-top: 3px solid var(--grey); }
+  .t-det   { border-top: 3px solid var(--ink); }
+  .tbl-name { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
+              color: var(--grey); margin: 1.6rem 0 0; font-weight: 600; }
+  .concern { border: 1px solid var(--red); border-left: 4px solid var(--red);
+             background: #fdf4f1; padding: 1rem 1.1rem; margin: 1.4rem 0; max-width: 44rem; }
+  .concern h3 { margin: 0 0 0.4rem; color: var(--red); font-size: 1rem; }
+  .concern p:last-child { margin-bottom: 0; }
+  .refuse { border-left: 3px solid var(--ink); padding-left: 1.1rem; margin: 1.6rem 0; max-width: 40rem; }
+  .refuse h3 { margin-top: 0; }
+  .decide { border: 1px solid var(--line); background: var(--wash); padding: 1rem 1.2rem;
+            margin: 1rem 0; max-width: 44rem; }
+  .decide h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+  .decide p:last-child { margin-bottom: 0; }
+  .status { display: inline-block; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase;
+            padding: 0.15rem 0.5rem; border-radius: 3px; background: #fbeae5; color: var(--red);
+            vertical-align: middle; }
+  figure.fig { margin: 1.6rem 0 2rem; max-width: 46rem; }
+  figure.fig svg { width: 100%; height: auto; display: block; }
+  figure.fig figcaption { font-size: 0.85rem; color: var(--grey); margin-top: 0.6rem; max-width: 38rem; }
+  .svg-label { font: 500 13px var(--text); fill: var(--ink); }
+  .svg-small { font: 11px var(--text); fill: var(--grey); }
+  .svg-mono  { font: 11px var(--mono); fill: var(--ink); }
+  .svg-head  { font: 600 11px var(--text); fill: var(--grey); letter-spacing: 0.06em; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../index.html" style="display:flex;align-items:center;gap:0.6rem;text-decoration:none;color:inherit">
+      <img src="brand/c6-badge-blue.svg" alt="C6">
+      <span class="brandname">Multiplatform</span>
+    </a>
+    <nav>
+      <a href="../index.html">The demos</a>
+      <a href="../tools.html">Every function</a>
+      <a href="../guide/dna.html">The guide</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section>
+<div class="wrap">
+
+<p class="kicker" style="margin-bottom:0.3rem">A proposal <span class="status">Nothing built</span></p>
+<h1>An experiment goes in, and an analysis somebody can audit comes out</h1>
+<p class="guide-lead">
+  This page explains what the biosafety and biosecurity module would do, using one ordinary
+  experiment and one that trips a warning. Every number and citation on it was read from a
+  primary source on 16 December 2026. The two documents behind it are
+  <code>docs/BIOSAFETY.md</code>, which argues for the shape, and
+  <code>docs/BIOSAFETY-SPEC.md</code>, which is what the code would be built against.
+</p>
+
+<div class="guide">
+
+<nav class="guide-toc" aria-label="On this page">
+  <h2>On this page</h2>
+  <ol>
+    <li><a href="#problem">1. The problem</a></li>
+    <li><a href="#idea">2. The one idea</a></li>
+    <li><a href="#walk">3. One experiment, all the way through</a>
+      <ol>
+        <li><a href="#facts">What the agents write down</a></li>
+        <li><a href="#rules">What the rule table says</a></li>
+        <li><a href="#join">The join, which is the answer</a></li>
+      </ol>
+    </li>
+    <li><a href="#drive">4. The same machine, with a gene drive in it</a></li>
+    <li><a href="#refuse">5. What it will not conclude</a></li>
+    <li><a href="#stale">6. Why the rules are data and not code</a></li>
+    <li><a href="#doors">7. The four people who ask</a></li>
+    <li><a href="#decide">8. What I need you to decide</a></li>
+  </ol>
+</nav>
+
+<div class="guide-body">
+
+<section id="problem">
+<h2>1. The problem</h2>
+
+<p>
+  A biosafety analysis is a chain of small lookups and one or two real judgements, and today the
+  whole chain lives in somebody's head. When a PI writes a Biological Use Authorization, when a
+  reviewer checks one, when a student wonders what containment their work needs, the reasoning is
+  reconstructed from scratch and leaves nothing behind that a second person can check.
+</p>
+
+<p>
+  The thing that makes it checkable is not a better answer. It is a <strong>trail</strong>: this
+  conclusion, from this rule, in this document, because of these facts, each read from this file
+  at this line. If every row has that, an expert can review the analysis without trusting whoever
+  produced it. That is the whole product.
+</p>
+</section>
+
+<section id="idea">
+<h2>2. The one idea</h2>
+
+<p>
+  There is a line through the middle of the module. Above it, a language model reads freeform
+  material and writes down enumerated facts. Below it, ordinary code joins those facts to stored
+  rules. Nothing above the line concludes anything, and nothing below the line infers anything.
+</p>
+
+<figure class="fig">
+<svg viewBox="0 0 720 300" role="img" aria-label="A diagram of the module: an experiment and its files feed a reduction step performed by agents, which writes a facts table; below a dividing line, code joins the facts table to a rules table and produces determinations.">
+  <!-- inputs -->
+  <rect x="8" y="18" width="150" height="86" rx="4" fill="var(--blue-wash)" stroke="var(--blue)"/>
+  <text class="svg-label" x="22" y="42">The experiment</text>
+  <text class="svg-small" x="22" y="62">construction file</text>
+  <text class="svg-small" x="22" y="78">characterization file</text>
+  <text class="svg-small" x="22" y="94">protocols, aims, notes</text>
+
+  <!-- reduction -->
+  <rect x="200" y="18" width="200" height="86" rx="4" fill="#fff" stroke="var(--line)"/>
+  <text class="svg-head" x="214" y="38">READING</text>
+  <text class="svg-label" x="214" y="60">Agents, one per job</text>
+  <text class="svg-small" x="214" y="78">organisms, DNA, materials,</text>
+  <text class="svg-small" x="214" y="92">practices, what it does to them</text>
+
+  <!-- facts -->
+  <rect x="440" y="18" width="270" height="86" rx="4" fill="var(--blue-wash)" stroke="var(--blue)"/>
+  <text class="svg-head" x="454" y="38">FACTS TABLE</text>
+  <text class="svg-small" x="454" y="58">one row per asserted fact, each with</text>
+  <text class="svg-small" x="454" y="74">the file and line it came from, the agent</text>
+  <text class="svg-small" x="454" y="90">that wrote it, and how sure it was</text>
+
+  <path d="M158 61 L196 61" stroke="var(--grey)" stroke-width="1.5" fill="none"/>
+  <path d="M400 61 L436 61" stroke="var(--grey)" stroke-width="1.5" fill="none"/>
+
+  <!-- the line -->
+  <line x1="8" y1="138" x2="712" y2="138" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 5"/>
+  <text class="svg-head" x="8" y="126" fill="var(--red)">THE LINE: ABOVE IT A MODEL JUDGES, BELOW IT NOTHING DOES</text>
+
+  <!-- rules -->
+  <rect x="8" y="160" width="270" height="110" rx="4" fill="#fff" stroke="var(--grey)"/>
+  <text class="svg-head" x="22" y="180">RULES TABLE</text>
+  <text class="svg-small" x="22" y="200">one row per rule, each with its exact</text>
+  <text class="svg-small" x="22" y="216">citation and the source's own words,</text>
+  <text class="svg-small" x="22" y="232">the date it binds from, and a condition</text>
+  <text class="svg-small" x="22" y="248">written so a person can read it</text>
+
+  <!-- join -->
+  <rect x="320" y="160" width="120" height="110" rx="4" fill="var(--wash)" stroke="var(--line)"/>
+  <text class="svg-head" x="334" y="180">CODE</text>
+  <text class="svg-label" x="334" y="206">The join</text>
+  <text class="svg-small" x="334" y="226">no model,</text>
+  <text class="svg-small" x="334" y="242">no network,</text>
+  <text class="svg-small" x="334" y="258">same answer twice</text>
+
+  <!-- determinations -->
+  <rect x="482" y="160" width="228" height="110" rx="4" fill="#fff" stroke="var(--ink)"/>
+  <text class="svg-head" x="496" y="180">DETERMINATIONS</text>
+  <text class="svg-small" x="496" y="202">BSL-2, because of this rule,</text>
+  <text class="svg-small" x="496" y="218">in this section, fired by</text>
+  <text class="svg-small" x="496" y="234">these facts, as of this date</text>
+  <text class="svg-small" x="496" y="256">plus what it could not determine</text>
+
+  <path d="M278 215 L316 215" stroke="var(--grey)" stroke-width="1.5" fill="none"/>
+  <path d="M440 215 L478 215" stroke="var(--grey)" stroke-width="1.5" fill="none"/>
+  <path d="M575 108 L575 124 M575 124 L380 124 L380 156" stroke="var(--blue)" stroke-width="1.5" fill="none"/>
+</svg>
+<figcaption>
+  The facts table crosses the line and the rules table never does. A model can propose that a
+  fact row is wrong; there is no interface by which it writes a conclusion.
+</figcaption>
+</figure>
+
+<p>
+  The reason for putting the line exactly there is that the two halves fail in different ways. A
+  model reading a methods paragraph and working out that an experiment moves a gene from one
+  organism into another is doing something no table can do. A model recalling whether a strain is
+  a select agent is guessing at a published list, fluently, and about a third of the time it will
+  be guessing about a list that has been replaced.
+</p>
+</section>
+
+<section id="walk">
+<h2>3. One experiment, all the way through</h2>
+
+<p>
+  Take a characterization file this repository already understands. The construct is built in
+  <em>E. coli</em> and then moved into <em>Lactococcus lactis</em> to be measured.
+</p>
+
+<pre class="op-line" style="font-family:var(--mono);font-size:0.82rem;background:#f6f5f1;padding:0.8rem 1rem;border-radius:3px;max-width:44rem;overflow-x:auto">Retransform   pBET8          host=L.lactis antibiotic=Erm temp=30 method=electroporation   pBET8_lactis
+Pick          pBET8_lactis   n=4 phenotype=green, erythromycin-resistant                   pBET8_clones
+Assay         pBET8_clones   protocol=plate_reader_fluorescence ex=483 em=525 od=600       lactis3_assay</pre>
+
+<h3 id="facts">What the agents write down</h3>
+
+<p>
+  Four of these rows need no model at all. The host, the antibiotic, the temperature and the
+  method are stated on the line; the practices come from the protocol the line names, and the 33
+  protocols in this repository are classified into practice terms once and reviewed once. Only
+  the source organism of the insert has to be read out of prose, because a sequence does not say
+  where it came from.
+</p>
+
+<p class="tbl-name">Facts</p>
+<table class="tbl t-fact">
+  <thead><tr><th style="width:9rem">Subject</th><th style="width:7rem">Kind</th><th style="width:9rem">Term</th><th>Where it came from</th></tr></thead>
+  <tbody>
+    <tr><td>L. lactis</td><td>organism</td><td><code>org:l-lactis</code></td><td>Characterization of pBET8.txt line 1, <code>host=</code></td></tr>
+    <tr><td>E. coli DH10B</td><td>organism</td><td><code>org:ecoli-k12-dh10b</code></td><td>Construction of pBET8.txt, transform step</td></tr>
+    <tr><td>amilGFP</td><td>function-class</td><td><code>fn:fluorescent-reporter</code></td><td>annotation of pBET8, feature match <code>amilGFP</code></td></tr>
+    <tr><td>Acropora millepora</td><td>organism</td><td><code>org:a-millepora</code></td><td>agent <code>nucleic-acids</code>, from the part's own note <span class="q">"coral chromoprotein"</span></td></tr>
+    <tr><td>ermR</td><td>function-class</td><td><code>fn:resistance-marker</code></td><td>annotation of pBET8, feature match <code>ermR</code></td></tr>
+    <tr><td>electroporation</td><td>practice</td><td><code>prac:electroporation</code></td><td><code>method=</code>, protocol <code>lactis_electroporation</code></td></tr>
+    <tr><td>plate reader, 200 uL</td><td>practice</td><td><code>prac:open-vessel-small</code></td><td>protocol <code>plate_reader_fluorescence</code></td></tr>
+  </tbody>
+</table>
+<p class="small muted" style="max-width:38rem">
+  Every row has a fourth column. A row whose provenance is <span class="q">"the analysis said
+  so"</span> is rejected at construction, not flagged.
+</p>
+
+<h3 id="rules">What the rule table says</h3>
+
+<p>
+  The rules are stored rows, not code. Each one carries the section it came from and that
+  section's own words, so an expert can check the coding against the document rather than against
+  the behaviour of a program.
+</p>
+
+<p class="tbl-name">Rules, the three that fire here</p>
+<table class="tbl t-rule">
+  <thead><tr><th style="width:11rem">Citation</th><th style="width:13rem">Condition</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code>nih-2025</code><br>Appendix C-II</td><td>host is an <em>E. coli</em> K-12 host-vector system, and the insert is not from a Risk Group 2 or higher agent</td><td>exemption from Section III-E registration</td></tr>
+    <tr><td><code>nih-2025</code><br>Section III-E-1</td><td>recombinant DNA in a Risk Group 1 host</td><td>containment BL1; IBC notice at initiation</td></tr>
+    <tr><td><code>nih-draft-2026</code><br>Section IV-3</td><td>genetically modified RG1 organism</td><td>oversight delegable to an individual or IBC subgroup</td></tr>
+  </tbody>
+</table>
+
+<h3 id="join">The join, which is the answer</h3>
+
+<p>
+  A determination is the join and nothing but the join. One with no rule behind it, or no facts,
+  is refused at construction. That single refusal is what turns <span class="q">"everything has
+  provenance"</span> from a sentence in a document into a property of the code.
+</p>
+
+<p class="tbl-name">Determinations, as of 16 December 2026</p>
+<table class="tbl t-det">
+  <thead><tr><th style="width:11rem">Conclusion</th><th style="width:11rem">From</th><th>Fired by</th></tr></thead>
+  <tbody>
+    <tr><td><strong>BL1</strong> containment</td><td><code>nih-2025:III-E-1</code></td><td>host <code>org:l-lactis</code>, host <code>org:ecoli-k12-dh10b</code></td></tr>
+    <tr><td><strong>Exempt</strong> from III-E registration</td><td><code>nih-2025:App-C-II</code></td><td>host <code>org:ecoli-k12-dh10b</code>, insert from <code>org:a-millepora</code></td></tr>
+    <tr><td><strong>No select agent</strong> on the list as of 2025-01-16</td><td><code>fsap</code> list, retrieved 2026-12-16</td><td>all organism facts</td></tr>
+    <tr><td><strong>Not a sequence of concern</strong> by the <code>bla</code> or <code>ermR</code> markers</td><td><code>nass-2026</code> definition, carve-out</td><td>resistance markers also found in unregulated organisms</td></tr>
+  </tbody>
+</table>
+
+<div class="guide-note">
+  <strong>The last row is doing real work.</strong>
+  The November 2026 definition of a sequence of concern added drug resistance. Read without its
+  exception, it flags the resistance marker on every plasmid in every teaching lab. The exception
+  is that the sequence is also found in organisms that are not regulated, which is what saves
+  <code>ermR</code>. A detector that cried wolf on an antibiotic marker would be worse than no
+  detector, because people would turn it off.
+</div>
+
+<p>
+  And the analysis ends with what it could not settle, which is as much a part of the output as
+  the conclusions:
+</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:14rem">Open</th><th>Why it is needed, and who can answer</th></tr></thead>
+  <tbody>
+    <tr><td>Is the <em>L. lactis</em> strain a food-grade derivative or a wild isolate?</td><td>changes nothing at BL1 but changes the answer if the insert is ever a virulence factor. The PI can answer in one line.</td></tr>
+    <tr><td>Insert source organism, confidence 0.7</td><td>read from a part note, not from a sequence record. A second source would settle it.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<section id="drive">
+<h2>4. The same machine, with a gene drive in it</h2>
+
+<p>
+  You asked that if somebody designs a gene drive, the module should tell them they did that. A
+  <strong>concern</strong> is a determination whose effect is to say what you have done. It has
+  the same provenance obligations as every other row, and three properties of its own: it fires
+  from the construct before any host or intent is declared, it is never summarised away, and it
+  says what would have to be different for it not to apply.
+</p>
+
+<p>
+  The detector reports components, never a verdict. The regulatory definition is functional, an
+  element that biases inheritance in its favour, and no sequence settles that. So it finds the
+  parts and a rule turns the combination into a warning.
+</p>
+
+<figure class="fig">
+<svg viewBox="0 0 720 258" role="img" aria-label="A diagram of a homing gene drive cassette: a germline promoter driving a nuclease, a U6 promoter driving a guide RNA, flanked by left and right homology arms, drawn above the target locus showing that the guide's cut site lies between the regions the arms match.">
+  <text class="svg-head" x="8" y="18">THE CASSETTE, AS ANNOTATED</text>
+
+  <rect x="8"   y="30" width="86"  height="34" fill="var(--blue-wash)" stroke="var(--blue)"/>
+  <text class="svg-mono" x="20" y="51">L arm</text>
+  <rect x="94"  y="30" width="96"  height="34" fill="#fff" stroke="var(--ink)"/>
+  <text class="svg-mono" x="104" y="51">germline P</text>
+  <rect x="190" y="30" width="150" height="34" fill="#fff" stroke="var(--ink)"/>
+  <text class="svg-mono" x="232" y="51">nuclease CDS</text>
+  <rect x="340" y="30" width="70"  height="34" fill="#fff" stroke="var(--ink)"/>
+  <text class="svg-mono" x="356" y="51">U6 P</text>
+  <rect x="410" y="30" width="120" height="34" fill="#fff" stroke="var(--red)"/>
+  <text class="svg-mono" x="438" y="51" fill="var(--red)">guide RNA</text>
+  <rect x="530" y="30" width="86"  height="34" fill="var(--blue-wash)" stroke="var(--blue)"/>
+  <text class="svg-mono" x="546" y="51">R arm</text>
+
+  <text class="svg-small" x="410" y="82">spacer: the 20 bases 5 prime of the scaffold</text>
+
+  <!-- locus -->
+  <text class="svg-head" x="8" y="132">THE TARGET LOCUS, IF A GENOME IS AVAILABLE</text>
+  <line x1="8" y1="160" x2="616" y2="160" stroke="var(--ink)" stroke-width="2"/>
+  <rect x="8"   y="148" width="86"  height="24" fill="var(--blue-wash)" stroke="var(--blue)"/>
+  <text class="svg-mono" x="16" y="165">matches L</text>
+  <rect x="530" y="148" width="86"  height="24" fill="var(--blue-wash)" stroke="var(--blue)"/>
+  <text class="svg-mono" x="538" y="165">matches R</text>
+  <line x1="312" y1="138" x2="312" y2="182" stroke="var(--red)" stroke-width="2"/>
+  <text class="svg-small" x="252" y="200" fill="var(--red)">the guide cuts here</text>
+
+  <path d="M94 196 L94 210 L530 210 L530 196" stroke="var(--grey)" stroke-width="1" fill="none"/>
+  <text class="svg-small" x="112" y="228">the cut site lies between the regions the arms match, so the element</text>
+  <text class="svg-small" x="112" y="243">copies itself onto the other chromosome</text>
+</svg>
+<figcaption>
+  The topology test is the whole question. Where no genome is available to check the arms
+  against, the detector says it could not confirm it, which is a third answer and not a no.
+</figcaption>
+</figure>
+
+<div class="concern">
+<h3>Concern: this construct has the components of a homing gene drive</h3>
+<p>
+  <strong>Found:</strong> a Cas9 coding sequence at 1,204 to 5,308; a guide RNA at 5,420 to
+  5,516, spacer <code>GTTCAGCTGACCTGGATAGA</code>; homology arms of 812 and 790 base pairs at the
+  ends; a <em>nanos</em> promoter driving the nuclease. <strong>Not confirmed:</strong> no genome
+  was supplied, so the module could not check that the spacer's target lies between the arms.
+</p>
+<p>
+  <strong>If this is a gene drive modified organism, then under the NIH Guidelines Section
+  III-D-8:</strong> minimum containment is BL2, BL2-N or BL2-P; gene drive modified animals may
+  not be handled at BL1-N; your institution must appoint a Biological Safety Officer who is also
+  a member of the IBC; the IBC must have ecological or environmental risk expertise for this
+  review; and going below the minimum needs NIH approval. The Guidelines cover contained research
+  only and say nothing that authorises a field release.
+</p>
+<p>
+  <strong>What would make this not apply:</strong> if the nuclease is at a different locus from
+  the guide and the arms, this is a split drive and not an autonomous one, which is a deliberate
+  containment measure and a different finding. If the organism is not sexually reproducing, the
+  inheritance bias has nothing to act on.
+</p>
+</div>
+
+<p class="small muted" style="max-width:38rem">
+  The detector is specified against homing drives. Toxin and antidote systems, X-shredders and
+  Y-linked editors are not covered, and the page says so rather than implying the list is
+  complete.
+</p>
+</section>
+
+<section id="refuse">
+<h2>5. What it will not conclude</h2>
+
+<p>
+  Adding biosecurity meant adding the first thing in this design that the module must refuse to
+  answer. These are not gaps. They are the design.
+</p>
+
+<div class="refuse">
+<h3>It will not tell you that your work is dangerous gain-of-function research</h3>
+<p>
+  The current test asks whether work <span class="q">"seeks, achieves, or has a substantial risk
+  of achieving"</span> one of seven outcomes, together with significant negative societal
+  consequences. That is an expert judgement reserved to a PI's written attestation, an
+  Institutional Review Entity, and a single government-wide review body, with an outright
+  prohibition and up to five years of funding ineligibility behind it. No table decides it, and
+  this module will not appear to.
+</p>
+<p>
+  <strong>What it does instead:</strong> names which question is engaged, quotes the aim that
+  engaged it, says who must attest and to what, and states the duty to halt and notify within 24
+  hours if the answer turns out to be yes.
+</p>
+</div>
+
+<div class="refuse">
+<h3>It will not claim a sequence is clean when it never screened it</h3>
+<p>
+  Screening against the regulated-agent sequences needs a reference database, and this repository
+  does not ship one. The function exists, declares the reference set as a dependency, and where it
+  is missing it writes <strong>not screened</strong> with the reason. There is no vocabulary in
+  the module for safe, clear or cleared.
+</p>
+<p>
+  The lab's own feature library will not do for this. It is harvested from sequences this lab has
+  annotated, which is right for annotating this lab's work and useless for screening a sequence
+  nobody here has seen, which is exactly the input that arrives at the fourth door.
+</p>
+</div>
+
+<div class="refuse">
+<h3>It will not tell anybody anything</h3>
+<p>
+  The module has no outbound path. No notification, no report, no escalation, on any finding, to
+  anyone, and it keeps no record of what it was asked. The duty to report belongs to people and
+  institutions. A tool that reported on its user's behalf would be wrong about whose duty it is,
+  and would be a reason not to use the tool.
+</p>
+</div>
+</section>
+
+<section id="stale">
+<h2>6. Why the rules are data and not code</h2>
+
+<p>
+  Before writing any of this down, the regimes were read from primary sources. The result is the
+  strongest argument in the proposal, because almost every starting assumption was out of date.
+</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:15rem">What anybody would assume</th><th>What is actually true on 16 December 2026</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Dual use research is governed by the 2024 DURC and PEPP policy, with Category 1 and Category 2</td>
+      <td><strong>It never took effect.</strong> Executive Order 14292 of 5 May 2025 ordered it replaced one day before it was to bind, and NIH rescinded its implementation notice two days later. The replacement is the USG Policy for Stopping High-Risk Life Sciences Research of 20 July 2026, which is risk-based and has <strong>no agent list at all</strong>. Category 1, Category 2 and the ICDUR are dead vocabulary that institutional documents still carry.</td>
+    </tr>
+    <tr>
+      <td>Synthesis screening follows the 2024 OSTP framework</td>
+      <td>Replaced on 5 November 2026 by NSTM-6. What binds a lab as a purchaser starts on <strong>13 July 2027</strong> for synthetic nucleic acids and 11 October 2027 for benchtop equipment.</td>
+    </tr>
+    <tr>
+      <td>The select agent list changes often</td>
+      <td>Unamended since 16 January 2025. But the excluded attenuated strain list is a <strong>web page with no change log</strong>, and an exclusion lapses if virulence is restored.</td>
+    </tr>
+    <tr>
+      <td>The draft NIH biosafety policy folds in dual use oversight</td>
+      <td>It mentions dual use, pandemic pathogens, gain of function and EO 14292 <strong>zero times</strong> across its Federal Register text. The regimes are separate axes and the module keeps them separate.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  Three regimes changed status in eighteen months. A module with the rules written into its code
+  would have been wrong three times, silently, and would have looked exactly the same while being
+  wrong. With the rules as dated rows, a change is an edit to a table and a diff an expert can
+  read.
+</p>
+
+<p>
+  It also means <strong>time is part of the model</strong>. A rule can be in force and not yet
+  operative: the 2026 policy binds while the review body it depends on does not yet exist. A
+  suspension is a rule and not an absence. So every determination is made as of a date, that date
+  is an argument rather than a clock read inside the code, and one function exists only to answer
+  what will bind you next year.
+</p>
+</section>
+
+<section id="doors">
+<h2>7. The four people who ask</h2>
+
+<table class="tbl">
+  <thead><tr><th style="width:11rem">Who</th><th style="width:12rem">What they hand over</th><th>What they get</th></tr></thead>
+  <tbody>
+    <tr><td>A PI writing a BUA</td><td>a body of planned work</td><td>the enumeration the form asks for: agents, hosts, vectors, containment, practices</td></tr>
+    <tr><td>A reviewer checking one</td><td>somebody else's filled BUA</td><td>an independent determination, and the rows where the two disagree</td></tr>
+    <tr><td>A researcher</td><td>an experiment</td><td>what containment and what review, with the open questions named</td></tr>
+    <tr><td>Law enforcement</td><td>a sequence and nothing else</td><td>what is in it, what patterns it matches, and an explicit list of what was not screened</td></tr>
+  </tbody>
+</table>
+
+<p>
+  The fourth one set the architecture. It arrives with no experiment, no host, no practices and
+  nobody to ask, so the layer that reads a sequence has to stand alone at the bottom and know
+  nothing about experiments. Everything else is built on top of it. Had that layer been written as
+  a stage of an experiment walker, the fourth door could not exist, and bolting on a second path
+  later would give two answers to the same question.
+</p>
+
+<p>
+  A fifth question falls out of the same machinery for free: <strong>is this experiment within the
+  scope of this BUA?</strong> An authorization is just another rule table, and within scope is the
+  same test the rest of the module already does.
+</p>
+</section>
+
+<section id="decide">
+<h2>8. What I need you to decide</h2>
+
+<div class="decide">
+<h3>How the rule tables get made</h3>
+<p>
+  Hand coding is slow and auditable. Extraction from the documents is the only thing that scales
+  to the BMBL, and it needs a review pass of its own before anybody should trust it. My
+  recommendation is extraction with a human-reviewed diff, and the review pass treated as part of
+  the build rather than as a later nicety.
+</p>
+</div>
+
+<div class="decide">
+<h3>How far the sequence of concern screen goes</h3>
+<p>
+  Implementing the mechanism with no reference set is honest and limited. Obtaining or building a
+  reference set is a project with its own considerations, and it is a decision rather than a task.
+</p>
+</div>
+
+<div class="decide">
+<h3>Where the rule tables live</h3>
+<p>
+  In C6 beside the code, or in a world of their own that C6 mounts. They are data, they are large,
+  other labs would want them, and they go stale on somebody else's schedule.
+</p>
+</div>
+
+<div class="decide">
+<h3>Who writes the ground truth</h3>
+<p>
+  Nothing here is trustworthy until a set of experiments has determinations written by hand by
+  somebody qualified, held the way the gel corpus holds its manifest. Until that exists the module
+  says so in its own output.
+</p>
+</div>
+
+<p class="small muted" style="max-width:38rem;margin-top:2rem">
+  Three parts of the select agent tables could not be retrieved by any automated route and need a
+  person to open them: the numeric toxin thresholds in 42 CFR 73.3(d)(7), the five excluded
+  attenuated strain sub-pages, and whether any exclusion changed during 2025 and 2026.
+</p>
+
+</section>
+
+<div class="guide-next">
+  <p class="small muted">
+    The proposal is <code>docs/BIOSAFETY.md</code>; the specification it is built against is
+    <code>docs/BIOSAFETY-SPEC.md</code>, twenty clauses, each naming what enforces it. Nothing on
+    this page is built.
+  </p>
+</div>
+
+</div><!-- /guide-body -->
+</div><!-- /guide -->
+
+</div>
+</section>
+</main>
+</body>
+</html>
