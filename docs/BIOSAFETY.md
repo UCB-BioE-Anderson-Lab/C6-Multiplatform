@@ -280,3 +280,6 @@ is not.
 
 Nothing yet enforces that the coded rules are a correct reading of the source documents. That is
 what expert review is for, and it is why the rule table is written to be read.
+
+**The specification is `docs/BIOSAFETY-SPEC.md`.** This note argues for the shape; that file is
+what the code is built against, and where the two disagree the spec wins.
