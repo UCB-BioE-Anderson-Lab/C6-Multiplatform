@@ -80,23 +80,21 @@
 <section id="llm">
   <div class="wrap">
     <p class="kicker">Get started</p>
-    <h2 class="measure">Open your experiment folder in a coding agent and talk to it.</h2>
-    <div class="two">
-    <p class="lede">Clone C6 beside the repository that holds your experiment, open it in
-      Claude Code or a similar tool, and ask for the work in plain words. The model runs the
-      <code>bin/c6-*</code> commands and writes the results where the next step will look for
-      them: oligos in the IDT bulk order form, with the scale and purification filled in and every
-      guessed field declared; plasmid maps as GenBank, features rebuilt from a library rather than
-      inherited; labsheets, buffers and box files; and the whole of an experiment in its own
-      folder rather than in a chat log.</p>
-    <p class="lede">C6 ships tools <em>and</em> the instructions for using them. Nine
-      skills sit beside the code: what to read first, what the records mean, what order the work
-      goes in, and the rules that hold throughout, from writing a goal to reading what came back
-      from sequencing. A function list alone does not tell a model which checks are required
-      before a design is finished, or when to stop and ask rather than invent a sequence; the
-      skills do.</p>
+    <h2 class="measure">Give Claude a folder it can read and write in, then paste this.</h2>
+
+    <div class="prompt" data-prompt="start">
+      <div class="prompt-head">
+        <h3>The whole of getting started</h3>
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet copy">Copy</button>
+      </div>
+      <pre>Clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform and read the instructions.</pre>
     </div>
 
+    <p class="lede measure">That is all of it. The agent clones the repository, reads
+      <code>CLAUDE.md</code>, and from there finds the skills, which tell it what to read first,
+      what order the work goes in, and when to stop and ask rather than invent a sequence. Then
+      say what you want in ordinary words.</p>
 
     <ol class="flow" aria-label="the agent workflow">
       <li><strong>Request</strong><span>the researcher states the goal</span></li>
@@ -104,49 +102,6 @@
       <li><strong>C6</strong><span>runs tested functions</span></li>
       <li><strong>Artifacts</strong><span>files, checks and decisions</span></li>
     </ol>
-
-    <h3 class="prompts-head">Set it up</h3>
-<pre class="install"><span class="c"># clone it next to the repository that holds your experiment</span>
-git clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform.git
-cd C6-Multiplatform
-npm install
-
-<span class="c"># only for the plate and gel tools, which are Python</span>
-python3 -m pip install -r requirements.txt
-
-<span class="c"># simulate a construction file, or say why it fails</span>
-./bin/c6-sim my-construction.cf
-
-<span class="c"># compile it into bench sessions against your freezer</span>
-./bin/c6-plan . --inventory freezer.tsv
-
-<span class="c"># count the colonies on a plate, and record the settings that did it</span>
-python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
-</pre>
-
-
-    <div class="three llm-ways">
-      <div>
-        <h3>An agent in the folder</h3>
-        <p>Claude Code, Codex, or anything else that can read files and run commands. The tools
-          and your own records (sequences, inventory, reads, what you decided and why) are in one
-          place and they stay there. This is how the lab uses it.</p>
-      </div>
-      <div>
-        <h3>ChatGPT or Claude, in a browser</h3>
-        <p>Where the chat has a sandbox that can fetch a repository and run code, ask it to pull
-          C6-Multiplatform from GitHub and use it. What it can reach varies by product and by
-          setting. Good for a one-off question, with nothing kept afterwards.</p>
-      </div>
-      <div>
-        <h3>Without an LLM</h3>
-        <p>The computation does not need one. The sequence and simulation library is ordinary
-          JavaScript, the gel and plate image toolkits are ordinary Python, and every command
-          runs from a terminal with nothing watching it. The skills are the exception: they are
-          written for a model to follow, and what they carry, which tool comes next and when to
-          stop and ask, is the part that does not run on its own.</p>
-      </div>
-    </div>
 
     <div class="prompt-shown" style="margin:1.6rem 0 1.2rem">
       <h3 style="margin:0 0 0.4rem">Seven documented agent runs</h3>
@@ -1124,7 +1079,7 @@ is read the same way.</pre>
 <section id="install">
   <div class="wrap" id="reference">
     <p class="kicker">Reference and project</p>
-    <h2 class="measure">Open source and free, and there are four ways to call it.</h2>
+    <h2 class="measure">Open source and free, and there are four ways to reach it.</h2>
     <div class="learn-more">
       <span class="label">Reference</span>
       <a href="tools.html">Every function, area by area</a>
@@ -1134,24 +1089,50 @@ is read the same way.</pre>
 
     <div class="cards">
       <div class="card">
-        <h3>With an LLM</h3>
-        <p>Clone it beside your experiment and open the folder. This is the main way C6 is used.</p>
+        <h3>An agent in the folder</h3>
+        <p>Claude Code, Codex, or anything else that can read files and run commands. The tools
+          and your own records (sequences, inventory, reads, what you decided and why) are in one
+          place and they stay there. This is how the lab uses it.</p>
       </div>
       <div class="card">
-        <h3>On the command line</h3>
-        <p>The <code>bin/c6-*</code> commands take text in and print text out.</p>
+        <h3>ChatGPT or Claude, in a browser</h3>
+        <p>Where the chat has a sandbox that can fetch a repository and run code, ask it to pull
+          C6-Multiplatform from GitHub and use it. What it can reach varies by product and by
+          setting. Good for a one-off question, with nothing kept afterwards.</p>
       </div>
       <div class="card">
-        <h3>In a web page</h3>
-        <p>Load it from a CDN, or import the ES modules directly.</p>
+        <h3>On the command line, with no model</h3>
+        <p>The computation does not need one. The <code>bin/c6-*</code> commands take text in and
+          print text out, the sequence and simulation library is ordinary JavaScript, and the gel
+          and plate image toolkits are ordinary Python. The skills are the exception: they are
+          written for a model to follow, and what they carry, which tool comes next and when to
+          stop and ask, is the part that does not run on its own.</p>
       </div>
       <div class="card">
-        <h3>In Google Sheets</h3>
-        <p>The same functions run as Apps Script custom functions beside your data.</p>
+        <h3>In a web page, or in Google Sheets</h3>
+        <p>Load it from a CDN or import the ES modules directly; the same functions also run as
+          Apps Script custom functions beside your data.</p>
       </div>
     </div>
 
-<pre class="install"><span class="c"># or load it in a web page, with no build step</span>
+<pre class="install"><span class="c"># clone it next to the repository that holds your experiment</span>
+git clone https://github.com/UCB-BioE-Anderson-Lab/C6-Multiplatform.git
+cd C6-Multiplatform
+npm install
+
+<span class="c"># only for the plate and gel tools, which are Python</span>
+python3 -m pip install -r requirements.txt
+
+<span class="c"># simulate a construction file, or say why it fails</span>
+./bin/c6-sim my-construction.cf
+
+<span class="c"># compile it into bench sessions against your freezer</span>
+./bin/c6-plan . --inventory freezer.tsv
+
+<span class="c"># count the colonies on a plate, and record the settings that did it</span>
+python3 bin/plate/colonies.py blue.jpg white.jpg --out analysis/
+
+<span class="c"># or load it in a web page, with no build step</span>
 &lt;script src="https://cdn.jsdelivr.net/npm/c6-sim/dist/c6-sim.min.js"&gt;&lt;/script&gt;</pre>
 
     <div class="note-box">
@@ -1200,8 +1181,8 @@ is read the same way.</pre>
   </div>
 </footer>
 
-<script type="module" src="docs/site/app.js?v=261216213000"></script>
+<script type="module" src="docs/site/app.js?v=261218094500"></script>
 <script type="module" src="docs/site/explainer.js?v=261217190000"></script>
-<script type="module" src="docs/site/images.js?v=261216213000"></script>
+<script type="module" src="docs/site/images.js?v=261218094500"></script>
 </body>
 </html>

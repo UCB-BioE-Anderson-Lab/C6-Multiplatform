@@ -6,7 +6,7 @@
 [![jsDelivr hits](https://data.jsdelivr.com/v1/package/npm/c6-sim/badge)](https://www.jsdelivr.com/package/npm/c6-sim)
 
 **[ucb-bioe-anderson-lab.github.io/C6-Multiplatform](https://ucb-bioe-anderson-lab.github.io/C6-Multiplatform/)**
-is the project page. It has eight demos, one per area in the table below. Each runs this
+is the project page. It has seven live demos and a gallery of plate and gel examples. Each runs this
 repository's own code in your browser, starting itself as you reach it and running again
 whenever you press its button, and each comes with a prompt you can copy into an LLM to do the
 same thing on your own constructs.
