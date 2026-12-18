@@ -1,0 +1,45 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "biosafety.riskgroup",
+  "type": "function",
+  "description": "say what risk group an organism is in under the NIH Guidelines, quoting Appendix B, or refuse and say exactly what would settle it. Takes one organism or a set of them",
+  "phrases": [
+    "what risk group is this organism",
+    "is this strain risk group 1",
+    "what risk group is E. coli",
+    "is this a BSL-2 organism",
+    "risk group of a strain",
+    "what does Appendix B say about this organism",
+    "are all of these strains the same risk group",
+    "is this organism on the NIH risk group list"
+  ],
+  "tags": [
+    "biosafety",
+    "risk-group",
+    "nih-guidelines",
+    "appendix-b",
+    "organism",
+    "strain"
+  ],
+  "noun": "organism",
+  "verb": "riskgroup",
+  "requires": [
+    {
+      "path": "src/biosafety/riskGroup.js",
+      "note": "the lookup, and the reading of each entry form"
+    },
+    {
+      "path": "src/biosafety/data/nih-guidelines-2024-appendix-b.json",
+      "note": "Appendix B as fetched, with the URL, the date and a hash of what was fetched"
+    },
+    {
+      "path": "test/biosafety/fetch-appendix-b.mjs",
+      "note": "how that file is produced, and the only way it should ever be produced"
+    }
+  ],
+  "returns": "the risk group with the entry quoted and the section, version, URL and retrieval date under it, or CANNOT DETERMINE with the sentences that stop an answer and a list of what would settle it. Exit 1 when anything was undetermined, so it cannot be mistaken for a clean result by a script",
+  "entry": "c6-riskgroup",
+  "notes": "IT REFUSES MORE OFTEN THAN IT ANSWERS, AND THAT IS APPENDIX B TALKING. The appendix says \"mutated, recombined, and non-pathogenic species and strains are not considered\", so a laboratory strain is not in it; and it says agents not listed in RG2, 3 and 4 \"are not automatically or implicitly classified in RG1; a risk assessment must be conducted\". Mach1 therefore has no risk group in this source, and a tool that answered Risk Group 1 would be inventing the one thing the source refuses to say, in a form that looks exactly like an answer.\n\nTHE ENTRIES ARE NOT ALL THE SAME SHAPE, which is where a plausible implementation goes wrong. \"Listeria\" is a genus. \"Bartonella henselae, B. quintana, B. vinsonii\" is three species. \"Escherichia coli - all enteropathogenic, enterotoxigenic, enteroinvasive and strains bearing K1 antigen\" is SOME E. coli, and reading it as the species would make every lab strain RG2. \"Klebsiella - all species except K. oxytoca (RG1)\" carries an RG1 answer inside an RG2 entry, and that exception is the only route to RG1 in the whole table.\n\nASKED ABOUT A SET, IT RETURNS A PARTITION, NOT A VERDICT. E. coli K-12 and E. coli O157:H7 are one species with two answers, so a scope containing both reports `some` with the members named. A maximum over the set would tell somebody to treat every strain as the worst one in it.\n\nTHE TABLE WAS FETCHED, NOT TYPED. A risk group table transcribed by a model looks exactly like a correct one and cannot be checked without reading the source again. test/biosafety/fetch-appendix-b.mjs takes the bytes, records their hash and the date, and refuses to write anything if a section is missing. The published file is UTF-16LE with UTF-8 replacement characters spliced into it; decoded naively it yields a megabyte of plausible text in which no section heading exists, which is its own argument for a fetcher that refuses rather than writing what it got.\n\nIT COVERS APPENDIX B-I AND THE BACTERIAL HALF OF B-II-A AND NOTHING ELSE. No fungi, parasites or viruses, no Risk Group 3 or 4, no Appendix C exemptions, no regime other than the NIH Guidelines. The data file lists its own gaps and every refusal names them.\n\nA RISK GROUP IS NOT A CONTAINMENT LEVEL AND NOT AN EXEMPTION. It is what Appendix B says, as of a date. What follows from it is a different question this does not answer.",
+  "created": "2026-12-18",
+  "updated": "2026-12-18"
+}

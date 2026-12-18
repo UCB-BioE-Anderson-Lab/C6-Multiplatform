@@ -170,6 +170,7 @@ reading is a question for a person, and nothing below answers it.
 | `c6-rebase` | refresh src/data/rebase-enzymes.json from REBASE. | `--check` |
 | `c6-receive` | the labsheet came back. Resolve what was held. | `--inventory` `--issue` `--json` `--record-tab` `--write` |
 | `c6-report` | every claim the toolkit makes about its own behaviour, with the evidence, as one page somebody answers true or false to. | `--answers` `--inventory` `--open` `--write` |
+| `c6-riskgroup` | what risk group is this organism, according to the NIH Guidelines, and why. | `--json` `--scope` |
 | `c6-rules` | the domain logic, as a table a person can check. | `--inferred` `--json` `--md` `--wet` |
 | `c6-scenarios` | the synthetic experiments the suite compiles, and how to get one on disk. | `--write` |
 | `c6-sharables` | turn C6's own JSDoc into the capability records C11 indexes. | `--check` `--undocumented` |
@@ -179,7 +180,7 @@ reading is a question for a person, and nothing below answers it.
 | `c6-siteindex` | Build `docs/site/tools.json`, the index the project page's tool pages are drawn from. | `--check` |
 | `c6-solutions` | the media, buffers and stock solutions the bench makes, and how. | `--litres` |
 
-*31 commands, generated from the header comment of each `bin/c6-*` by `bin/c6-commands`. What the flags MEAN is § 3.3, which is written by hand because no generator can know it.*
+*32 commands, generated from the header comment of each `bin/c6-*` by `bin/c6-commands`. What the flags MEAN is § 3.3, which is written by hand because no generator can know it.*
 
 <!-- end generated -->
 
@@ -197,6 +198,15 @@ on a reason-less line.** That shape is the Cortex session's, 2026-09-16, which h
 level up: *"An allow-list lets `--only` be skipped by someone adding a line. An exemption file
 makes them write a sentence saying why `--only` doesn't need documenting — and there isn't one, so
 they can't, and the act of trying is visible in review."*
+
+**`--scope` (`c6-riskgroup`) — ask about a set of organisms at once, and get a partition rather
+than a verdict.** Added 2026-12-18. Without it, each name on the command line is answered on its
+own. With it, the names are one set, and the answer is `every` (they agree), `some` (they do not,
+and the members of each group are named) or `undetermined` (nothing could be settled for any of
+them). It exists because Escherichia coli K-12 and Escherichia coli O157:H7 are one species with
+two different answers, so a question asked about a class of strains has no single answer, and
+reporting the worst member would tell somebody to treat every strain in their freezer as that one.
+Exit 1 unless the answer is `every`.
 
 **`--roadmap <id>` and `--goal "<text>"` (`c6-plan`) — the plan as an experiment roadmap.**
 Added 2026-11-25 (JCA: *"this gant-like structure is probably a schema, and is something

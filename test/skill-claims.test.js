@@ -122,6 +122,12 @@ describe('every skill in this world', () => {
     // which is the one thing a claim is not allowed to be. They join a skill on the day one is
     // written.
     //
+    // biosafety.riskgroup (2026-12-18) is the first biosafety record that DOES something:
+    // bin/c6-riskgroup answers one question out of NIH Guidelines Appendix B. It is unclaimed
+    // because there is no biosafety skill bundle yet and one function does not make a skill. It
+    // joins one when a second and a third verb exist and the shape of the bundle is known from
+    // the verbs rather than guessed ahead of them.
+    //
     // biosafety.review.schema (2026-12-18) is the first one with code behind it
     // (src/biosafety/review/), and it stays here too: the triage and blast radius functions are
     // a reviewer's tooling, not a verb anybody calls through a skill, and no review has been
@@ -131,7 +137,7 @@ describe('every skill in this world', () => {
       'biosafety.determination.schema', 'biosafety.fact.schema',
       'biosafety.feature-of.schema', 'biosafety.host.schema',
       'biosafety.objection.schema', 'biosafety.practice-of.schema',
-      'biosafety.review.schema', 'biosafety.rule.schema',
+      'biosafety.review.schema', 'biosafety.riskgroup', 'biosafety.rule.schema',
       'biosafety.ruleset.schema', 'biosafety.scope.schema',
       'biosafety.term.schema', 'biosafety.within.schema',
       'dna.drawing', 'dna.layout', 'dna.view',

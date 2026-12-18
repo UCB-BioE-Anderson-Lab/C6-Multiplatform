@@ -93,7 +93,7 @@ The LLM then runs the `bin/c6-*` commands, which take text input and produce tex
 ./bin/c6-labplan my-project/       # write those sessions out as a workbook
 ```
 
-There are 31 commands. `./bin/c6-commands` prints the full list with all options, generated
+There are 32 commands. `./bin/c6-commands` prints the full list with all options, generated
 directly from `bin/`, and its `--check` fails if either that table or the number in the sentence
 you just read has fallen behind. The options are described in
 [`docs/LABPLANNER-API.md`](docs/LABPLANNER-API.md) § 3.3.

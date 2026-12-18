@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// bin/c6-riskgroup — what risk group is this organism, according to the NIH Guidelines, and why.
+//
+//     c6-riskgroup "Escherichia coli O157:H7"
+//     c6-riskgroup Mach1                      a laboratory strain: expect a refusal with reasons
+//     c6-riskgroup --scope DH5alpha MG1655 HB101 CFT073
+//     c6-riskgroup "Listeria" --json
+//
+// It answers from Appendix B of the NIH Guidelines and nothing else. Every answer carries the
+// section, the document's own date, the URL and the date it was fetched, and the source's own
+// words. It paraphrases nothing.
+//
+// IT REFUSES MORE OFTEN THAN IT ANSWERS AND THAT IS THE APPENDIX, NOT CAUTION. Appendix B says
+// "mutated, recombined, and non-pathogenic species and strains are not considered" and that
+// agents not listed "are not automatically or implicitly classified in RG1". A tool that
+// answered "Mach1: Risk Group 1" would be inventing exactly what the source declines to say.
+//
+// EXIT CODES: 0 an answer · 1 cannot determine · 2 could not run.
+
+import { riskGroup, riskGroupOfScope } from '../src/biosafety/riskGroup.js';
+
+const argv = process.argv.slice(2);
+const json = argv.includes('--json');
+const scope = argv.includes('--scope');
+const names = argv.filter((a) => !a.startsWith('--'));
+
+if (names.length === 0) {
+  console.error('usage: c6-riskgroup <organism> [...] [--scope] [--json]');
+  process.exit(2);
+}
+
+const BAR = '-'.repeat(74);
+
+function show(r) {
+  console.log(`\n${r.name}`);
+  console.log(BAR);
+  console.log(r.answer === 'cannot-determine' ? 'CANNOT DETERMINE' : r.answer.toUpperCase().replace('RISK-GROUP-', 'RISK GROUP '));
+  for (const b of r.because) {
+    if (b.quote) {
+      console.log(`\n  ${b.section}, in its own words:`);
+      for (const line of wrap(b.quote, 68)) console.log(`    ${line}`);
+    } else {
+      console.log('');
+      for (const line of wrap(b.note, 70)) console.log(`  ${line}`);
+    }
+  }
+  if (r.needed.length) {
+    console.log('\n  To settle it you would need:');
+    for (const n of r.needed) for (const [i, line] of wrap(n, 66).entries()) console.log(`    ${i === 0 ? '-' : ' '} ${line}`);
+  }
+  console.log(`\n  ${r.citation.document}`);
+  console.log(`  ${r.citation.version}, ${r.citation.section}`);
+  console.log(`  ${r.citation.url}`);
+  console.log(`  retrieved ${r.citation.retrieved}`);
+}
+
+function wrap(s, w) {
+  const out = []; let line = '';
+  for (const word of String(s).split(/\s+/)) {
+    if ((`${line} ${word}`).trim().length > w) { out.push(line.trim()); line = word; } else line += ` ${word}`;
+  }
+  if (line.trim()) out.push(line.trim());
+  return out;
+}
+
+try {
+  if (scope) {
+    const r = riskGroupOfScope(names);
+    if (json) { console.log(JSON.stringify(r, null, 2)); process.exit(r.holds === 'every' ? 0 : 1); }
+    console.log(`\nAsked about ${names.length} organisms as one scope.`);
+    console.log(BAR);
+    const verdict = { every: 'HOLDS FOR EVERY MEMBER', some: 'DIFFERS ACROSS MEMBERS', undetermined: 'UNDETERMINED FOR EVERY MEMBER' }[r.holds];
+    console.log(verdict + (r.answer ? `: ${r.answer}` : ''));
+    for (const [answer, who] of Object.entries(r.groups)) {
+      console.log(`\n  ${answer === 'cannot-determine' ? 'cannot determine' : answer}: ${who.join(', ')}`);
+    }
+    if (r.holds !== 'every') {
+      console.log('\n  There is no single answer for this scope, and a maximum over it would tell');
+      console.log('  you to treat every member as the worst one in the set. Each member is below.');
+    }
+    for (const m of r.members) show(m);
+    process.exit(r.holds === 'every' ? 0 : 1);
+  }
+
+  const results = names.map((n) => riskGroup(n));
+  if (json) { console.log(JSON.stringify(results.length === 1 ? results[0] : results, null, 2)); }
+  else results.forEach(show);
+  process.exit(results.every((r) => r.answer !== 'cannot-determine') ? 0 : 1);
+} catch (err) {
+  console.error(`c6-riskgroup: ${err.message}`);
+  process.exit(2);
+}
