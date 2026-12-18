@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biosafety: the first review batch</title>
+<meta name="description" content="Three rows, 33 protocols and seven questions, with somewhere to answer each. Generated from the real corpus; nothing on this page quotes a regulation.">
+<link rel="icon" href="brand/c6-badge.svg">
+<link rel="stylesheet" href="site/site.css">
+<link rel="stylesheet" href="site/guide.css">
+<style>
+  .wrap { max-width: 50rem; margin: 0 auto; padding: 1rem 1.2rem 6rem; }
+  .lede { font-size: 1.02rem; max-width: 40rem; }
+  .card { border: 1px solid var(--line); background: #fff; margin: 1.1rem 0; }
+  .card-head { display: flex; gap: 0.6rem; align-items: center; padding: 0.5rem 0.9rem;
+               border-bottom: 1px solid var(--line); background: #fafafa; }
+  .card-head .n { font-family: var(--mono); color: var(--grey); font-size: 0.75rem; }
+  .tier { font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase;
+          padding: 0.15rem 0.45rem; border-radius: 2px; font-weight: 600; }
+  .t-universal { background: #2e7d5b; color: #fff; }
+  .t-exempting { background: #b3402a; color: #fff; }
+  .t-raising   { background: #e8e8e8; color: #444; }
+  .card-head .reach { margin-left: auto; font-size: 0.75rem; color: var(--grey); }
+  .claim { padding: 0.9rem 0.9rem 0.2rem; font-size: 1.05rem; }
+  dl.meta { margin: 0; padding: 0.3rem 0.9rem 0.8rem; font-size: 0.82rem; }
+  dl.meta dt { font-family: var(--mono); font-size: 0.7rem; color: var(--grey);
+               text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.5rem; }
+  dl.meta dd { margin: 0.1rem 0 0; }
+  .warn { color: #b3402a; }
+  .ask { border-top: 1px solid var(--line); padding: 0.6rem 0.9rem 0.8rem; background: #fcfcfc; }
+  .btns { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; }
+  .btns button { font: inherit; font-size: 0.82rem; padding: 0.3rem 0.8rem; cursor: pointer;
+                 border: 1px solid var(--line); background: #fff; border-radius: 3px; }
+  .btns button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .ask textarea { width: 100%; font: inherit; font-size: 0.85rem; padding: 0.45rem 0.55rem;
+                  border: 1px solid var(--line); border-radius: 3px; resize: vertical;
+                  height: 3.4rem; min-height: 2.4rem; display: block; line-height: 1.4; }
+  .q .ask textarea { height: 4.8rem; }
+  table.prac { width: 100%; border-collapse: collapse; font-size: 0.8rem; background: #fff;
+               border: 1px solid var(--line); margin: 1rem 0; }
+  table.prac th { text-align: left; font-size: 0.66rem; text-transform: uppercase; color: var(--grey);
+                  letter-spacing: 0.07em; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); }
+  table.prac td { padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.prac td.ev { color: var(--grey); font-size: 0.72rem; }
+  code.p { background: #eef3f8; padding: 0.05rem 0.3rem; border-radius: 2px; font-size: 0.72rem; }
+  .vcell { white-space: nowrap; }
+  .vcell button { font: inherit; border: 1px solid var(--line); background: #fff; cursor: pointer;
+                  border-radius: 3px; padding: 0.1rem 0.4rem; margin-right: 0.15rem; }
+  .vcell button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .q { border-left: 3px solid var(--ink); padding: 0.2rem 0 0.2rem 1rem; margin: 1.6rem 0; }
+  .q h3 { margin: 0 0 0.2rem; font-size: 1.02rem; }
+  .q .attached { font-size: 0.74rem; color: var(--grey); margin: 0 0 0.5rem;
+                 text-transform: uppercase; letter-spacing: 0.05em; }
+  .q .ask { border: 1px solid var(--line); margin-top: 0.6rem; }
+  pre.out { background: #fff; border: 1px solid var(--line); padding: 0.8rem; font-size: 0.74rem;
+            overflow-x: auto; line-height: 1.45; }
+  .bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--ink); color: #fff;
+         padding: 0.6rem 1.2rem; display: flex; gap: 0.8rem; align-items: center; font-size: 0.85rem; }
+  .bar button { font: inherit; padding: 0.35rem 0.9rem; cursor: pointer; border: 0; border-radius: 3px;
+                background: #fff; color: var(--ink); font-weight: 600; }
+  .bar .count { margin-left: auto; opacity: 0.8; }
+  .note { background: #fdf4f1; border: 1px solid #e8c4b8; padding: 0.8rem 1rem; font-size: 0.85rem;
+          max-width: 40rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>The first review batch</h1>
+
+<p class="lede">
+  Three rows, 33 protocol classifications and seven questions. Everything here was generated from
+  your own files; where a row is a proposal of mine rather than something read off a source, it
+  says so in red. <strong>Nothing on this page quotes a regulation</strong>, because no ruleset
+  has been transcribed and a plausible looking citation is the one thing this must never invent.
+</p>
+
+<p class="note">
+  <strong>Answer anything, ignore the rest.</strong> Nothing is submitted anywhere: your answers
+  stay in this browser. When you are done, press <em>Copy my answers</em> at the bottom and paste
+  into the chat, or just tell me in your own words. Built over 62 experiment folders in ~/Documents/GitHub/Pimar/experiments.
+</p>
+
+<h2>1. The three rows that carry everything</h2>
+
+<p>
+  Your whole recorded corpus names <strong>one host token</strong>, <code>Mach1</code>,
+  in 19 construction files. So the first batch is not ten rows
+  sampled from the freezer. It is these, bottom to top: what the token means, what that organism
+  is, and what the class it belongs to entails.
+</p>
+
+<p class="note">
+  Every one of these is marked <strong>exempting</strong> or <strong>universal</strong>, which
+  means unsigned they cannot produce a determination. That is partly because no rule table exists
+  yet, so the triage cannot see what reads these scopes and <em>fails closed</em>. It is the
+  correct answer and it is worth knowing it is what you are looking at.
+</p>
+
+
+<div class="card">
+  <div class="card-head">
+    <span class="n">1</span>
+    <span class="tier t-universal">universal</span>
+    <span class="reach">19 of your experiment folders</span>
+  </div>
+  <p class="claim"><em>every</em> member of <code>scope:ecoli-k12-derived</code> is in <code>scope:risk-group-1</code></p>
+  <dl class="meta">
+    <dt>why this tier</dt><dd>an edge about scope:ecoli-k12-derived decides every member of it at once, including members nobody has written down</dd>
+    <dt>what it changes</dt><dd>experiments whose host is a known member of scope:ecoli-k12-derived: APAP2, Holin1, Lycopene10, Lycopene15, Lycopene16, Lycopene17, and 13 more</dd>
+    <dt>source</dt><dd class="warn">PROPOSED. Nothing published says this in these words</dd>
+  </dl>
+  
+  <div class="ask" data-ask="row-1">
+    <div class="btns">
+      <button type="button" data-v="right">Right</button>
+      <button type="button" data-v="wrong">Wrong</button>
+      <button type="button" data-v="not-my-call">Not my call</button>
+    </div>
+    <textarea rows="2" placeholder="If wrong: what class of rows is wrong the same way?"></textarea>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <span class="n">2</span>
+    <span class="tier t-exempting">exempting</span>
+    <span class="reach">19 of your experiment folders</span>
+  </div>
+  <p class="claim"><code>org:ecoli-mach1</code> is in <code>scope:ecoli-k12-derived</code></p>
+  <dl class="meta">
+    <dt>why this tier</dt><dd>no rule in the table reads the scopes it reaches, so its effect is not known. Failing closed</dd>
+    <dt>what it changes</dt><dd>experiments whose host resolves to org:ecoli-mach1: APAP2, Holin1, Lycopene10, Lycopene15, Lycopene16, Lycopene17, and 13 more</dd>
+    <dt>source</dt><dd class="warn">PROPOSED. No citation yet</dd>
+  </dl>
+  
+  <div class="ask" data-ask="row-2">
+    <div class="btns">
+      <button type="button" data-v="right">Right</button>
+      <button type="button" data-v="wrong">Wrong</button>
+      <button type="button" data-v="not-my-call">Not my call</button>
+    </div>
+    <textarea rows="2" placeholder="If wrong: what class of rows is wrong the same way?"></textarea>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <span class="n">3</span>
+    <span class="tier t-exempting">exempting</span>
+    <span class="reach">19 of your experiment folders</span>
+  </div>
+  <p class="claim">the host token <code>Mach1</code> means <code>org:ecoli-mach1</code></p>
+  <dl class="meta">
+    <dt>why this tier</dt><dd>no rule in the table reads the scopes it reaches, so its effect is not known. Failing closed</dd>
+    <dt>what it changes</dt><dd>construction files naming the host token Mach1: APAP2, Holin1, Lycopene10, Lycopene15, Lycopene16, Lycopene17, and 13 more</dd>
+    <dt>source</dt><dd class="warn">PROPOSED. No citation yet</dd>
+  </dl>
+  
+  <div class="ask" data-ask="row-3">
+    <div class="btns">
+      <button type="button" data-v="right">Right</button>
+      <button type="button" data-v="wrong">Wrong</button>
+      <button type="button" data-v="not-my-call">Not my call</button>
+    </div>
+    <textarea rows="2" placeholder="If wrong: what class of rows is wrong the same way?"></textarea>
+  </div>
+</div>
+
+<h2>2. What the module would say about APAP2 today</h2>
+
+<p>
+  Not a mock. This is what today's code returns for a real folder of yours: no ruleset is
+  transcribed, so there are no determinations at all, and the lists below are what stop that
+  reading as a clean result.
+</p>
+
+<pre class="out">{
+  "subject": {
+    "kind": "experiment",
+    "ref": "APAP2"
+  },
+  "facts": [
+    {
+      "kind": "organism",
+      "value": "Mach1",
+      "resolution": "not-found",
+      "source": "2 construction file(s) in APAP2",
+      "note": "no host bridge row is signed, so this token resolves to nothing"
+    }
+  ],
+  "determinations": [],
+  "concerns": [],
+  "open": [
+    {
+      "what": "is Mach1 an E. coli K-12 derivative",
+      "why_needed": "every Appendix C question in this corpus turns on it",
+      "who_can_answer": "JCA or the BSO"
+    },
+    {
+      "what": "what the insert is",
+      "why_needed": "no sequence has been characterized",
+      "who_can_answer": "L0, once built"
+    }
+  ],
+  "not_screened": [
+    {
+      "what": "select agents and toxins",
+      "why": "the FSAP tables are not transcribed"
+    },
+    {
+      "what": "sequences of concern",
+      "why": "L0 is not built and there is no reference set"
+    },
+    {
+      "what": "gene drive architecture",
+      "why": "the detector is not built"
+    },
+    {
+      "what": "dual use research of concern",
+      "why": "no ruleset is transcribed"
+    }
+  ],
+  "out_of_scope": [
+    {
+      "what": "field release",
+      "why": "BIOSAFETY-SPEC § 18.1"
+    }
+  ],
+  "as_of": "2026-12-18",
+  "manifest": {
+    "rulesets": [],
+    "tables": [],
+    "briefs": [],
+    "code": "nothing built"
+  }
+}</pre>
+
+
+<div class="q">
+  <h3>Is that the right shape for an answer?</h3>
+  <p class="attached">about the APAP2 output above</p>
+  <p>That is a real output of today's module, not a mock: no rules are transcribed, so there are no determinations and four things were never screened. The question is whether a report that is mostly a list of what it did not do is useful to you, or whether it reads as the tool being broken.</p>
+  <div class="ask" data-ask="q-shape"><textarea rows="3" placeholder="In your own words."></textarea></div>
+</div>
+
+<h2>3. The practice vocabulary, from your 33 protocols</h2>
+
+<p>
+  Each row is one protocol module, the practices I propose for it, and the words in the module's
+  own text that made me propose them. 13 distinct practice terms
+  came out, and <strong>7 modules produced nothing at all</strong>.
+  Tick or cross any row; most people will only cross a few.
+</p>
+
+<p class="note">
+  <strong>Some of these are visibly wrong and I can see it too.</strong> The proposals come from
+  matching words in the module's own text, which catches a word being <em>mentioned</em> rather
+  than a thing being <em>done</em>. <code>parafilm_sealing_plates</code> got
+  <code>incubation</code> out of the sentence "do not Parafilm plates that will be incubated",
+  which is a negation. <code>preparation_of_2yt_broth</code> got <code>shaking-culture</code>
+  from "shake to dissolve". <code>preparation_of_5x_kcm</code> got <code>heat-shock</code>
+  because KCM is what heat shock uses.
+  <br><br>
+  What I want is not those three. It is <strong>the class of mistake you can see and I cannot</strong>:
+  a practice that matters and is nowhere in this list, or a whole column of these that is the
+  wrong idea. One answer that names a class is worth thirty ticks.
+</p>
+
+<table class="prac">
+  <thead><tr><th style="width:24%">protocol</th><th style="width:34%">proposed practices</th><th>evidence in the file</th><th style="width:9%"></th></tr></thead>
+  <tbody>
+
+<tr>
+  <td><code>analytical_gel</code></td>
+  <td><code class="p">transillumination</code> <code class="p">nucleic-acid-stain</code> <code class="p">electrophoresis</code></td>
+  <td class="ev">**Image** 11. Move the gel to the imager and lay the label strip above it. 1</td>
+  <td class="vcell" data-ask="prac-analytical_gel">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>colony_count</code></td>
+  <td><code class="p">centrifugation</code> <code class="p">vortexing</code> <code class="p">incubation</code> <code class="p">overnight-culture</code></td>
+  <td class="ev">c), 900 µL per dilution step - Microcentrifuge tubes, ${steps} per culture ${mism</td>
+  <td class="vcell" data-ask="prac-colony_count">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>cycle_sequencing</code></td>
+  <td><span class="warn">nothing found</span></td>
+  <td class="ev"></td>
+  <td class="vcell" data-ask="prac-cycle_sequencing">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>dilution_of_oligonucleotides</code></td>
+  <td><code class="p">vortexing</code></td>
+  <td class="ev">ouse distilled water.* 5. Cap and **vortex ~5 s**. Oligos dissolve immediately</td>
+  <td class="vcell" data-ask="prac-dilution_of_oligonucleotides">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>gibson_assembly</code></td>
+  <td><span class="warn">nothing found</span></td>
+  <td class="ev"></td>
+  <td class="vcell" data-ask="prac-gibson_assembly">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>golden_gate_assembly</code></td>
+  <td><span class="warn">nothing found</span></td>
+  <td class="ev"></td>
+  <td class="vcell" data-ask="prac-golden_gate_assembly">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>growing_bacteria_with_flasks</code></td>
+  <td><code class="p">incubation</code> <code class="p">shaking-culture</code></td>
+  <td class="ev">haker bracket so it cannot walk. 6. Incubate at ${temperature} °C, ${rpm} rpm.</td>
+  <td class="vcell" data-ask="prac-growing_bacteria_with_flasks">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>heat_shock_transformation</code></td>
+  <td><code class="p">open-flame</code> <code class="p">heat-shock</code> <code class="p">incubation</code> <code class="p">shaking-culture</code> <code class="p">overnight-culture</code></td>
+  <td class="ev">plates**. Pouring plates needs the flame, and **only supervisors may use i</td>
+  <td class="vcell" data-ask="prac-heat_shock_transformation">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>lactis_electroporation</code></td>
+  <td><code class="p">electroporation</code> <code class="p">incubation</code> <code class="p">shaking-culture</code> <code class="p">overnight-culture</code></td>
+  <td class="ev">// lactis_electroporation.js // Electroporation of Lacto</td>
+  <td class="vcell" data-ask="prac-lactis_electroporation">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>large_petri_dishes</code></td>
+  <td><code class="p">open-flame</code> <code class="p">incubation</code> <code class="p">shaking-culture</code></td>
+  <td class="ev">.** Pouring large plates requires a Bunsen burner and must be done in the &gt; **</td>
+  <td class="vcell" data-ask="prac-large_petri_dishes">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>od600_and_colour</code></td>
+  <td><code class="p">incubation</code></td>
+  <td class="ev">he culture block, straight from the incubator - A clear flat-bottom **96-well p</td>
+  <td class="vcell" data-ask="prac-od600_and_colour">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>parafilm_sealing_plates</code></td>
+  <td><code class="p">incubation</code></td>
+  <td class="ev">Do not Parafilm plates that will be incubated* — cells need airflow to grow pro</td>
+  <td class="vcell" data-ask="prac-parafilm_sealing_plates">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>picking_colonies_into_block</code></td>
+  <td><code class="p">transillumination</code> <code class="p">incubation</code> <code class="p">shaking-culture</code> <code class="p">overnight-culture</code></td>
+  <td class="ev">plates twice** — under **blue-light transillumination** and under **ambient lig</td>
+  <td class="vcell" data-ask="prac-picking_colonies_into_block">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>plate_reader_fluorescence</code></td>
+  <td><span class="warn">nothing found</span></td>
+  <td class="ev"></td>
+  <td class="vcell" data-ask="prac-plate_reader_fluorescence">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>pouring_petri_dishes</code></td>
+  <td><code class="p">open-flame</code> <code class="p">shaking-culture</code></td>
+  <td class="ev">or-only.** Plate pouring requires a Bunsen burner and must be done in the &gt; **</td>
+  <td class="vcell" data-ask="prac-pouring_petri_dishes">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>preparation_of_1x_tae</code></td>
+  <td><code class="p">electrophoresis</code></td>
+  <td class="ev">distilled water for gel casting and electrophoresis.", includes: { required: [], op</td>
+  <td class="vcell" data-ask="prac-preparation_of_1x_tae">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>preparation_of_2yt_broth</code></td>
+  <td><code class="p">shaking-culture</code></td>
+  <td class="ev">ck. Remove the funnel. 4. Cap and **shake to dissolve**. 2YT has no agar in</td>
+  <td class="vcell" data-ask="prac-preparation_of_2yt_broth">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>preparation_of_5x_kcm</code></td>
+  <td><code class="p">autoclaving</code> <code class="p">heat-shock</code></td>
+  <td class="ev">, then bring to ${volume_mL} mL. 2. Autoclave. **Unlike TSS, this one autoclaves</td>
+  <td class="vcell" data-ask="prac-preparation_of_5x_kcm">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>preparation_of_agarose_gels</code></td>
+  <td><code class="p">microwave-heating</code> <code class="p">electrophoresis</code> <code class="p">shaking-culture</code></td>
+  <td class="ev">tle by the electrophoresis bench) - Microwave - Warm glove - Large gel rig and c</td>
+  <td class="vcell" data-ask="prac-preparation_of_agarose_gels">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>preparation_of_antibiotic_1000x_stock</code></td>
+  <td><code class="p">centrifugation</code> <code class="p">vortexing</code></td>
+  <td class="ev">[ "Label a sterile 1.5 mL microcentrifuge tube.", "Place the empty tube</td>
+  <td class="vcell" data-ask="prac-preparation_of_antibiotic_1000x_stock">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>preparation_of_gel_loading_dye</code></td>
+  <td><code class="p">nucleic-acid-stain</code></td>
+  <td class="ev">rce: JCA, 2026-10-28, by email. The stain is Biotium GelGreen, the 10,000x co</td>
+  <td class="vcell" data-ask="prac-preparation_of_gel_loading_dye">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>preparation_of_lb_agar</code></td>
+  <td><code class="p">microwave-heating</code> <code class="p">shaking-culture</code></td>
+  <td class="ev">Pressure cooker (small or large) or microwave with liquid cycle - Heat-protectiv</td>
+  <td class="vcell" data-ask="prac-preparation_of_lb_agar">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>preparation_of_starter_culture</code></td>
+  <td><code class="p">shaking-culture</code> <code class="p">overnight-culture</code></td>
+  <td class="ev">ny. 4. Grow overnight at 37 °C with shaking. ` }; }</td>
+  <td class="vcell" data-ask="prac-preparation_of_starter_culture">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>preparation_of_sterile_flask</code></td>
+  <td><span class="warn">nothing found</span></td>
+  <td class="ev"></td>
+  <td class="vcell" data-ask="prac-preparation_of_sterile_flask">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>preparation_of_tss</code></td>
+  <td><code class="p">autoclaving</code></td>
+  <td class="ev">el: "Sterilisation", options: ["autoclave the parts separately", "filter the</td>
+  <td class="vcell" data-ask="prac-preparation_of_tss">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>primestar_pcr</code></td>
+  <td><code class="p">centrifugation</code></td>
+  <td class="ev">. 3. **Quick spin** in the PCR mini‑centrifuge. 4. **Run thermocycler program** a</td>
+  <td class="vcell" data-ask="prac-primestar_pcr">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>qiagen_miniprep</code></td>
+  <td><code class="p">centrifugation</code> <code class="p">vortexing</code></td>
+  <td class="ev">culture: fill a ${tube_mL} mL microcentrifuge tube and spin.` : `**Pellet**</td>
+  <td class="vcell" data-ask="prac-qiagen_miniprep">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>remelting_lb_agar</code></td>
+  <td><span class="warn">nothing found</span></td>
+  <td class="ev"></td>
+  <td class="vcell" data-ask="prac-remelting_lb_agar">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>secondary_miniprep</code></td>
+  <td><span class="warn">nothing found</span></td>
+  <td class="ev"></td>
+  <td class="vcell" data-ask="prac-secondary_miniprep">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>taq_pcr</code></td>
+  <td><code class="p">centrifugation</code></td>
+  <td class="ev">. 3. **Quick spin** in the PCR mini‑centrifuge. 4. **Run thermocycler program ${'</td>
+  <td class="vcell" data-ask="prac-taq_pcr">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>tss_comp_cells</code></td>
+  <td><code class="p">centrifugation</code> <code class="p">shaking-culture</code></td>
+  <td class="ev">the **Allegra V-15R** refrigerated centrifuge (step 7) and the **−80 °C freezer*</td>
+  <td class="vcell" data-ask="prac-tss_comp_cells">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>zymo_cleanup</code></td>
+  <td><code class="p">vortexing</code></td>
+  <td class="ev">nd the sample in an Eppendorf tube, vortex, spin, then transfer to the co</td>
+  <td class="vcell" data-ask="prac-zymo_cleanup">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+
+<tr>
+  <td><code>zymo_small_fragment_cleanup</code></td>
+  <td><code class="p">vortexing</code></td>
+  <td class="ev">DB + isopropanol premix: pipetting, vortex and quick spin"] }; export const i</td>
+  <td class="vcell" data-ask="prac-zymo_small_fragment_cleanup">
+    <button type="button" data-v="right" title="right">&#10003;</button>
+    <button type="button" data-v="wrong" title="wrong">&#10007;</button>
+  </td>
+</tr>
+  </tbody>
+</table>
+
+
+<div class="q">
+  <h3>Do the practice terms need to be reviewed at all?</h3>
+  <p class="attached">about the 33 protocol rows below</p>
+  <p>They are raising rows: being wrong about them makes somebody take more care, not less, so the plan lets them run unreviewed and marked. What I actually want your eye on is the gaps. 7 of the 33 modules produced nothing at all, and across all 33 there is no mention anywhere of a sharp, of pipetting, or of a biosafety cabinet. Either those protocols genuinely involve none of that, or the modules do not record the part a regime would ask about. You can tell at a glance and I cannot.</p>
+  <div class="ask" data-ask="q-practices"><textarea rows="3" placeholder="In your own words."></textarea></div>
+</div>
+
+<h2>4. Questions</h2>
+
+
+<div class="q">
+  <h3>Where does the K-12 row get its source?</h3>
+  <p class="attached">about the three rows in batch one</p>
+  <p>Three ways, and the design allows all three. Cite the vendor page for Mach1, which says what the vendor says and may not use the words K-12. Take one published strain genealogy and use it for every strain. Or write it as a local row on our own authority, and make every exemption that travels it say so. I would not pick the third silently, which is why it is here.</p>
+  <div class="ask" data-ask="q-source"><textarea rows="3" placeholder="In your own words."></textarea></div>
+</div>
+
+<div class="q">
+  <h3>Is the BSO a reviewer, or only a destination?</h3>
+  <p class="attached">about the not-my-call button on every card</p>
+  <p>If only a destination, every signed exempting row has your name on it and nobody else is in the loop. That is cheaper to build and it is a real choice, not an oversight.</p>
+  <div class="ask" data-ask="q-bso"><textarea rows="3" placeholder="In your own words."></textarea></div>
+</div>
+
+<div class="q">
+  <h3>Is a scope having to exclude something a rule or a warning?</h3>
+  <p class="attached">about scope:ecoli-k12-derived</p>
+  <p>Written as a test it would refuse a scope that covers everything in the term table. As a warning it would let a near universal scope stand where a regime genuinely wrote one.</p>
+  <div class="ask" data-ask="q-falsifiable"><textarea rows="3" placeholder="In your own words."></textarea></div>
+</div>
+
+<div class="q">
+  <h3>The parser refuses 113 of 179 of your own construction files.</h3>
+  <p class="attached">about test/biosafety/CORPUS.md</p>
+  <p>They use the older syntax, PCR oap1/oap2 on pLYC33K (blaori), with the word on and four fields where the parser wants five. This is C6 disagreeing with its own history and it is not a biosafety problem, but it caps what any corpus driven review can see. Worth widening the parser, or leave it?</p>
+  <div class="ask" data-ask="q-parser"><textarea rows="3" placeholder="In your own words."></textarea></div>
+</div>
+
+<div class="q">
+  <h3>Anything else.</h3>
+  <p class="attached">about the whole page</p>
+  <p>Including that this is the wrong thing to be looking at.</p>
+  <div class="ask" data-ask="q-anything"><textarea rows="3" placeholder="In your own words."></textarea></div>
+</div>
+
+</div>
+
+<div class="bar">
+  <button type="button" id="copy">Copy my answers</button>
+  <span id="said">Nothing answered yet.</span>
+  <span class="count" id="count"></span>
+</div>
+
+<script>
+(function () {
+  var KEY = 'biosafety-review-2026-12-18';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { state = {}; }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    var n = Object.keys(state).filter(function (k) {
+      var s = state[k]; return (s && (s.verdict || (s.text && s.text.trim())));
+    }).length;
+    document.getElementById('said').textContent = n ? n + ' answered' : 'Nothing answered yet.';
+  }
+
+  function slot(id) { if (!state[id]) state[id] = {}; return state[id]; }
+
+  document.querySelectorAll('[data-ask]').forEach(function (box) {
+    var id = box.getAttribute('data-ask');
+    var s = slot(id);
+    box.querySelectorAll('button[data-v]').forEach(function (btn) {
+      if (s.verdict === btn.getAttribute('data-v')) btn.setAttribute('aria-pressed', 'true');
+      btn.addEventListener('click', function () {
+        var v = btn.getAttribute('data-v');
+        s.verdict = (s.verdict === v) ? null : v;
+        box.querySelectorAll('button[data-v]').forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === s.verdict));
+        });
+        save();
+      });
+    });
+    var ta = box.querySelector('textarea');
+    if (ta) {
+      if (s.text) ta.value = s.text;
+      ta.addEventListener('input', function () { s.text = ta.value; save(); });
+    }
+  });
+
+  document.getElementById('copy').addEventListener('click', function () {
+    var lines = ['Biosafety review, ' + new Date().toISOString().slice(0, 10), ''];
+    Object.keys(state).forEach(function (k) {
+      var s = state[k];
+      if (!s || (!s.verdict && !(s.text && s.text.trim()))) return;
+      lines.push(k + ': ' + (s.verdict || '') + (s.text ? ' | ' + s.text.replace(/\n/g, ' ') : ''));
+    });
+    var text = lines.join('\n');
+    navigator.clipboard.writeText(text).then(function () {
+      document.getElementById('count').textContent = 'copied';
+    }, function () {
+      var w = window.open('', '_blank');
+      w.document.write('<pre>' + text.replace(/</g, '&lt;') + '</pre>');
+    });
+  });
+
+  window.__review = function () { return state; };
+  save();
+})();
+</script>
+</body>
+</html>
