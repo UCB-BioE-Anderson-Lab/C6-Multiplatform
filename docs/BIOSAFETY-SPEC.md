@@ -909,6 +909,10 @@ works: a warning that fires from a construct with no experiment around it.
 hand by somebody qualified, held as `test/gels/MANIFEST.tsv` holds the gel corpus. Until it
 exists nothing here is trustworthy and the module says so in its own output.
 
+**17.3 The QC rig is built inside phase 2, not after phase 7.** Who checks the rows, and how
+that is kept to an amount of one person's time that exists, is `docs/BIOSAFETY-BUILD.md`. A
+review process bolted on at the end is one that never starts.
+
 ## 18. Out of scope
 
 **18.1 Field release and environmental release.** The Guidelines address contained research only,
