@@ -117,15 +117,22 @@ describe('every skill in this world', () => {
     // until skills/gel-image-analysis (G4) claimed all nine the same day.
     //
     // biosafety.* (2026-12-17) is a sixth scope, and unclaimed FOR A STATED REASON RATHER THAN
-    // FROM NEGLECT: docs/BIOSAFETY-SPEC.md describes a skill, and none of it is built. A skill
-    // record claiming these thirteen would be a promise about code that does not exist, which is
-    // the one thing a claim is not allowed to be. They join a skill on the day one is written.
+    // FROM NEGLECT: docs/BIOSAFETY-SPEC.md describes a skill, and almost none of it is built. A
+    // skill record claiming these fourteen would be a promise about code that does not exist,
+    // which is the one thing a claim is not allowed to be. They join a skill on the day one is
+    // written.
+    //
+    // biosafety.review.schema (2026-12-18) is the first one with code behind it
+    // (src/biosafety/review/), and it stays here too: the triage and blast radius functions are
+    // a reviewer's tooling, not a verb anybody calls through a skill, and no review has been
+    // written.
     expect(unclaimed.sort()).toEqual([
       'biosafety.assessment.schema', 'biosafety.brief.schema',
       'biosafety.determination.schema', 'biosafety.fact.schema',
       'biosafety.feature-of.schema', 'biosafety.host.schema',
       'biosafety.objection.schema', 'biosafety.practice-of.schema',
-      'biosafety.rule.schema', 'biosafety.ruleset.schema', 'biosafety.scope.schema',
+      'biosafety.review.schema', 'biosafety.rule.schema',
+      'biosafety.ruleset.schema', 'biosafety.scope.schema',
       'biosafety.term.schema', 'biosafety.within.schema',
       'dna.drawing', 'dna.layout', 'dna.view',
       'experiment.schema', 'oligo.eipcr', 'oligo.readall', 'oligo.schema',

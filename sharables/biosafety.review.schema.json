@@ -1,0 +1,160 @@
+{
+  "schema": "clotho.sharable/1",
+  "id": "biosafety.review.schema",
+  "name": "A review of one row",
+  "type": "schema",
+  "description": "one person's verdict on one candidate row of the biosafety vocabulary: which version of the row they saw, what they were told it would change, what they decided, and in their own words why",
+  "phrases": [
+    "who signed off this row",
+    "has this membership edge been reviewed",
+    "what did the reviewer actually say",
+    "which rows are still unsigned",
+    "the review log"
+  ],
+  "noun": "biosafety review",
+  "verb": "review",
+  "definition": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "a review of one row",
+    "type": "object",
+    "required": [
+      "id",
+      "record",
+      "row",
+      "row_hash",
+      "tier",
+      "verdict",
+      "by",
+      "reviewed"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "record": {
+        "type": "string",
+        "description": "which schema the reviewed row belongs to",
+        "enum": [
+          "biosafety.term",
+          "biosafety.scope",
+          "biosafety.within",
+          "biosafety.rule",
+          "biosafety.ruleset",
+          "biosafety.host",
+          "biosafety.practice-of",
+          "biosafety.feature-of"
+        ]
+      },
+      "row": {
+        "type": "string",
+        "description": "the reviewed row's id, or for an edge the pair it joins"
+      },
+      "row_hash": {
+        "type": "string",
+        "description": "A REVIEW IS OF A VERSION, NOT OF A ROW. The hash of the row as the reviewer saw it. Where it no longer matches the live row, the review is stale and AUTHORIZES NOTHING: an edited row is an unreviewed row, and a signature that survives an edit is worse than no signature because nobody can tell it moved"
+      },
+      "tier": {
+        "type": "string",
+        "enum": [
+          "raising",
+          "exempting",
+          "universal"
+        ],
+        "description": "the tier the row was in when it was shown, from src/biosafety/review/triage.js. Recorded rather than recomputed, because the rule table it was computed against will change"
+      },
+      "blast": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "WHAT THE REVIEWER WAS TOLD IT WOULD CHANGE: the number of real experiments shown to them at the time. null means the reach could not be computed and they were told that too. A verdict given on a wrong count is a verdict about a different question"
+      },
+      "verdict": {
+        "type": "string",
+        "enum": [
+          "right",
+          "wrong",
+          "not-my-call"
+        ],
+        "description": "THREE ANSWERS, AND THE THIRD IS NOT A FAILURE TO ANSWER. Without a way to say not-my-call a reviewer guesses, and a guess carrying their name is worse than no row, because the next reader cannot tell the two apart"
+      },
+      "said": {
+        "type": "string",
+        "description": "the reviewer's own words. REQUIRED for wrong and for not-my-call: a rejection nobody can read teaches the generator nothing and the same wrong rows come back next fortnight"
+      },
+      "affects_class": {
+        "type": "string",
+        "description": "for a wrong verdict: WHAT CLASS OF ROWS IS WRONG THE SAME WAY, or the words for this row only. docs/BIOSAFETY-BUILD.md § 3.2: a review that finds a wrong row fixes the generator, not the row. Failures are correlated, and a reviewer being used to repair rows one at a time will stop within a month, correctly"
+      },
+      "routed_to": {
+        "type": "string",
+        "description": "for not-my-call: who it went to. An unrouted not-my-call is a row that has left the queue and reached nobody"
+      },
+      "by": {
+        "type": "string",
+        "description": "who reviewed it. MANDATORY, and a person rather than a process"
+      },
+      "reviewed": {
+        "type": "string",
+        "description": "the date. An argument, never the clock"
+      },
+      "batch": {
+        "type": "string",
+        "description": "which review session this came from, so a correlated failure can be traced to the sitting that found it"
+      },
+      "note": {
+        "type": "string"
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "verdict": {
+              "const": "wrong"
+            }
+          },
+          "required": [
+            "verdict"
+          ]
+        },
+        "then": {
+          "required": [
+            "said",
+            "affects_class"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "verdict": {
+              "const": "not-my-call"
+            }
+          },
+          "required": [
+            "verdict"
+          ]
+        },
+        "then": {
+          "required": [
+            "said",
+            "routed_to"
+          ]
+        }
+      }
+    ]
+  },
+  "index": {
+    "id": "exact",
+    "record": "one-of",
+    "row": "exact",
+    "tier": "one-of",
+    "verdict": "one-of",
+    "by": "exact",
+    "reviewed": "exact",
+    "batch": "exact"
+  },
+  "notes": "QC IS THE ONE PART OF THIS MODULE THAT WOULD OTHERWISE HAVE NO PROVENANCE. Everything else carries a source, a date and an authority. Without this record, reviewed is a boolean on a row, and a year later nobody can say who looked at it, what they were shown, or whether the row has been edited since.\n\nA REVIEW IS OF A VERSION. `row_hash` is what makes that true. A signature that survives an edit to the row it signed is worse than no signature, because the next reader cannot tell it moved.\n\nTHE REVIEWER IS TOLD WHAT THE ROW CHANGES, AND WHAT THEY WERE TOLD IS RECORDED. `blast` is the count of real experiments put in front of them (docs/BIOSAFETY-BUILD.md § 2.3). A verdict given against a wrong count answers a different question, and recording the count is what lets that be found later. null is a real value: the reach could not be computed and they were told so.\n\nA WRONG VERDICT MUST NAME THE CLASS. `affects_class` is required for a rejection because failures are correlated: the gel corpus in test/gels/ was read 4 times out of 277 and those 4 found both systematic failures. A review that corrects one row at a time is a person being used as a data entry clerk.\n\nnot-my-call IS A FIRST CLASS ANSWER and routes to somebody. Without it a reviewer guesses on the rows furthest from their own expertise, which are exactly the rows where a guess does the most damage.\n\nTHIS RECORD IS NOT ITSELF REVIEWED, which is why `record` does not list it.\n\nNO INSTANCES WRITTEN YET (2026-12-18); the triage and blast radius functions exist (src/biosafety/review/) and no row has been put in front of anybody."
+}
